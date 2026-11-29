@@ -3060,7 +3060,36 @@
         };
       }
 
-      return { ok: false, not_found: true, error: `لم يتم العثور على باركود أو آيتم كود أو رف (Bin) أو TO بالكود: ${code}` };
+      // 5. Model / ART NO: every item of that model
+      const modelItems = findModelItems(q);
+      if (modelItems.length) {
+        return { ok: true, scan_type: 'model', queried_code: code, model: q.toUpperCase(), model_items: modelItems };
+      }
+
+      return { ok: false, not_found: true, error: `لم يتم العثور على باركود أو آيتم كود أو رف (Bin) أو TO أو موديل بالكود: ${code}` };
+    }
+
+    // Model (ART NO / model no) -> item codes. Built once per data load; skips junk values
+    // such as "0" or colour words that are attached to dozens of unrelated items.
+    let modelIndex = null, modelIndexFor = null;
+    function getModelIndex() {
+      if (modelIndex && modelIndexFor === cloudBundle) return modelIndex;
+      const m = new Map();
+      for (const ino in (cloudBundle.items_meta || {})) {
+        const v = cloudBundle.items_meta[ino];
+        for (const k of new Set([v[4], v[6]].map(x => String(x || '').trim().toUpperCase()))) {
+          if (k.length < 3 || /^0+$/.test(k)) continue;
+          if (!m.has(k)) m.set(k, []);
+          m.get(k).push(ino);
+        }
+      }
+      for (const [k, list] of m) if (list.length > 60) m.delete(k);
+      modelIndex = m; modelIndexFor = cloudBundle;
+      return m;
+    }
+    function findModelItems(q) {
+      if (!cloudBundle) return [];
+      return (getModelIndex().get(String(q || '').trim().toUpperCase()) || []).slice().sort();
     }
 
     // ==================== PRODUCTION AUTHENTICATION & SESSION ====================
@@ -3362,6 +3391,13 @@
               type: 'item_code', code: ino, label: cloudBundle.items_meta[ino][0],
               sub: `كل المقاسات (${((cloudBundle.variants_by_item || {})[ino] || []).length} باركود)`
             }));
+            if (q.length >= 3) {
+              let n = 0;
+              for (const [k, list] of getModelIndex()) {
+                if (n >= 4) break;
+                if (k.includes(qUp)) { suggestions.push({ type: 'model', code: k, label: (cloudBundle.items_meta[list[0]] || [''])[0], sub: `موديل · ${list.length} صنف` }); n++; }
+              }
+            }
           }
           if (q.length >= 4 && (isDigits || suggestions.length < 5)) {
             collect(cloudBundle.reg_by_bc, 6, k => k.includes(q), bc => {
@@ -3383,7 +3419,7 @@
               <div class="suggest-code">${s.code}</div>
               <div class="suggest-sub">${s.label || ''} — ${s.sub || ''}</div>
             </div>
-            <span class="suggest-type ${s.type}">${s.type === 'bin' ? 'رف' : (s.type === 'item_code' ? 'آيتم' : 'باركود')}</span>
+            <span class="suggest-type ${s.type}">${s.type === 'bin' ? 'رف' : s.type === 'item_code' ? 'آيتم' : s.type === 'model' ? 'موديل' : 'باركود'}</span>
           </div>
         `).join('');
         suggestDropdown.classList.add('open');
@@ -3425,6 +3461,7 @@
       let label = '', kind = '';
       if (data.scan_type === 'bin') { kind = currentLang === 'ar' ? 'رف' : 'Bin'; label = `${data.sku_count} ${currentLang === 'ar' ? 'صنف' : 'items'}`; }
       else if (data.scan_type === 'to_number') { kind = 'TO'; label = `${data.lines_count} ${currentLang === 'ar' ? 'سطر' : 'lines'}`; }
+      else if (data.scan_type === 'model') { kind = currentLang === 'ar' ? 'موديل' : 'Model'; label = `${data.model_items.length} ${currentLang === 'ar' ? 'صنف' : 'items'}`; }
       else { kind = data.scan_type === 'item_all_barcodes' ? (currentLang === 'ar' ? 'آيتم' : 'Item') : (currentLang === 'ar' ? 'باركود' : 'Barcode'); label = (data.allocation && data.allocation.description) || ''; }
       const list = getRecentScans().filter(r => r.code !== code);
       list.unshift({ code, label, kind, at: Date.now() });
@@ -3520,6 +3557,11 @@
           data = lookupInCloudBundle(code);
         }
         data._elapsedMs = Math.max(1, Math.round(performance.now() - t0));
+        // The PC server doesn't know model codes: try the cloud copy before saying "not found"
+        if (!data.ok && cloudBundle) {
+          const alt = lookupInCloudBundle(code);
+          if (alt.ok) data = alt;
+        }
         if (!data.ok) {
           if (navigator.vibrate) navigator.vibrate([60, 60, 60]);
           renderNotFound(code);
@@ -4340,6 +4382,11 @@
       if (data.scan_type === 'bin' || data.scan_type === 'to_number') {
         return (data.items || []).map(it => ({ bc: String(it.barcode), extra: Number(it.qty || 0), ino: it.item_no || it.serial || '', desc: it.description || '' }));
       }
+      if (data.scan_type === 'model') {
+        const out = [];
+        data.model_items.forEach(ino => ((b.variants_by_item && b.variants_by_item[ino]) || []).slice().sort().forEach(bc => out.push({ bc: String(bc) })));
+        return out;
+      }
       if (data.scan_type === 'item_all_barcodes') {
         const ino = data.item_no || (data.allocation && data.allocation.item_no);
         let list = (b.variants_by_item && b.variants_by_item[ino]) || ((data.allocation && data.allocation.variants) || []).map(v => v.barcode);
@@ -4463,7 +4510,9 @@
         else el.classList.add('none');
       };
       area.querySelectorAll('[data-ph-item]').forEach(el => {
-        const url = photoUrl(el.dataset.phItem, el.dataset.phBc);
+        // A model slot lists several items: use the first one that has a photo
+        const cands = String(el.dataset.phItem || '').split(',');
+        const url = cands.map(i => photoUrl(i, el.dataset.phBc)).find(Boolean) || '';
         if (!url) { noPhoto(el); return; }
         const img = new Image();
         img.loading = 'lazy';
@@ -4547,6 +4596,7 @@
       let title = '', sub = '';
       if (data.scan_type === 'bin') { title = (ar ? 'رف ' : 'Bin ') + data.bin_code; sub = `${data.sku_count} ${ar ? 'صنف' : 'items'} · ${data.total_qty} ${ar ? 'قطعة' : 'pcs'}`; }
       else if (data.scan_type === 'to_number') { title = data.to_number; sub = `${(data.items[0] || {}).from_code || ''} ← ${storeName((data.items[0] || {}).to_code || '')} · ${data.total_qty} ${ar ? 'قطعة' : 'pcs'}`; }
+      else if (data.scan_type === 'model') { title = (ar ? 'موديل ' : 'Model ') + data.model; sub = `${r0.desc || ''} · ${data.model_items.length} ${ar ? 'صنف' : 'items'} · ${rows.length} ${ar ? 'باركود' : 'barcodes'}`; }
       else if (data.scan_type === 'item_all_barcodes') { title = r0.desc || data.item_no; sub = `${data.item_no || ''} · ${rows.length} ${ar ? 'باركود' : 'barcodes'}${r0.dept ? ' · ' + r0.dept : ''}`; }
       else { title = r0.desc || r0.bc; sub = `${r0.ino || ''}${r0.cs ? ' · ' + r0.cs : ''}${r0.dept ? ' · ' + r0.dept : ''}`; }
       const sum = f => rows.reduce((a, r) => a + f(r), 0);
@@ -4554,11 +4604,12 @@
       if (opts.showWH) cells.push({ v: sum(r => r.wh), l: ar ? 'بالمستودع' : 'Warehouse' });
       if (opts.showStores) cells.push({ v: sum(r => Object.values(r.stores).reduce((a, v) => a + Math.max(0, v), 0)), l: ar ? 'بالمحلات' : 'Stores' });
       if (opts.showStores) { const t = sum(r => r.inTransit); cells.push({ v: t, l: ar ? 'بالطريق' : 'In transit', warn: t > 0 }); }
-      const showHeadPhoto = (data.scan_type === 'barcode' || data.scan_type === 'item_all_barcodes') && r0.ino;
+      const showHeadPhoto = (data.scan_type === 'barcode' || data.scan_type === 'item_all_barcodes' || data.scan_type === 'model') && r0.ino;
+      const headItems = data.scan_type === 'model' ? data.model_items.join(',') : r0.ino;
       document.getElementById('scanResultsArea').innerHTML = `
         <div class="v2-box v2-item-head">
           <div class="v2-head-row">
-            ${showHeadPhoto ? `<div class="v2-photo" data-ph-item="${escHtml(r0.ino)}" data-ph-bc="${data.scan_type === 'barcode' ? escHtml(r0.bc) : ''}" data-ph-cap="${escHtml(title)}"></div>` : ''}
+            ${showHeadPhoto ? `<div class="v2-photo" data-ph-item="${escHtml(headItems)}" data-ph-bc="${data.scan_type === 'barcode' ? escHtml(r0.bc) : ''}" data-ph-cap="${escHtml(title)}"></div>` : ''}
             <div style="min-width:0;flex:1"><div class="d">${escHtml(title)}</div><div class="s">${escHtml(sub)}</div></div>
           </div>
           ${v2Totals(cells)}
@@ -4583,7 +4634,7 @@
       const showStores = (currentCheckMode === 'stores_only' || currentCheckMode === 'wh_stores') && (p.mode_stores_only || p.mode_wh_stores);
       const showEligible = !!p.view_eligible_store;
 
-      if (resultViewMode === 'table' && cloudBundle) {
+      if ((resultViewMode === 'table' || data.scan_type === 'model') && cloudBundle) {
         try {
           renderWideView(data, { showWH, showStores, showEligible });
           return;
