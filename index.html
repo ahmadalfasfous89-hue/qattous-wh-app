@@ -1875,6 +1875,17 @@
     .w-link, .w-loc { border: 0; background: none; padding: 0; font: inherit; color: var(--v2-bronze-d); cursor: pointer; text-decoration: underline; text-decoration-color: var(--v2-line); text-underline-offset: 3px; }
     .w-loc { color: var(--v2-ink); font-weight: 500; text-decoration: none; }
     .w-loc small { margin-inline-start: 6px; color: var(--v2-muted); font-weight: 400; font-size: .7rem; }
+    /* Product photos */
+    .v2-head-row .v2-photo { width: 92px; height: 112px; flex: none; margin: 12px 0 0; margin-inline-start: 12px; border-radius: 10px; background: var(--v2-bg); border: 1px solid var(--v2-line); overflow: hidden; display: grid; place-items: center; }
+    .v2-photo img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; }
+    .v2-photo.none { display: none; }
+    .v2-photo:not(.has):not(.none) { background: linear-gradient(90deg, var(--v2-line), var(--v2-bg), var(--v2-line)); background-size: 200% 100%; animation: v2sh 1.2s infinite; }
+    .w-table td.w-ph, .w-table th.w-ph-h { padding: 3px 4px; width: 44px; min-width: 44px; }
+    .w-ph img { width: 38px; height: 46px; object-fit: cover; border-radius: 5px; display: block; cursor: zoom-in; background: var(--v2-bg); }
+    .photo-lightbox { position: fixed; inset: 0; z-index: 4000; background: rgba(15, 12, 10, .86); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; cursor: zoom-out; }
+    .photo-lightbox img { max-width: 100%; max-height: 82vh; border-radius: 12px; background: #fff; }
+    .photo-lightbox .cap { color: #f3ede5; margin-top: 12px; font-size: .9rem; text-align: center; }
+
     /* Cloud updating */
     .cc-card { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border: 1px solid var(--v2-line); border-radius: 12px; background: var(--v2-bronze-t); margin-bottom: 14px; }
     .cc-card.on { align-items: center; background: var(--v2-ok-t); border-color: transparent; font-size: .86rem; color: var(--v2-ok); }
@@ -4182,7 +4193,10 @@
       const binsQty = bins.reduce((a, b) => a + Number(b.qty || 0), 0);
       return `
         <div class="v2-box v2-item-head">
-          <div class="d">${escHtml(r.description || r.serial)}</div>
+          <div class="v2-head-row">
+            <div class="v2-photo" data-ph-item="${escHtml(r.serial)}" data-ph-bc="${escHtml(r.barcode)}" data-ph-cap="${escHtml(r.description || '')}"></div>
+            <div class="d" style="flex:1">${escHtml(r.description || r.serial)}</div>
+          </div>
           <div class="m">
             <span class="v2-chip num">${escHtml(r.barcode)}</span>
             ${r.color_size ? `<span class="v2-chip">${escHtml(r.color_size)}</span>` : ''}
@@ -4399,6 +4413,62 @@
       return { rows, cols };
     }
 
+    // ==================== PRODUCT PHOTOS ====================
+    // Hosted in the public repo qattous-wh-images (GitHub Pages), made by build_images.py:
+    // <item>.webp = main photo, <item>-<colour>.webp = colour photo; index.json lists what exists.
+    const IMG_BASE = 'https://ahmadalfasfous89-hue.github.io/qattous-wh-images/';
+    let imageIndex = null, imageIndexPromise = null;
+
+    function loadImageIndex() {
+      if (imageIndex) return Promise.resolve(imageIndex);
+      if (!imageIndexPromise) {
+        imageIndexPromise = fetch(IMG_BASE + 'index.json?t=' + Math.floor(Date.now() / 36e5), { cache: 'no-cache' })
+          .then(r => r.ok ? r.json() : {}).catch(() => ({}))
+          .then(j => (imageIndex = j || {}));
+      }
+      return imageIndexPromise;
+    }
+
+    // Best photo for a barcode: its colour's photo, else the item's main photo, else any colour of the item
+    function photoUrl(item, barcode) {
+      const cols = imageIndex && imageIndex[item];
+      if (!cols || !cols.length) return '';
+      const digits = String(item || '').slice(1);
+      if (barcode && String(barcode).startsWith(digits) && String(barcode).length >= digits.length + 2) {
+        const cc = String(barcode).slice(digits.length, digits.length + 2);
+        if (cols.includes(cc)) return `${IMG_BASE}${item}-${cc}.webp`;
+      }
+      return `${IMG_BASE}${item}${cols.includes('') ? '' : '-' + cols[0]}.webp`;
+    }
+
+    function openPhoto(src, caption) {
+      const wrap = document.createElement('div');
+      wrap.className = 'photo-lightbox';
+      wrap.innerHTML = `<img src="${escHtml(src)}" alt="">${caption ? `<div class="cap">${escHtml(caption)}</div>` : ''}`;
+      wrap.onclick = () => wrap.remove();
+      document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { wrap.remove(); document.removeEventListener('keydown', esc); } });
+      document.body.appendChild(wrap);
+    }
+
+    // Fill the photo slots of the current result once the (small, cached) photo list is here
+    async function attachPhotos() {
+      await loadImageIndex();
+      const area = document.getElementById('scanResultsArea');
+      area.querySelectorAll('[data-ph-item]').forEach(el => {
+        const url = photoUrl(el.dataset.phItem, el.dataset.phBc);
+        if (!url) { el.classList.add('none'); return; }
+        const img = new Image();
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.alt = '';
+        img.src = url;
+        img.onerror = () => { el.classList.add('none'); img.remove(); };
+        img.onclick = e => { e.stopPropagation(); openPhoto(url, el.dataset.phCap || ''); };
+        el.appendChild(img);
+        el.classList.add('has');
+      });
+    }
+
     function wideCellValue(r, c) {
       if (c.k === 'st') return r.stores[c.code] || 0;
       if (c.k === 'loc') return r.bins[c.i] ? r.bins[c.i].bin : '';
@@ -4428,9 +4498,9 @@
       };
       return `
         <div class="w-wrap"><table class="w-table" dir="ltr">
-          <thead><tr>${cols.map(c => `<th class="${c.k === 'bc' ? 'w-sticky' : ''}${c.store ? ' w-store' : ''}${c.num ? ' w-num' : ''}">${escHtml(c.h)}</th>`).join('')}</tr></thead>
-          <tbody>${rows.map(r => `<tr>${cols.map(c => td(r, c)).join('')}</tr>`).join('')}</tbody>
-          ${rows.length > 1 ? `<tfoot><tr>${cols.map((c, i) => i === 0 ? `<td class="w-sticky">${currentLang === 'ar' ? 'المجموع' : 'Total'}</td>` : `<td class="w-num">${c.num ? totals[i] : ''}</td>`).join('')}</tr></tfoot>` : ''}
+          <thead><tr>${cols.map((c, i) => `<th class="${c.k === 'bc' ? 'w-sticky' : ''}${c.store ? ' w-store' : ''}${c.num ? ' w-num' : ''}">${escHtml(c.h)}</th>${i === 0 ? '<th class="w-ph-h"></th>' : ''}`).join('')}</tr></thead>
+          <tbody>${rows.map(r => `<tr>${cols.map((c, i) => td(r, c) + (i === 0 ? `<td class="w-ph" data-ph-item="${escHtml(r.ino)}" data-ph-bc="${escHtml(r.bc)}" data-ph-cap="${escHtml((r.desc || '') + (r.cs ? ' · ' + r.cs : ''))}"></td>` : '')).join('')}</tr>`).join('')}</tbody>
+          ${rows.length > 1 ? `<tfoot><tr>${cols.map((c, i) => (i === 0 ? `<td class="w-sticky">${currentLang === 'ar' ? 'المجموع' : 'Total'}</td><td></td>` : `<td class="w-num">${c.num ? totals[i] : ''}</td>`)).join('')}</tr></tfoot>` : ''}
         </table></div>`;
     }
 
@@ -4476,9 +4546,13 @@
       if (opts.showWH) cells.push({ v: sum(r => r.wh), l: ar ? 'بالمستودع' : 'Warehouse' });
       if (opts.showStores) cells.push({ v: sum(r => Object.values(r.stores).reduce((a, v) => a + Math.max(0, v), 0)), l: ar ? 'بالمحلات' : 'Stores' });
       if (opts.showStores) { const t = sum(r => r.inTransit); cells.push({ v: t, l: ar ? 'بالطريق' : 'In transit', warn: t > 0 }); }
+      const showHeadPhoto = (data.scan_type === 'barcode' || data.scan_type === 'item_all_barcodes') && r0.ino;
       document.getElementById('scanResultsArea').innerHTML = `
         <div class="v2-box v2-item-head">
-          <div class="v2-head-row"><div style="min-width:0"><div class="d">${escHtml(title)}</div><div class="s">${escHtml(sub)}</div></div></div>
+          <div class="v2-head-row">
+            ${showHeadPhoto ? `<div class="v2-photo" data-ph-item="${escHtml(r0.ino)}" data-ph-bc="${data.scan_type === 'barcode' ? escHtml(r0.bc) : ''}" data-ph-cap="${escHtml(title)}"></div>` : ''}
+            <div style="min-width:0;flex:1"><div class="d">${escHtml(title)}</div><div class="s">${escHtml(sub)}</div></div>
+          </div>
           ${v2Totals(cells)}
         </div>
         <div class="w-bar">
@@ -4491,6 +4565,7 @@
         </div>
         ${buildWideTableHtml(model)}
         <p class="v2-hint">${ar ? 'اسحب الجدول يمين ويسار لباقي الأعمدة. اضغط على الباركود أو الآيتم أو الرف لفتحه.' : 'Swipe the table sideways for more columns. Tap a barcode, item or bin to open it.'}</p>`;
+      attachPhotos();
     }
 
     function renderScanResponse(data) {
@@ -4508,8 +4583,9 @@
           console.warn('Wide view failed, falling back to cards:', e);
         }
       }
-      // Cards view: offer the way back to the table
+      // Cards view: offer the way back to the table, and fill photo slots
       setTimeout(() => {
+        attachPhotos();
         if (!cloudBundle || area.querySelector('.w-bar')) return;
         const bar = document.createElement('div');
         bar.className = 'w-bar';

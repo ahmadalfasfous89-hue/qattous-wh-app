@@ -9,3 +9,5 @@ cloud_pipeline/
 .claude/
 design/
 CLOUD_PIPELINE_ON
+images/
+images_web/
