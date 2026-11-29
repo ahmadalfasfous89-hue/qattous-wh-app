@@ -1882,6 +1882,9 @@
     .v2-photo.empty { background: var(--v2-bg); border-style: dashed; }
     .v2-photo.empty span { font-size: .72rem; color: var(--v2-muted); text-align: center; padding: 4px; }
     .v2-photo:not(.has):not(.none):not(.empty) { background: linear-gradient(90deg, var(--v2-line), var(--v2-bg), var(--v2-line)); background-size: 200% 100%; animation: v2sh 1.2s infinite; }
+    .desk-photo-row { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; font-size: .9rem; }
+    .desk-photo-row .v2-photo { margin: 0; width: 110px; height: 132px; border-radius: 10px; border: 1px solid var(--v2-line); overflow: hidden; display: grid; place-items: center; flex: none; }
+    .desk-photo-row .v2-photo.none { display: none; }
     .w-table td.w-ph, .w-table th.w-ph-h { padding: 3px 4px; width: 44px; min-width: 44px; }
     .w-ph img { width: 38px; height: 46px; object-fit: cover; border-radius: 5px; display: block; cursor: zoom-in; background: var(--v2-bg); }
     .photo-lightbox { position: fixed; inset: 0; z-index: 4000; background: rgba(15, 12, 10, .86); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; cursor: zoom-out; }
@@ -4643,6 +4646,13 @@
       }
       // Cards view: offer the way back to the table, and fill photo slots
       setTimeout(() => {
+        // The detailed desktop tables have no photo slot of their own: add one on top
+        const ino = data.item_no || (data.allocation && data.allocation.item_no) || '';
+        const desk = area.querySelector('.d-only');
+        if (ino && desk && !desk.querySelector('[data-ph-item]')) {
+          const cap = (data.allocation && data.allocation.description) || ino;
+          desk.insertAdjacentHTML('afterbegin', `<div class="desk-photo-row"><div class="v2-photo" data-ph-item="${escHtml(ino)}" data-ph-bc="${data.scan_type === 'barcode' ? escHtml(data.target_barcode || '') : ''}" data-ph-cap="${escHtml(cap)}"></div><div><b>${escHtml(cap)}</b><br><span class="num">${escHtml(ino)}</span></div></div>`);
+        }
         attachPhotos();
         if (!cloudBundle || area.querySelector('.w-bar')) return;
         const bar = document.createElement('div');
