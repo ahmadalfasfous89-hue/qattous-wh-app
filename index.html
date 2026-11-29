@@ -1879,7 +1879,9 @@
     .v2-head-row .v2-photo { width: 92px; height: 112px; flex: none; margin: 12px 0 0; margin-inline-start: 12px; border-radius: 10px; background: var(--v2-bg); border: 1px solid var(--v2-line); overflow: hidden; display: grid; place-items: center; }
     .v2-photo img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; }
     .v2-photo.none { display: none; }
-    .v2-photo:not(.has):not(.none) { background: linear-gradient(90deg, var(--v2-line), var(--v2-bg), var(--v2-line)); background-size: 200% 100%; animation: v2sh 1.2s infinite; }
+    .v2-photo.empty { background: var(--v2-bg); border-style: dashed; }
+    .v2-photo.empty span { font-size: .72rem; color: var(--v2-muted); text-align: center; padding: 4px; }
+    .v2-photo:not(.has):not(.none):not(.empty) { background: linear-gradient(90deg, var(--v2-line), var(--v2-bg), var(--v2-line)); background-size: 200% 100%; animation: v2sh 1.2s infinite; }
     .w-table td.w-ph, .w-table th.w-ph-h { padding: 3px 4px; width: 44px; min-width: 44px; }
     .w-ph img { width: 38px; height: 46px; object-fit: cover; border-radius: 5px; display: block; cursor: zoom-in; background: var(--v2-bg); }
     .photo-lightbox { position: fixed; inset: 0; z-index: 4000; background: rgba(15, 12, 10, .86); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; cursor: zoom-out; }
@@ -4307,7 +4309,8 @@
       return `
         <div class="v2-box v2-item-head">
           <div class="v2-head-row">
-            <div style="min-width:0"><div class="d">${escHtml(title)}</div><div class="s">${escHtml(subtitle)}</div></div>
+            ${rows[0] && rows[0].serial ? `<div class="v2-photo" data-ph-item="${escHtml(rows[0].serial)}" data-ph-bc="" data-ph-cap="${escHtml(title)}"></div>` : ''}
+            <div style="min-width:0;flex:1"><div class="d">${escHtml(title)}</div><div class="s">${escHtml(subtitle)}</div></div>
             <button type="button" class="btn btn-outline btn-sm" style="flex-shrink:0;" onclick="exportTableToExcel(this, 'Qattous_SM_Scan')">${mt('exp')}</button>
           </div>
           ${v2Totals(cells)}
@@ -4454,15 +4457,20 @@
     async function attachPhotos() {
       await loadImageIndex();
       const area = document.getElementById('scanResultsArea');
+      const noPhoto = el => {
+        // Big slot: say so plainly; table thumbnails just stay empty
+        if (el.classList.contains('v2-photo')) { el.classList.add('empty'); el.innerHTML = `<span>${currentLang === 'ar' ? 'بدون صورة' : 'No photo'}</span>`; }
+        else el.classList.add('none');
+      };
       area.querySelectorAll('[data-ph-item]').forEach(el => {
         const url = photoUrl(el.dataset.phItem, el.dataset.phBc);
-        if (!url) { el.classList.add('none'); return; }
+        if (!url) { noPhoto(el); return; }
         const img = new Image();
         img.loading = 'lazy';
         img.decoding = 'async';
         img.alt = '';
         img.src = url;
-        img.onerror = () => { el.classList.add('none'); img.remove(); };
+        img.onerror = () => { img.remove(); el.classList.remove('has'); noPhoto(el); };
         img.onclick = e => { e.stopPropagation(); openPhoto(url, el.dataset.phCap || ''); };
         el.appendChild(img);
         el.classList.add('has');
