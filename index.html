@@ -3175,9 +3175,8 @@
           if (res.ok && data.ok) {
             return { ok: true, user: data.user };
           }
-          if (res.status === 401 || res.status === 403) {
-            return { ok: false, error: data.error || 'بيانات الدخول غير صحيحة' };
-          }
+          // 401/403 from the PC: its user list can be older than the cloud one (passwords are now
+          // changed from the app), so fall through and check the published users list below.
         } catch (e) { isStaticCloudHost = true; }
       }
       // Always fetch the latest users list (small file) so newly created users work immediately
