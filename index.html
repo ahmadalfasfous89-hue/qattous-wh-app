@@ -1944,7 +1944,169 @@
       .rc-title { font-weight: 600; }
       .rc-size { background: var(--v2-bronze-t); color: var(--v2-bronze-d); font-weight: 600; }
     }
+
+    /* ==================================================================
+       V3 LIQUID GLASS LAYER (2026-12) — approved prototype prototype/liquid-glass.html
+       Glass only on navigation and controls; content (tables, quantities, bins) stays solid.
+       html.solid  = "Reduce transparency" (manual, or automatic on weak/old devices)
+       html.dark   = dark mode
+       ================================================================== */
+    :root {
+      --g-fill: rgba(255, 255, 255, .44);
+      --g-fill-strong: rgba(255, 255, 255, .66);
+      --g-edge: rgba(255, 255, 255, .78);
+      --g-edge-low: rgba(255, 255, 255, .2);
+      --g-shadow: 0 10px 30px -8px rgba(60, 40, 20, .28), 0 2px 6px -2px rgba(60, 40, 20, .12);
+      --g-blur: 22px;
+      --bronze-l: #c8a57c;
+      --bg-a: #f6efe6;
+      --bg-b: #eadccb;
+      --bg-c: #f9f6f1;
+    }
+    html.dark {
+      --v2-bg: #15110e; --v2-surface: #211b17; --v2-line: #3a3029; --v2-ink: #f1e9df; --v2-muted: #b3a698;
+      --v2-bronze: #c8a57c; --v2-bronze-d: #d9b48a; --v2-bronze-t: #3a2e22;
+      --v2-ok: #5cc08b; --v2-ok-t: #1d3328; --v2-warn: #e8a54b; --v2-warn-t: #3a2c17; --v2-bad: #f08a80; --v2-bad-t: #3b1f1c;
+      --q-surface: #211b17; --q-bg: #15110e; --q-onyx: #f1e9df; --q-charcoal: #f1e9df; --q-muted: #b3a698; --q-bronze-light: #3a2e22;
+      --g-fill: rgba(40, 32, 26, .46); --g-fill-strong: rgba(52, 42, 34, .72);
+      --g-edge: rgba(255, 235, 210, .26); --g-edge-low: rgba(255, 235, 210, .06);
+      --g-shadow: 0 10px 30px -8px rgba(0, 0, 0, .6), 0 2px 6px -2px rgba(0, 0, 0, .45);
+      --bg-a: #1a1512; --bg-b: #2a2018; --bg-c: #120f0d; --bronze-l: #d8b48a;
+      color-scheme: dark;
+    }
+
+    body {
+      background:
+        radial-gradient(120% 55% at 90% 0%, var(--bg-b) 0%, transparent 60%),
+        radial-gradient(90% 45% at 0% 100%, color-mix(in srgb, var(--bronze-l) 30%, transparent) 0%, transparent 65%),
+        linear-gradient(180deg, var(--bg-a), var(--bg-c)) fixed;
+      background-attachment: fixed;
+    }
+
+    /* The material */
+    .top-header, .main-nav, .bottom-nav, .scanner-box, .m-seg, .sheet, .login-card, .cam-fab-wrap, .w-bar .w-toggle, .data-banner.show {
+      --glass: 1;
+    }
+    .top-header, .bottom-nav, .scanner-box, .m-seg, .sheet, .login-card, .w-toggle {
+      background: var(--g-fill) !important;
+      -webkit-backdrop-filter: blur(var(--g-blur)) saturate(180%);
+      backdrop-filter: blur(var(--g-blur)) saturate(180%);
+      border: 1px solid var(--g-edge-low) !important;
+      box-shadow: var(--g-shadow), inset 0 1px 0 var(--g-edge), inset 0 -1px 0 var(--g-edge-low) !important;
+    }
+    @supports (backdrop-filter: url(#qsmGlass)) {
+      .bottom-nav, .scanner-box { backdrop-filter: url(#qsmGlass) blur(16px) saturate(190%); }
+    }
+    .glass-rim { position: relative; }
+
+    /* Header: floating glass bar */
+    .top-header { position: sticky; top: 8px; margin: 8px 8px 0; border-radius: 22px; z-index: 100; }
+    .top-header .header-inner { padding: 8px 12px !important; }
+    .main-nav { background: transparent !important; border: 0 !important; }
+    .nav-tab.active { background: var(--g-fill-strong) !important; border-radius: 12px 12px 0 0; }
+
+    /* Scan bar: glass pill that stays in reach while scrolling */
+    .scanner-box { border-radius: 999px !important; position: sticky; top: 78px; z-index: 90; padding: 5px 6px !important; }
+    .scanner-box:focus-within { border-color: color-mix(in srgb, var(--v2-bronze) 60%, transparent) !important; }
+    .scanner-box .btn-bronze, .cam-fab {
+      background: radial-gradient(120% 120% at 30% 20%, var(--bronze-l), var(--v2-bronze) 55%, var(--v2-bronze-d)) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 6px 14px -4px rgba(116, 87, 54, .6) !important;
+      border-radius: 50% !important; color: #fff !important; border: 0 !important;
+    }
+    .scanner-box .btn-cam, .scanner-box .btn-clear { border-radius: 50% !important; }
+    @media (min-width: 761px) {
+      /* Two rows on a computer (field + PDA options): rounded panel instead of a pill */
+      .scanner-box { border-radius: 22px !important; padding: 10px 12px !important; top: 72px; }
+    }
+    .suggest-dropdown { background: var(--g-fill-strong) !important; -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); border-radius: 18px !important; }
+
+    /* Mode switch */
+    .m-seg { border-radius: 999px !important; padding: 4px !important; }
+    .m-seg button { border-radius: 999px !important; }
+    .m-seg button.active { background: var(--g-fill-strong) !important; color: var(--v2-ink) !important; box-shadow: inset 0 1px 0 var(--g-edge), 0 2px 8px -2px rgba(60, 40, 20, .2) !important; }
+    .w-toggle { border-radius: 999px !important; }
+    .w-toggle button { border-radius: 999px; }
+    .w-toggle button.on { background: var(--g-fill-strong); color: var(--v2-ink); box-shadow: inset 0 1px 0 var(--g-edge); }
+
+    /* Hero: the item photo, blurred, behind the numbers card */
+    .v2-item-head.hero { position: relative; isolation: isolate; overflow: hidden; border-radius: 24px; border-color: var(--g-edge-low); }
+    .v2-item-head.hero::before { content: ''; position: absolute; inset: -30px; z-index: -2; background: var(--hero) center / cover no-repeat; filter: blur(26px) saturate(140%); transform: scale(1.15); opacity: .9; }
+    .v2-item-head.hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(255, 250, 244, .25), rgba(246, 239, 230, .6)); }
+    html.dark .v2-item-head.hero::after { background: linear-gradient(180deg, rgba(20, 16, 13, .25), rgba(20, 16, 13, .66)); }
+    .v2-item-head.hero { background: transparent !important; }
+    .v2-item-head.hero .v2-totals { margin: 10px; border: 1px solid var(--g-edge-low); border-radius: 18px; background: var(--g-fill); -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%); box-shadow: inset 0 1px 0 var(--g-edge); }
+    .v2-item-head.hero .v2-totals div { border-color: var(--v2-line); }
+    .v2-head-row .v2-photo { border-radius: 16px; box-shadow: 0 10px 22px -10px rgba(0, 0, 0, .45); border: 0; background: #fff; }
+
+    /* Floating camera button */
+    .cam-fab { display: none; }
+    @media (max-width: 760px) {
+      .cam-fab { display: grid; place-items: center; position: fixed; bottom: calc(86px + env(safe-area-inset-bottom)); inset-inline-start: 18px; width: 56px; height: 56px; z-index: 125; font-size: 0; }
+      .cam-fab svg { width: 26px; height: 26px; stroke: #fff; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+      .cam-fab:active { transform: scale(.94); }
+
+      /* Bottom navigation: floating glass pill */
+      .bottom-nav { inset-inline: 14px !important; bottom: calc(12px + env(safe-area-inset-bottom)) !important; border-radius: 999px !important; padding: 5px !important; gap: 2px; }
+      .bottom-nav button { border-radius: 999px !important; min-height: 46px !important; }
+      .bottom-nav button.active { background: var(--g-fill-strong) !important; box-shadow: inset 0 1px 0 var(--g-edge); color: var(--v2-bronze-d) !important; }
+      html.dark .bottom-nav button.active { color: var(--bronze-l) !important; }
+      .container { padding-bottom: 150px !important; }
+      .top-header { margin: 8px 8px 0; }
+      .scanner-box { top: 70px; }
+    }
+
+    /* Sheets: floating glass panels */
+    .sheet { inset-inline: 8px !important; bottom: 8px !important; border-radius: 30px !important; border-top: 1px solid var(--g-edge-low) !important; transition: transform .38s cubic-bezier(.2, .9, .25, 1.05) !important; background: var(--g-fill-strong) !important; }
+    .sheet-backdrop { background: rgba(20, 14, 10, .28) !important; }
+    .sheet .row { border-color: var(--v2-line) !important; }
+    .ex-ic { background: var(--g-fill-strong); box-shadow: inset 0 1px 0 var(--g-edge); }
+
+    /* Sign-in: glass card over a soft wall of product photos */
+    .login-gate { overflow: hidden; }
+    .login-wall { position: absolute; inset: -30px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; filter: blur(18px) saturate(130%); opacity: .7; transform: rotate(-6deg) scale(1.2); pointer-events: none; }
+    .login-wall img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 12px; }
+    .login-card { position: relative; border-radius: 30px !important; padding: 26px 20px 20px !important; }
+    .login-card .form-control { background: var(--g-fill-strong) !important; border-color: var(--g-edge-low) !important; border-radius: 16px !important; }
+    #btnLoginSubmit { border-radius: 999px !important; background: radial-gradient(120% 140% at 30% 10%, var(--bronze-l), var(--v2-bronze) 55%, var(--v2-bronze-d)) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 10px 22px -8px rgba(116, 87, 54, .7); border: 0; }
+
+    /* Content stays solid and readable */
+    .v2-box, .card, .w-wrap, .v2-plate, .rc { background: var(--v2-surface); }
+    html.dark .w-table th, html.dark .w-table td, html.dark .w-table tfoot td { background: var(--v2-surface); color: var(--v2-ink); }
+    html.dark .w-table thead th { background: #2b231d; }
+    html.dark .w-table thead th.w-store { background: #33291d; }
+    html.dark .w-table td.w-num.strong.has { background: var(--v2-ok-t); }
+    html.dark .card, html.dark .modal-card, html.dark .form-control, html.dark .excel-table td, html.dark .table-wrap { background: var(--v2-surface) !important; color: var(--v2-ink) !important; border-color: var(--v2-line) !important; }
+    html.dark .excel-table th { background: #2b231d !important; color: var(--v2-ink) !important; }
+    html.dark .v2-plate .code { background: #efe6da; color: #1a1512; }
+    html.dark .btn-outline { background: var(--v2-surface); color: var(--v2-ink); border-color: var(--v2-line); }
+    html.dark .scan-input { color: var(--v2-ink) !important; }
+    html.dark .rc, html.dark .chip { background: var(--v2-surface); color: var(--v2-ink); }
+
+    /* Reduce transparency: same layout, solid surfaces (old PDAs, bright light, or by choice) */
+    html.solid .top-header, html.solid .bottom-nav, html.solid .scanner-box, html.solid .m-seg, html.solid .sheet,
+    html.solid .login-card, html.solid .w-toggle, html.solid .suggest-dropdown, html.solid .v2-item-head.hero .v2-totals {
+      -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+      background: var(--v2-surface) !important; border-color: var(--v2-line) !important;
+      box-shadow: 0 4px 14px -6px rgba(40, 25, 10, .25) !important;
+    }
+    html.solid .v2-item-head.hero::before, html.solid .v2-item-head.hero::after, html.solid .login-wall { display: none; }
+    html.solid .v2-item-head.hero { background: var(--v2-surface) !important; }
+    @media (prefers-reduced-transparency: reduce) {
+      .top-header, .bottom-nav, .scanner-box, .m-seg, .sheet, .login-card { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--v2-surface) !important; }
+    }
   </style>
+  <script>
+    // Display preferences, applied before first paint (no glass→solid flicker).
+    // "solid" defaults ON when the browser can't blur, or on weak devices (most PDAs): 4 cores or less with 3 GB RAM or less.
+    (function () {
+      var h = document.documentElement, ls = window.localStorage;
+      var canBlur = window.CSS && (CSS.supports('backdrop-filter', 'blur(2px)') || CSS.supports('-webkit-backdrop-filter', 'blur(2px)'));
+      var weak = (navigator.hardwareConcurrency || 8) <= 4 && (navigator.deviceMemory || 8) <= 3;
+      var solid = ls.getItem('qattous_solid');
+      if (solid === '1' || (solid === null && (!canBlur || weak))) h.classList.add('solid');
+      if (ls.getItem('qattous_dark') === '1') h.classList.add('dark');
+    })();
+  </script>
 </head>
 
 <body>
@@ -2244,6 +2406,7 @@
 
   <!-- ==================== PRODUCTION LOGIN GATE ==================== -->
   <div id="loginModal" class="modal-backdrop open login-gate">
+    <div class="login-wall" id="loginWall" aria-hidden="true"></div>
     <div class="login-splash" id="loginSplash">
       <img src="./qattous_logo.png" alt="Qattous Group" />
       <div class="splash-bar"><span></span></div>
@@ -2325,6 +2488,20 @@
     </div>
   </div>
 
+  <!-- Liquid Glass: slight refraction at glass edges (Chromium / Android WebView; others keep the plain blur) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="qsmGlass" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="7" result="n" />
+      <feGaussianBlur in="n" stdDeviation="2" result="nb" />
+      <feDisplacementMap in="SourceGraphic" in2="nb" scale="34" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </svg>
+
+  <!-- Floating camera button (phones) -->
+  <button type="button" class="cam-fab" onclick="toggleCameraScanner()" aria-label="مسح بالكاميرا">
+    <svg viewBox="0 0 24 24"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 8v8M11 8v8M14 8v8M17 8v8"/></svg>
+  </button>
+
   <!-- ===== Mobile bottom navigation (thumb zone) ===== -->
   <nav class="bottom-nav" id="bottomNav">
     <button class="active" data-view="scannerView" onclick="switchView('scannerView')"><span class="ic">🔍</span><span
@@ -2364,6 +2541,14 @@
     <div class="row" style="cursor:pointer;" onclick="toggleProxyCheckbox('autoEnterToggle')">
       <span><span data-mi="sh_ae">بحث تلقائي بعد المسح</span><small class="row-sub" data-mi="sh_ae_sub">بدون ما تضغط بحث</small></span>
       <span class="sw" id="swAe" role="switch"></span>
+    </div>
+    <div class="row" style="cursor:pointer;" onclick="toggleDisplayPref('solid')">
+      <span><span data-mi="sh_solid">تقليل الشفافية</span><small class="row-sub" data-mi="sh_solid_sub">أسرع على أجهزة الـ PDA القديمة</small></span>
+      <span class="sw" id="swSolid" role="switch"></span>
+    </div>
+    <div class="row" style="cursor:pointer;" onclick="toggleDisplayPref('dark')">
+      <span><span data-mi="sh_dark">الوضع الليلي</span><small class="row-sub" data-mi="sh_dark_sub">أريح للعين بالمستودع</small></span>
+      <span class="sw" id="swDark" role="switch"></span>
     </div>
     <div class="row" style="cursor:pointer;" onclick="closeSheet(); changeOwnPassword();">
       <span>🔑 <span data-mi="sh_pw">تغيير كلمة المرور</span></span><span>›</span>
@@ -3216,8 +3401,21 @@
       const modal = document.getElementById('loginModal');
       modal.classList.add('open');
       modal.classList.remove('booting');
+      fillLoginWall();
       document.body.classList.add('locked');
       setTimeout(() => document.getElementById('loginUsername').focus(), 100);
+    }
+
+    // A soft wall of product photos behind the sign-in card (skipped in reduce-transparency mode)
+    async function fillLoginWall() {
+      const wall = document.getElementById('loginWall');
+      if (!wall || wall.childElementCount || document.documentElement.classList.contains('solid')) return;
+      const idx = await loadImageIndex();
+      const mains = Object.keys(idx).filter(k => idx[k].includes(''));
+      if (mains.length < 12) return;
+      const picks = [];
+      for (let i = 0; i < 16; i++) picks.push(mains[Math.floor(Math.random() * mains.length)]);
+      wall.innerHTML = picks.map(k => `<img src="${IMG_BASE}${k}.webp" alt="" loading="lazy">`).join('');
     }
 
     function closeLoginModal() {
@@ -4125,6 +4323,7 @@
         sh_sync: 'آخر تحديث للبيانات', sh_refresh: 'تحديث الداتا الآن', sh_update: 'فحص تحديث التطبيق', sh_lang: 'اللغة: عربي / English', sh_login: 'تسجيل دخول بحساب آخر', sh_quick: 'تبديل سريع للحساب (للتجربة)', sh_close: 'إغلاق',
         wh: 'المستودع', transit: 'بالطريق', stores: 'المحلات', bins: 'الأرفف (Bin)', nobin: 'غير موجود بأي رف', send: 'أرسل إلى', hold: 'يبقى بالمستودع', none: 'لا إجراء',
         barcodes: 'باركود', total: 'الإجمالي', inwh: 'في المستودع', instores: 'في المحلات', pcs: 'قطعة', moreitems: 'كل باركودات الآيتم', exp: 'تصدير إكسل', items: 'أصناف', skus: 'باركود', to: 'أمر نقل',
+        sh_solid: 'تقليل الشفافية', sh_solid_sub: 'أسرع على أجهزة الـ PDA القديمة', sh_dark: 'الوضع الليلي', sh_dark_sub: 'أريح للعين بالمستودع',
         sh_pw: 'تغيير كلمة المرور', sh_logout: 'تسجيل الخروج', sh_pda: 'مسح بالليزر (PDA)', sh_pda_sub: 'يخفي الكيبورد وقت المسح', sh_ae: 'بحث تلقائي بعد المسح', sh_ae_sub: 'بدون ما تضغط بحث',
         ex_title: 'ملف الإكسل جاهز', ex_share: 'مشاركة', ex_save: 'حفظ على الجهاز', ex_save_sub: 'في مجلد التنزيلات'
       },
@@ -4134,6 +4333,7 @@
         sh_sync: 'Data last updated', sh_refresh: 'Refresh data now', sh_update: 'Check App Update', sh_lang: 'Language: English / عربي', sh_login: 'Sign in as another user', sh_quick: 'Quick account switch (testing)', sh_close: 'Close',
         wh: 'Warehouse', transit: 'In transit', stores: 'Stores', bins: 'Bins', nobin: 'Not in any bin', send: 'Send to', hold: 'Keep in warehouse', none: 'No action',
         barcodes: 'barcodes', total: 'Total', inwh: 'In warehouse', instores: 'In stores', pcs: 'pcs', moreitems: 'All barcodes of this item', exp: 'Export Excel', items: 'items', skus: 'barcodes', to: 'Transfer order',
+        sh_solid: 'Reduce transparency', sh_solid_sub: 'Faster on older PDAs', sh_dark: 'Dark mode', sh_dark_sub: 'Easier on the eyes in the warehouse',
         sh_pw: 'Change password', sh_logout: 'Sign out', sh_pda: 'Laser scanning (PDA)', sh_pda_sub: 'Hides the keyboard while scanning', sh_ae: 'Search right after a scan', sh_ae_sub: 'No need to tap Search',
         ex_title: 'Excel file ready', ex_share: 'Share', ex_save: 'Save to device', ex_save_sub: 'In the Downloads folder'
       }
@@ -4162,7 +4362,19 @@
       const sp = document.getElementById('swPda'), sa = document.getElementById('swAe');
       if (sp && pda) { sp.classList.toggle('on', pda.checked); sp.setAttribute('aria-checked', pda.checked); }
       if (sa && ae) { sa.classList.toggle('on', ae.checked); sa.setAttribute('aria-checked', ae.checked); }
+      ['solid', 'dark'].forEach(k => {
+        const el = document.getElementById(k === 'solid' ? 'swSolid' : 'swDark');
+        const on = document.documentElement.classList.contains(k);
+        if (el) { el.classList.toggle('on', on); el.setAttribute('aria-checked', on); }
+      });
     }
+    function toggleDisplayPref(key) {
+      const on = !document.documentElement.classList.contains(key);
+      document.documentElement.classList.toggle(key, on);
+      try { localStorage.setItem('qattous_' + key, on ? '1' : '0'); } catch (_) { }
+      syncSheetSwitches();
+    }
+
     function toggleProxyCheckbox(id) {
       const cb = document.getElementById(id);
       if (!cb) return;
@@ -4525,6 +4737,9 @@
         img.onclick = e => { e.stopPropagation(); openPhoto(url, el.dataset.phCap || ''); };
         el.appendChild(img);
         el.classList.add('has');
+        // Liquid Glass hero: the same photo, blurred, behind the numbers card
+        const head = el.closest('.v2-item-head');
+        if (head) { head.style.setProperty('--hero', `url("${url}")`); head.classList.add('hero'); }
       });
     }
 
