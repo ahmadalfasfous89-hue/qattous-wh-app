@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-06 12:16:43",
+  "updated_at": "2026-12-06 17:30:25",
   "users": [
     {
       "username": "admin",
@@ -136,6 +136,24 @@
         "manage_data": true,
         "manage_users": true
       }
+    },
+    {
+      "username": "bashar1",
+      "pw_hash": "s1:6d2aff9a162f5bcd913ff55b0690942f16a6853218c6b1c292b25231d12c34c7",
+      "display_name": "بشار",
+      "role": "user",
+      "active": true,
+      "permissions": {
+        "mode_wh_only": false,
+        "mode_stores_only": false,
+        "mode_wh_stores": true,
+        "scan_bin": false,
+        "view_eligible_store": false,
+        "generate_reports": false,
+        "manage_data": false,
+        "manage_users": false
+      },
+      "must_change": true
     }
   ]
 }
