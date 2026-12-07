@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-07 12:27:01",
+  "updated_at": "2026-12-07 12:36:33",
   "users": [
     {
       "username": "admin",
@@ -144,8 +144,8 @@
       "role": "user",
       "active": true,
       "permissions": {
-        "mode_wh_only": false,
-        "mode_stores_only": false,
+        "mode_wh_only": true,
+        "mode_stores_only": true,
         "mode_wh_stores": true,
         "scan_bin": false,
         "view_eligible_store": false,
