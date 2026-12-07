@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-07 11:27:53",
+  "updated_at": "2026-12-07 12:27:01",
   "users": [
     {
       "username": "admin",
@@ -139,7 +139,7 @@
     },
     {
       "username": "bashar1",
-      "pw_hash": "s1:6d2aff9a162f5bcd913ff55b0690942f16a6853218c6b1c292b25231d12c34c7",
+      "pw_hash": "s1:85da17911250b3fa22734df3caed83bc0999eeda54258f5b968b42451c27f0f1",
       "display_name": "بشار",
       "role": "user",
       "active": true,
@@ -152,8 +152,7 @@
         "generate_reports": false,
         "manage_data": false,
         "manage_users": false
-      },
-      "must_change": true
+      }
     }
   ]
 }
