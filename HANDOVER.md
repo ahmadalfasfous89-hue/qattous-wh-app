@@ -1,140 +1,172 @@
-# Qattous Stock Management App (`Qattous SM`) — Master Project Handover
+# Qattous SM — Project Handover
 
-**Last Updated:** 2026-11-25  
-**Current App Version:** `v2.0.0` (APK `versionCode: 2`)  
-**Owner / Organization:** Qattous Group — La Familia & Warehouse (`W0001`)  
-**Workspace Path:** `C:\Users\AhmadAlFasfous\OneDrive - Qattous Group\Desktop\Automations\WH aPP`
+**Last updated:** 2026-12-08
+**Web app:** live (Liquid Glass design, commit `f75c280`) · **APK:** v2.1.0 (versionCode 3)
+**Owner:** Qattous Group (La Familia stores + warehouse `W0001`)
+**Workspace:** `C:\Users\AhmadAlFasfous\OneDrive - Qattous Group\Desktop\Automations\WH aPP`
 
----
-
-## 1. Executive Summary
-
-**Qattous Stock Management App** (displayed internally as **`Qattous SM`**) is a **100% free**, bilingual (**Arabic / English**) inventory lookup, warehouse bin tracking, transfer-order monitoring, and series-distribution system built for **Qattous Group**.
-
-It operates seamlessly across two synchronized channels:
-1. **Local Admin PC Server (`http://localhost:8900`)**: Powered by Python + SQLite (`qattous_warehouse.db`), used by Admin/Supervisors to drag-and-drop updated Excel sheets, manage users/permissions, run full distribution reports, and push updates to the cloud in one click.
-2. **4G / Wi-Fi Cloud Web App & Native Android APK (`Qattous_Stock_Management_App.apk`)**: Hosted for free on **GitHub Pages**, working on any smartphone, Android PDA (hardware laser scanner), or browser over 4G or Wi-Fi.
+> This file replaces the 2026-11-25 handover. `ARCHITECTURE_AND_FILES.md` and `OPERATIONS_AND_APK_GUIDE.md` describe the old PC-publishing setup and are out of date. For moving to a new PC, read `RESTORE.md`.
 
 ---
 
-## 2. Live URLs & Distribution Links
+## 1. What the app does
 
-| Resource | URL / Path |
-| :--- | :--- |
-| **Live 4G Web App** | https://ahmadalfasfous89-hue.github.io/qattous-wh-app/ |
-| **Direct APK Download (v2.0.0)** | https://ahmadalfasfous89-hue.github.io/qattous-wh-app/Qattous_Stock_Management_App.apk |
-| **GitHub Repository** | https://github.com/ahmadalfasfous89-hue/qattous-wh-app (`main` branch) |
-| **Raw Instant Sync Endpoint** | `https://raw.githubusercontent.com/ahmadalfasfous89-hue/qattous-wh-app/main/` |
-| **Local PC Admin Panel** | `http://localhost:8900` |
-| **Printable APK QR Code** | `Qattous_SM_APK_QR.png` |
+Qattous SM is a bilingual (Arabic / English) stock lookup for staff phones, Android PDAs (hardware scanner) and desktop browsers. It does these things:
+- **Lookup:** scan or type an item code, barcode, model / ART NO, bin or transfer order, and see the quantity per store, the warehouse quantity and the bin locations.
+- **Product photos:** shown for every item, barcode and model result.
+- **Views:** cards, or a **wide table** (one row per barcode, stores across the columns, WH quantity and locations).
+- **Excel export:** the wide table, an item, or a server report. On phones it goes out through the share sheet (WhatsApp etc.).
+- **Accounts:** permissions (`manage_data`, `manage_users`). Each user can change their own password (10+ characters). The admin can reset a forgotten one, and the user must change it at next sign-in.
+- **Updating data:** any account with `manage_data` can update from any device. It uploads the Excel sheets in the app, and the cloud rebuilds and publishes to everyone in about 30 s.
 
----
-
-## 3. Official Brand Identity
-
-Extracted from `https://qattousgroup.com/Aboutus`:
-- **Logo:** `qattous_logo.png`
-- **Primary Bronze:** `#906f49`
-- **Dark Bronze:** `#745736`
-- **Light Warm Background:** `#f7f5f2` / `#f5efe8`
-- **Charcoal Text:** `#3d3d3d`
-- **Onyx Dark:** `#151515`
-- **External App Name (Android Launcher / Browser Title):** `Qattous Stock Management App`
-- **Internal Display Name (Header / Login):** `Qattous SM`
+The business logic was not changed by the redesigns: lookups, the data model and the reports are the same.
 
 ---
 
-## 4. Core Business Rules & Data Logic
+## 2. Links
 
-### 4.1 Five Source Excel Files
-1. **`Bin Contents (*.xlsx)`** — Warehouse bin locations (`W0001` bins, e.g. `B-21-...`), quantities per barcode per bin. *(Updated daily/frequently)*
-2. **`Item Variant Inv. By Location (*.xlsx)`** — On-Hand inventory per barcode across all stores (`S0001`–`S0012`), Main Warehouse (`W0001`), and `IN-TRANSIT`. *(Updated daily/frequently)*
-3. **`Al Najma Transfer Line (*.xlsx)`** — Transfer Orders (`TO Number` / `Document No.`), `From Location`, `To Store`, `Quantity`, `Status` (`Released`, etc.), `Shipment Date`. *(Updated daily/frequently)*
-4. **`Retail Item List (*.xlsx)`** — Master catalog (Description, Brand, Section/DEPT, Vendor Item No / ART NO, Season Code). *(Updated occasionally)*
-5. **`AL Najma Item Variant Registration (*.xlsx)`** — Master barcode-to-item & Color/Size mapping. *(Updated occasionally)*
-
-> **Automatic Latest-File Detection:** `db_engine.py` automatically detects the newest version of each Excel file in the folder (e.g., `Bin Contents (10).xlsx` over `Bin Contents (8).xlsx`) by modification time / filename prefix.
-
-### 4.2 Transfer Line (`Al Najma Transfer Line`) Rule — CRITICAL
-- Rows where `from_code == 'IN-TRANSIT'` are ignored to avoid double-counting.
-- **Released transfers are NOT added to Store On-Hand stock.**
-  - Store On-Hand (`oh_stores[code]`) reflects **ONLY actual physical stock** from `Item Variant Inv. By Location`.
-  - Incoming `Released` transfer quantities are displayed **separately as an orange indicator badge** next to the store (e.g. `5 (+1 TO)` on Desktop or `5 (+1 🚚)` on Mobile/PDA), even when actual store stock is `0` (`0 (+1 TO)`).
-  - `TO Number` (`Document No.`) is displayed alongside `In-Transit`, expandable in a dedicated Transfers detail panel, and **directly searchable** in the scanner box (scanning/typing a `TO Number` lists all lines of that Transfer Order).
-
-### 4.3 Store Codes & La Familia Priority Tiers
-
-| Code | Store Name | Priority Tier | Base Series Allocation |
-| :--- | :--- | :--- | :--- |
-| `S0001` | La Familia Avenue Mall | Priority (Top) | 3 series |
-| `S0011` | La Familia Mecca Mall | Priority (Top) | 3 series |
-| `S0002` | La Familia Khalda | Priority | 2 series |
-| `S0003` | La Familia Tabarbour | Priority | 2 series |
-| `S0004` | La Familia Marj Al Hamam | Priority | 2 series |
-| `S0010` | La Familia Irbid | Priority | 2 series |
-| `S0012` | La Familia Bawabat Al Amadina (Zarqa) | Priority | 2 series |
-| `S0005` | Istiklal | Standard | — |
-| `S0006` | Online | Standard | — |
-| `S0007` | Ohana Avenue | Standard | — |
-| `S0008` | Ohana Khalda | Standard | — |
-| `S0009` | LaVenta Avenue | Standard | — |
-| `W0001` | Main Warehouse | Warehouse | Source |
-| `IN-TRANSIT` | In-Transit | Transit | Displayed with TO Numbers |
-
-### 4.4 Series Distribution & Eligible Store Engine
-- Computes per-color size series plans (`series_units`) and priority allocation (`S0001`, `S0011`, `S0002`, `S0003`, `S0004`, `S0010`, `S0012`).
-- Supports `+1 extra series` overflow layer when WH stock exceeds base series needs.
-- **Zero-Replenishment Rule:** When total warehouse stock for a color is `< 1 full series`, pieces replenish the highest-priority store that already carries that color (`Availability > 0`) and has `0` on that specific size.
-- Supports **Store-to-Store transfer suggestions** when WH stock is `0`.
+| What | Where |
+|---|---|
+| Web app (same as the APK) | https://ahmadalfasfous89-hue.github.io/qattous-wh-app/ |
+| APK download | https://ahmadalfasfous89-hue.github.io/qattous-wh-app/Qattous_Stock_Management_App.apk (QR: `Qattous_SM_APK_QR.png`) |
+| Liquid Glass demo page | https://ahmadalfasfous89-hue.github.io/qattous-wh-app/prototype/liquid-glass.html |
+| Photos site | https://ahmadalfasfous89-hue.github.io/qattous-wh-images/ |
+| Gateway (Cloudflare Worker) | https://qattous-sm.ahmadalfasfous89.workers.dev (`/health` to check it) |
+| Local PC server (optional) | http://localhost:8900 (`Run_Qattous_App.bat`) |
 
 ---
 
-## 5. User Roles & Granular Permissions
+## 3. Architecture (four layers + backup)
 
-All accounts are stored in SQLite (`users` table) and synced to `users_bundle.json`. Authentication is enforced on startup via a full-screen Production Login Gate (`#loginModal`) with `localStorage` session persistence.
+```
+Phone / PDA / browser ──loads──► GitHub Pages: qattous-wh-app (index.html, data_bundle.json, users_bundle.json)
+        │                                   ▲ published by Actions
+        │ upload sheets / user changes      │
+        ▼                                   │
+Cloudflare Worker (qattous-sm) ──commits──► private repo qattous-wh-data ──GitHub Actions──► builds bundles
+        │
+Photos ◄── GitHub Pages: qattous-wh-images (WebP + index.json)
+```
 
-| Permission Key | Description | Admin | Supervisor | User (Default) |
-| :--- | :--- | :---: | :---: | :---: |
-| `mode_wh_only` | Check Warehouse (`W0001`) & Bins only | ✅ | ✅ | ✅ |
-| `mode_stores_only` | Check Stores & In-Transit only | ✅ | ✅ | ❌ |
-| `mode_wh_stores` | Check Warehouse & Stores combined | ✅ | ✅ | ✅ |
-| `scan_bin` | Scan a Bin code to list all its contents | ✅ | ✅ | ✅ |
-| `view_eligible_store` | View Eligible Store (`⭐`) priority indicator | ✅ | ✅ | ❌ |
-| `generate_reports` | Access Distribution Reports & Excel export | ✅ | ✅ | ❌ |
-| `manage_data` | Access Data Sync / Drag-and-Drop Excel uploader | ✅ | ❌ | ❌ |
-| `manage_users` | Create, edit, and delete users & permissions | ✅ | ❌ | ❌ |
+| Layer | Repo / place | Local folder | What a change there takes |
+|---|---|---|---|
+| **App UI** | `qattous-wh-app` (public, Pages) | project root | Push `index.html`. Live on every device in about 1 min, **APK included** (the WebView loads Pages with no cache). |
+| **Cloud build** | `qattous-wh-data` (private) | `cloud_pipeline/` | Push. Actions rebuilds and publishes the bundles. Always `git pull --rebase` first, because the app commits here too. |
+| **Gateway** | Cloudflare Worker `qattous-sm` | source `cloud_pipeline/worker.js` | No Node on the PC: paste the code in the Cloudflare editor (Ctrl+A, Ctrl+V, Deploy). |
+| **Photos** | `qattous-wh-images` (public, Pages) | `images_web/` | `Update_Photos.bat` (build plus push). |
+| **APK** | file in `qattous-wh-app` | `build_apk.py`, `android_apk_build/` | A reinstall is needed **only** for native changes. |
+| **Backup** | `qattous-sm-backup` (private) | `pc_backup/` | `Backup_To_GitHub.bat`. |
 
-> Every individual permission can be toggled per user in the **Users (`اليوزرات`)** tab regardless of base role.
+The PC **no longer publishes**: the flag file `CLOUD_PIPELINE_ON` makes `cloud_sync.push_to_github` refuse. `Update_Cloud_GitHub.bat` is legacy.
+
+### 3.1 Cloud build (`qattous-wh-data`)
+- **Inputs:** `sheets/*.xlsx`, the latest file of each type. All five are required:
+  - `Retail Item List`
+  - `AL Najma Item Variant Registration`
+  - `Item Variant Inv. By Location`
+  - `Bin Contents`
+  - `Al Najma Transfer Line`
+- **Users:** `users.json` (password hashes only).
+- **Build steps:** `ci_build.py` uses copies of `db_engine.py` and `cloud_sync.py` (env `QSM_BASE_DIR`, `QSM_DB_PATH`, `QSM_OUT_DIR`).
+- **Workflow:** `.github/workflows/build.yml`. Triggered on every push to `main` (no paths filter, so re-uploading an identical file still completes) and on `workflow_dispatch`.
+  - TZ `Asia/Amman`, uv installer.
+  - Concurrency group.
+  - `actions/cache` keeps `build.db`, keyed on the Retail and Registration file hashes (`MASTER_CACHE_HIT` skips re-reading the two big master sheets).
+- **Publishing:** pushes `data_bundle.json` and `users_bundle.json` to the public repo, with a retry loop.
+- **Secret:** `PUBLIC_REPO_TOKEN`.
+- **Copies kept in sync:** if you change `db_engine.py` or `cloud_sync.py` in the root, copy them into `cloud_pipeline/` as well.
+
+### 3.2 Gateway (`worker.js`)
+- **Auth headers:** `X-QSM-User`, `X-QSM-Pass`, `X-QSM-Session`.
+- **Sessions:** 30-day HMAC sessions, with the key derived from `GITHUB_TOKEN`. A session embeds part of the password hash, so a password change or reset signs the user out everywhere.
+- **Rate limit:** 8 failed attempts per 15 min.
+- **Password length:** `MIN_PASSWORD = 10`.
+- **Endpoints:**
+  - Status: `/health`, `/me`
+  - Sheet upload and build: `/blob` (streams into the git blobs API), `/commit-sheets`, `/run`
+  - Users: `/users`, `/users/save`, `/users/reset`, `/users/delete`
+- **Secret:** `GITHUB_TOKEN`. It's the same fine-grained PAT as `PUBLIC_REPO_TOKEN` and covers both repos (Contents RW, Actions Read).
+
+### 3.3 Passwords
+- **Hash:** `"s1:" + sha256("qattous-sm|" + password)`, the same in Python (`cloud_sync.password_hash`), JS (`hashSecret` plus the pure-JS `sha256Hex` fallback) and the Worker.
+- **Bundle contents:** `users_bundle.json` carries `pw_hash` and `must_change`, never plaintext.
+- **In the browser:** the gateway password stays in memory only. The session token is in localStorage `qattous_gw_session`, so users aren't asked for the password after every upload.
+
+### 3.4 Photos
+- **Builder:** `build_images.py` converts photos to WebP (600 px, q72) into `images_web/` and writes `index.json`. It prunes photos removed from the sources (manifest `images_web/sources.json`).
+- **Sources, in priority order (first one wins):**
+  1. `..\Image All Years\ALL Years Images - Compressed 2000px`: main photos, `I…` names.
+  2. `images/`: colour photos named `612…-A`. The `-A` and the last two digits are stripped, and an `I` is added.
+- **Online names:** `I<item>.webp` (main) and `I<item>-<cc>.webp` (colour). Barcode = 11-digit item + 2-digit colour + size.
+- **Coverage (2026-12):** 7,673 items, 13,369 files, about 103 MB.
+
+### 3.5 APK (`build_apk.py`)
+- **What it is:** a WebView shell around the Pages URL. APP_VERSION `2.1.0`, code 3.
+- **Native bridge:** `AndroidBridge.shareBase64File`, `saveBase64File`, `openExternalUrl`, plus a `ShareProvider` (authority `com.qattousgroup.warehouse.share`).
+- **Build note:** javac needs `-encoding UTF-8` (Arabic strings).
+- **Signing key:** `qattous_release.jks`. It's backed up in the private backup repo, and its password is inside `build_apk.py`. **Never replace the key**: without it, updates can't install over the existing APK.
+- **When you bump the version:** update `version.json` as well.
 
 ---
 
-## 6. Key Implemented Features (v2.0.0)
+## 4. Key code map (`index.html`)
 
-- **Dual-Mode Responsive UI:**
-  - **Desktop (`> 760px`):** Flat Excel-style tables with dynamic availability-only store columns (`> 0` or incoming TO), repeated row per Bin, clickable Barcode/Item/Bin/TO drill-down.
-  - **Mobile / Android PDA (`<= 760px`):** Touch-friendly barcode cards, compact segmented mode toggle (`مستودع | محلات | الاثنان`), compact bottom navigation bar, slide-up More (`☰`) settings sheet.
-- **PDA Laser Scanner Optimization:**
-  - `inputmode="none"` by default when `🎯 PDA` is enabled — prevents Android soft keyboard from popping up on hardware laser scans; tapping the input box manually switches to `inputmode="text"` for typing.
-  - **Auto-Enter (`⚡ إنتر تلقائي`)**: Auto-submits 300ms after scanner input burst (`>= 6` chars), persisted in `localStorage`.
-  - **Icon-Only Search Bar:** Clean `🔍`, `📷` (live camera scanner), and `✖` buttons.
-- **Universal Excel Export (`📥 إكسل`):**
-  - Available above every table (Warehouse Bins, Stock, Transfers, TO Details, Reports, and Mobile Summary cards).
-  - Uses locally hosted `xlsx.full.min.js` (zero external CDN dependency) with automatic CSV fallback.
-  - Native Android `AndroidBridge.saveBase64File(...)` saves `.xlsx` directly into Android `Downloads` folder.
-- **Instant Remote Updates:**
-  - Data, Users, and UI updates pull directly from `raw.githubusercontent.com` (2-second propagation after push) and WebView runs with `LOAD_NO_CACHE` — **no APK reinstall required** for daily data, user, or UI updates.
-  - In-app **Check App Update (`⬇️ فحص تحديث التطبيق`)** inside the `☰` menu compares installed `apk_ver` against `version.json` on GitHub.
+| Area | Functions / ids |
+|---|---|
+| Data loading | `fetchBundle`, `refreshInFlight` (single download), `updateSyncStatus` + `#dataBanner` (stale / offline) |
+| Lookup | `findKey`, scanner-burst auto-enter, `getModelIndex` / `findModelItems` (ART NO col 4, model col 6), `renderEmptyState` (recent scans), `renderNotFound` |
+| Wide view | `resultViewMode` (`qattous_view`), `wideBarcodesFor`, `buildWideRow`, `buildWideModel`, `buildWideTableHtml`, `renderWideView`, `exportWideExcel` |
+| Export / share | `offerExport`, `#exportSheet`, `shareExportFile` (native bridge → `navigator.share` → old-APK hint), `saveExportFile`, `exportItemExcel`, `exportServerReport` |
+| Gateway / upload | `GATEWAY_URL`, `gw()`, `ensureGatewayAuth`, `primeGatewaySession`, `uploadSheetsToCloud`, `waitForCloudBuild` (polls; stops waiting after 75 s if no run starts) |
+| Users | `authenticateUser` (PC server, then cloud fallback), `restoreSession`, `syncCurrentUserFromCloud`, `changeOwnPassword`, `resetUserPassword`, `renderUsersTable`, `cloudUserWrite` |
+| Photos | `IMG_BASE`, `loadImageIndex`, `photoUrl`, `attachPhotos`, `openPhoto` (lightbox), `.desk-photo-row` |
+| Liquid Glass | "V3 LIQUID GLASS" CSS block before `</style>`; SVG filter `#qsmGlass`; `html.solid` / `html.dark` (localStorage `qattous_solid` / `qattous_dark`, applied by a head script before paint); `toggleDisplayPref`; `#loginWall` |
 
----
-
-## 7. Next Phase / Backlog (Planned)
-
-1. **Dedicated Replenishment Report:** Build a specialized Replenishment report view & Excel export for Admin/Supervisors (requested to be designed after Store/WH user field testing is complete).
-2. **Admin/Supervisor Report Refinements:** Any layout or filtering adjustments based on live store & warehouse team feedback.
+**Design:**
+- Brand colours: bronze `#906f49` / `#745736`, warm background `#f7f5f2`.
+- **Reduce transparency** switches on automatically when the browser can't blur, or the device has 4 or fewer cores and 3 GB or less RAM.
+- Prototypes are in `design/` (local only).
 
 ---
 
-## 8. Related Handover Documents
+## 5. Daily operations
 
-- [ARCHITECTURE_AND_FILES.md](./ARCHITECTURE_AND_FILES.md) — Complete file inventory, SQLite schema, JSON bundle structure, and API endpoints.
-- [OPERATIONS_AND_APK_GUIDE.md](./OPERATIONS_AND_APK_GUIDE.md) — Daily operations, Excel syncing, user management, APK building/signing, and troubleshooting.
+- **Update stock data:** sign in with a `manage_data` account → upload the Excel files → wait for "published" (about 30 s with the cache, longer when the master sheets change).
+- **Add or change users:** Users tab (needs `manage_users`). Forgotten password: use the reset button and pass the temporary password to the user, who must change it at sign-in.
+- **New photos:** drop them into the source folders → `Update_Photos.bat`.
+- **Back up PC-only files:** `Backup_To_GitHub.bat`.
+- **Local PC server:** `Run_Qattous_App.bat` (optional; the cloud doesn't need the PC).
+
+---
+
+## 6. Deadlines and known issues
+
+- **GitHub PAT expires around 11/2027.** Create a new one with the same scope and put it in both places: the `PUBLIC_REPO_TOKEN` secret (in `qattous-wh-data`) and the Worker `GITHUB_TOKEN` secret.
+- **Old plaintext passwords are in the public repo's git history** (from before hashing). Recommended: reset or change every user's password.
+- **Dark mode:** the old desktop cards-view tables look plainer than the rest of the app.
+- **Liquid Glass on real hardware:** not yet checked on a real phone or PDA. If it's slow, tune the auto-solid rules.
+- **Not built (by decision):** the replacement report. Admin reports wait until the user sends the report code.
+
+## 7. Future idea (not started)
+
+Replace the Excel sheets with a Microsoft Dynamics API:
+- A scheduled cloud build every ~3 h pulls stock and bin locations into the same `data_bundle.json`. Screens never call the API.
+- An optional live lookup for filtered items (item variant by location) goes through the Worker and shows in the same wide view, marked "live", up to about 50 items per request.
+- **Needs from IT:**
+  - Entra App Registration (read-only), Tenant ID, Client ID and Secret.
+  - Dynamics environment URL.
+  - Confirmation of the entity names.
+
+---
+
+## 8. Rules for whoever works on this next
+
+- Pick the lowest layer that fits (section 3). Most changes are only `index.html`.
+- **Secrets:**
+  - Never commit secrets to the public repo.
+  - `users.json` holds hashes only.
+  - Tokens live only in GitHub and Cloudflare secrets.
+- **UI work:** make a prototype first, then wait for approval, then implement, then do visual QA (owner's workflow).
+- **Before pushing:**
+  - `cloud_pipeline/`: always `git pull --rebase`.
+  - Public repo: retry if the push races with a cloud build.
