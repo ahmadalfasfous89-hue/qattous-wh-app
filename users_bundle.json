@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-13 17:02:27",
+  "updated_at": "2026-12-13 17:19:37",
   "users": [
     {
       "username": "admin",
@@ -139,7 +139,7 @@
     },
     {
       "username": "cc1",
-      "pw_hash": "s1:468b02cee9eb3f50359f8ff75d54507657295a17140bd632704f106c9b675758",
+      "pw_hash": "s1:773d221b83556c2088162096e00e7cd6613333a8bb61595bb4bb57246d9de746",
       "display_name": "Habahbeh",
       "role": "user",
       "active": true,
@@ -152,8 +152,7 @@
         "generate_reports": false,
         "manage_data": false,
         "manage_users": false
-      },
-      "must_change": true
+      }
     }
   ]
 }
