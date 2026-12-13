@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-13 15:27:46",
+  "updated_at": "2026-12-13 15:28:12",
   "users": [
     {
       "username": "admin",
@@ -157,7 +157,7 @@
     {
       "username": "cc1",
       "pw_hash": "s1:468b02cee9eb3f50359f8ff75d54507657295a17140bd632704f106c9b675758",
-      "display_name": "CC1",
+      "display_name": "Habahbeh",
       "role": "user",
       "active": true,
       "permissions": {
