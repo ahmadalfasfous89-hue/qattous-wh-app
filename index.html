@@ -2165,7 +2165,7 @@
     .vl-note { font-size: .72rem; color: var(--v2-muted); line-height: 1.6; margin-top: 6px; }
     .vl-warn, .vl-ok { display: flex; gap: 8px; padding: 10px; border-radius: 14px; font-size: .76rem; line-height: 1.6; margin-top: 8px; }
     .vl-warn { background: var(--v2-bad-t); color: var(--v2-bad); } .vl-ok { background: var(--v2-ok-t); color: var(--v2-ok); }
-    .vl-wbars { display: flex; align-items: flex-end; gap: 3px; height: 120px; }
+    .vl-wbars { direction: ltr; display: flex; align-items: flex-end; gap: 3px; height: 120px; }
     .vl-wb { flex: 1; height: 100%; display: flex; align-items: flex-end; padding: 0; border-radius: 5px; min-width: 0; }
     .vl-wb i { display: block; width: 100%; border-radius: 4px 4px 2px 2px; background: color-mix(in srgb, var(--v2-bronze) 50%, transparent); }
     .vl-wb.last i { background: color-mix(in srgb, var(--v2-bronze) 75%, transparent); }
@@ -6410,7 +6410,7 @@
     function velSpark(weeks) {
       const w = 54, h = 18, m = Math.max(1, ...weeks), step = w / Math.max(1, weeks.length - 1);
       const pts = weeks.map((v, i) => `${(i * step).toFixed(1)},${(h - 2 - (Math.max(0, v) / m) * (h - 4)).toFixed(1)}`).join(' ');
-      return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="transform:scaleX(-1);flex:none"><polyline points="${pts}" fill="none" stroke="var(--v2-bronze)" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+      return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="flex:none"><polyline points="${pts}" fill="none" stroke="var(--v2-bronze)" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
     }
     function velRowHtml(r, W, attrs, title, sub, small) {
       const t = r.recBad ? 'slow' : velTier(r.so), p = r.rec ? Math.round(r.so * 100) : null, u = velPhoto(r.item, r.bc);
@@ -6486,7 +6486,7 @@
       const m = VEL.meta, W = m.weeks.length, mx = Math.max(1, ...r.weeks);
       return `<div class="vl-sec vl-g"><h4>المبيع الأسبوعي <small>المس أي أسبوع للتفاصيل</small></h4>
           <div class="vl-wbars">${r.weeks.map((v, i) => `<button type="button" class="vl-wb ${i === W - 1 ? 'last' : ''}" data-vwk="${i}" title="أسبوع ${i + 1}"><i style="height:${Math.max(v > 0 ? 4 : 1.5, Math.max(0, v) / mx * 100)}%"></i></button>`).join('')}</div>
-          <div class="vl-note" style="display:flex;justify-content:space-between;margin-top:4px"><span>أسبوع 1 · <span class="num">${escHtml(m.weeks[0].split(' → ')[0])}</span></span><span>أسبوع ${W} · <span class="num">${escHtml(m.weeks[W - 1].split(' → ')[1] || '')}</span></span></div>
+          <div class="vl-note" style="display:flex;justify-content:space-between;margin-top:4px;direction:ltr"><span dir="rtl">أسبوع 1 · <span class="num">${escHtml(m.weeks[0].split(' → ')[0])}</span></span><span dir="rtl">أسبوع ${W} · <span class="num">${escHtml(m.weeks[W - 1].split(' → ')[1] || '')}</span></span></div>
           <div class="vl-wk" id="vlWk"></div></div>`;
     }
     function velStockHtml(r) {
@@ -6581,7 +6581,7 @@
         const t = e.target;
         const s = t.closest('[data-vsec]'); if (s) { VEL.cat = ''; VEL.shown = 40; velLoadSection(s.dataset.vsec); return; }
         const c = t.closest('[data-vcat]'); if (c) { VEL.cat = c.dataset.vcat; VEL.shown = 40; velRenderKpis(); velRenderCats(); velRenderRows(); return; }
-        const r = t.closest('[data-vkey]'); if (r) { velOpenPick(r.dataset.vkey); return; }
+        const r = t.closest('[data-vkey]'); if (r) { velOpenItemPage(r.dataset.vkey, 'color'); return; }
         const pk = t.closest('[data-vpick]'); if (pk) { velCloseSheet(); velOpenItemPage(pk.dataset.vitem, pk.dataset.vpick); return; }
         const md = t.closest('[data-vmode]'); if (md && VEL.page) { VEL.page.mode = md.dataset.vmode; const sc = document.getElementById('vlDetailBody').scrollTop; velRenderPage(); document.getElementById('vlDetailBody').scrollTop = sc; return; }
         const sb = t.closest('[data-vsub]'); if (sb) { velOpenItem(sb.dataset.k, sb.dataset.vsub); return; }
