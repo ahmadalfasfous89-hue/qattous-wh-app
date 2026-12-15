@@ -2094,6 +2094,106 @@
     @media (prefers-reduced-transparency: reduce) {
       .top-header, .bottom-nav, .scanner-box, .m-seg, .sheet, .login-card { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--v2-surface) !important; }
     }
+
+    /* ==================================================================
+       SALES VELOCITY (2026-12) — approved prototype design/velocity_prototype.html
+       Full-screen view over the app; data served by the gateway per section permission.
+       ================================================================== */
+    .vl { position: fixed; inset: 0; z-index: 1100; color: var(--v2-ink); font-family: inherit;
+      background: radial-gradient(120% 55% at 90% 0%, var(--bg-b) 0%, transparent 60%), radial-gradient(90% 45% at 0% 100%, color-mix(in srgb, var(--bronze-l) 30%, transparent) 0%, transparent 65%), linear-gradient(180deg, var(--bg-a), var(--bg-c)); }
+    .vl[hidden] { display: none; }
+    .vl button, .vl input { font-family: inherit; color: inherit; }
+    .vl button { border: 0; background: none; cursor: pointer; }
+    .vl .num { font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+    .vl svg.i { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+    .vl-g { position: relative; background: var(--g-fill); -webkit-backdrop-filter: blur(var(--g-blur)) saturate(180%); backdrop-filter: blur(var(--g-blur)) saturate(180%);
+      border: 1px solid var(--g-edge-low); box-shadow: var(--g-shadow), inset 0 1px 0 var(--g-edge), inset 0 -1px 0 var(--g-edge-low); }
+    html.solid .vl-g { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--v2-surface); border-color: var(--v2-line); box-shadow: 0 4px 14px -6px rgba(40, 25, 10, .25); }
+    .vl-pane { position: absolute; inset: 0; display: none; }
+    .vl-pane.on { display: block; }
+    .vl-scroll { position: absolute; inset: 0; overflow-y: auto; padding: 76px 12px 96px; max-width: 760px; margin: 0 auto; -webkit-overflow-scrolling: touch; }
+    .vl-top { position: absolute; top: 10px; inset-inline: 10px; z-index: 5; border-radius: 24px; padding: 8px 10px; display: flex; align-items: center; gap: 8px; max-width: 740px; margin: 0 auto; }
+    .vl-top .t { flex: 1; min-width: 0; line-height: 1.25; }
+    .vl-top .t b { display: block; font-size: 1rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .vl-top .t small { font-size: .7rem; color: var(--v2-muted); }
+    .vl-ib { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+    .vl-seg { display: flex; padding: 4px; border-radius: 999px; gap: 2px; margin-bottom: 8px; }
+    .vl-seg button { flex: 1; padding: 8px 6px; border-radius: 999px; font-size: .86rem; color: var(--v2-muted); display: flex; gap: 5px; align-items: center; justify-content: center; }
+    .vl-seg button.on { color: var(--v2-ink); background: var(--g-fill-strong); box-shadow: inset 0 1px 0 var(--g-edge), 0 2px 8px -2px rgba(60, 40, 20, .2); font-weight: 600; }
+    html.solid .vl-seg button.on { background: var(--v2-ink); color: var(--v2-surface); box-shadow: none; }
+    .vl-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+    .vl-kpi { padding: 9px 4px; border-radius: 16px; text-align: center; }
+    .vl-kpi b { display: block; font-size: 1.02rem; font-weight: 600; }
+    .vl-kpi span { font-size: .64rem; color: var(--v2-muted); }
+    .vl-tools { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
+    .vl-search { flex: 1; display: flex; align-items: center; gap: 6px; border-radius: 999px; padding: 0 12px; height: 42px; }
+    .vl-search input { flex: 1; min-width: 0; border: 0; background: none; font-size: .92rem; outline: none; }
+    .vl-pill { height: 42px; border-radius: 999px; padding: 0 12px; display: flex; align-items: center; gap: 5px; font-size: .8rem; white-space: nowrap; }
+    .vl-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
+    .vl-chips::-webkit-scrollbar { display: none; }
+    .vl-chip { padding: 6px 11px; border-radius: 999px; font-size: .76rem; white-space: nowrap; border: 1px solid var(--v2-line) !important; background: var(--g-fill) !important; }
+    .vl-chip.on { background: var(--v2-bronze) !important; color: #fff; border-color: transparent !important; }
+    .vl-meta { font-size: .7rem; color: var(--v2-muted); margin: 0 4px 8px; line-height: 1.6; }
+    .vl-row { display: flex; gap: 10px; padding: 9px; border-radius: 18px; margin-bottom: 7px; align-items: center; text-align: start; width: 100%; }
+    .vl-ph { width: 62px; height: 74px; border-radius: 12px; background: color-mix(in srgb, var(--v2-bronze) 10%, var(--v2-surface)); flex: none; overflow: hidden; display: grid; place-items: center; color: var(--v2-muted); font-size: .6rem; text-align: center; }
+    .vl-ph img { width: 100%; height: 100%; object-fit: cover; }
+    .vl-ri { flex: 1; min-width: 0; }
+    .vl-l1 { display: flex; justify-content: space-between; gap: 6px; align-items: baseline; }
+    .vl-code { font-size: .8rem; font-weight: 600; }
+    .vl-d { font-size: .72rem; color: var(--v2-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 1px 0 5px; }
+    .vl-bar { height: 7px; border-radius: 9px; background: color-mix(in srgb, var(--v2-ink) 9%, transparent); overflow: hidden; }
+    .vl-bar i { display: block; height: 100%; border-radius: 9px; }
+    .vl-l3 { display: flex; justify-content: space-between; align-items: center; margin-top: 5px; font-size: .7rem; color: var(--v2-muted); gap: 6px; }
+    .vl-pct { font-size: .92rem; font-weight: 700; }
+    .vl .t-fast { color: var(--v2-ok); } .vl .t-mid { color: var(--v2-bronze-d); } .vl .t-slow { color: var(--v2-warn); }
+    .vl .bg-fast { background: var(--v2-ok); } .vl .bg-mid { background: var(--v2-bronze); } .vl .bg-slow { background: var(--v2-warn); }
+    .vl-flag { font-size: .62rem; padding: 1px 6px; border-radius: 6px; background: var(--v2-bad-t); color: var(--v2-bad); white-space: nowrap; }
+    .vl-flag.new { background: var(--v2-ok-t); color: var(--v2-ok); }
+    .vl-more { display: block; margin: 6px auto 0; padding: 10px 18px; border-radius: 999px; font-size: .82rem; }
+    .vl-empty { text-align: center; padding: 50px 20px; color: var(--v2-muted); font-size: .86rem; line-height: 1.8; }
+    .vl-skel { height: 92px; border-radius: 18px; margin-bottom: 7px; background: linear-gradient(90deg, var(--g-fill) 0%, var(--g-fill-strong) 50%, var(--g-fill) 100%); background-size: 200% 100%; animation: vlsh 1.2s infinite; }
+    @keyframes vlsh { to { background-position: -200% 0; } }
+    .vl-hero { height: 230px; border-radius: 24px; overflow: hidden; position: relative; background: color-mix(in srgb, var(--v2-bronze) 12%, var(--v2-surface)); display: grid; place-items: center; color: var(--v2-muted); }
+    .vl-hero img { width: 100%; height: 100%; object-fit: contain; }
+    .vl-hero .tag { position: absolute; bottom: 10px; inset-inline-start: 10px; padding: 6px 12px; border-radius: 999px; font-size: .78rem; font-weight: 700; }
+    .vl-sec { padding: 12px; border-radius: 20px; margin-top: 10px; }
+    .vl-sec h4 { font-size: .82rem; font-weight: 600; margin: 0 0 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .vl-sec h4 small { font-weight: 400; color: var(--v2-muted); font-size: .7rem; }
+    .vl-g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .vl-g3 div { text-align: center; padding: 8px 4px; border-radius: 12px; background: color-mix(in srgb, var(--v2-ink) 4%, transparent); }
+    .vl-g3 b { display: block; font-size: 1rem; } .vl-g3 span { font-size: .66rem; color: var(--v2-muted); }
+    .vl-note { font-size: .72rem; color: var(--v2-muted); line-height: 1.6; margin-top: 6px; }
+    .vl-warn, .vl-ok { display: flex; gap: 8px; padding: 10px; border-radius: 14px; font-size: .76rem; line-height: 1.6; margin-top: 8px; }
+    .vl-warn { background: var(--v2-bad-t); color: var(--v2-bad); } .vl-ok { background: var(--v2-ok-t); color: var(--v2-ok); }
+    .vl-wbars { display: flex; align-items: flex-end; gap: 3px; height: 120px; }
+    .vl-wb { flex: 1; height: 100%; display: flex; align-items: flex-end; padding: 0; border-radius: 5px; min-width: 0; }
+    .vl-wb i { display: block; width: 100%; border-radius: 4px 4px 2px 2px; background: color-mix(in srgb, var(--v2-bronze) 50%, transparent); }
+    .vl-wb.last i { background: color-mix(in srgb, var(--v2-bronze) 75%, transparent); }
+    .vl-wb.sel { background: color-mix(in srgb, var(--v2-bronze) 12%, transparent); }
+    .vl-wb.sel i { background: var(--v2-bronze-d); }
+    .vl-wk { margin-top: 8px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--v2-bronze) 9%, transparent); font-size: .76rem; line-height: 1.7; }
+    .vl-wk .h { display: flex; justify-content: space-between; font-weight: 600; font-size: .82rem; margin-bottom: 4px; }
+    .vl-wk .g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; margin: 4px 0; }
+    .vl-wk .g b { display: block; font-size: .95rem; } .vl-wk .g span { font-size: .64rem; color: var(--v2-muted); }
+    .vl-wk .sz { color: var(--v2-muted); font-size: .72rem; }
+    .vl-mini { width: 100%; border-collapse: collapse; font-size: .76rem; }
+    .vl-mini th { font-weight: 500; color: var(--v2-muted); font-size: .68rem; text-align: start; padding: 4px; }
+    .vl-mini td { padding: 5px 4px; border-top: 1px solid var(--v2-line); }
+    .vl-mini .n { text-align: center; }
+    .vl-st { display: flex; align-items: center; gap: 8px; font-size: .76rem; margin-bottom: 5px; }
+    .vl-st > span:first-child { width: 50px; color: var(--v2-muted); }
+    .vl-st .vl-bar { flex: 1; }
+    .vl-fab { position: absolute; bottom: 18px; inset-inline-end: 18px; z-index: 6; height: 50px; border-radius: 999px; padding: 0 18px; display: flex; align-items: center; gap: 8px; color: #fff !important; font-size: .86rem; font-weight: 600;
+      background: radial-gradient(120% 120% at 30% 20%, var(--bronze-l), var(--v2-bronze) 55%, var(--v2-bronze-d)) !important; box-shadow: 0 10px 24px -8px rgba(116, 87, 54, .7), inset 0 1px 0 rgba(255, 255, 255, .45); }
+    .vl-veil { position: absolute; inset: 0; background: rgba(20, 14, 10, .3); z-index: 7; display: none; }
+    .vl-veil.on { display: block; }
+    .vl-sheet { position: absolute; inset-inline: 8px; bottom: 8px; z-index: 8; border-radius: 28px; padding: 16px; transform: translateY(115%); transition: transform .28s cubic-bezier(.2, .8, .2, 1); max-width: 740px; margin: 0 auto; background: var(--g-fill-strong) !important; }
+    .vl-sheet.on { transform: none; }
+    .vl-sheet h3 { font-size: .95rem; margin: 0 0 10px; }
+    .vl-opt { display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 10px; border-radius: 14px; font-size: .88rem; text-align: start; }
+    .vl-opt.on { background: color-mix(in srgb, var(--v2-bronze) 15%, transparent); font-weight: 600; }
+    .vl-opt small { display: block; font-size: .7rem; color: var(--v2-muted); font-weight: 400; }
+    @media (min-width: 761px) { .vl-scroll { padding-top: 84px; } }
   </style>
   <script>
     // Display preferences, applied before first paint (no glass→solid flicker).
@@ -2550,6 +2650,9 @@
       <span><span data-mi="sh_dark">الوضع الليلي</span><small class="row-sub" data-mi="sh_dark_sub">أريح للعين بالمستودع</small></span>
       <span class="sw" id="swDark" role="switch"></span>
     </div>
+    <div class="row" id="shVelocity" style="cursor:pointer; display:none;" onclick="closeSheet(); openVelocity();">
+      <span>📈 <span data-mi="sh_vel">سرعة البيع</span><small class="row-sub" data-mi="sh_vel_sub">تقرير Sellout الأسبوعي FW26</small></span><span>›</span>
+    </div>
     <div class="row" style="cursor:pointer;" onclick="closeSheet(); changeOwnPassword();">
       <span>🔑 <span data-mi="sh_pw">تغيير كلمة المرور</span></span><span>›</span>
     </div>
@@ -2561,6 +2664,43 @@
     </div>
     <button class="btn btn-outline" style="width:100%; margin-top:12px;" onclick="closeSheet()"
       data-mi="sh_close">إغلاق</button>
+  </div>
+
+  <!-- ===== Sales Velocity (private, per section permission) ===== -->
+  <div class="vl" id="velView" hidden>
+    <section class="vl-pane on" id="vlList">
+      <div class="vl-scroll" id="vlListScroll">
+        <div class="vl-seg vl-g" id="vlSecSeg"></div>
+        <div class="vl-kpis" id="vlKpis"></div>
+        <div class="vl-tools">
+          <div class="vl-search vl-g"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="vlQ" placeholder="كود، موديل، وصف أو باركود" inputmode="search" autocomplete="off"></div>
+          <button class="vl-pill vl-g" id="vlSortBtn" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg><span id="vlSortLbl"></span></button>
+        </div>
+        <div class="vl-seg vl-g" id="vlLvlSeg">
+          <button type="button" data-vlvl="color" class="on">حسب اللون</button>
+          <button type="button" data-vlvl="bc">حسب الباركود</button>
+        </div>
+        <div class="vl-chips" id="vlCats"></div>
+        <div class="vl-meta" id="vlMeta"></div>
+        <div id="vlRows"></div>
+      </div>
+      <header class="vl-top vl-g">
+        <button class="vl-ib" type="button" onclick="closeVelocity()" title="رجوع"><svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+        <div class="t"><b>سرعة البيع · <span id="vlSeason">FW26</span></b><small id="vlWkLbl"></small></div>
+        <button class="vl-ib" type="button" id="vlReload" title="تحديث"><svg class="i" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+      </header>
+      <button class="vl-fab" type="button" id="vlExportBtn"><svg class="i" viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>Excel</button>
+    </section>
+    <section class="vl-pane" id="vlDetail">
+      <div class="vl-scroll" id="vlDetailBody"></div>
+      <header class="vl-top vl-g">
+        <button class="vl-ib" type="button" onclick="velShowList()" title="رجوع"><svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+        <div class="t"><b class="num" id="vlDTitle"></b><small id="vlDSub"></small></div>
+      </header>
+    </section>
+    <div class="vl-veil" id="vlVeil"></div>
+    <div class="vl-sheet vl-g" id="vlSortSheet"><h3>ترتيب حسب</h3><div id="vlSortOpts"></div></div>
   </div>
 
   <!-- ===== Export sheet: share (WhatsApp etc.) or save ===== -->
@@ -2603,11 +2743,14 @@
       view_eligible_store: { ar: '⭐ معرفة المحل الأحق للآيتم', en: '⭐ View Eligible Store Priority' },
       generate_reports: { ar: '📊 كبسة الريبورت وتصدير إكسل', en: '📊 Distribution Report & Excel' },
       manage_data: { ar: '🔄 تحديث شيتات الإكسل', en: '🔄 Update Excel Data Sheets' },
-      manage_users: { ar: '👥 إدارة اليوزرات والصلاحيات', en: '👥 Manage Users & Permissions' }
+      manage_users: { ar: '👥 إدارة اليوزرات والصلاحيات', en: '👥 Manage Users & Permissions' },
+      velocity_men: { ar: '📈 سرعة البيع: رجالي', en: '📈 Sales Velocity: Men' },
+      velocity_women: { ar: '📈 سرعة البيع: نسائي', en: '📈 Sales Velocity: Women' },
+      velocity_kids: { ar: '📈 سرعة البيع: أطفال', en: '📈 Sales Velocity: Kids' }
     };
 
     const ROLE_PRESETS = {
-      admin: { mode_wh_only: true, mode_stores_only: true, mode_wh_stores: true, scan_bin: true, view_eligible_store: true, generate_reports: true, manage_data: true, manage_users: true },
+      admin: { mode_wh_only: true, mode_stores_only: true, mode_wh_stores: true, scan_bin: true, view_eligible_store: true, generate_reports: true, manage_data: true, manage_users: true, velocity_men: true, velocity_women: true, velocity_kids: true },
       supervisor: { mode_wh_only: true, mode_stores_only: true, mode_wh_stores: true, scan_bin: true, view_eligible_store: true, generate_reports: true, manage_data: false, manage_users: false },
       user: { mode_wh_only: true, mode_stores_only: false, mode_wh_stores: true, scan_bin: true, view_eligible_store: false, generate_reports: false, manage_data: false, manage_users: false }
     };
@@ -2711,6 +2854,8 @@
       if (bnR) bnR.style.display = p.generate_reports ? 'flex' : 'none';
       if (bnD) bnD.style.display = p.manage_data ? 'flex' : 'none';
       if (bnU) bnU.style.display = p.manage_users ? 'flex' : 'none';
+      const shV = document.getElementById('shVelocity');
+      if (shV) shV.style.display = (p.velocity_men || p.velocity_women || p.velocity_kids) ? 'flex' : 'none';
       const ms = document.getElementById('menuUserShort');
       if (ms) ms.textContent = (currentUser.display_name || '').split('(')[0].trim().slice(0, 14) || currentUser.username;
 
@@ -4325,7 +4470,7 @@
         barcodes: 'باركود', total: 'الإجمالي', inwh: 'في المستودع', instores: 'في المحلات', pcs: 'قطعة', moreitems: 'كل باركودات الآيتم', exp: 'تصدير إكسل', items: 'أصناف', skus: 'باركود', to: 'أمر نقل',
         sh_solid: 'تقليل الشفافية', sh_solid_sub: 'أسرع على أجهزة الـ PDA القديمة', sh_dark: 'الوضع الليلي', sh_dark_sub: 'أريح للعين بالمستودع',
         sh_pw: 'تغيير كلمة المرور', sh_logout: 'تسجيل الخروج', sh_pda: 'مسح بالليزر (PDA)', sh_pda_sub: 'يخفي الكيبورد وقت المسح', sh_ae: 'بحث تلقائي بعد المسح', sh_ae_sub: 'بدون ما تضغط بحث',
-        ex_title: 'ملف الإكسل جاهز', ex_share: 'مشاركة', ex_save: 'حفظ على الجهاز', ex_save_sub: 'في مجلد التنزيلات'
+        ex_title: 'ملف الإكسل جاهز', ex_share: 'مشاركة', ex_save: 'حفظ على الجهاز', ex_save_sub: 'في مجلد التنزيلات', sh_vel: 'سرعة البيع', sh_vel_sub: 'تقرير Sellout الأسبوعي FW26'
       },
       en: {
         seg_wh: 'Warehouse', seg_st: 'Stores', seg_both: 'Both', nav_scan: 'Scan', nav_rep: 'Report', nav_data: 'Update', nav_users: 'Users', nav_more: 'More',
@@ -4335,7 +4480,7 @@
         barcodes: 'barcodes', total: 'Total', inwh: 'In warehouse', instores: 'In stores', pcs: 'pcs', moreitems: 'All barcodes of this item', exp: 'Export Excel', items: 'items', skus: 'barcodes', to: 'Transfer order',
         sh_solid: 'Reduce transparency', sh_solid_sub: 'Faster on older PDAs', sh_dark: 'Dark mode', sh_dark_sub: 'Easier on the eyes in the warehouse',
         sh_pw: 'Change password', sh_logout: 'Sign out', sh_pda: 'Laser scanning (PDA)', sh_pda_sub: 'Hides the keyboard while scanning', sh_ae: 'Search right after a scan', sh_ae_sub: 'No need to tap Search',
-        ex_title: 'Excel file ready', ex_share: 'Share', ex_save: 'Save to device', ex_save_sub: 'In the Downloads folder'
+        ex_title: 'Excel file ready', ex_share: 'Share', ex_save: 'Save to device', ex_save_sub: 'In the Downloads folder', sh_vel: 'Sales velocity', sh_vel_sub: 'Weekly FW26 sellout report'
       }
     };
     function mt(k) { return (MI18N[currentLang] || MI18N.ar)[k] || k; }
@@ -5794,7 +5939,7 @@
     // After sign-in: get the update session quietly, so uploads never ask for the password
     function primeGatewaySession() {
       const p = currentUser.permissions || {};
-      if (!gatewayConfigured() || !gatewayPass || !(p.manage_data || p.manage_users)) return;
+      if (!gatewayConfigured() || !gatewayPass || !(p.manage_data || p.manage_users || p.velocity_men || p.velocity_women || p.velocity_kids)) return;
       gw('/me').catch(() => { });
     }
 
@@ -5975,7 +6120,14 @@
     async function uploadSheetsToCloud(fileList) {
       const statusEl = document.getElementById('dropUploadStatus');
       const ar = currentLang === 'ar';
-      const files = Array.from(fileList);
+      let files = Array.from(fileList);
+      // Sales Velocity files (weekly sales, item ledger) go their own way; the rest are stock sheets
+      const vel = files.filter(f => velocityKindOf(f.name));
+      if (vel.length) {
+        files = files.filter(f => !velocityKindOf(f.name));
+        const ok = await uploadVelocityFiles(vel, statusEl);
+        if (!ok || !files.length) return;
+      }
       const picked = [];
       for (const f of files) {
         let key = detectSheetKeyFromFile(f.name);
@@ -6028,6 +6180,431 @@
       } catch (e) {
         statusEl.style.color = 'var(--q-danger)';
         statusEl.textContent = (ar ? 'ما انرفعت الملفات: ' : 'Upload failed: ') + e.message;
+      }
+    }
+
+    // ==================== SALES VELOCITY (FW26) ====================
+    // Weekly sell-out per item / colour / barcode. The numbers are never in the public data bundle:
+    // the gateway serves each section only to accounts holding that section's permission.
+    const VEL_PERM = { Men: 'velocity_men', Women: 'velocity_women', Kids: 'velocity_kids' };
+    const VEL_AR = { Men: 'رجالي', Women: 'نسائي', Kids: 'أطفال' };
+    const VEL_START = Date.UTC(2026, 7, 16);   // week 1 = Sunday 16-Aug-2026; weeks run Sunday..Saturday
+    const VEL_WEEK = 7 * 864e5;
+    const VEL = { meta: null, data: {}, sec: '', lvl: 'color', cat: '', q: '', sort: 'sell', shown: 40, item: null };
+    const velFmt = n => n == null ? '—' : Math.round(n).toLocaleString('en-US');
+    const velTier = so => so >= .6 ? 'fast' : so >= .3 ? 'mid' : 'slow';
+    const velIso = ms => new Date(ms).toISOString().slice(0, 10);
+    const velSvg = d => `<svg class="i" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+    const VEL_ICON_WARN = velSvg('M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z');
+    const VEL_ICON_OK = velSvg('M20 6 9 17l-5-5');
+
+    function velAllowed() {
+      const p = (currentUser && currentUser.permissions) || {};
+      return Object.keys(VEL_PERM).filter(s => p[VEL_PERM[s]]);
+    }
+
+    // Gateway call that asks for the password when this device has no session yet (or it ended)
+    async function velGw(path) {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        if (!gatewayPass && !getGwSession()) {
+          const pw = await askPassword('أكّد كلمة المرور', `تقرير سرعة البيع محمي. اكتب كلمة مرور حساب <b>${escHtml(currentUser.username)}</b>. بعدها ما بتنطلب على هالجهاز لمدة 30 يوم.`);
+          if (pw == null) return null;
+          gatewayPass = pw;
+        }
+        try { return await gw(path); }
+        catch (e) { if (e.status !== 401) throw e; gatewayPass = null; setGwSession(''); showToast(e.message, true); }
+      }
+      return null;
+    }
+
+    async function openVelocity() {
+      const allowed = velAllowed();
+      if (!allowed.length) { showToast('تقرير سرعة البيع مش ضمن صلاحياتك', true); return; }
+      if (!allowed.includes(VEL.sec)) VEL.sec = allowed[0];
+      document.getElementById('velView').hidden = false;
+      document.body.style.overflow = 'hidden';
+      velShowList();
+      velBindOnce();
+      loadImageIndex().then(() => { if (VEL.data[VEL.sec]) velRenderRows(); });
+      await velLoadSection(VEL.sec);
+    }
+    function closeVelocity() {
+      document.getElementById('velView').hidden = true;
+      document.body.style.overflow = '';
+      velCloseSheet();
+    }
+    function velShowList() {
+      document.getElementById('vlList').classList.add('on');
+      document.getElementById('vlDetail').classList.remove('on');
+    }
+
+    async function velLoadSection(sec, force = false) {
+      VEL.sec = sec;
+      velRenderSeg();
+      if (VEL.data[sec] && VEL.meta && !force) { velRenderAll(); return; }
+      document.getElementById('vlRows').innerHTML = '<div class="vl-skel"></div>'.repeat(5);
+      document.getElementById('vlKpis').innerHTML = '<div class="vl-kpi vl-skel" style="height:52px;margin:0"></div>'.repeat(4);
+      document.getElementById('vlMeta').textContent = '';
+      try {
+        if (!VEL.meta || force) {
+          const m = await velGw('/velocity/meta');
+          if (!m) { closeVelocity(); return; }
+          VEL.meta = m.meta;
+          if (!VEL.meta) { velEmpty('التقرير لسه ما انبنى بالسحابة. ارفع ملف المبيعات من تبويب التحديث.'); return; }
+        }
+        const d = await velGw('/velocity/section?s=' + encodeURIComponent(sec));
+        if (!d) { closeVelocity(); return; }
+        VEL.data[sec] = velBuild(d.rows || []);
+        if (VEL.sec === sec) velRenderAll();
+      } catch (e) {
+        velEmpty((e.status === 403 ? '' : 'تعذر تحميل التقرير: ') + escHtml(e.message));
+      }
+    }
+    function velEmpty(html) {
+      document.getElementById('vlKpis').innerHTML = '';
+      document.getElementById('vlRows').innerHTML = `<div class="vl-empty">${html}</div>`;
+    }
+
+    // rows: [barcode, item, category, description, vendor_item, color, size, received, received_estimate, weeks, stores_by_week, stock, new_item]
+    function velBuild(raw) {
+      const W = VEL.meta.weeks.length;
+      const bcs = raw.map(r => velDerive({ key: r[0], bc: r[0], item: r[1], cat: r[2], desc: r[3], ven: r[4], color: r[5], size: r[6], rec: r[7], est: !!r[8], weeks: r[9], stores: r[10] || {}, stock: r[11], isNew: !!r[12] }, W));
+      const by = new Map();
+      for (const r of bcs) {
+        const k = r.item + '|' + r.color;
+        let g = by.get(k);
+        if (!g) { g = { key: k, bc: r.bc, item: r.item, cat: r.cat, desc: r.desc, ven: r.ven, color: r.color, size: '', rec: 0, est: false, weeks: Array(W).fill(0), stores: {}, stock: 0, known: 0, isNew: false, bcs: [] }; by.set(k, g); }
+        g.rec += r.rec; g.est = g.est || r.est; g.isNew = g.isNew || r.isNew; g.bcs.push(r);
+        r.weeks.forEach((v, i) => g.weeks[i] += v);
+        for (const [w, m] of Object.entries(r.stores)) { const t = g.stores[w] || (g.stores[w] = {}); for (const [s, q] of Object.entries(m)) t[s] = (t[s] || 0) + q; }
+        if (r.stock != null) { g.stock += r.stock; g.known++; }
+      }
+      for (const g of by.values()) { if (!g.known) g.stock = null; velDerive(g, W); }
+      return { bc: bcs, color: [...by.values()] };
+    }
+    function velDerive(r, W) {
+      r.sold = r.weeks.reduce((a, b) => a + b, 0);
+      r.lw = r.weeks[W - 1] || 0; r.pw = r.weeks[W - 2] || 0;
+      r.avg4 = r.weeks.slice(-4).reduce((a, b) => a + b, 0) / 4;
+      r.left = r.rec - r.sold;
+      r.so = r.rec > 0 ? r.sold / r.rec : 0;
+      r.cover = r.avg4 > 0 ? r.left / r.avg4 : Infinity;
+      r.gap = r.stock == null ? 0 : r.stock - r.left;
+      r.gapFlag = r.stock != null && Math.abs(r.gap) >= Math.max(3, Math.abs(r.left) * .2);
+      r.recBad = r.sold > r.rec;   // sold more than received: receipts missing from the ledger
+      return r;
+    }
+
+    const VEL_SORTS = {
+      sell: { l: 'الأعلى بيعاً %', d: 'Sellout من الأعلى', f: (a, b) => (a.recBad - b.recBad) || (b.so - a.so) },
+      lw: { l: 'مبيع آخر أسبوع', d: 'الأكثر مبيعاً بآخر أسبوع', f: (a, b) => b.lw - a.lw },
+      slow: { l: 'الأبطأ', d: 'Sellout من الأقل', f: (a, b) => a.so - b.so },
+      cover: { l: 'رح يخلص قريب', d: 'أقل أسابيع متبقية حسب معدل آخر 4 أسابيع', f: (a, b) => a.cover - b.cover },
+      gap: { l: 'فرق الرصيد', d: 'المتبقي بالتقرير مختلف عن الرصيد الفعلي', f: (a, b) => Math.abs(b.gap) - Math.abs(a.gap) },
+      rec: { l: 'مراجعة المستلم', d: 'المباع أكثر من المستلم بالـ Item Ledger', f: (a, b) => (b.sold - b.rec) - (a.sold - a.rec) }
+    };
+
+    function velFiltered() {
+      const q = VEL.q.trim().toUpperCase();
+      let rows = VEL.data[VEL.sec][VEL.lvl];
+      if (VEL.cat) rows = rows.filter(r => r.cat === VEL.cat);
+      if (q) rows = rows.filter(r => r.item.toUpperCase().includes(q) || r.bc.includes(q) || String(r.ven).toUpperCase().includes(q) || String(r.desc).toUpperCase().includes(q));
+      if (VEL.sort === 'slow' || VEL.sort === 'cover') rows = rows.filter(r => r.rec > 0 && !r.recBad);
+      if (VEL.sort === 'gap') rows = rows.filter(r => r.gapFlag && !r.recBad);
+      if (VEL.sort === 'rec') rows = rows.filter(r => r.recBad);
+      return [...rows].sort(VEL_SORTS[VEL.sort].f);
+    }
+
+    function velRenderSeg() {
+      const ok = velAllowed();
+      document.getElementById('vlSecSeg').innerHTML = Object.keys(VEL_PERM).filter(s => ok.includes(s))
+        .map(s => `<button type="button" data-vsec="${s}" class="${s === VEL.sec ? 'on' : ''}">${VEL_AR[s]}</button>`).join('');
+    }
+    function velRenderAll() {
+      const m = VEL.meta, W = m.weeks.length;
+      document.getElementById('vlSeason').textContent = m.season || 'FW26';
+      document.getElementById('vlWkLbl').innerHTML = `${VEL_AR[VEL.sec]} · آخر أسبوع ${W}: <span class="num">${escHtml(m.weeks[W - 1])}</span>`;
+      const led = m.ledger || {};
+      document.getElementById('vlMeta').innerHTML = `المستلم حسب Item Ledger لحد <span class="num">${escHtml((led.range || [])[1] || '—')}</span> · الرصيد من بيانات <span class="num">${escHtml(String(m.stock_at || '').slice(0, 10))}</span> · انبنى <span class="num">${escHtml(m.built_at || '')}</span>`;
+      velRenderKpis(); velRenderCats(); velRenderRows();
+    }
+    function velRenderKpis() {
+      const rows = VEL.data[VEL.sec].bc.filter(r => !VEL.cat || r.cat === VEL.cat);
+      const rec = rows.reduce((a, r) => a + r.rec, 0), sold = rows.reduce((a, r) => a + r.sold, 0);
+      const lw = rows.reduce((a, r) => a + r.lw, 0), pw = rows.reduce((a, r) => a + r.pw, 0);
+      const ch = pw ? Math.round((lw - pw) / pw * 100) : 0, W = VEL.meta.weeks.length;
+      document.getElementById('vlKpis').innerHTML = `
+        <div class="vl-kpi vl-g"><b class="num">${rec ? Math.round(sold / rec * 100) : 0}%</b><span>Sellout</span></div>
+        <div class="vl-kpi vl-g"><b class="num">${velFmt(sold)}</b><span>مبيع الموسم</span></div>
+        <div class="vl-kpi vl-g"><b class="num">${velFmt(lw)}</b><span>أسبوع ${W} <span class="num ${ch >= 0 ? 't-fast' : 't-slow'}">${ch >= 0 ? '▲' : '▼'}${Math.abs(ch)}%</span></span></div>
+        <div class="vl-kpi vl-g"><b class="num">${velFmt(rec - sold)}</b><span>متبقي</span></div>`;
+    }
+    function velRenderCats() {
+      const cats = {};
+      VEL.data[VEL.sec].color.forEach(r => cats[r.cat] = (cats[r.cat] || 0) + r.sold);
+      const top = Object.entries(cats).sort((a, b) => b[1] - a[1]).map(x => x[0]).filter(Boolean);
+      document.getElementById('vlCats').innerHTML = `<button type="button" class="vl-chip ${VEL.cat ? '' : 'on'}" data-vcat="">الكل</button>` +
+        top.map(c => `<button type="button" class="vl-chip ${VEL.cat === c ? 'on' : ''}" data-vcat="${escHtml(c)}">${escHtml(c)}</button>`).join('');
+    }
+    function velPhoto(item, bc) { try { return photoUrl(item, bc) || ''; } catch (_) { return ''; } }
+    function velSpark(weeks) {
+      const w = 54, h = 18, m = Math.max(1, ...weeks), step = w / Math.max(1, weeks.length - 1);
+      const pts = weeks.map((v, i) => `${(i * step).toFixed(1)},${(h - 2 - (Math.max(0, v) / m) * (h - 4)).toFixed(1)}`).join(' ');
+      return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="transform:scaleX(-1);flex:none"><polyline points="${pts}" fill="none" stroke="var(--v2-bronze)" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+    }
+    function velRenderRows() {
+      const box = document.getElementById('vlRows');
+      document.getElementById('vlSortLbl').textContent = VEL_SORTS[VEL.sort].l;
+      if (!VEL.data[VEL.sec]) return;
+      const rows = velFiltered(), W = VEL.meta.weeks.length;
+      if (!rows.length) {
+        box.innerHTML = `<div class="vl-empty">${VEL.sort === 'rec' ? 'ما في أصناف مباع منها أكثر من مستلمها. 👌' : VEL.sort === 'gap' ? 'ما في فروقات رصيد واضحة.' : `ما في أصناف بهاد البحث بسكشن ${VEL_AR[VEL.sec]}.<br>جرّب كود أقصر، أو سكشن تاني.`}</div>`;
+        return;
+      }
+      box.innerHTML = rows.slice(0, VEL.shown).map(r => {
+        const t = r.recBad ? 'slow' : velTier(r.so), p = r.rec ? Math.round(r.so * 100) : null, u = velPhoto(r.item, r.bc);
+        const flag = r.recBad ? '<span class="vl-flag">مستلم ناقص</span>' : r.gapFlag ? '<span class="vl-flag">فرق رصيد</span>' : r.isNew ? '<span class="vl-flag new">جديد</span>' : velSpark(r.weeks);
+        return `<button type="button" class="vl-row vl-g" data-vkey="${escHtml(r.key)}">
+          <div class="vl-ph">${u ? `<img loading="lazy" src="${u}" alt="">` : 'بدون<br>صورة'}</div>
+          <div class="vl-ri">
+            <div class="vl-l1"><span class="vl-code num">${escHtml(r.item)}</span><span class="vl-pct num t-${t}">${r.recBad ? '؟' : p == null ? '—' : p + '%'}</span></div>
+            <div class="vl-d">${escHtml(r.desc)} · ${escHtml(r.color)}${VEL.lvl === 'bc' ? ' · ' + escHtml(r.size) : ''}</div>
+            <div class="vl-bar"><i class="bg-${t}" style="width:${Math.min(100, Math.max(0, r.so * 100))}%"></i></div>
+            <div class="vl-l3"><span>مستلم <b class="num">${velFmt(r.rec)}</b> · مباع <b class="num">${velFmt(r.sold)}</b> · أسبوع ${W}: <b class="num">${velFmt(r.lw)}</b></span>${flag}</div>
+          </div></button>`;
+      }).join('') + (rows.length > VEL.shown
+        ? `<button type="button" class="vl-more vl-g" data-vmore="1">عرض المزيد (${velFmt(rows.length - VEL.shown)})</button>`
+        : `<div class="vl-meta" style="text-align:center">${velFmt(rows.length)} ${VEL.lvl === 'color' ? 'لون' : 'باركود'}</div>`);
+    }
+
+    function velOpenItem(key) {
+      const r = VEL.data[VEL.sec][VEL.lvl].find(x => x.key === key);
+      if (!r) return;
+      VEL.item = r;
+      const m = VEL.meta, W = m.weeks.length, t = r.recBad ? 'slow' : velTier(r.so), mx = Math.max(1, ...r.weeks), u = velPhoto(r.item, r.bc);
+      document.getElementById('vlDTitle').textContent = r.item;
+      document.getElementById('vlDSub').textContent = `${r.desc} · ${r.color}${VEL.lvl === 'bc' ? ' · ' + r.size : ''}`;
+      const cover = isFinite(r.cover) ? (r.cover < 1 ? 'أقل من أسبوع' : `حوالي ${Math.round(r.cover)} ${Math.round(r.cover) > 2 && Math.round(r.cover) <= 10 ? 'أسابيع' : 'أسبوع'}`) : 'ما في بيع بآخر 4 أسابيع';
+      const sizes = VEL.lvl === 'color' && r.bcs.length ? r.bcs : null;
+      document.getElementById('vlDetailBody').innerHTML = `
+        <div class="vl-hero"${u ? ` data-vphoto="${escHtml(u)}" style="cursor:zoom-in"` : ''}>${u ? `<img src="${u}" alt="">` : 'بدون صورة'}<span class="tag vl-g num t-${t}">Sellout ${r.recBad ? '؟' : r.rec ? Math.round(r.so * 100) + '%' : '—'}</span></div>
+        <div class="vl-sec vl-g"><div class="vl-g3">
+          <div><b class="num">${velFmt(r.rec)}</b><span>المستلم</span></div>
+          <div><b class="num">${velFmt(r.sold)}</b><span>المباع (${W} أسبوع)</span></div>
+          <div><b class="num">${velFmt(r.left)}</b><span>المتبقي</span></div></div>
+          ${r.recBad ? `<div class="vl-warn">${VEL_ICON_WARN}<div>المباع (${velFmt(r.sold)}) أكثر من المستلم (${velFmt(r.rec)}). الـ Item Ledger ما فيه استلام كافي لهاد الصنف، فالـ Sellout مش دقيق.</div></div>` : ''}
+          ${r.est ? `<div class="vl-note" style="color:var(--v2-bronze-d)">المستلم ثابت من ملف الويكلي على مستوى الصنف، وتوزيعه على ${VEL.lvl === 'bc' ? 'القياسات' : 'الألوان والقياسات'} تقديري حسب المبيع والرصيد.</div>` : ''}
+          <div class="vl-note">معدل آخر 4 أسابيع: <b class="num">${r.avg4.toFixed(1)}</b> قطعة/أسبوع · المتبقي بيكفي: <b>${cover}</b></div></div>
+        <div class="vl-sec vl-g"><h4>المبيع الأسبوعي <small>المس أي أسبوع للتفاصيل</small></h4>
+          <div class="vl-wbars">${r.weeks.map((v, i) => `<button type="button" class="vl-wb ${i === W - 1 ? 'last' : ''}" data-vwk="${i}" title="أسبوع ${i + 1}"><i style="height:${Math.max(v > 0 ? 4 : 1.5, Math.max(0, v) / mx * 100)}%"></i></button>`).join('')}</div>
+          <div class="vl-note" style="display:flex;justify-content:space-between;margin-top:4px"><span>أسبوع 1 · <span class="num">${escHtml(m.weeks[0].split(' → ')[0])}</span></span><span>أسبوع ${W} · <span class="num">${escHtml(m.weeks[W - 1].split(' → ')[1] || '')}</span></span></div>
+          <div class="vl-wk" id="vlWk"></div></div>
+        ${sizes ? `<div class="vl-sec vl-g"><h4>القياسات <small>${sizes.length} باركود</small></h4><table class="vl-mini"><tr><th>القياس</th><th class="n">مستلم</th><th class="n">مباع</th><th class="n">%</th><th class="n">أ${W}</th><th class="n">رصيد</th></tr>
+          ${sizes.map(s => `<tr><td>${escHtml(s.size)}</td><td class="n num">${velFmt(s.rec)}</td><td class="n num">${velFmt(s.sold)}</td><td class="n num t-${s.recBad ? 'slow' : velTier(s.so)}">${s.recBad ? '؟' : s.rec ? Math.round(s.so * 100) + '%' : '—'}</td><td class="n num">${velFmt(s.lw)}</td><td class="n num">${velFmt(s.stock)}</td></tr>`).join('')}</table></div>` : ''}
+        <div class="vl-sec vl-g"><h4>المتبقي مقابل الرصيد الفعلي <small>الرصيد من بيانات ${escHtml(String(m.stock_at || '').slice(0, 10))}</small></h4>
+          <div class="vl-g3"><div><b class="num">${velFmt(r.left)}</b><span>حسب التقرير</span></div><div><b class="num">${velFmt(r.stock)}</b><span>بالمحلات والمستودع</span></div><div><b class="num ${r.gapFlag ? 't-slow' : ''}">${r.stock == null ? '—' : (r.gap > 0 ? '+' : '') + velFmt(r.gap)}</b><span>الفرق</span></div></div>
+          ${r.stock == null ? '<div class="vl-note">الصنف مش موجود ببيانات المخزون الحالية.</div>' : r.gapFlag ? `<div class="vl-warn">${VEL_ICON_WARN}<div>فرق واضح بين التقرير والرصيد. ممكن مرتجعات زباين، جرد، أو حركة ما انحسبت.</div></div>` : `<div class="vl-ok">${VEL_ICON_OK}<div>الرصيد قريب من المتوقع.</div></div>`}</div>`;
+      document.getElementById('vlList').classList.remove('on');
+      document.getElementById('vlDetail').classList.add('on');
+      document.getElementById('vlDetailBody').scrollTop = 0;
+      velShowWeek(W - 1);
+    }
+    function velShowWeek(i) {
+      const r = VEL.item; if (!r) return;
+      const m = VEL.meta;
+      document.querySelectorAll('#vlDetail .vl-wb').forEach(b => b.classList.toggle('sel', +b.dataset.vwk === i));
+      const v = r.weeks[i], prev = i ? r.weeks[i - 1] : null, cum = r.weeks.slice(0, i + 1).reduce((a, b) => a + b, 0);
+      const ch = prev == null ? '' : prev ? `<span class="num ${v >= prev ? 't-fast' : 't-slow'}">${v >= prev ? '▲' : '▼'} ${Math.abs(Math.round((v - prev) / prev * 100))}%</span> عن الأسبوع اللي قبله` : (v ? 'أول بيع بعد أسبوع بدون بيع' : '');
+      const parts = (r.bcs && r.bcs.length > 1 ? r.bcs : []).filter(b => b.weeks[i]).map(b => `<span class="num">${escHtml(VEL.lvl === 'color' ? b.size : b.color)}: <b>${b.weeks[i]}</b></span>`);
+      const st = Object.entries(r.stores[String(i)] || {}).sort((a, b) => b[1] - a[1]), smax = Math.max(1, ...st.map(s => s[1]));
+      document.getElementById('vlWk').innerHTML = `
+        <div class="h"><span>أسبوع ${i + 1}</span><span class="num">${escHtml(m.weeks[i])}</span></div>
+        <div class="g"><div><b class="num">${velFmt(v)}</b><span>مبيع الأسبوع</span></div><div><b class="num">${velFmt(cum)}</b><span>المباع لحد هالأسبوع</span></div><div><b class="num">${r.rec ? Math.round(cum / r.rec * 100) + '%' : '—'}</b><span>Sellout لحد هالأسبوع</span></div></div>
+        ${ch ? `<div>${ch}</div>` : ''}
+        ${parts.length ? `<div class="sz">${VEL.lvl === 'color' ? 'القياسات' : 'الألوان'}: ${parts.join(' · ')}</div>` : ''}
+        ${st.length ? `<div style="margin-top:6px">${st.map(([s, q]) => `<div class="vl-st"><span class="num">${escHtml(s)}</span><div class="vl-bar"><i class="bg-mid" style="width:${q / smax * 100}%"></i></div><b class="num">${q}</b></div>`).join('')}</div>`
+          : v ? '<div class="sz">توزيع المحلات متوفر للأسابيع اللي انرفع ملف مبيعاتها من التطبيق.</div>' : ''}`;
+    }
+
+    function velOpenSortSheet() {
+      document.getElementById('vlSortOpts').innerHTML = Object.entries(VEL_SORTS).map(([k, s]) => `<button type="button" class="vl-opt ${VEL.sort === k ? 'on' : ''}" data-vsort="${k}"><div>${s.l}<small>${s.d}</small></div></button>`).join('');
+      document.getElementById('vlVeil').classList.add('on');
+      document.getElementById('vlSortSheet').classList.add('on');
+    }
+    function velCloseSheet() {
+      document.getElementById('vlVeil').classList.remove('on');
+      document.getElementById('vlSortSheet').classList.remove('on');
+    }
+
+    let velBound = false;
+    function velBindOnce() {
+      if (velBound) return;
+      velBound = true;
+      const root = document.getElementById('velView');
+      root.addEventListener('click', e => {
+        const t = e.target;
+        const s = t.closest('[data-vsec]'); if (s) { VEL.cat = ''; VEL.shown = 40; velLoadSection(s.dataset.vsec); return; }
+        const l = t.closest('[data-vlvl]'); if (l) { VEL.lvl = l.dataset.vlvl; VEL.shown = 40; root.querySelectorAll('[data-vlvl]').forEach(b => b.classList.toggle('on', b === l)); velRenderRows(); return; }
+        const c = t.closest('[data-vcat]'); if (c) { VEL.cat = c.dataset.vcat; VEL.shown = 40; velRenderKpis(); velRenderCats(); velRenderRows(); return; }
+        const r = t.closest('[data-vkey]'); if (r) { velOpenItem(r.dataset.vkey); return; }
+        if (t.closest('[data-vmore]')) { VEL.shown += 40; velRenderRows(); return; }
+        const w = t.closest('[data-vwk]'); if (w) { velShowWeek(+w.dataset.vwk); return; }
+        const o = t.closest('[data-vsort]'); if (o) { VEL.sort = o.dataset.vsort; VEL.shown = 40; velCloseSheet(); velRenderRows(); document.getElementById('vlListScroll').scrollTop = 0; return; }
+        const p = t.closest('[data-vphoto]'); if (p) { openPhoto(p.dataset.vphoto, VEL.item ? VEL.item.item + ' · ' + VEL.item.color : ''); return; }
+      });
+      document.getElementById('vlVeil').onclick = velCloseSheet;
+      document.getElementById('vlSortBtn').onclick = velOpenSortSheet;
+      document.getElementById('vlExportBtn').onclick = velExportExcel;
+      document.getElementById('vlReload').onclick = () => { VEL.data = {}; VEL.meta = null; velLoadSection(VEL.sec, true); };
+      let qt;
+      document.getElementById('vlQ').addEventListener('input', e => { clearTimeout(qt); qt = setTimeout(() => { VEL.q = e.target.value; VEL.shown = 40; if (VEL.data[VEL.sec]) velRenderRows(); }, 150); });
+    }
+
+    // Excel in the same layout as the old weekly files: "Details Color & Size" + "Details with Color"
+    function velExportExcel() {
+      if (!VEL.data[VEL.sec] || typeof XLSX === 'undefined') return;
+      const m = VEL.meta, W = m.weeks.length, sec = VEL.sec, q = VEL.q.trim().toUpperCase();
+      const keep = r => (!VEL.cat || r.cat === VEL.cat) && (!q || r.item.toUpperCase().includes(q) || r.bc.includes(q) || String(r.ven).toUpperCase().includes(q) || String(r.desc).toUpperCase().includes(q));
+      const order = (a, b) => (a.item + a.color + a.size).localeCompare(b.item + b.color + b.size);
+      const weekHdr = m.weeks.map((_, i) => `Week ${i + 1}`);
+      const sheet = (rows, withBc) => {
+        const lead = withBc ? ['Section', 'Item Code', 'Barcode', 'Category', 'Description', 'Vendor Item No.', 'Color', 'Size', 'Received']
+          : ['Section', 'Item Code', 'Category', 'Description', 'Vendor Item No.', 'Color', 'Received'];
+        const aoa = [[...lead.map((_, i) => i === lead.length - 1 ? 'Week dates' : ''), ...m.weeks], [...lead, ...weekHdr, 'Total Sales', 'On Hand', 'Sellout', 'Stock (actual)']];
+        rows.filter(keep).sort(order).forEach(r => aoa.push([
+          sec, r.item, ...(withBc ? [r.bc] : []), r.cat, r.desc, r.ven, r.color, ...(withBc ? [r.size] : []), r.rec,
+          ...r.weeks, r.sold, r.left, r.rec > 0 ? r.so : '', r.stock == null ? '' : r.stock]));
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+        const so = lead.length + W + 2;
+        for (let i = 2; i < aoa.length; i++) { const c = ws[XLSX.utils.encode_cell({ r: i, c: so })]; if (c && c.t === 'n') c.z = '0%'; }
+        ws['!cols'] = aoa[1].map((h, i) => ({ wch: i < lead.length ? Math.max(10, String(h).length + 2) : 9 }));
+        return ws;
+      };
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, sheet(VEL.data[sec].bc, true), 'Details Color & Size');
+      XLSX.utils.book_append_sheet(wb, sheet(VEL.data[sec].color, false), 'Details with Color');
+      const end = (m.weeks[W - 1].split(' → ')[1] || '').replace(/\s/g, '');
+      saveWorkbookSmart(wb, `${sec}_Sales_Velocity_W${W}_${end}.xlsx`);
+    }
+
+    // ---- Weekly upload: sales file / item ledger. Read on this device; only codes, dates and
+    // quantities go up (customer names and phone numbers never leave the phone). ----
+    function velocityKindOf(name) {
+      const n = String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (n.includes('transactionsalesentries')) return 'sales';
+      if (n.includes('itemledgerentries')) return 'ledger';
+      return '';
+    }
+    function velDay(v) {   // -> UTC ms at midnight, or NaN
+      if (typeof v === 'number') return Math.floor(v - 25569) * 864e5;   // Excel serial date
+      if (v instanceof Date) return Date.UTC(v.getFullYear(), v.getMonth(), v.getDate());
+      const s = String(v || '').trim();
+      let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if (m) return Date.UTC(+m[1], m[2] - 1, +m[3]);
+      m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (m) return Date.UTC(+m[3], m[1] - 1, +m[2]);
+      return NaN;
+    }
+    const velCode = v => typeof v === 'number' ? String(Math.round(v)) : String(v == null ? '' : v).trim();
+    const velB64 = s => { const b = new TextEncoder().encode(s); let bin = ''; for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(bin); };
+
+    async function velReadFile(f, kind) {
+      const wb = XLSX.read(await f.arrayBuffer(), { type: 'array', dense: true });
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: '' });
+      const H = (rows[0] || []).map(x => String(x).trim());
+      const need = kind === 'sales' ? ['Barcode No.', 'Store No.', 'Quantity', 'Date'] : ['Item No.', 'Variant Code', 'Quantity', 'Posting Date'];
+      const ix = need.map(h => H.indexOf(h));
+      const miss = need.filter((h, i) => ix[i] < 0);
+      if (miss.length) throw new Error(`${f.name}: ناقصه أعمدة ${miss.join('، ')}`);
+      const who = currentUser.display_name || currentUser.username;
+      const at = new Date().toLocaleString('sv-SE').slice(0, 16);
+      if (kind === 'sales') {
+        const [ib, is, iq, id] = ix, weeks = new Map();
+        let early = 0;
+        for (let k = 1; k < rows.length; k++) {
+          const r = rows[k], d = velDay(r[id]), bc = velCode(r[ib]);
+          if (!bc || isNaN(d)) continue;
+          if (d < VEL_START) { early++; continue; }
+          const ws = VEL_START + Math.floor((d - VEL_START) / VEL_WEEK) * VEL_WEEK;
+          let w = weeks.get(ws); if (!w) weeks.set(ws, w = { days: new Set(), agg: new Map() });
+          w.days.add(velIso(d));
+          const key = bc + '|' + velCode(r[is]);
+          w.agg.set(key, (w.agg.get(key) || 0) - (+r[iq] || 0));
+        }
+        return [...weeks.entries()].sort((a, b) => a[0] - b[0]).map(([ws, w]) => {
+          const out = [], days = [...w.days].sort();
+          let sold = 0;
+          for (const [key, q] of w.agg) { if (!q) continue; const [bc, st] = key.split('|'); out.push([bc, st, q]); sold += q; }
+          return { path: `velocity/sales/${velIso(ws)}.json`, week: (ws - VEL_START) / VEL_WEEK + 1, ws, days, sold, early,
+            body: { kind: 'sales', week_start: velIso(ws), days, file: f.name, uploaded_by: who, uploaded_at: at, rows: out } };
+        });
+      }
+      const [ii, iv, iq, id] = ix, agg = new Map();
+      let lo = Infinity, hi = -Infinity;
+      for (let k = 1; k < rows.length; k++) {
+        const r = rows[k], item = velCode(r[ii]);
+        if (!item) continue;
+        const v = r[iv], vv = v === '' || v == null ? '' : (typeof v === 'number' || /^\d+(\.0+)?$/.test(String(v).trim()) ? String(Math.round(+v)).padStart(4, '0') : String(v).trim());
+        const q = +r[iq] || 0, d = velDay(r[id]);
+        if (!isNaN(d)) { lo = Math.min(lo, d); hi = Math.max(hi, d); }
+        const key = item + '|' + vv;
+        const a = agg.get(key) || [item, vv, 0, ''];
+        a[2] += q;
+        if (q > 0 && !isNaN(d) && (!a[3] || velIso(d) < a[3])) a[3] = velIso(d);
+        agg.set(key, a);
+      }
+      const range = isFinite(lo) ? [velIso(lo), velIso(hi)] : ['', ''];
+      return [{ path: 'velocity/ledger.json', range, items: agg.size,
+        body: { kind: 'ledger', file: f.name, range, uploaded_by: who, uploaded_at: at, rows: [...agg.values()] } }];
+    }
+
+    async function uploadVelocityFiles(files, statusEl) {
+      const ar = currentLang === 'ar';
+      statusEl.style.color = 'var(--q-bronze-dark)';
+      let me;
+      try { me = await ensureGatewayAuth(); }
+      catch (e) { statusEl.style.color = 'var(--q-danger)'; statusEl.textContent = e.message; return false; }
+      if (!me) { statusEl.textContent = ''; return false; }
+      if (!me.strong) { statusEl.textContent = ''; await handleWeakPassword(); return false; }
+      if (typeof XLSX === 'undefined') { statusEl.style.color = 'var(--q-danger)'; statusEl.textContent = 'مكتبة الإكسل لسه ما تحمّلت. جرّب كمان شوي.'; return false; }
+      const parts = [];
+      try {
+        for (const f of files) {
+          statusEl.innerHTML = `<div class="cc-progress"><div class="cc-step now"><span></span>${ar ? 'قراءة' : 'Reading'} ${escHtml(f.name)}…</div></div>`;
+          await new Promise(r => setTimeout(r, 30));
+          parts.push(...await velReadFile(f, velocityKindOf(f.name)));
+        }
+      } catch (e) { statusEl.style.color = 'var(--q-danger)'; statusEl.textContent = e.message; return false; }
+      if (!parts.length) { statusEl.style.color = 'var(--q-danger)'; statusEl.textContent = 'الملف ما فيه تواريخ ضمن موسم FW26.'; return false; }
+
+      let known = 0;
+      try { const m = await gw('/velocity/meta'); known = m && m.meta ? m.meta.weeks.length : 0; } catch (_) { }
+      const lines = parts.map(p => p.body.kind === 'sales'
+        ? `• مبيعات أسبوع ${p.week} (${p.days[0]} → ${p.days[p.days.length - 1]}) · ${p.days.length} ${p.days.length === 1 ? 'يوم' : 'أيام'}${p.days.length < 7 ? ' (أسبوع ناقص)' : ''} · ${velFmt(p.sold)} قطعة · ${p.week <= known ? 'الأسبوع موجود، أرقامه بتنستبدل' : 'أسبوع جديد'}`
+        : `• Item Ledger من ${p.range[0]} لـ ${p.range[1]} · ${velFmt(p.items)} صنف/لون · بيستبدل المستلم الحالي`);
+      const early = parts.reduce((a, p) => Math.max(a, p.early || 0), 0);
+      if (!confirm(`تحديث تقرير سرعة البيع:\n\n${lines.join('\n')}${early ? `\n\n(${velFmt(early)} سطر قبل بداية الموسم ما انحسبوا)` : ''}\n\nأسماء الزباين وتلفوناتهم ما بتنرفع. متابعة؟`)) { statusEl.textContent = ''; return false; }
+
+      const label = parts.map(p => p.body.kind === 'sales' ? `Week ${p.week}` : 'Item Ledger').join(', ');
+      statusEl.innerHTML = cloudProgressHtml('upload', escHtml(label));
+      try {
+        const up = [];
+        for (const p of parts) up.push({ path: p.path, sha: (await gw('/blob', { method: 'POST', body: velB64(JSON.stringify(p.body)), headers: { 'Content-Type': 'text/plain' } })).sha });
+        const commit = (await gw('/velocity/commit', { method: 'POST', json: { files: up, label } })).commit;
+        statusEl.innerHTML = cloudProgressHtml('queued', escHtml(label));
+        const t0 = Date.now();
+        const result = await waitForCloudBuild(commit, st => { statusEl.innerHTML = cloudProgressHtml(st, escHtml(label)) + `<div class="cc-files">${Math.round((Date.now() - t0) / 1000)} ${ar ? 'ثانية' : 's'}</div>`; });
+        if (!result.ok) {
+          statusEl.style.color = 'var(--q-danger)';
+          statusEl.innerHTML = result.url ? `فشل بناء التقرير. <a href="${result.url}" target="_blank" rel="noopener">تفاصيل الخطأ</a>` : 'الملف انرفع بس البناء ما خلص. افحص التقرير بعد شوي.';
+          return false;
+        }
+        VEL.data = {}; VEL.meta = null;
+        statusEl.style.color = 'var(--q-success)';
+        statusEl.innerHTML = `تم تحديث تقرير سرعة البيع: ${escHtml(label)}`;
+        return true;
+      } catch (e) {
+        statusEl.style.color = 'var(--q-danger)';
+        statusEl.textContent = 'ما انرفع الملف: ' + e.message;
+        return false;
       }
     }
 
