@@ -2121,6 +2121,7 @@
     .vl-seg button { flex: 1; padding: 8px 6px; border-radius: 999px; font-size: .86rem; color: var(--v2-muted); display: flex; gap: 5px; align-items: center; justify-content: center; }
     .vl-seg button.on { color: var(--v2-ink); background: var(--g-fill-strong); box-shadow: inset 0 1px 0 var(--g-edge), 0 2px 8px -2px rgba(60, 40, 20, .2); font-weight: 600; }
     html.solid .vl-seg button.on { background: var(--v2-ink); color: var(--v2-surface); box-shadow: none; }
+    #vlSecSeg button { white-space: nowrap; padding: 8px 4px; font-size: .8rem; }
     .vl-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
     .vl-kpi { padding: 9px 4px; border-radius: 16px; text-align: center; }
     .vl-kpi b { display: block; font-size: 1.02rem; font-weight: 600; }
@@ -7091,8 +7092,11 @@
     // ==================== SALES VELOCITY (FW26) ====================
     // Weekly sell-out per item / colour / barcode. The numbers are never in the public data bundle:
     // the gateway serves each section only to accounts holding that section's permission.
-    const VEL_PERM = { Men: 'velocity_men', Women: 'velocity_women', Kids: 'velocity_kids' };
-    const VEL_AR = { Men: 'رجالي', Women: 'نسائي', Kids: 'أطفال' };
+    // "Shoes" = Women shoes, bags & belts: served inside the Women file (same permission), shown as its own tab
+    const VEL_PERM = { Men: 'velocity_men', Women: 'velocity_women', Shoes: 'velocity_women', Kids: 'velocity_kids' };
+    const VEL_AR = { Men: 'رجالي', Women: 'نسائي', Shoes: 'أحذية وشنط', Kids: 'أطفال' };
+    const VEL_SRC = sec => sec === 'Shoes' ? 'Women' : sec;
+    const velIsShoe = item => /^I\d{5}1[34]/.test(String(item || ''));   // item family 13 = footwear, 14 = bags & belts
     const VEL_START = Date.UTC(2026, 7, 16);   // week 1 = Sunday 16-Aug-2026; weeks run Sunday..Saturday
     const VEL_WEEK = 7 * 864e5;
     const VEL = { meta: null, data: {}, sec: '', cat: '', q: '', sort: 'sell', shown: 40, item: null, dLvl: 'item', page: null, depth: '' };
@@ -7160,9 +7164,10 @@
           VEL.meta = m.meta;
           if (!VEL.meta) { velEmpty('التقرير لسه ما انبنى بالسحابة. ارفع ملف المبيعات من تبويب التحديث.'); return; }
         }
-        const d = await velGw('/velocity/section?s=' + encodeURIComponent(sec));
+        const d = await velGw('/velocity/section?s=' + encodeURIComponent(VEL_SRC(sec)));
         if (!d) { closeVelocity(); return; }
-        VEL.data[sec] = velBuild(d.rows || []);
+        const raw = (d.rows || []).filter(r => sec === 'Shoes' ? velIsShoe(r[1]) : sec === 'Women' ? !velIsShoe(r[1]) : true);
+        VEL.data[sec] = velBuild(raw);
         if (VEL.sec === sec) velRenderAll();
       } catch (e) {
         velEmpty((e.status === 403 ? '' : 'تعذر تحميل التقرير: ') + escHtml(e.message));
@@ -7466,6 +7471,7 @@
         btn.textContent = 'تحميل…';
         await trLoadExcelJS();
         const m = VEL.meta, W = m.weeks.length, sec = VEL.sec, q = VEL.q.trim().toUpperCase();
+        const secLbl = sec === 'Shoes' ? "Women's Shoes, Bags & Belts" : sec, secFile = sec === 'Shoes' ? 'Women_Shoes_Bags' : sec;
         const keep = r => (!VEL.cat || r.cat === VEL.cat) && (!q || r.item.toUpperCase().includes(q) || r.bc.includes(q) || String(r.ven).toUpperCase().includes(q) || String(r.desc).toUpperCase().includes(q));
         const order = (a, b) => xlCmp(a.item, b.item) || xlCmp(a.color, b.color) || xlCmp(a.bc, b.bc);
         const bcRows = VEL.data[sec].bc.filter(keep).sort(order), colorRows = VEL.data[sec].color.filter(keep).sort(order);
@@ -7500,7 +7506,7 @@
             g.rows.forEach((r, k) => {
               n++;
               const row = ws.getRow(n);
-              (withBc ? [sec, r.item, Number(r.bc) || r.bc, r.cat, '', r.desc, r.ven, r.color, sizeOf(r), r.rec] : [sec, r.item, r.cat, '', r.desc, r.ven, r.color, r.rec]).forEach((v, i) => row.getCell(i + 1).value = v);
+              (withBc ? [secLbl, r.item, Number(r.bc) || r.bc, r.cat, '', r.desc, r.ven, r.color, sizeOf(r), r.rec] : [secLbl, r.item, r.cat, '', r.desc, r.ven, r.color, r.rec]).forEach((v, i) => row.getCell(i + 1).value = v);
               r.weeks.forEach((v, i) => row.getCell(cW + i).value = v);
               row.getCell(cTot).value = { formula: `SUM(${A}${n}:${B}${n})`, result: r.sold };
               row.getCell(cOH).value = { formula: `${R}${n}-${T}${n}`, result: r.left };
@@ -7512,7 +7518,7 @@
             xlPutPhoto(wb, ws, g.item, g.rows[0].bc, cPic - 1, s0 - 1, picW * 7 - 6, 70 * 4 / 3 - 6);
             n++;
             const row = ws.getRow(n), r0 = g.rows[0], sumOf = f => g.rows.reduce((a, r) => a + f(r), 0), PL = ws.getColumn(cPic).letter;
-            row.getCell(1).value = sec; row.getCell(2).value = g.item; row.getCell(withBc ? 4 : 3).value = r0.cat;
+            row.getCell(1).value = secLbl; row.getCell(2).value = g.item; row.getCell(withBc ? 4 : 3).value = r0.cat;
             row.getCell(cPic).value = `${g.item} Total`; if (withBc) row.getCell(3).value = { formula: `${PL}${n}`, result: `${g.item} Total` };
             row.getCell(cPic + 1).value = r0.desc; row.getCell(cPic + 2).value = r0.ven;
             const rec = sumOf(r => r.rec), sold = sumOf(r => r.sold);
@@ -7534,7 +7540,7 @@
         let end = new Date();
         if (lw && lw.start) { end = new Date(lw.start + 'T00:00:00'); end.setDate(end.getDate() + (lw.days || 7) - 1); }
         btn.textContent = 'حفظ…';
-        await xlSave(wb, `Updated_${sec}_Sales_Velocity_${pad(end.getDate())}-${pad(end.getMonth() + 1)}-${end.getFullYear()}_With_Images.xlsx`);
+        await xlSave(wb, `Updated_${secFile}_Sales_Velocity_${pad(end.getDate())}-${pad(end.getMonth() + 1)}-${end.getFullYear()}_With_Images.xlsx`);
       } catch (e) { showToast('ما قدرت أجهّز الإكسل: ' + e.message, true); }
       finally { btn.disabled = false; btn.innerHTML = lbl; }
     }
