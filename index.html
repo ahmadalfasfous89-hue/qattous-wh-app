@@ -2217,6 +2217,35 @@
     .vl-grp { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 8px 6px; font-size: .84rem; color: var(--v2-muted); }
     .vl-grp b { color: var(--v2-ink); font-size: .9rem; }
     .vl-pickhead { padding: 0 4px 10px; } .vl-pickhead b { display: block; font-size: 1.05rem; } .vl-pickhead small { color: var(--v2-muted); font-size: .78rem; }
+
+    /* ===== Store-to-store transfer ===== */
+    .tr-run { width: 100%; padding: 13px; border-radius: 16px; background: var(--v2-bronze-d) !important; color: #fff !important; font-weight: 700; font-size: .95rem; margin: 4px 0 12px; }
+    .tr-run:disabled { opacity: .5; }
+    #trExportBtn[hidden] { display: none !important; }
+    .tr-tbl { width: 100%; border-collapse: collapse; font-size: .78rem; }
+    .tr-tbl th { color: var(--v2-muted); font-weight: 500; font-size: .68rem; padding: 4px 3px; text-align: center; }
+    .tr-tbl th:first-child, .tr-tbl td:first-child { text-align: start; }
+    .tr-tbl td { padding: 7px 3px; border-top: 1px solid var(--v2-line); text-align: center; }
+    .tr-tbl td b { font-weight: 700; }
+    .tr-up { color: #2e7d4f; } .tr-dn { color: #b3412e; }
+    .tr-chart { display: grid; gap: 7px; margin-top: 4px; }
+    .tr-cr { display: grid; grid-template-columns: 84px 1fr 38px; gap: 8px; align-items: center; font-size: .74rem; }
+    .tr-cb { position: relative; height: 16px; border-radius: 6px; background: color-mix(in srgb, var(--v2-muted) 10%, transparent); overflow: hidden; }
+    .tr-cb i { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: 6px; }
+    .tr-cb i.b { background: color-mix(in srgb, var(--v2-muted) 35%, transparent); }
+    .tr-cb i.a { background: var(--v2-bronze); height: 7px; top: auto; bottom: 0; }
+    .tr-leg { display: flex; gap: 14px; font-size: .7rem; color: var(--v2-muted); margin-top: 8px; }
+    .tr-leg span::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-inline-end: 5px; vertical-align: -1px; background: color-mix(in srgb, var(--v2-muted) 35%, transparent); }
+    .tr-leg span.a::before { background: var(--v2-bronze); }
+    .tr-src { display: flex; align-items: center; gap: 12px; width: 100%; text-align: start; padding: 12px; border-radius: 18px; margin-bottom: 8px; }
+    .tr-src .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--v2-bronze) 15%, transparent); color: var(--v2-bronze-d); font-weight: 800; flex: none; }
+    .tr-src b { display: block; font-size: .92rem; } .tr-src small { display: block; color: var(--v2-muted); font-size: .72rem; line-height: 1.5; }
+    .tr-src .q { margin-inline-start: auto; text-align: center; } .tr-src .q b { font-size: 1.15rem; }
+    .tr-ln { display: flex; gap: 10px; align-items: center; padding: 8px; border-radius: 15px; margin-bottom: 6px; }
+    .tr-ln .vl-ph { width: 46px; height: 54px; border-radius: 10px; }
+    .tr-ln .m { flex: 1; min-width: 0; } .tr-ln .m b { font-size: .84rem; } .tr-ln .m small { display: block; color: var(--v2-muted); font-size: .7rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tr-ln .qty { text-align: center; flex: none; } .tr-ln .qty b { display: block; font-size: 1.2rem; color: var(--v2-bronze-d); } .tr-ln .qty small { font-size: .62rem; color: var(--v2-muted); }
+    .tr-to { display: flex; justify-content: space-between; padding: 14px 6px 6px; font-size: .84rem; } .tr-to span { color: var(--v2-muted); }
   </style>
   <script>
     // Display preferences, applied before first paint (no glass→solid flicker).
@@ -2398,10 +2427,10 @@
             <span><b>ترانسفير من المستودع للمحلات</b><small>شو لازم يطلع من W0001 لكل محل</small></span>
             <span class="rh-soon">قريباً</span>
           </button>
-          <button type="button" class="rh-card soon" id="rhTrStSt" onclick="rhSoon()">
+          <button type="button" class="rh-card" id="rhTrStSt" onclick="openTransfer()">
             <span class="rh-ic"><svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></span>
-            <span><b>ترانسفير من المحلات للمحلات</b><small>نقل البضاعة من محل بطيء لمحل أسرع</small></span>
-            <span class="rh-soon">قريباً</span>
+            <span><b>ترانسفير من المحلات للمحلات</b><small>تعبئة السايزات الناقصة حسب أولوية المحلات، من المستودع أولاً</small></span>
+            <span class="rh-go">‹</span>
           </button>
         </div>
         <div class="rh-empty" id="rhNone" hidden>ما في تقارير ضمن صلاحيات حسابك.</div>
@@ -2523,7 +2552,9 @@
               style="background:#fff; padding:2px 6px; border-radius:4px;">Item Variant Inv</code> • <code
               style="background:#fff; padding:2px 6px; border-radius:4px;">Transfer Line</code> • <code
               style="background:#fff; padding:2px 6px; border-radius:4px;">Retail Item List</code> • <code
-              style="background:#fff; padding:2px 6px; border-radius:4px;">Variant Registration</code>
+              style="background:#fff; padding:2px 6px; border-radius:4px;">Variant Registration</code> • <code
+              style="background:#fff; padding:2px 6px; border-radius:4px;">Transaction Sales Entries</code> • <code
+              style="background:#fff; padding:2px 6px; border-radius:4px;">Item Ledger Entries</code>
           </p>
           <div id="dropUploadStatus"
             style="margin-top: 10px; font-weight: 800; font-size: 0.88rem; color: var(--q-success);"></div>
@@ -2712,6 +2743,28 @@
   </div>
 
   <!-- ===== Sales Velocity (private, per section permission) ===== -->
+  <div class="vl" id="trView" hidden>
+    <section class="vl-pane on" id="trMain">
+      <div class="vl-scroll" id="trMainScroll">
+        <div class="vl-seg vl-g" id="trSecSeg"></div>
+        <div class="vl-sec vl-g"><h4>السيزن <small>اختار سيزن أو أكثر</small></h4><div class="vl-chips" id="trSeasons" style="flex-wrap:wrap;overflow:visible"></div></div>
+        <button type="button" class="tr-run" id="trRun">سحب التقرير</button>
+        <div id="trRes"></div>
+      </div>
+      <header class="vl-top vl-g">
+        <button class="vl-ib" type="button" onclick="closeTransfer()" title="رجوع"><svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+        <div class="t"><b>ترانسفير بين المحلات</b><small id="trSub"></small></div>
+      </header>
+      <button class="vl-fab" type="button" id="trExportBtn" hidden><svg class="i" viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>Excel</button>
+    </section>
+    <section class="vl-pane" id="trSrcPane">
+      <div class="vl-scroll" id="trSrcBody"></div>
+      <header class="vl-top vl-g">
+        <button class="vl-ib" type="button" onclick="trShowMain()" title="رجوع"><svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+        <div class="t"><b id="trSrcTitle"></b><small id="trSrcSub"></small></div>
+      </header>
+    </section>
+  </div>
   <div class="vl" id="velView" hidden>
     <section class="vl-pane on" id="vlList">
       <div class="vl-scroll" id="vlListScroll">
@@ -5711,7 +5764,7 @@
                 <th>تاريخ آخر تحديث في التطبيق</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody id="sheetsTbody">
               ${sheetsList.map(s => {
           const defaultChecked = (s.key === 'bin' || s.key === 'inv' || s.key === 'tr') ? 'checked' : '';
           return `
@@ -5730,6 +5783,7 @@
             </tbody>
           </table>
         `;
+        velDataRows();
       } catch (e) {
         container.innerHTML = `<div style="padding:16px;">خطأ: ${e.message}</div>`;
       }
@@ -6227,6 +6281,325 @@
         statusEl.style.color = 'var(--q-danger)';
         statusEl.textContent = (ar ? 'ما انرفعت الملفات: ' : 'Upload failed: ') + e.message;
       }
+    }
+
+    // Sales Velocity inputs shown in the Update tab next to the other sheets (dates come from the private build)
+    async function velDataRows() {
+      const tb = document.getElementById('sheetsTbody');
+      if (!tb || !gatewayConfigured() || !(gatewayPass || getGwSession())) return;
+      let m = null;
+      try { const r = await gw('/velocity/meta'); m = r && r.meta; } catch (_) { return; }
+      if (!m || !document.body.contains(tb)) return;
+      const last = (m.sales_weeks || [])[m.sales_weeks.length - 1] || {}, led = m.ledger || {};
+      const row = (title, freq, file, info, at) => `<tr><td><span title="بيترفع من مربع الرفع فوق">📈</span></td><td><strong>${title}</strong></td><td><span class="tag tag-bronze">${freq}</span></td>
+        <td style="font-family:Roboto; font-weight:700;">${escHtml(file || '-')}</td><td>${info}</td><td style="font-family:Roboto;">${escHtml(at || '-')}</td></tr>`;
+      tb.insertAdjacentHTML('beforeend',
+        row('سرعة البيع: مبيعات الأسبوع (Transaction Sales Entries)', 'أسبوعي', last.file, last.week ? `أسبوع <strong>${last.week}</strong> · ${last.days || 0} أيام` : '-', last.uploaded_at) +
+        row('سرعة البيع: المستلم (Item Ledger Entries)', 'كل فترة', led.file, led.range ? `<span style="font-family:Roboto">${escHtml(led.range[0])} → ${escHtml(led.range[1])}</span>` : '-', led.uploaded_at));
+    }
+
+    // ==================== STORE-TO-STORE TRANSFER ====================
+    // Priority high -> low. Online (S0006) neither gives nor receives: its stock counts as Avenue's.
+    // A store missing a size of an item it already carries gets it from the warehouse first (max 2),
+    // otherwise from the richest store below it: take = min(n, ceil((n+1)/2)) so the receiver ends with more.
+    const TR_STORES = [['S0001', 'Avenue Mall'], ['S0011', 'Mecca Mall'], ['S0002', 'Khalda'], ['S0003', 'Tabarbour'], ['S0004', 'Marj AlHamam'], ['S0010', 'Irbid'], ['S0012', 'Bawabat Al Madina']];
+    const TR_WH = 'W0001', TR_ONLINE = 'S0006', TR_CODES = TR_STORES.map(x => x[0]);
+    const trName = c => c === TR_WH ? 'Warehouse' : (TR_STORES.find(x => x[0] === c) || [c, c])[1];
+    const TR_FILL = { S0001: 'FFD9E8FB', S0011: 'FFDDF1DC', S0002: 'FFFFEFD1', S0003: 'FFEEDFF5', S0004: 'FFD8EFEC', S0010: 'FFFBDCD8', S0012: 'FFEAE3D6' };
+    const TR = { sec: 'Kids', seasons: new Set(), res: null, src: null };
+    const trSeasonLbl = c => /^\d{2}(10|20)$/.test(c) ? `${c.slice(2) === '10' ? 'SS' : 'FW'}${c.slice(0, 2)}` : c;
+
+    async function openTransfer() {
+      if (!cloudBundle) { try { await refreshRemoteCloudData(false); } catch (_) { } }
+      if (!cloudBundle || !cloudBundle.inv_by_bc) { showToast('بيانات المخزون لسه ما تحمّلت. جرّب كمان شوي.', true); return; }
+      document.getElementById('trView').hidden = false;
+      document.body.style.overflow = 'hidden';
+      trShowMain(); trBindOnce(); trRenderSetup(); loadImageIndex();
+    }
+    function closeTransfer() { document.getElementById('trView').hidden = true; document.body.style.overflow = ''; }
+    function trShowMain() { document.getElementById('trMain').classList.add('on'); document.getElementById('trSrcPane').classList.remove('on'); }
+
+    function trSeasonsFor(sec) {
+      const c = {};
+      for (const m of Object.values(cloudBundle.items_meta)) if (m[2] === sec && m[5] && m[5] !== '0') c[m[5]] = (c[m[5]] || 0) + 1;
+      return Object.entries(c).filter(x => x[1] >= 20).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 8);
+    }
+    function trRenderSetup() {
+      document.getElementById('trSecSeg').innerHTML = ['Men', 'Women', 'Kids'].map(x => `<button type="button" data-tsec="${x}" class="${x === TR.sec ? 'on' : ''}">${VEL_AR[x]}</button>`).join('');
+      const list = trSeasonsFor(TR.sec);
+      if (![...TR.seasons].some(x => list.find(l => l[0] === x))) { TR.seasons = new Set(list.length ? [list.find(l => /20$/.test(l[0]))?.[0] || list[0][0]] : []); }
+      document.getElementById('trSeasons').innerHTML = list.map(([c, n]) => `<button type="button" class="vl-chip ${TR.seasons.has(c) ? 'on' : ''}" data-tsea="${c}">${trSeasonLbl(c)} <span class="num" style="opacity:.6">${c}</span></button>`).join('') || '<span class="vl-note">ما في سيزنات لهاد السكشن.</span>';
+      document.getElementById('trRun').disabled = !TR.seasons.size;
+      document.getElementById('trSub').textContent = `${VEL_AR[TR.sec]} · ${[...TR.seasons].map(trSeasonLbl).join(' + ') || 'اختار سيزن'}`;
+    }
+
+    function trCompute(sec, seasons) {
+      const meta = cloudBundle.items_meta, reg = cloudBundle.reg_by_bc, inv = cloudBundle.inv_by_bc, LOC = [...TR_CODES, TR_WH];
+      const bcs = [], neg = [];
+      for (const [bc, m] of Object.entries(inv)) {
+        const rg = reg[bc]; if (!rg) continue;
+        const im = meta[rg[0]]; if (!im || im[2] !== sec || !seasons.has(im[5])) continue;
+        const st = {};
+        for (const l of LOC) { const q = +m[l] || 0; if (q < 0) neg.push([bc, l, q]); st[l] = Math.max(0, q); }
+        const on = +m[TR_ONLINE] || 0; if (on < 0) neg.push([bc, TR_ONLINE, on]); st.S0001 += Math.max(0, on);
+        const cs = String(rg[1] || ''), cut = cs.lastIndexOf('/');
+        const size = cut < 0 ? '' : cs.slice(cut + 1).trim();
+        bcs.push({ bc, item: rg[0], color: cut < 0 ? cs : cs.slice(0, cut), size: !size || size === '#N/A' ? 'NOT SET' : size, desc: im[0], cat: im[3] || '',
+          model: im[6] && im[6] !== '0' ? im[6] : (im[4] && im[4] !== '0' ? im[4] : ''), before: { ...st }, st });
+      }
+      bcs.sort((a, b) => a.item.localeCompare(b.item) || a.bc.localeCompare(b.bc));
+      const present = {}; TR_CODES.forEach(c => present[c] = new Set());
+      for (const b of bcs) for (const c of TR_CODES) if (b.before[c] > 0) present[c].add(b.item);
+      const lines = [], n = { gaps: 0, filled: 0, unfilled: 0, skipped: 0 };
+      for (const b of bcs) {
+        TR_CODES.forEach((r, ri) => {
+          if (b.before[r] > 0 || b.st[r] > 0) return;   // only sizes the store really lacks (never refill a store that gave its last piece)
+          if (!present[r].has(b.item)) { n.skipped++; return; }
+          n.gaps++;
+          let src, take;
+          if (b.st[TR_WH] > 0) { src = TR_WH; take = Math.min(b.st[TR_WH], 2); }
+          else {
+            for (let j = ri + 1; j < TR_CODES.length; j++) { const d = TR_CODES[j]; if (b.st[d] > 0 && (!src || b.st[d] > b.st[src])) src = d; }
+            if (!src) { n.unfilled++; return; }
+            const q = b.st[src]; take = Math.min(q, Math.ceil((q + 1) / 2));
+          }
+          const before = b.st[src];
+          b.st[src] -= take; b.st[r] += take; n.filled++;
+          lines.push({ src, to: r, b, qty: take, before, after: b.st[src] });
+        });
+      }
+      const sum = [...TR_CODES, TR_WH].map((c, i) => {
+        const o = { code: c, role: c === TR_WH ? 'Warehouse' : `Priority ${i + 1}`, pb: 0, pa: 0, cb: 0, ca: 0, tot: 0, recv: 0, sent: 0 };
+        for (const b of bcs) {
+          if (c !== TR_WH && !present[c].has(b.item)) continue;
+          o.tot++; o.pb += b.before[c]; o.pa += b.st[c]; o.cb += b.before[c] > 0; o.ca += b.st[c] > 0;
+        }
+        lines.forEach(l => { if (l.to === c) o.recv += l.qty; if (l.src === c) o.sent += l.qty; });
+        return o;
+      });
+      const seen = new Set();
+      const checks = {
+        over: bcs.filter(b => LOC.some(l => b.before[l] - b.st[l] > b.before[l])).length,
+        hadSize: lines.filter(l => l.b.before[l.to] > 0).length,
+        notMore: lines.filter(l => l.src !== TR_WH && !(l.qty > l.after)).length,
+        dup: lines.filter(l => { const k = l.b.bc + '|' + l.to; if (seen.has(k)) return true; seen.add(k); return false; }).length,
+        total: sum.reduce((a, o) => a + o.pb, 0) - sum.reduce((a, o) => a + o.pa, 0)
+      };
+      const srcs = [TR_WH, ...TR_CODES].map(c => {
+        const ls = lines.filter(l => l.src === c);
+        const by = {}; ls.forEach(l => by[l.to] = (by[l.to] || 0) + l.qty);
+        return { code: c, lines: ls, pcs: ls.reduce((a, l) => a + l.qty, 0), by };
+      }).filter(x => x.lines.length);
+      const im = (cloudBundle.sheets_meta || []).find(x => x.sheet_key === 'inv') || {};
+      return { sec, seasons: [...seasons], bcs, lines, n, sum, neg, checks, srcs, at: im.last_updated || cloudBundle.updated_at || '', invFile: im.file_name || '' };
+    }
+
+    function trRun() {
+      const btn = document.getElementById('trRun');
+      btn.disabled = true; btn.textContent = 'عم بحسب…';
+      setTimeout(() => {
+        try { TR.res = trCompute(TR.sec, TR.seasons); trRenderRes(); }
+        catch (e) { document.getElementById('trRes').innerHTML = `<div class="vl-empty">صار خطأ بالحساب: ${escHtml(e.message)}</div>`; }
+        btn.disabled = false; btn.textContent = 'سحب التقرير من جديد';
+      }, 30);
+    }
+
+    function trRenderRes() {
+      const r = TR.res, pcs = r.lines.reduce((a, l) => a + l.qty, 0), wh = r.srcs.find(x => x.code === TR_WH);
+      const whP = wh ? wh.pcs : 0, ck = r.checks, ok = !ck.over && !ck.hadSize && !ck.notMore && !ck.dup && !ck.total;
+      document.getElementById('trExportBtn').hidden = !r.lines.length;
+      const diff = (a, b) => { const d = b - a; return d ? `<small class="num ${d > 0 ? 'tr-up' : 'tr-dn'}">${d > 0 ? '+' : ''}${velFmt(d)}</small>` : '<small class="num" style="opacity:.4">0</small>'; };
+      const pct = (a, t) => t ? Math.round(a / t * 100) : 0;
+      document.getElementById('trRes').innerHTML = !r.bcs.length ? '<div class="vl-empty">ما في باركودات بالمخزون لهاد السكشن والسيزن.</div>' : `
+        <div class="vl-kpis">
+          <div class="vl-kpi vl-g"><b class="num">${velFmt(r.lines.length)}</b><span>سطر ترانسفير</span></div>
+          <div class="vl-kpi vl-g"><b class="num">${velFmt(pcs)}</b><span>قطعة</span></div>
+          <div class="vl-kpi vl-g"><b class="num">${velFmt(r.n.filled)}</b><span>سايز انعبى من ${velFmt(r.n.gaps)}</span></div>
+          <div class="vl-kpi vl-g"><b class="num">${velFmt(r.n.unfilled)}</b><span>ما في مصدر</span></div>
+        </div>
+        <div class="vl-note" style="margin:0 4px 10px">من المستودع <b class="num">${velFmt(whP)}</b> قطعة · من المحلات <b class="num">${velFmt(pcs - whP)}</b> قطعة · الأرصدة من شيت <b>Item Variant Inv. By Location</b> (عمود Inventory)${r.invFile ? ` · <span class="num">${escHtml(r.invFile)}</span>` : ''} · <span class="num">${escHtml(r.at)}</span></div>
+        <div class="vl-sec vl-g"><h4>قبل وبعد الترانسفير <small>القطع والسايزات المغطاة</small></h4>
+          <table class="tr-tbl"><tr><th>المحل</th><th>القطع<br>قبل ← بعد</th><th>السايزات المغطاة<br>قبل ← بعد</th><th>التغطية</th></tr>
+          ${r.sum.map(o => `<tr><td><b>${trName(o.code)}</b></td><td class="num">${velFmt(o.pb)} ← <b>${velFmt(o.pa)}</b><br>${diff(o.pb, o.pa)}</td><td class="num">${velFmt(o.cb)} ← <b>${velFmt(o.ca)}</b><br>${diff(o.cb, o.ca)}</td><td class="num">${o.code === TR_WH ? '—' : `<b>${pct(o.ca, o.tot)}%</b><br><small style="opacity:.6">كان ${pct(o.cb, o.tot)}%</small>`}</td></tr>`).join('')}
+          <tr><td><b>المجموع</b></td><td class="num">${velFmt(r.sum.reduce((a, o) => a + o.pb, 0))} ← <b>${velFmt(r.sum.reduce((a, o) => a + o.pa, 0))}</b></td><td></td><td></td></tr></table></div>
+        <div class="vl-sec vl-g"><h4>تغطية السايزات بكل محل <small>من موديلات المحل نفسه</small></h4>
+          <div class="tr-chart">${r.sum.filter(o => o.code !== TR_WH).map(o => `<div class="tr-cr"><span>${trName(o.code)}</span><div class="tr-cb"><i class="b" style="width:${pct(o.cb, o.tot)}%"></i><i class="a" style="width:${pct(o.ca, o.tot)}%"></i></div><b class="num">${pct(o.ca, o.tot)}%</b></div>`).join('')}</div>
+          <div class="tr-leg"><span>قبل</span><span class="a">بعد</span></div></div>
+        <div class="vl-sec vl-g" style="background:none!important;box-shadow:none;border:0;padding:4px 2px"><h4>ملفات الترانسفير <small>المس المحل لتشوف شو لازم يطلع منه</small></h4></div>
+        ${r.srcs.map(x => `<button type="button" class="tr-src vl-g" data-tsrc="${x.code}"><span class="ic">${x.code === TR_WH ? 'W' : x.code.slice(-2)}</span>
+          <span><b>From ${trName(x.code)}</b><small>${Object.entries(x.by).sort((a, b) => TR_CODES.indexOf(a[0]) - TR_CODES.indexOf(b[0])).map(([t, q]) => `${trName(t)} <span class="num">${q}</span>`).join(' · ')}</small></span>
+          <span class="q"><b class="num">${velFmt(x.pcs)}</b><small>${velFmt(x.lines.length)} سطر</small></span></button>`).join('') || '<div class="vl-empty">كل المحلات مغطاة، ما في ترانسفير لازم.</div>'}
+        <div class="${ok ? 'vl-ok' : 'vl-warn'}" style="margin:10px 2px">${ok ? VEL_ICON_OK : VEL_ICON_WARN}<div>
+          الفحوصات: ولا محل انسحب منه أكثر من رصيده (${ck.over}) · ولا سطر لمحل عنده السايز (${ck.hadSize}) · كل سطر من محل: المستلم أكثر من الباقي عند المصدر (${ck.notMore}) · ما في تكرار (${ck.dup}) · مجموع القطع قبل = بعد (${ck.total}).
+          ${r.neg.length ? `<br>${velFmt(r.neg.length)} رصيد سالب بالبيانات انحسب صفر، وتفاصيلهم بملف الإكسل.` : ''}
+          <br>سايزات انتجاهلت لأن المحل ما عنده الموديل أصلاً: <span class="num">${velFmt(r.n.skipped)}</span></div></div>`;
+    }
+
+    function trOpenSrc(code) {
+      const x = TR.res.srcs.find(s => s.code === code); if (!x) return;
+      TR.src = code;
+      document.getElementById('trSrcTitle').textContent = 'From ' + trName(code);
+      document.getElementById('trSrcSub').textContent = `${velFmt(x.lines.length)} سطر · ${velFmt(x.pcs)} قطعة`;
+      const groups = TR_CODES.filter(t => x.by[t]);
+      document.getElementById('trSrcBody').innerHTML = groups.map(t => {
+        const ls = x.lines.filter(l => l.to === t).sort(trLineSort);
+        return `<div class="tr-to"><b>إلى ${trName(t)}</b><span><span class="num">${ls.length}</span> سطر · <span class="num">${x.by[t]}</span> قطعة</span></div>` + ls.map(l => {
+          const u = velPhoto(l.b.item, l.b.bc);
+          return `<div class="tr-ln vl-g"><div class="vl-ph">${u ? `<img loading="lazy" src="${u}" alt="">` : 'بدون<br>صورة'}</div>
+            <div class="m"><b class="num">${escHtml(l.b.item)}</b> <small style="display:inline">${escHtml(l.b.model)}</small><small>${escHtml(l.b.desc)}</small><small class="num">${escHtml(l.b.color)} · ${escHtml(l.b.size)} · ${escHtml(l.b.bc)}</small></div>
+            <div class="qty"><b class="num">${l.qty}</b><small>عند المصدر <span class="num">${l.before}→${l.after}</span></small></div></div>`;
+        }).join('');
+      }).join('');
+      document.getElementById('trMain').classList.remove('on');
+      document.getElementById('trSrcPane').classList.add('on');
+      document.getElementById('trSrcBody').scrollTop = 0;
+    }
+    const trLineSort = (a, b) => TR_CODES.indexOf(a.to) - TR_CODES.indexOf(b.to) || a.b.cat.localeCompare(b.b.cat) || a.b.model.localeCompare(b.b.model) || a.b.item.localeCompare(b.b.item) || String(a.b.size).localeCompare(String(b.b.size), undefined, { numeric: true });
+
+    let trBound = false;
+    function trBindOnce() {
+      if (trBound) return;
+      trBound = true;
+      document.getElementById('trView').addEventListener('click', e => {
+        const t = e.target;
+        const sc = t.closest('[data-tsec]'); if (sc) { TR.sec = sc.dataset.tsec; TR.seasons = new Set(); trRenderSetup(); if (TR.res) trRun(); return; }
+        const se = t.closest('[data-tsea]'); if (se) { const c = se.dataset.tsea; TR.seasons.has(c) ? TR.seasons.delete(c) : TR.seasons.add(c); trRenderSetup(); if (TR.res && TR.seasons.size) trRun(); else if (!TR.seasons.size) { TR.res = null; document.getElementById('trRes').innerHTML = ''; document.getElementById('trExportBtn').hidden = true; } return; }
+        const sr = t.closest('[data-tsrc]'); if (sr) { trOpenSrc(sr.dataset.tsrc); return; }
+      });
+      document.getElementById('trRun').onclick = trRun;
+      document.getElementById('trExportBtn').onclick = trExportExcel;
+    }
+
+    // ---- Excel (ExcelJS, loaded only when exporting): Summary + one "From <store>" sheet per source + By Barcode ----
+    function trLoadExcelJS() {
+      if (window.ExcelJS) return Promise.resolve();
+      return new Promise((ok, no) => {
+        const sc = document.createElement('script');
+        sc.src = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+        sc.onload = ok; sc.onerror = () => no(new Error('ما قدرت أحمّل مكتبة الإكسل. تأكد من الإنترنت.'));
+        document.head.appendChild(sc);
+      });
+    }
+    const trImgCache = {};
+    async function trImage(item, bc) {
+      const key = item;
+      if (key in trImgCache) return trImgCache[key];
+      const url = velPhoto(item, bc);
+      let out = null;
+      if (url) {
+        try {
+          const bmp = await createImageBitmap(await (await fetch(url)).blob());
+          const h = 64, w = Math.max(1, Math.round(bmp.width * h / bmp.height));
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          c.getContext('2d').drawImage(bmp, 0, 0, w, h);
+          out = { b64: c.toDataURL('image/png').split(',')[1], w: Math.round(48 * w / h), h: 48 };
+        } catch (_) { out = null; }
+      }
+      return (trImgCache[key] = out);
+    }
+
+    async function trExportExcel() {
+      const r = TR.res; if (!r || !r.lines.length) return;
+      const btn = document.getElementById('trExportBtn'), lbl = btn.innerHTML;
+      btn.disabled = true;
+      try {
+        btn.textContent = 'تحميل…';
+        await trLoadExcelJS();
+        await loadImageIndex();
+        const items = [...new Map(r.lines.map(l => [l.b.item, l.b])).values()];
+        let done = 0;
+        for (let i = 0; i < items.length; i += 8) {
+          await Promise.all(items.slice(i, i + 8).map(b => trImage(b.item, b.bc)));
+          done += Math.min(8, items.length - i); btn.textContent = `صور ${done}/${items.length}`;
+        }
+        btn.textContent = 'تجهيز الملف…';
+        const wb = new ExcelJS.Workbook(), imgIds = {};
+        const F = { name: 'Arial', size: 10 }, FB = { name: 'Arial', size: 10, bold: true };
+        const fill = argb => ({ type: 'pattern', pattern: 'solid', fgColor: { argb } });
+        const hdr = (ws, rowNo, cols) => { const row = ws.getRow(rowNo); cols.forEach((c, i) => { const x = row.getCell(i + 1); x.value = c; x.font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FFFFFFFF' } }; x.fill = fill('FF745736'); x.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true }; }); row.height = 30; };
+        const scope = `${r.sec} · Season ${r.seasons.join(' + ')} · Stock as of ${r.at}`;
+        const pcs = r.lines.reduce((a, l) => a + l.qty, 0);
+
+        // Summary
+        const sm = wb.addWorksheet('Summary', { views: [{ rightToLeft: false }] });
+        sm.getCell('A1').value = 'Store-to-Store Transfer — Before / After'; sm.getCell('A1').font = { name: 'Arial', size: 14, bold: true };
+        sm.getCell('A2').value = scope + ' · Priority: ' + TR_STORES.map(x => x[1]).join(' > ') + ' · Warehouse first (max 2)'; sm.getCell('A2').font = { name: 'Arial', size: 9, color: { argb: 'FF7A7168' } };
+        sm.getCell('A3').value = `${r.lines.length} lines · ${pcs} pieces · gaps in scope ${r.n.gaps} · filled ${r.n.filled} · unfilled ${r.n.unfilled} · skipped (model not carried) ${r.n.skipped}`; sm.getCell('A3').font = F;
+        hdr(sm, 5, ['Store', 'Role', 'Pieces Before', 'Pieces After', 'Diff', 'Sizes Covered Before', 'Sizes Covered After', 'Diff', 'Barcodes (models carried)', 'Coverage Before', 'Coverage After', 'Received', 'Sent']);
+        r.sum.forEach((o, i) => {
+          const n = 6 + i, row = sm.getRow(n);
+          row.values = [trName(o.code), o.role, o.pb, o.pa, { formula: `D${n}-C${n}`, result: o.pa - o.pb }, o.cb, o.ca, { formula: `G${n}-F${n}`, result: o.ca - o.cb }, o.tot,
+            { formula: `IF(I${n}=0,0,F${n}/I${n})`, result: o.tot ? o.cb / o.tot : 0 }, { formula: `IF(I${n}=0,0,G${n}/I${n})`, result: o.tot ? o.ca / o.tot : 0 }, o.recv, o.sent];
+          row.eachCell(c => c.font = F);
+          row.getCell(10).numFmt = row.getCell(11).numFmt = '0%';
+          row.getCell(1).fill = fill(o.pa - o.pb > 0 ? 'FFDDF1DC' : o.pa - o.pb < 0 ? 'FFFBDCD8' : 'FFF3F0EA');
+          row.getCell(1).font = FB;
+        });
+        const tn = 6 + r.sum.length, tr = sm.getRow(tn);
+        tr.values = ['TOTAL', '', ...['C', 'D', 'E', 'F', 'G', 'H'].map(c => ({ formula: `SUM(${c}6:${c}${tn - 1})` })), '', '', '', { formula: `SUM(L6:L${tn - 1})` }, { formula: `SUM(M6:M${tn - 1})` }];
+        tr.eachCell(c => { c.font = FB; c.border = { top: { style: 'thin' } }; });
+        let rn = tn + 3;
+        sm.getCell(`A${rn}`).value = 'Transfer files'; sm.getCell(`A${rn}`).font = FB;
+        hdr(sm, rn + 1, ['From', 'Lines', 'Pieces', ...TR_CODES.map(trName)]);
+        r.srcs.forEach((x, i) => { const row = sm.getRow(rn + 2 + i); row.values = ['From ' + trName(x.code), x.lines.length, x.pcs, ...TR_CODES.map(t => x.by[t] || 0)]; row.eachCell(c => c.font = F); });
+        if (r.neg.length) {
+          rn = rn + 4 + r.srcs.length;
+          sm.getCell(`A${rn}`).value = `Data quality: ${r.neg.length} negative on-hand values were counted as 0`; sm.getCell(`A${rn}`).font = FB;
+          hdr(sm, rn + 1, ['Barcode', 'Item No', 'Model', 'Size', 'Location', 'Value']);
+          const bcMap = new Map(r.bcs.map(b => [b.bc, b]));
+          r.neg.forEach((x, i) => { const b = bcMap.get(x[0]) || {}; const row = sm.getRow(rn + 2 + i); row.values = [x[0], b.item, b.model, b.size, x[1] === TR_ONLINE ? 'Online (S0006)' : trName(x[1]), x[2]]; row.eachCell(c => c.font = F); row.getCell(1).numFmt = '@'; });
+        }
+        sm.columns.forEach((c, i) => c.width = i === 0 ? 22 : 14);
+        sm.views = [{ state: 'frozen', ySplit: 5 }];
+
+        // One sheet per source
+        const COLS = ['To Store', 'Item No', 'Model', 'Barcode', 'Size', 'Description', 'Category', 'Qty to Transfer', 'Qty at Source (before)', 'Remains at Source', 'Image'];
+        for (const x of r.srcs) {
+          const ws = wb.addWorksheet(('From ' + trName(x.code)).slice(0, 31));
+          ws.getCell('A1').value = `Transfer Out — From ${trName(x.code)}`; ws.getCell('A1').font = { name: 'Arial', size: 14, bold: true };
+          ws.getCell('A2').value = scope; ws.getCell('A2').font = { name: 'Arial', size: 9, color: { argb: 'FF7A7168' } };
+          ws.getCell('A3').value = `${x.lines.length} lines · ${x.pcs} pieces · ` + TR_CODES.filter(t => x.by[t]).map(t => `${trName(t)}: ${x.by[t]}`).join(' · '); ws.getCell('A3').font = FB;
+          hdr(ws, 5, COLS);
+          const ls = x.lines.slice().sort(trLineSort);
+          ls.forEach((l, i) => {
+            const n = 6 + i, row = ws.getRow(n);
+            row.values = [trName(l.to), l.b.item, l.b.model, l.b.bc, l.b.size, l.b.desc, l.b.cat, l.qty, l.before, l.after, ''];
+            row.eachCell(c => { c.font = F; c.alignment = { vertical: 'middle' }; });
+            row.getCell(4).numFmt = '@'; row.getCell(4).value = String(l.b.bc);
+            row.getCell(1).fill = fill(TR_FILL[l.to] || 'FFF3F0EA'); row.getCell(1).font = FB;
+            row.getCell(8).font = { name: 'Arial', size: 11, bold: true };
+            row.height = 50;
+            const im = trImgCache[l.b.item];
+            if (im) ws.addImage(imgIds[l.b.item] ?? (imgIds[l.b.item] = wb.addImage({ base64: im.b64, extension: 'png' })), { tl: { col: 10.1, row: n - 1 + 0.05 }, ext: { width: im.w, height: im.h } });
+          });
+          const tn2 = 6 + ls.length, t2 = ws.getRow(tn2);
+          t2.getCell(1).value = 'TOTAL'; t2.getCell(8).value = { formula: `SUM(H6:H${tn2 - 1})`, result: x.pcs };
+          t2.eachCell(c => { c.font = FB; c.border = { top: { style: 'thin' } }; });
+          [16, 15, 14, 17, 9, 32, 18, 11, 12, 12, 12].forEach((w, i) => ws.getColumn(i + 1).width = w);
+          ws.views = [{ state: 'frozen', ySplit: 5 }];
+          ws.autoFilter = { from: { row: 5, column: 1 }, to: { row: tn2 - 1, column: COLS.length } };
+        }
+
+        // Every barcode, before / after per location
+        const bb = wb.addWorksheet('By Barcode — After');
+        const L = [...TR_CODES, TR_WH];
+        hdr(bb, 1, ['Item No', 'Model', 'Barcode', 'Color', 'Size', 'Description', ...L.flatMap(c => [trName(c) + ' Before', trName(c) + ' After'])]);
+        r.bcs.forEach((b, i) => {
+          const row = bb.getRow(2 + i);
+          row.values = [b.item, b.model, String(b.bc), b.color, b.size, b.desc, ...L.flatMap(c => [b.before[c], b.st[c]])];
+          row.eachCell(c => c.font = F);
+          row.getCell(3).numFmt = '@';
+          L.forEach((c, j) => { const d = b.st[c] - b.before[c]; if (d) row.getCell(8 + j * 2).fill = fill(d > 0 ? 'FFDDF1DC' : 'FFFBDCD8'); });
+        });
+        bb.views = [{ state: 'frozen', ySplit: 1, xSplit: 3 }];
+        bb.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1 + r.bcs.length, column: 6 + L.length * 2 } };
+        [14, 12, 17, 12, 8, 28].forEach((w, i) => bb.getColumn(i + 1).width = w);
+
+        const buf = new Uint8Array(await wb.xlsx.writeBuffer());
+        let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+        offerExport(btoa(bin), `Store Transfer ${r.sec} ${r.seasons.map(trSeasonLbl).join('+')} ${new Date().toISOString().slice(0, 10)}.xlsx`, XLSX_MIME);
+      } catch (e) { showToast('ما قدرت أجهّز الإكسل: ' + e.message, true); }
+      finally { btn.disabled = false; btn.innerHTML = lbl; }
     }
 
     // ==================== SALES VELOCITY (FW26) ====================
