@@ -129,6 +129,25 @@ The PC **no longer publishes**: the flag file `CLOUD_PIPELINE_ON` makes `cloud_s
 
 ---
 
+### 4.1 Sales Velocity report (added 2026-12-15)
+- **Screen:** More, then "سرعة البيع". Visible only with the permissions `velocity_men` / `velocity_women` / `velocity_kids`, one per section, ticked in the Users tab.
+- **Data stays private:**
+  - The numbers are never in the public bundle.
+  - The cloud build (`cloud_pipeline/velocity_build.py`) writes `meta.json` and `Men/Women/Kids.json` to the private branch `velocity-out`.
+  - The Worker streams each section only to accounts with that section's permission (`/velocity/meta`, `/velocity/section`).
+- **Inputs** (private repo `velocity/`):
+  - `base.json`: weeks 1–17 imported from the old Excel reports.
+  - `sales/<week_start>.json`: weekly sales, uploaded from the app.
+  - `ledger.json`: Item Ledger, uploaded only now and then.
+  - `received_fixed.json`: fixed Received for the I6126 items, taken from the weekly "Done" files.
+- **Upload:** a `manage_data` account drops `Transaction Sales Entries*.xlsx` and/or `Item Ledger Entries*.xlsx` in the Update tab.
+  - The app reads the file on the device and uploads only barcode/store/qty/date (customer data never leaves the phone).
+  - The week (Sun–Sat, week 1 = 16-Aug-2026) comes from the dates in the file. Re-uploading a week replaces it.
+- **Received rules:**
+  - Ledger net quantity per barcode, through the variant registration.
+  - I6126 items use their fixed value, spread over barcodes by sold + stock (shown as an estimate).
+  - An item sold more than it received is listed under "مراجعة المستلم".
+
 ## 5. Daily operations
 
 - **Update stock data:** sign in with a `manage_data` account → upload the Excel files → wait for "published" (about 30 s with the cache, longer when the master sheets change).
