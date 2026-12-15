@@ -1,7 +1,7 @@
 # Qattous SM — Project Handover
 
-**Last updated:** 2026-12-08
-**Web app:** live (Liquid Glass design, commit `f75c280`) · **APK:** v2.1.0 (versionCode 3)
+**Last updated:** 2026-12-15
+**Web app:** live (Liquid Glass design + Reports tab) · **APK:** v2.1.0 (versionCode 3)
 **Owner:** Qattous Group (La Familia stores + warehouse `W0001`)
 **Workspace:** `C:\Users\AhmadAlFasfous\OneDrive - Qattous Group\Desktop\Automations\WH aPP`
 
@@ -17,6 +17,7 @@ Qattous SM is a bilingual (Arabic / English) stock lookup for staff phones, Andr
 - **Views:** cards, or a **wide table** (one row per barcode, stores across the columns, WH quantity and locations).
 - **Excel export:** the wide table, an item, or a server report. On phones it goes out through the share sheet (WhatsApp etc.).
 - **Accounts:** permissions (`manage_data`, `manage_users`). Each user can change their own password (10+ characters). The admin can reset a forgotten one, and the user must change it at next sign-in.
+- **Reports (section 4):** Sales Velocity, warehouse → stores distribution, store → store transfer, each with an Excel export in the laptop layout with photos.
 - **Updating data:** any account with `manage_data` can update from any device. It uploads the Excel sheets in the app, and the cloud rebuilds and publishes to everyone in about 30 s.
 
 The business logic was not changed by the redesigns: lookups, the data model and the reports are the same.
@@ -129,8 +130,17 @@ The PC **no longer publishes**: the flag file `CLOUD_PIPELINE_ON` makes `cloud_s
 
 ---
 
+### 4.0 Reports hub (added 2026-12-15)
+The "التقارير" tab in the bottom bar opens three reports: Sales Velocity (4.1), Warehouse → stores distribution (4.2) and Store → store transfer (4.3).
+
 ### 4.1 Sales Velocity report (added 2026-12-15)
-- **Screen:** More, then "سرعة البيع". Visible only with the permissions `velocity_men` / `velocity_women` / `velocity_kids`, one per section, ticked in the Users tab.
+- **Screen:** Reports, then "سرعة البيع". Tabs: رجالي، نسائي، أحذية وشنط، أطفال.
+- **Permissions:** `velocity_men` / `velocity_women` / `velocity_kids`, one per section, ticked in the Users tab. The admin preset has all three.
+- **Shoes, bags & belts tab ("أحذية وشنط"):**
+  - No separate file or permission: it comes inside the Women file and uses `velocity_women`. The Worker didn't change.
+  - The app splits it by item code: family `13` (footwear) or `14` (bags & belts) at code positions 7–8, e.g. `I62262130…`, `I62262140…` (`velIsShoe`, `VEL_SRC`). Those items are kept out of the نسائي tab.
+- **Scope:** every La Familia item of season `2620` (Men, Women incl. shoes/bags, Kids; Teens count as Kids), plus items first received after the base period.
+- **Excel:** `velExportExcel` writes the laptop layout ("Details Color & Size" + "Details with Color"), with a photo per item, a Total row per item and formulas. File name `Updated_<section>_Sales_Velocity_<dd-mm-yyyy>_With_Images.xlsx`.
 - **Data stays private:**
   - The numbers are never in the public bundle.
   - The cloud build (`cloud_pipeline/velocity_build.py`) writes `meta.json` and `Men/Women/Kids.json` to the private branch `velocity-out`.
@@ -140,6 +150,9 @@ The PC **no longer publishes**: the flag file `CLOUD_PIPELINE_ON` makes `cloud_s
   - `sales/<week_start>.json`: weekly sales, uploaded from the app.
   - `ledger.json`: Item Ledger, uploaded only now and then.
   - `received_fixed.json`: fixed Received for the I6126 items, taken from the weekly "Done" files.
+  - `history_extra.json`: weekly history for season items the old Excel reports missed (mainly Women shoes/bags/belts). Built with `cloud_pipeline/make_velocity_history.py extra <Transaction Sales files>`; it never reads customer columns.
+- **Week files from the PC:** `make_velocity_history.py week <sales.xlsx>` writes `velocity/sales/<week_start>.json` for full 7-day weeks (used to rebuild week 13, which the old Excel had as a copy of week 14).
+- **Check after any change:** section totals must match the weekly "Done" files (`Weekly Report\<date>\Main Folder\Done`).
 - **Upload:** a `manage_data` account drops `Transaction Sales Entries*.xlsx` and/or `Item Ledger Entries*.xlsx` in the Update tab.
   - The app reads the file on the device and uploads only barcode/store/qty/date (customer data never leaves the phone).
   - The week (Sun–Sat, week 1 = 16-Aug-2026) comes from the dates in the file. Re-uploading a week replaces it.
@@ -147,6 +160,25 @@ The PC **no longer publishes**: the flag file `CLOUD_PIPELINE_ON` makes `cloud_s
   - Ledger net quantity per barcode, through the variant registration.
   - I6126 items use their fixed value, spread over barcodes by sold + stock (shown as an estimate).
   - An item sold more than it received is listed under "مراجعة المستلم".
+
+### 4.2 Warehouse (Sahab W0001) → stores distribution (added 2026-12-15)
+- **Screen:** Reports, then "ترانسفير من المستودع للمحلات" (`openWhDist`, overlay `#wdView`).
+- **Logic:** a JS port of the owner's `series_distribution.py`, phases 1–3 only (warehouse → stores; no store → store here). `wdCompute`.
+  - Stores and series (`WD_STORES`): Avenue Mall 3, Mecca Mall 3, Khalda 2, Tabarbour 2, Marj Al Hamam 2, Irbid 2, Zarqa 2.
+  - `WD_WH_ONLY`: vendor items that stay in the warehouse.
+  - Incoming transfers count as stock; bins are attached for picking.
+- **Checked:** same results as the Python script on the same data (order, after, bins: 0 differences).
+- **Excel:** `Warehouse_Distribution_<date>.xlsx`: Distribution, Summary, From Warehouse (with photos), Transfers Added, Series Plan.
+
+### 4.3 Store → store transfer (added 2026-12-15)
+- **Screen:** Reports, then "ترانسفير من المحلات للمحلات" (`openTransfer`, `trCompute`). Choose section (Men/Women/Kids) and one or more seasons.
+- **Rules:** fill missing sizes by store priority; the warehouse first (max 2), then the richest lower-priority store. Online is counted with Avenue.
+- **Excel:** one "From <store>" sheet per source with the laptop columns and a photo, plus a Summary.
+
+### 4.4 Excel exports (all, 2026-12-15)
+- Every export matches the owner's laptop files and includes photos. ExcelJS 4.4.0 is loaded on demand (`trLoadExcelJS`).
+- Shared helpers: `xlPhoto`, `xlLoadPhotos`, `xlPutPhoto`, `xlSave`, `xlHeader`, `xlFill`. Photos are per item + colour (`photoUrl(item, barcode)`), drawn as JPEG.
+- Also styled: series report (`exportReportExcelStyled`), scan wide table (`exportWideExcel`), any table (`exportTableStyled`). Each falls back to the old plain export on error.
 
 ## 5. Daily operations
 
@@ -164,6 +196,8 @@ The PC **no longer publishes**: the flag file `CLOUD_PIPELINE_ON` makes `cloud_s
 - **Old plaintext passwords are in the public repo's git history** (from before hashing). Recommended: reset or change every user's password.
 - **Dark mode:** the old desktop cards-view tables look plainer than the rest of the app.
 - **Liquid Glass on real hardware:** not yet checked on a real phone or PDA. If it's slow, tune the auto-solid rules.
+- **iPhone:** the web app works from Safari (Share → Add to Home Screen), except camera barcode scanning: Safari has no `BarcodeDetector`. Typing the code works. A fallback scanner library was offered but not built yet.
+- **Ownership of the hosting:** the GitHub and Cloudflare accounts are in the owner's personal name, not the company's.
 - **Not built (by decision):** the replacement report. Admin reports wait until the user sends the report code.
 
 ## 7. Future idea (not started)
