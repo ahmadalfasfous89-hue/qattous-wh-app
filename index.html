@@ -2221,7 +2221,9 @@
     /* ===== Store-to-store transfer ===== */
     .tr-run { width: 100%; padding: 13px; border-radius: 16px; background: var(--v2-bronze-d) !important; color: #fff !important; font-weight: 700; font-size: .95rem; margin: 4px 0 12px; }
     .tr-run:disabled { opacity: .5; }
-    #trExportBtn[hidden] { display: none !important; }
+    #trExportBtn[hidden], #wdExportBtn[hidden] { display: none !important; }
+    .wd-why { display: inline-block; font-size: .62rem; padding: 2px 7px; border-radius: 99px; background: color-mix(in srgb, var(--v2-bronze) 13%, transparent); color: var(--v2-bronze-d); margin-top: 3px; }
+    .wd-bins { font-size: .66rem; color: var(--v2-muted); }
     .tr-tbl { width: 100%; border-collapse: collapse; font-size: .78rem; }
     .tr-tbl th { color: var(--v2-muted); font-weight: 500; font-size: .68rem; padding: 4px 3px; text-align: center; }
     .tr-tbl th:first-child, .tr-tbl td:first-child { text-align: start; }
@@ -2422,10 +2424,10 @@
             <span><b>سرعة البيع</b><small>Sellout أسبوعي FW26 لكل صنف، مع اللون والقياس</small></span>
             <span class="rh-go">‹</span>
           </button>
-          <button type="button" class="rh-card soon" id="rhTrWhSt" onclick="rhSoon()">
+          <button type="button" class="rh-card" id="rhTrWhSt" onclick="openWhDist()">
             <span class="rh-ic"><svg viewBox="0 0 24 24"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg></span>
-            <span><b>ترانسفير من المستودع للمحلات</b><small>شو لازم يطلع من W0001 لكل محل</small></span>
-            <span class="rh-soon">قريباً</span>
+            <span><b>ترانسفير من المستودع للمحلات</b><small>توزيعة سحاب (W0001) حسب السيري وأولوية المحلات</small></span>
+            <span class="rh-go">‹</span>
           </button>
           <button type="button" class="rh-card" id="rhTrStSt" onclick="openTransfer()">
             <span class="rh-ic"><svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></span>
@@ -2743,6 +2745,27 @@
   </div>
 
   <!-- ===== Sales Velocity (private, per section permission) ===== -->
+  <div class="vl" id="wdView" hidden>
+    <section class="vl-pane on" id="wdMain">
+      <div class="vl-scroll" id="wdMainScroll">
+        <div class="vl-sec vl-g"><h4>السيزن <small>La Familia · كل السكاشن · من سحاب (W0001) للمحلات</small></h4><div class="vl-chips" id="wdSeasons" style="flex-wrap:wrap;overflow:visible"></div></div>
+        <button type="button" class="tr-run" id="wdRun">سحب التوزيعة</button>
+        <div id="wdRes"></div>
+      </div>
+      <header class="vl-top vl-g">
+        <button class="vl-ib" type="button" onclick="closeWhDist()" title="رجوع"><svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+        <div class="t"><b>توزيعة المستودع (سحاب)</b><small id="wdSub"></small></div>
+      </header>
+      <button class="vl-fab" type="button" id="wdExportBtn" hidden><svg class="i" viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>Excel</button>
+    </section>
+    <section class="vl-pane" id="wdSrcPane">
+      <div class="vl-scroll" id="wdSrcBody"></div>
+      <header class="vl-top vl-g">
+        <button class="vl-ib" type="button" onclick="wdShowMain()" title="رجوع"><svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+        <div class="t"><b id="wdSrcTitle"></b><small id="wdSrcSub"></small></div>
+      </header>
+    </section>
+  </div>
   <div class="vl" id="trView" hidden>
     <section class="vl-pane on" id="trMain">
       <div class="vl-scroll" id="trMainScroll">
@@ -4167,6 +4190,49 @@
       offerExport(b64, filename, XLSX_MIME);
     }
 
+    // Any table on screen -> header styled like the laptop files, numbers as numbers, photo column when rows carry a barcode / item no.
+    async function exportTableStyled(table, filename) {
+      try {
+        await trLoadExcelJS();
+        const trs = Array.from(table.querySelectorAll('tr'));
+        let grid = trs.map(tr => Array.from(tr.querySelectorAll('th,td')).map(td => (td.innerText || '').replace(/\s+/g, ' ').trim()));
+        const isHead = trs.map(tr => !tr.querySelector('td'));
+        const isFoot = trs.map(tr => !!tr.closest('tfoot'));
+        const nC = Math.max(...grid.map(r => r.length));
+        const keepCol = [...Array(nC).keys()].filter(c => grid.some(r => r[c]));
+        grid = grid.map(r => keepCol.map(c => r[c] || ''));
+        const body = grid.filter((_, i) => !isHead[i] && !isFoot[i]);
+        const reg = (cloudBundle && cloudBundle.reg_by_bc) || {};
+        const bcCol = keepCol.map((_, c) => c).find(c => body.filter(r => /^\d{12,15}$/.test(r[c])).length > body.length / 2);
+        const itCol = keepCol.map((_, c) => c).find(c => body.filter(r => /^I\d{8,}$/i.test(r[c])).length > body.length / 2);
+        const who = r => { const bc = bcCol != null ? r[bcCol] : ''; const it = itCol != null ? r[itCol] : (reg[bc] ? reg[bc][0] : ''); return [it, bc]; };
+        const withPh = bcCol != null || itCol != null;
+        if (withPh) await xlLoadPhotos(body.map(who));
+        const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('Data', { views: [{ state: 'frozen', ySplit: 1 }] });
+        const at = c => withPh && c > 0 ? c + 2 : c + 1;
+        let n = 0, headDone = false;
+        grid.forEach((r, i) => {
+          if (isHead[i] && headDone) return;
+          n++;
+          const row = ws.getRow(n);
+          r.forEach((v, c) => { const cell = row.getCell(at(c)); cell.value = (!isHead[i] && c !== bcCol && /^-?\d+(\.\d+)?$/.test(v) && v.length < 12) ? Number(v) : v; if (c === bcCol) cell.numFmt = '@'; });
+          if (isHead[i]) { headDone = true; if (withPh) row.getCell(2).value = 'Image'; row.eachCell(c => { c.font = { bold: true }; c.fill = xlFill('FFBDE3F5'); c.alignment = { vertical: 'middle', wrapText: true }; }); return; }
+          row.eachCell(c => c.alignment = { vertical: 'middle', wrapText: true });
+          if (isFoot[i]) { row.eachCell(c => { c.font = { bold: true }; c.border = { top: { style: 'thin' } }; }); return; }
+          if (withPh) { const [it, bc] = who(r); row.height = 45; xlPutPhoto(wb, ws, it, bc, 1, n - 1, 74, 56); }
+        });
+        const nOut = keepCol.length + (withPh ? 1 : 0);
+        for (let c = 1; c <= nOut; c++) {
+          const src = withPh ? (c === 1 ? 0 : c === 2 ? -1 : c - 2) : c - 1;
+          const len = src < 0 ? 10 : Math.max(...grid.map(r => (r[src] || '').length));
+          ws.getColumn(c).width = Math.min(40, Math.max(8, len + 2));
+        }
+        if (n > 1) ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: n, column: nOut } };
+        await xlSave(wb, filename);
+        return true;
+      } catch (e) { console.warn('styled table export failed', e); return false; }
+    }
+
     function exportTableToExcel(btn, prefix = 'Qattous_SM') {
       let table = null;
       if (btn && btn.parentElement) {
@@ -4188,6 +4254,13 @@
         return;
       }
       const ts = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
+      exportTableStyled(table, `${prefix}_${ts}.xlsx`).then(ok => {
+        if (ok) return;
+        if (typeof XLSX !== 'undefined') { saveWorkbookSmart(XLSX.utils.table_to_book(table, { sheet: 'Data', raw: true }), `${prefix}_${ts}.xlsx`); return; }
+        const rows = Array.from(table.querySelectorAll('tr')).map(tr => Array.from(tr.querySelectorAll('th,td')).map(td => '"' + (td.innerText || '').replace(/"/g, '""').replace(/\s+/g, ' ').trim() + '"').join(','));
+        offerExport(btoa(unescape(encodeURIComponent('\uFEFF' + rows.join('\r\n')))), `${prefix}_${ts}.csv`, 'text/csv');
+      });
+      return;
       if (typeof XLSX !== 'undefined') {
         const wb = XLSX.utils.table_to_book(table, { sheet: 'Data', raw: true });
         saveWorkbookSmart(wb, `${prefix}_${ts}.xlsx`);
@@ -5029,10 +5102,36 @@
       return `Qattous_SM_${String(tag).replace(/[^\w-]/g, '_')}_${ts}.xlsx`;
     }
 
-    // Excel = exactly the on-screen columns (numbers stay numbers so the sheet can be summed/filtered)
-    function exportWideExcel() {
+    // Excel = exactly the on-screen columns + the photo next to the first column, styled like the laptop files
+    async function exportWideExcel() {
       if (!lastWide) return;
       const { model, filename } = lastWide;
+      try {
+        showToast(currentLang === 'ar' ? 'جاري تجهيز ملف الإكسل مع الصور…' : 'Preparing Excel with photos…');
+        await trLoadExcelJS();
+        await xlLoadPhotos(model.rows.map(r => [r.ino, r.bc]));
+        const cols = model.cols, wb = new ExcelJS.Workbook();
+        const ws = wb.addWorksheet('Sheet1', { views: [{ state: 'frozen', ySplit: 1, xSplit: 2 }] });
+        xlHeader(ws, 1, [cols[0].h, 'Image', ...cols.slice(1).map(c => c.h)]);
+        const at = j => j === 0 ? 1 : j + 2;
+        model.rows.forEach((r, i) => {
+          const n = i + 2, row = ws.getRow(n);
+          cols.forEach((c, j) => { const v = wideCellValue(r, c), cell = row.getCell(at(j)); cell.value = c.k === 'bc' ? String(v) : v; if (c.k === 'bc') cell.numFmt = '@'; });
+          row.height = 45; row.eachCell(c => c.alignment = { vertical: 'middle', wrapText: true });
+          xlPutPhoto(wb, ws, r.ino, r.bc, 1, n - 1, 74, 56);
+        });
+        if (model.rows.length > 1) {
+          const n = model.rows.length + 2, row = ws.getRow(n);
+          row.getCell(1).value = 'Total';
+          cols.forEach((c, j) => { if (c.num && j) { const L = ws.getColumn(at(j)).letter; row.getCell(at(j)).value = { formula: `SUM(${L}2:${L}${n - 1})`, result: model.rows.reduce((a, r) => a + Number(wideCellValue(r, c) || 0), 0) }; } });
+          row.eachCell(c => { c.font = { bold: true }; c.border = { top: { style: 'thin' } }; });
+        }
+        const wch = c => c.k === 'desc' ? 34 : c.k === 'bc' ? 17 : c.k === 'ino' ? 16 : c.k === 'loc' ? 14 : c.k === 'toNums' ? 22 : c.k === 'eligible' ? 30 : c.num ? 9 : 12;
+        [wch(cols[0]), 11, ...cols.slice(1).map(wch)].forEach((w, i) => ws.getColumn(i + 1).width = w);
+        ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: model.rows.length + 1, column: cols.length + 1 } };
+        await xlSave(wb, filename);
+        return;
+      } catch (e) { console.warn('styled export failed, plain fallback', e); }
       const aoa = [model.cols.map(c => c.h)];
       model.rows.forEach(r => aoa.push(model.cols.map(c => wideCellValue(r, c))));
       if (typeof XLSX === 'undefined') {
@@ -5500,6 +5599,30 @@
       else exportServerReport('item', itemNo, 'wh_to_stores');
     }
 
+    // Same workbook the laptop builds (db_engine.build_report_workbook): Distribution + On Hand By Location, plus photos
+    async function exportReportExcelStyled(rows, lfStores, tag) {
+      showToast(currentLang === 'ar' ? 'جاري تجهيز ملف الإكسل مع الصور…' : 'Preparing Excel with photos…');
+      await trLoadExcelJS();
+      await xlLoadPhotos(rows.map(r => [r.serial, r.barcode]));
+      const wb = new ExcelJS.Workbook();
+      const headers = ['Serial', 'Barcode', 'Description', 'Brand', 'DEPT', 'ART NO..', ...lfStores.map(s => s.short), 'Wh Qty', 'Location', 'Location2', 'Location3', 'Image'];
+      const mk = (name, key, filter) => {
+        const ws = wb.addWorksheet(name, { views: [{ state: 'frozen', ySplit: 1 }] });
+        xlHeader(ws, 1, headers, 'FFEFEFEF');
+        rows.forEach((r, i) => {
+          const n = i + 2, row = ws.getRow(n);
+          row.values = [r.serial, String(r.barcode || ''), r.description, r.brand || 'La Familia', r.dept, r.art_no, ...lfStores.map(s => Number((r[key] || {})[s.code] || 0)), Number(r.wh_oh || 0), r.location1 || '', r.location2 || '', r.location3 || '', ''];
+          row.getCell(2).numFmt = '@'; row.height = 45; row.eachCell(c => c.alignment = { vertical: 'middle' });
+          xlPutPhoto(wb, ws, r.serial, r.barcode, headers.length - 1, n - 1, 74, 56);
+        });
+        [16, 18, 22, 13, 10, 16, ...lfStores.map(() => 9), 10, 16, 16, 16, 11].forEach((w, i) => ws.getColumn(i + 1).width = w);
+        if (filter) ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: Math.max(2, rows.length + 1), column: headers.length } };
+      };
+      mk('Distribution', 'or_stores', true);
+      mk('On Hand By Location', 'oh_stores', false);
+      await xlSave(wb, `Qattous_SM_Distribution_${tag}.xlsx`);
+    }
+
     function exportReportExcel() {
       const { scopeType, scopeValue, distMode } = getReportQueryParams();
       if (!isStaticCloudHost) {
@@ -5513,6 +5636,8 @@
       }
       const rows = currentReportData.all_rows_full || currentReportData.rows || [];
       const lfStores = STORE_COLUMNS.slice(0, 7);
+      exportReportExcelStyled(rows, lfStores, scopeValue || scopeType).catch(e => showToast('ما قدرت أجهّز الإكسل: ' + e.message, true));
+      return;
       const aoa = [
         ['Serial', 'Barcode', 'Description', 'Brand', 'DEPT', 'ART NO..', 'Color/Size', ...lfStores.map(s => s.short), 'Wh Qty', 'Location', 'Location2', 'Location3']
       ];
@@ -6298,6 +6423,331 @@
         row('سرعة البيع: المستلم (Item Ledger Entries)', 'كل فترة', led.file, led.range ? `<span style="font-family:Roboto">${escHtml(led.range[0])} → ${escHtml(led.range[1])}</span>` : '-', led.uploaded_at));
     }
 
+    // ==================== WAREHOUSE (SAHAB) DISTRIBUTION ====================
+    // Same rules as series_distribution.py (checked barcode-by-barcode against it on the same data).
+    const WD_STORES = [['S0001', 'Avenue Mall', 3], ['S0011', 'Mecca Mall', 3], ['S0002', 'Khalda', 2], ['S0003', 'Tabarbour', 2], ['S0004', 'Marj Al Hamam', 2], ['S0010', 'Irbid', 2], ['S0012', 'Zarqa', 2]];
+    const WD_S = WD_STORES.map(x => x[0]), WD_NAME = Object.fromEntries(WD_STORES.map(x => [x[0], x[1]])), WD_SER = Object.fromEntries(WD_STORES.map(x => [x[0], x[2]]));
+    const WD_WH = 'W0001', WD_TR_FROM = ['W0000', 'W0001'], WD_PRIO = ['S0001', 'S0011', 'S0002'], WD_LOW = ['S0012', 'S0010', 'S0004', 'S0003'];
+    const WD_WH_ONLY = new Set(['M-26-W-JKT-830861-11', 'M-26-W-SUT-830861', 'M26W-SR-TRS001', 'M26-W-P-001', 'M26-W-JKT-LF27002', 'M26-W-P-LF27003', 'M26-W-JKT-LF27004', 'M26-W-P-LF27005', 'B26W-SR-TRS004']);
+    const WD_MIN_COMPLETE = 0.30, WD_MIN_WH_SERIES = 1, WD_SMALL = 5, WD_BINS = 3;
+    const WD = { season: '', res: null };
+    const wdCmp = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+    const wdSum = (arr, idxs) => { let t = 0; for (const i of idxs) t += arr[i]; return t; };
+
+    function wdSeriesUnits(sec, n) {
+      if (sec === 'Women') { const base = [1, 2, 2, 1, 1]; return base.slice(0, n).concat(Array(Math.max(0, n - 5)).fill(1)); }
+      if (sec === 'Men') return n <= 4 ? Array(n).fill(1) : [1, 1, ...Array(n - 4).fill(2), 1, 1];
+      return Array(n).fill(1);
+    }
+
+    function wdCompute(season) {
+      const meta = cloudBundle.items_meta, reg = cloudBundle.reg_by_bc, inv = cloudBundle.inv_by_bc, trb = cloudBundle.tr_by_bc || {}, binsBc = cloudBundle.bins_by_bc || {};
+      const inScope = it => meta[it] && meta[it][1] === 'La Familia' && meta[it][5] === season;
+      // ---- rows: inventory barcodes (item, barcode order), then barcodes only seen in incoming transfers
+      const invBcs = Object.keys(inv).filter(bc => reg[bc] && inScope(reg[bc][0])).sort((a, b) => wdCmp(reg[a][0], reg[b][0]) || wdCmp(a, b));
+      const tr = [];
+      for (const [bc, L] of Object.entries(trb)) {
+        const rg = reg[bc]; if (!rg || !inScope(rg[0])) continue;
+        for (const x of L) if (WD_TR_FROM.includes(x[1]) && x[4] === 'Released' && WD_S.includes(x[2])) tr.push({ doc: x[0], item: rg[0], bc, variant: rg[2], qty: +x[3] || 0, from: x[1], to: x[2], status: x[4], date: x[5] });
+      }
+      const seen = new Set(), V = [];
+      const addRow = (bc, variant) => { if (seen.has(bc)) return; seen.add(bc); V.push({ bc, variant }); };
+      invBcs.forEach(bc => addRow(bc, reg[bc][2]));
+      tr.forEach(t => addRow(t.bc, t.variant));
+      const n = V.length;
+      for (const v of V) {
+        const rg = reg[v.bc], it = rg[0], im = meta[it] || [];
+        v.item = it; v.cs = rg[1] || ''; v.size = v.cs.split('/').pop(); v.ck = v.bc.slice(0, -2); v.sizeCode = parseInt(v.bc.slice(-2), 10) || 0;
+        v.vendor = im[4] || ''; v.desc = im[0] || ''; v.model = im[6] || ''; v.section = im[2] ? (im[2] === 'Teens' ? 'Kids' : im[2]) : 'Unknown'; v.sub = im[3] || '';
+        v.whOnly = WD_WH_ONLY.has(v.vendor); v.note = v.whOnly ? 'Next season - warehouse only' : '';
+        const m = inv[v.bc] || {};
+        v.oh = {}; WD_S.forEach(s2 => v.oh[s2] = +m[s2] || 0);
+        v.wh = +m[WD_WH] || 0; v.transit = +m['IN-TRANSIT'] || 0;
+        v.added = {}; WD_S.forEach(s2 => v.added[s2] = 0);
+      }
+      const ix = new Map(V.map((v, i) => [v.bc, i]));
+      for (const t of tr) V[ix.get(t.bc)].added[t.to] += t.qty;
+      const shown = {}; WD_S.forEach(s2 => shown[s2] = V.map(v => v.oh[s2] + v.added[s2]));
+
+      // ---- series plan per item+colour: sizes with stock anywhere, smallest first
+      const tot = V.map((v, i) => WD_S.reduce((a, s2) => a + Math.max(0, shown[s2][i]), 0) + Math.max(0, v.wh) + Math.max(0, v.transit));
+      const ups = new Array(n).fill(0), ckIdx = new Map(), itemIdx = new Map();
+      V.forEach((v, i) => { (ckIdx.get(v.ck) || ckIdx.set(v.ck, []).get(v.ck)).push(i); (itemIdx.get(v.item) || itemIdx.set(v.item, []).get(v.item)).push(i); });
+      const plan = [];
+      for (const key of [...ckIdx.keys()].sort(wdCmp)) {
+        const g = ckIdx.get(key), sec = V[g[0]].section;
+        const avail = g.filter(i => tot[i] > 0).sort((a, b) => V[a].sizeCode - V[b].sizeCode);
+        const units = wdSeriesUnits(sec, avail.length);
+        avail.forEach((i, k) => ups[i] = units[k]);
+        if (avail.length) plan.push([V[g[0]].item, key, sec, V[g[0]].cs.split('/')[0], avail.map((i, k) => `${V[i].size}:${units[k]}`).join(' | '), units.reduce((a, b) => a + b, 0)]);
+      }
+
+      // ---- distribution (stock updated after every move so nothing is counted twice)
+      const whInit = V.map(v => Math.max(0, v.wh)), whl = whInit.slice();
+      const stock = {}, order = {};
+      WD_S.forEach(s2 => { stock[s2] = shown[s2].map(q => Math.max(0, q)); order[s2] = new Array(n).fill(0); });
+      const seriesPieces = new Array(n).fill(0), whColor = new Array(n).fill(0), whColorRaw = new Array(n).fill(0);
+      for (const g of ckIdx.values()) {
+        const sp = wdSum(ups, g), wc = g.reduce((a, i) => a + whInit[i], 0), wr = g.reduce((a, i) => a + V[i].wh, 0);
+        g.forEach(i => { seriesPieces[i] = sp; whColor[i] = wc; whColorRaw[i] = wr; });
+      }
+      const whLow = V.map((v, i) => whColor[i] < seriesPieces[i] * WD_MIN_WH_SERIES && seriesPieces[i] > 0);
+      const small = V.map((v, i) => whInit[i] > 0 && whInit[i] < WD_SMALL && !v.whOnly);
+      V.forEach((v, i) => { if (whLow[i] && !v.whOnly && whColorRaw[i] > 0 && !small[i]) v.note = 'Low warehouse stock - kept for replenishment'; });
+
+      const give = (st, i, q) => { if (q <= 0 || whl[i] <= 0) return 0; const a = Math.min(q, whl[i]); whl[i] -= a; stock[st][i] += a; order[st][i] += a; return a; };
+
+      // Phase 1: priority stores get anything Irbid/Zarqa have and they lack (barcode, then item)
+      for (let i = 0; i < n; i++) {
+        if (V[i].whOnly || whl[i] <= 0) continue;
+        if (stock.S0010[i] > 0 || stock.S0012[i] > 0) for (const p of WD_PRIO) if (stock[p][i] <= 0 && whl[i] > 0) give(p, i, Math.max(Math.trunc(ups[i]), 1));
+      }
+      for (const idxs of itemIdx.values()) {
+        if (idxs.some(i => V[i].whOnly)) continue;
+        if (!(idxs.reduce((a, i) => a + stock.S0010[i] + stock.S0012[i], 0) > 0)) continue;
+        for (const p of WD_PRIO) if (wdSum(stock[p], idxs) <= 0) for (const i of idxs) if (whl[i] > 0 && stock[p][i] <= 0) give(p, i, Math.max(Math.trunc(ups[i]), 1));
+      }
+
+      // Phase 2: series by priority with the 30% completeness rule
+      let skipped = 0;
+      for (const st of WD_S) {
+        const isPrio = WD_PRIO.includes(st), isIz = st === 'S0010' || st === 'S0012', cand = new Array(n).fill(0);
+        for (let i = 0; i < n; i++) {
+          if (V[i].whOnly || whLow[i] || small[i] || whl[i] <= 0) continue;
+          if (isIz) {
+            if (WD_PRIO.some(p => stock[p][i] <= 0)) continue;
+            const idxs = itemIdx.get(V[i].item);
+            if (WD_PRIO.some(p => wdSum(stock[p], idxs) <= 0)) continue;
+          }
+          const target = ups[i] * WD_SER[st];
+          let g = Math.min(Math.max(0, target - stock[st][i]), whl[i]);
+          if (!isPrio && g > 0) g = Math.min(g, Math.max(0, Math.min(...WD_PRIO.map(p => stock[p][i])) - stock[st][i]));
+          cand[i] = g;
+        }
+        for (const idxs of ckIdx.values()) {
+          const sp = seriesPieces[idxs[0]]; if (sp <= 0) continue;
+          const have = idxs.reduce((a, i) => a + Math.min(stock[st][i] + cand[i], ups[i]), 0);
+          if (have / sp < WD_MIN_COMPLETE - 1e-9) { if (idxs.some(i => cand[i] > 0)) skipped++; idxs.forEach(i => cand[i] = 0); }
+        }
+        if (!isPrio) for (const idxs of itemIdx.values()) {
+          const add = wdSum(cand, idxs); if (add <= 0) continue;
+          const maxAdd = Math.max(0, Math.min(...WD_PRIO.map(p => wdSum(stock[p], idxs))) - wdSum(stock[st], idxs));
+          if (add > maxAdd) { let rem = maxAdd; for (const i of idxs) { const t = Math.min(cand[i], rem); cand[i] = t; rem -= t; } }
+        }
+        for (let i = 0; i < n; i++) if (cand[i] > 0) give(st, i, cand[i]);
+      }
+
+      // Phase 3: under 5 pieces in the warehouse -> one each by priority
+      for (let i = 0; i < n; i++) {
+        if (!small[i] || whl[i] <= 0) continue;
+        for (const st of WD_S) { if (whl[i] <= 0) break; give(st, i, 1); }
+      }
+
+      // ---- per-row results (warehouse part only; store-to-store is its own report)
+      V.forEach((v, i) => {
+        v.ups = ups[i]; v.whLeft = whl[i];
+        v.before = {}; v.after = {}; v.order = {};
+        WD_S.forEach(st => { v.before[st] = shown[st][i]; v.after[st] = stock[st][i]; v.order[st] = order[st][i]; });
+        v.totalOrder = WD_S.reduce((a, st) => a + order[st][i], 0);
+        // bins: pull the order from the fullest bins first, then list by what is left
+        const bl = (binsBc[v.bc] || []).map(b => [b[0], +b[1] || 0]).filter(b => b[1] > 0).sort((x, y) => (y[1] - x[1]) || wdCmp(x[0], y[0]));
+        let need = v.totalOrder;
+        const left = bl.map(([c, q]) => { const t = Math.min(q, need); need -= t; return [c, q - t]; }).sort((x, y) => (y[1] - x[1]) || wdCmp(x[0], y[0]));
+        v.bins = Array.from({ length: WD_BINS }, (_, k) => left[k] ? left[k][0] : '');
+      });
+      const rows = V.slice().sort((a, b) => wdCmp(a.item, b.item) || wdCmp(a.bc, b.bc));
+      const im = (cloudBundle.sheets_meta || []).find(x => x.sheet_key === 'inv') || {};
+      return { season, rows, V, tr, plan, skipped, lowColors: new Set(V.filter((v, i) => whLow[i]).map(v => v.ck)).size, at: im.last_updated || cloudBundle.updated_at || '', invFile: im.file_name || '' };
+    }
+
+    // ---- screen
+    async function openWhDist() {
+      if (!cloudBundle) { try { await refreshRemoteCloudData(false); } catch (_) { } }
+      if (!cloudBundle || !cloudBundle.inv_by_bc) { showToast('بيانات المخزون لسه ما تحمّلت. جرّب كمان شوي.', true); return; }
+      document.getElementById('wdView').hidden = false;
+      document.body.style.overflow = 'hidden';
+      wdShowMain(); wdBindOnce(); wdRenderSetup();
+    }
+    function closeWhDist() { document.getElementById('wdView').hidden = true; document.body.style.overflow = ''; }
+    function wdShowMain() { document.getElementById('wdMain').classList.add('on'); document.getElementById('wdSrcPane').classList.remove('on'); }
+    function wdRenderSetup() {
+      const c = {};
+      for (const m of Object.values(cloudBundle.items_meta)) if (m[1] === 'La Familia' && m[5] && m[5] !== '0') c[m[5]] = (c[m[5]] || 0) + 1;
+      const list = Object.entries(c).filter(x => x[1] >= 20).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 8);
+      if (!list.find(l => l[0] === WD.season)) WD.season = (list.find(l => /20$/.test(l[0])) || list[0] || [''])[0];
+      document.getElementById('wdSeasons').innerHTML = list.map(([k]) => `<button type="button" class="vl-chip ${k === WD.season ? 'on' : ''}" data-wsea="${k}">${trSeasonLbl(k)} <span class="num" style="opacity:.6">${k}</span></button>`).join('');
+      document.getElementById('wdSub').textContent = `La Familia · ${trSeasonLbl(WD.season)}`;
+    }
+    function wdRun() {
+      const btn = document.getElementById('wdRun');
+      btn.disabled = true; btn.textContent = 'عم بحسب التوزيعة…';
+      setTimeout(() => {
+        try { WD.res = wdCompute(WD.season); wdRenderRes(); }
+        catch (e) { document.getElementById('wdRes').innerHTML = `<div class="vl-empty">صار خطأ بالحساب: ${escHtml(e.message)}</div>`; }
+        btn.disabled = false; btn.textContent = 'سحب التوزيعة من جديد';
+      }, 30);
+    }
+    function wdTotals(r) {
+      const t = {};
+      WD_S.forEach(st => {
+        const o = t[st] = { before: 0, incoming: 0, order: 0, after: 0, lines: 0 };
+        for (const v of r.rows) { o.before += v.before[st]; o.incoming += v.added[st]; o.order += v.order[st]; o.after += v.after[st]; o.lines += v.order[st] > 0; }
+      });
+      return t;
+    }
+    function wdRenderRes() {
+      const r = WD.res, T = wdTotals(r);
+      const whOrder = WD_S.reduce((a, st) => a + T[st].order, 0), whBefore = r.rows.reduce((a, v) => a + v.wh, 0), whLeft = r.rows.reduce((a, v) => a + v.whLeft, 0);
+      const lines = WD_S.reduce((a, st) => a + T[st].lines, 0);
+      document.getElementById('wdExportBtn').hidden = !r.rows.length;
+      document.getElementById('wdRes').innerHTML = !r.rows.length ? '<div class="vl-empty">ما في باركودات لهاد السيزن.</div>' : `
+        <div class="vl-kpis">
+          <div class="vl-kpi vl-g"><b class="num">${velFmt(whOrder)}</b><span>طلبية المستودع</span></div>
+          <div class="vl-kpi vl-g"><b class="num">${velFmt(lines)}</b><span>سطر ترانسفير</span></div>
+          <div class="vl-kpi vl-g"><b class="num">${velFmt(whLeft)}</b><span>بيضل بالمستودع</span></div>
+          <div class="vl-kpi vl-g"><b class="num">${velFmt(r.lowColors)}</b><span>لون محجوز للريبلنشمنت</span></div>
+        </div>
+        <div class="vl-note" style="margin:0 4px 10px">${velFmt(r.rows.length)} باركود · ${velFmt(new Set(r.rows.map(v => v.item)).size)} صنف · ترانسفيرات قادمة من المستودع (Released): <b class="num">${velFmt(r.tr.reduce((a, t) => a + t.qty, 0))}</b> قطعة انحسبت مع المحلات · الأرصدة من <b>Item Variant Inv. By Location</b>${r.invFile ? ` · <span class="num">${escHtml(r.invFile)}</span>` : ''} · <span class="num">${escHtml(r.at)}</span>${r.skipped ? ` · ${r.skipped} حالة ما انبعتت لأن السيري أقل من 30%` : ''}</div>
+        <div class="vl-sec vl-g"><h4>المحلات قبل وبعد <small>القطع</small></h4>
+          <table class="tr-tbl"><tr><th>المحل</th><th>قبل<br><small>مع القادم</small></th><th>من المستودع</th><th>بعد</th></tr>
+          ${WD_S.map(st => { const o = T[st]; return `<tr><td><b>${WD_NAME[st]}</b><br><small style="opacity:.6">${WD_SER[st]} سيري${WD_PRIO.includes(st) ? ' · أولوية' : ''}</small></td><td class="num">${velFmt(o.before)}${o.incoming ? `<br><small style="opacity:.6">منها ${velFmt(o.incoming)} قادم</small>` : ''}</td><td class="num">${o.order ? `<b class="tr-up">+${velFmt(o.order)}</b>` : '—'}</td><td class="num"><b>${velFmt(o.after)}</b></td></tr>`; }).join('')}
+          <tr><td><b>المستودع</b></td><td class="num">${velFmt(whBefore)}</td><td class="num tr-dn">−${velFmt(whOrder)}</td><td class="num"><b>${velFmt(whLeft)}</b></td></tr></table></div>
+        <div class="vl-sec vl-g" style="background:none!important;box-shadow:none;border:0;padding:4px 2px"><h4>From Warehouse <small>المس المحل لتشوف شو بيطلعله</small></h4></div>
+        ${WD_S.filter(st => T[st].order > 0).map(st => `<button type="button" class="tr-src vl-g" data-wto="${st}"><span class="ic">${st.slice(-2)}</span>
+          <span><b>إلى ${WD_NAME[st]}</b><small>${WD_SER[st]} سيري${WD_PRIO.includes(st) ? ' · أولوية' : ''}</small></span>
+          <span class="q"><b class="num">${velFmt(T[st].order)}</b><small>${velFmt(T[st].lines)} سطر</small></span></button>`).join('') || '<div class="vl-empty">ما في شي لازم يطلع من المستودع.</div>'}`;
+    }
+    function wdOpenStore(st) {
+      const r = WD.res, ls = r.rows.filter(v => v.order[st] > 0);
+      document.getElementById('wdSrcTitle').textContent = 'From Warehouse → ' + WD_NAME[st];
+      document.getElementById('wdSrcSub').textContent = `${velFmt(ls.length)} سطر · ${velFmt(ls.reduce((a, v) => a + v.order[st], 0))} قطعة`;
+      document.getElementById('wdSrcBody').innerHTML = ls.slice(0, 400).map(v => { const u = velPhoto(v.item, v.bc); return `<div class="tr-ln vl-g"><div class="vl-ph">${u ? `<img loading="lazy" src="${u}" alt="">` : 'بدون<br>صورة'}</div>
+          <div class="m"><b class="num">${escHtml(v.item)}</b> <small style="display:inline">${escHtml(v.model)}</small><small>${escHtml(v.desc)}</small><small class="num">${escHtml(v.cs)} · ${escHtml(v.bc)}</small>${v.bins.filter(Boolean).length ? `<small class="wd-bins num">${escHtml(v.bins.filter(Boolean).join(' · '))}</small>` : ''}</div>
+          <div class="qty"><b class="num">${velFmt(v.order[st])}</b><small>${escHtml(WD_NAME[st])} <span class="num">${velFmt(v.before[st])}→${velFmt(v.after[st])}</span></small></div></div>`; }).join('') + (ls.length > 400 ? `<div class="vl-note" style="text-align:center">+${ls.length - 400} سطر كمان بملف الإكسل</div>` : '');
+      document.getElementById('wdMain').classList.remove('on');
+      document.getElementById('wdSrcPane').classList.add('on');
+      document.getElementById('wdSrcBody').scrollTop = 0;
+      loadImageIndex();
+    }
+    let wdBound = false;
+    function wdBindOnce() {
+      if (wdBound) return;
+      wdBound = true;
+      document.getElementById('wdView').addEventListener('click', e => {
+        const se = e.target.closest('[data-wsea]'); if (se) { WD.season = se.dataset.wsea; wdRenderSetup(); if (WD.res) wdRun(); return; }
+        const to = e.target.closest('[data-wto]'); if (to) { wdOpenStore(to.dataset.wto); return; }
+      });
+      document.getElementById('wdRun').onclick = wdRun;
+      document.getElementById('wdExportBtn').onclick = wdExportExcel;
+    }
+
+    // ---- Excel: the warehouse part of Series_Distribution_*.xlsx (store-to-store lives in its own report)
+    async function wdExportExcel() {
+      const r = WD.res; if (!r || !r.rows.length) return;
+      const btn = document.getElementById('wdExportBtn'), lbl = btn.innerHTML;
+      btn.disabled = true; btn.textContent = 'تجهيز…';
+      try {
+        await trLoadExcelJS();
+        await xlLoadPhotos(r.rows.filter(v => v.totalOrder > 0).map(v => [v.item, v.bc]), (d, t) => btn.textContent = `صور ${d}/${t}`);
+        btn.textContent = 'تجهيز الملف…';
+        const wb = new ExcelJS.Workbook();
+        const fill = argb => ({ type: 'pattern', pattern: 'solid', fgColor: { argb } });
+        const BLUE = fill('FFBDE3F5'), YEL = fill('FFFFFF00');
+        const BOLD = { bold: true }, CENTER = { horizontal: 'center', vertical: 'middle', wrapText: true }, NUM = '#,##0;-#,##0;"-"';
+        const nS = WD_S.length, info = ['Item No.', 'Section', 'Sub Section', 'Vendor Item No.', 'Description', 'Variant Code', 'Barcode', 'Model #', 'Color/Size', 'Size', 'Note'];
+        const nI = info.length, cOh = nI + 1, cWh = cOh + nS, cLeft = cWh + 1, cOr = cLeft + 1, cTot = cOr + nS, cAfter = cTot + 1, cBin = cAfter + nS;
+        const lblS = st => `${st}\n${WD_NAME[st]} (${WD_SER[st]} sr)`;
+        const hdr = row => row.eachCell(c => { c.font = BOLD; c.fill = BLUE; });
+
+        // Distribution
+        const ws = wb.addWorksheet('Distribution');
+        const h1 = ws.getRow(1), h2 = ws.getRow(2);
+        [[cOh, cWh, 'On HAND Before (incl. incoming WH transfers)'], [cOr, cOr + nS - 1, 'Order from Warehouse'], [cAfter, cAfter + nS - 1, 'On HAND After Warehouse Order']].forEach(([a, b, t]) => {
+          h1.getCell(a).value = t; ws.mergeCells(1, a, 1, b);
+          for (let c = a; c <= b; c++) h1.getCell(c).fill = BLUE;
+          h1.getCell(a).alignment = CENTER; h1.getCell(a).font = BOLD;
+        });
+        h1.getCell(cBin).value = 'Warehouse bin locations (highest quantity first)'; h1.getCell(cBin).font = BOLD;
+        info.forEach((t, i) => h2.getCell(i + 1).value = t);
+        WD_S.forEach((st, i) => { const f = WD_PRIO.includes(st) ? YEL : BLUE; [cOh, cOr, cAfter].forEach(c0 => { h2.getCell(c0 + i).value = lblS(st); h2.getCell(c0 + i).fill = f; }); });
+        h2.getCell(cWh).value = `Warehouse\n${WD_WH}`; h2.getCell(cWh).fill = BLUE;
+        h2.getCell(cLeft).value = 'WH left'; h2.getCell(cLeft).fill = YEL;
+        h2.getCell(cTot).value = 'Total WH Order';
+        for (let k = 0; k < WD_BINS; k++) { h2.getCell(cBin + k).value = `Bin ${k + 1}`; h2.getCell(cBin + k).fill = YEL; }
+        for (let c = 1; c < cBin + WD_BINS; c++) { h2.getCell(c).font = BOLD; h2.getCell(c).alignment = CENTER; }
+        h2.height = 42;
+        r.rows.forEach((v, k) => {
+          const row = ws.getRow(3 + k);
+          [v.item, v.section, v.sub, v.vendor, v.desc, v.variant, v.bc, v.model, v.cs, v.size, v.note || null].forEach((x, i) => row.getCell(i + 1).value = x);
+          WD_S.forEach((st, i) => {
+            if (v.before[st]) { const c = row.getCell(cOh + i); c.value = v.before[st]; c.numFmt = NUM; }
+            const o = row.getCell(cOr + i); o.numFmt = NUM; if (v.order[st]) { o.value = v.order[st]; o.fill = BLUE; }
+            if (v.after[st]) { const c = row.getCell(cAfter + i); c.value = v.after[st]; c.numFmt = NUM; }
+          });
+          const w = row.getCell(cWh); w.value = v.wh; w.numFmt = NUM;
+          const l = row.getCell(cLeft); l.value = v.whLeft; l.numFmt = NUM; l.fill = YEL; l.font = BOLD;
+          const t = row.getCell(cTot); t.value = v.totalOrder; t.numFmt = NUM;
+          v.bins.forEach((b, i) => { if (b) row.getCell(cBin + i).value = b; });
+        });
+        [14, 9, 11, 14, 24, 9, 17, 12, 16, 8, 24, ...Array(nS).fill(9), 11, 9, ...Array(nS).fill(9), 12, ...Array(nS).fill(9), ...Array(WD_BINS).fill(34)].forEach((wd, i) => ws.getColumn(i + 1).width = wd);
+        ws.views = [{ state: 'frozen', xSplit: nI, ySplit: 2 }];
+        ws.autoFilter = { from: { row: 2, column: 1 }, to: { row: r.rows.length + 2, column: cBin + WD_BINS - 1 } };
+
+        // Summary
+        const sm = wb.addWorksheet('Summary');
+        const add = vals => sm.addRow(vals);
+        const bySec = {}; r.rows.forEach(v => (bySec[v.section] = bySec[v.section] || []).push(v));
+        const secs = Object.keys(bySec).sort(wdCmp), S = (vs, f) => vs.reduce((a, v) => a + f(v), 0);
+        add(['=== BEFORE WAREHOUSE ORDER (Per Section) ===']);
+        hdr(add(['Section', 'Warehouse on hand', ...WD_S.map(st => `OH Before ${WD_NAME[st]}`)]));
+        secs.forEach(sc => add([sc, S(bySec[sc], v => v.wh), ...WD_S.map(st => S(bySec[sc], v => v.before[st]))]));
+        add(['TOTAL BEFORE', S(r.rows, v => v.wh), ...WD_S.map(st => S(r.rows, v => v.before[st]))]);
+        add([]); add(['=== ORDER FROM WAREHOUSE (Per Section) ===']);
+        hdr(add(['Section', 'Total WH Order', ...WD_S.map(st => `Order ${WD_NAME[st]}`)]));
+        secs.forEach(sc => add([sc, S(bySec[sc], v => v.totalOrder), ...WD_S.map(st => S(bySec[sc], v => v.order[st]))]));
+        add(['TOTAL ORDER', S(r.rows, v => v.totalOrder), ...WD_S.map(st => S(r.rows, v => v.order[st]))]);
+        add([]); add(['=== AFTER WAREHOUSE ORDER (Per Section) ===']);
+        hdr(add(['Section', 'Warehouse left', ...WD_S.map(st => `OH After ${WD_NAME[st]}`)]));
+        secs.forEach(sc => add([sc, S(bySec[sc], v => v.whLeft), ...WD_S.map(st => S(bySec[sc], v => v.after[st]))]));
+        add(['TOTAL AFTER', S(r.rows, v => v.whLeft), ...WD_S.map(st => S(r.rows, v => v.after[st]))]);
+        add([]); add(['=== STORE SUMMARY ===']);
+        const sh = add(['Store Code', 'Store Name', 'Priority', 'Series', 'On Hand Before', 'Incoming WH Transfers', 'Order from WH', 'Lines', 'On Hand After']);
+        sh.eachCell(c => { c.font = BOLD; c.fill = c.col <= 2 ? YEL : BLUE; });
+        WD_S.forEach(st => add([st, WD_NAME[st], WD_PRIO.includes(st) ? 'High' : 'Low', WD_SER[st], S(r.rows, v => v.before[st]), S(r.rows, v => v.added[st]), S(r.rows, v => v.order[st]), S(r.rows, v => v.order[st] > 0 ? 1 : 0), S(r.rows, v => v.after[st])]));
+        sm.eachRow(row => row.eachCell(c => { if (typeof c.value === 'number') c.numFmt = NUM; }));
+        sm.getColumn(1).width = 30; for (let c = 2; c <= 11; c++) sm.getColumn(c).width = 18;
+
+        // From Warehouse
+        const fw = wb.addWorksheet('From Warehouse');
+        hdr(fw.addRow(['From', 'To Code', 'To Store', 'Item No.', 'Section', 'Model #', 'Description', 'Variant Code', 'Barcode', 'Color/Size', 'Size', 'Order Qty', 'Bin 1', 'Bin 2', 'Bin 3', 'Image']));
+        WD_S.forEach(st => r.rows.filter(v => v.order[st] > 0).forEach(v => {
+          const row = fw.addRow([WD_WH, st, WD_NAME[st], v.item, v.section, v.model, v.desc, v.variant, String(v.bc), v.cs, v.size, v.order[st], v.bins[0], v.bins[1], v.bins[2], '']);
+          row.height = 50; row.eachCell(c => c.alignment = { vertical: 'middle' }); row.getCell(9).numFmt = '@';
+          xlPutPhoto(wb, fw, v.item, v.bc, 15, row.number - 1, 74, 62);
+        }));
+        fw.views = [{ state: 'frozen', ySplit: 1 }]; fw.autoFilter = { from: 'A1', to: { row: Math.max(fw.rowCount, 1), column: 16 } };
+        [10, 10, 18, 14, 9, 12, 24, 9, 17, 16, 8, 11, 24, 24, 24, 11].forEach((wd, i) => fw.getColumn(i + 1).width = wd);
+
+        // Transfers Added
+        const ts = wb.addWorksheet('Transfers Added');
+        hdr(ts.addRow(['Document No.', 'Item No.', 'Barcode', 'Qty', 'From', 'To', 'Status', 'Shipment Date']));
+        r.tr.slice().sort((a, b) => wdCmp(a.doc, b.doc)).forEach(t => ts.addRow([t.doc, t.item, t.bc, t.qty, t.from, t.to, t.status, String(t.date || '').slice(0, 10)]));
+        ts.views = [{ state: 'frozen', ySplit: 1 }];
+
+        // Series Plan
+        const pl = wb.addWorksheet('Series Plan');
+        hdr(pl.addRow(['Item No.', 'Item+Color key', 'Section', 'Color', 'Units per series (Size:Qty)', 'Pieces in 1 series']));
+        r.plan.slice().sort((a, b) => wdCmp(a[0], b[0]) || wdCmp(a[1], b[1])).forEach(x => pl.addRow(x));
+        pl.views = [{ state: 'frozen', ySplit: 1 }];
+        [14, 18, 9, 16, 60, 14].forEach((wd, i) => pl.getColumn(i + 1).width = wd);
+
+        btn.textContent = 'حفظ…';
+        const d = new Date(), pad = x => String(x).padStart(2, '0');
+        await xlSave(wb, `Warehouse_Distribution_${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.xlsx`);
+      } catch (e) { showToast('ما قدرت أجهّز الإكسل: ' + e.message, true); }
+      finally { btn.disabled = false; btn.innerHTML = lbl; }
+    }
+
     // ==================== STORE-TO-STORE TRANSFER ====================
     // Priority high -> low. Online (S0006) neither gives nor receives: its stock counts as Avenue's.
     // A store missing a size of an item it already carries gets it from the warehouse first (max 2),
@@ -6471,6 +6921,58 @@
     }
 
     // ---- Excel (ExcelJS, loaded only when exporting): Summary + one "From <store>" sheet per source + By Barcode ----
+
+    // ==================== EXCEL HELPERS (laptop styling + photos) ====================
+    const xlPhotoCache = {};
+    async function xlPhoto(item, bc) {
+      const url = item ? velPhoto(item, bc) : '';
+      if (!url) return null;
+      if (url in xlPhotoCache) return xlPhotoCache[url];
+      let out = null;
+      try {
+        const bmp = await createImageBitmap(await (await fetch(url)).blob());
+        const h = Math.min(220, bmp.height), w = Math.max(1, Math.round(bmp.width * h / bmp.height));
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(bmp, 0, 0, w, h);
+        out = { b64: c.toDataURL('image/jpeg', 0.82).split(',')[1], ar: w / h };
+      } catch (_) { out = null; }
+      return (xlPhotoCache[url] = out);
+    }
+    // pairs = [[item, barcode]]; one download per item+colour photo
+    async function xlLoadPhotos(pairs, progress) {
+      await loadImageIndex();
+      const uniq = [...new Map(pairs.filter(x => x[0]).map(x => [velPhoto(x[0], x[1]) || '-', x])).entries()].filter(e => e[0] !== '-').map(e => e[1]);
+      for (let i = 0; i < uniq.length; i += 8) {
+        await Promise.all(uniq.slice(i, i + 8).map(x => xlPhoto(x[0], x[1])));
+        if (progress) progress(Math.min(i + 8, uniq.length), uniq.length);
+      }
+    }
+    // Photo inside a cell (0-based col/row), fitted to maxW x maxH px; each photo stored once per workbook.
+    function xlPutPhoto(wb, ws, item, bc, col0, row0, maxW, maxH) {
+      const url = item ? velPhoto(item, bc) : '', im = url && xlPhotoCache[url];
+      if (!im) return false;
+      const ids = wb._qsmImg || (wb._qsmImg = {});
+      const id = ids[url] ?? (ids[url] = wb.addImage({ base64: im.b64, extension: 'jpeg' }));
+      let h = maxH, w = Math.round(h * im.ar);
+      if (w > maxW) { w = maxW; h = Math.round(w / im.ar); }
+      ws.addImage(id, { tl: { col: col0 + 0.05, row: row0 + 0.05 }, ext: { width: w, height: h }, editAs: 'oneCell' });
+      return true;
+    }
+    async function xlSave(wb, filename) {
+      const buf = new Uint8Array(await wb.xlsx.writeBuffer());
+      let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+      offerExport(btoa(bin), filename, XLSX_MIME);
+    }
+    const xlFill = argb => ({ type: 'pattern', pattern: 'solid', fgColor: { argb } });
+    const XL_THIN = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
+    // Header row like the laptop reports (light blue + bold, as in Series_Distribution)
+    function xlHeader(ws, rowNo, titles, argb = 'FFBDE3F5') {
+      const row = ws.getRow(rowNo);
+      titles.forEach((t, i) => { const c = row.getCell(i + 1); c.value = t; c.font = { bold: true }; if (argb) c.fill = xlFill(argb); c.alignment = { vertical: 'middle', wrapText: true }; });
+      return row;
+    }
+    const xlCmp = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+
     function trLoadExcelJS() {
       if (window.ExcelJS) return Promise.resolve();
       return new Promise((ok, no) => {
@@ -6505,18 +7007,12 @@
       try {
         btn.textContent = 'تحميل…';
         await trLoadExcelJS();
-        await loadImageIndex();
-        const items = [...new Map(r.lines.map(l => [l.b.item, l.b])).values()];
-        let done = 0;
-        for (let i = 0; i < items.length; i += 8) {
-          await Promise.all(items.slice(i, i + 8).map(b => trImage(b.item, b.bc)));
-          done += Math.min(8, items.length - i); btn.textContent = `صور ${done}/${items.length}`;
-        }
+        await xlLoadPhotos(r.lines.map(l => [l.b.item, l.b.bc]), (d, t) => btn.textContent = `صور ${d}/${t}`);
         btn.textContent = 'تجهيز الملف…';
-        const wb = new ExcelJS.Workbook(), imgIds = {};
+        const wb = new ExcelJS.Workbook();
         const F = { name: 'Arial', size: 10 }, FB = { name: 'Arial', size: 10, bold: true };
         const fill = argb => ({ type: 'pattern', pattern: 'solid', fgColor: { argb } });
-        const hdr = (ws, rowNo, cols) => { const row = ws.getRow(rowNo); cols.forEach((c, i) => { const x = row.getCell(i + 1); x.value = c; x.font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FFFFFFFF' } }; x.fill = fill('FF745736'); x.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true }; }); row.height = 30; };
+        const hdr = (ws, rowNo, cols) => { xlHeader(ws, rowNo, cols).height = 30; };
         const scope = `${r.sec} · Season ${r.seasons.join(' + ')} · Stock as of ${r.at}`;
         const pcs = r.lines.reduce((a, l) => a + l.qty, 0);
 
@@ -6552,32 +7048,24 @@
         sm.columns.forEach((c, i) => c.width = i === 0 ? 22 : 14);
         sm.views = [{ state: 'frozen', ySplit: 5 }];
 
-        // One sheet per source
-        const COLS = ['To Store', 'Item No', 'Model', 'Barcode', 'Size', 'Description', 'Category', 'Qty to Transfer', 'Qty at Source (before)', 'Remains at Source', 'Image'];
+        // One sheet per source, same columns as the laptop "From <store>" sheets, plus the photo
+        const COLS = ['From Code', 'From Store', 'To Code', 'To Store', 'Item No.', 'Section', 'Model #', 'Description', 'Variant Code', 'Barcode', 'Color/Size', 'Size', 'Transfer Qty', 'Reason', 'Source OH Before', 'Source OH After', 'Dest OH Before', 'Dest OH After', 'Image'];
+        const reg = (cloudBundle && cloudBundle.reg_by_bc) || {};
         for (const x of r.srcs) {
-          const ws = wb.addWorksheet(('From ' + trName(x.code)).slice(0, 31));
-          ws.getCell('A1').value = `Transfer Out — From ${trName(x.code)}`; ws.getCell('A1').font = { name: 'Arial', size: 14, bold: true };
-          ws.getCell('A2').value = scope; ws.getCell('A2').font = { name: 'Arial', size: 9, color: { argb: 'FF7A7168' } };
-          ws.getCell('A3').value = `${x.lines.length} lines · ${x.pcs} pieces · ` + TR_CODES.filter(t => x.by[t]).map(t => `${trName(t)}: ${x.by[t]}`).join(' · '); ws.getCell('A3').font = FB;
-          hdr(ws, 5, COLS);
+          const ws = wb.addWorksheet(('From ' + trName(x.code)).slice(0, 31), { views: [{ state: 'frozen', ySplit: 1 }] });
+          xlHeader(ws, 1, COLS);
+          const why = x.code === TR_WH ? 'Missing in store - warehouse first (max 2)' : 'Missing in store - from the richest lower-priority store';
           const ls = x.lines.slice().sort(trLineSort);
           ls.forEach((l, i) => {
-            const n = 6 + i, row = ws.getRow(n);
-            row.values = [trName(l.to), l.b.item, l.b.model, l.b.bc, l.b.size, l.b.desc, l.b.cat, l.qty, l.before, l.after, ''];
-            row.eachCell(c => { c.font = F; c.alignment = { vertical: 'middle' }; });
-            row.getCell(4).numFmt = '@'; row.getCell(4).value = String(l.b.bc);
-            row.getCell(1).fill = fill(TR_FILL[l.to] || 'FFF3F0EA'); row.getCell(1).font = FB;
-            row.getCell(8).font = { name: 'Arial', size: 11, bold: true };
+            const n = 2 + i, row = ws.getRow(n), g = reg[l.b.bc] || [];
+            row.values = [x.code, trName(x.code), l.to, trName(l.to), l.b.item, r.sec, l.b.model, l.b.desc, g[2] || '', String(l.b.bc), g[1] || `${l.b.color}/${l.b.size}`, l.b.size, l.qty, why, l.before, l.after, l.b.before[l.to], l.b.st[l.to], ''];
+            row.eachCell(c => c.alignment = { vertical: 'middle' });
+            row.getCell(10).numFmt = '@';
             row.height = 50;
-            const im = trImgCache[l.b.item];
-            if (im) ws.addImage(imgIds[l.b.item] ?? (imgIds[l.b.item] = wb.addImage({ base64: im.b64, extension: 'png' })), { tl: { col: 10.1, row: n - 1 + 0.05 }, ext: { width: im.w, height: im.h } });
+            xlPutPhoto(wb, ws, l.b.item, l.b.bc, 18, n - 1, 74, 62);
           });
-          const tn2 = 6 + ls.length, t2 = ws.getRow(tn2);
-          t2.getCell(1).value = 'TOTAL'; t2.getCell(8).value = { formula: `SUM(H6:H${tn2 - 1})`, result: x.pcs };
-          t2.eachCell(c => { c.font = FB; c.border = { top: { style: 'thin' } }; });
-          [16, 15, 14, 17, 9, 32, 18, 11, 12, 12, 12].forEach((w, i) => ws.getColumn(i + 1).width = w);
-          ws.views = [{ state: 'frozen', ySplit: 5 }];
-          ws.autoFilter = { from: { row: 5, column: 1 }, to: { row: tn2 - 1, column: COLS.length } };
+          [10, 16, 10, 16, 14, 9, 12, 24, 9, 17, 16, 8, 12, 34, 15, 14, 14, 14, 11].forEach((w, i) => ws.getColumn(i + 1).width = w);
+          ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1 + ls.length, column: COLS.length } };
         }
 
         // Every barcode, before / after per location
@@ -6595,9 +7083,7 @@
         bb.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1 + r.bcs.length, column: 6 + L.length * 2 } };
         [14, 12, 17, 12, 8, 28].forEach((w, i) => bb.getColumn(i + 1).width = w);
 
-        const buf = new Uint8Array(await wb.xlsx.writeBuffer());
-        let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
-        offerExport(btoa(bin), `Store Transfer ${r.sec} ${r.seasons.map(trSeasonLbl).join('+')} ${new Date().toISOString().slice(0, 10)}.xlsx`, XLSX_MIME);
+        await xlSave(wb, `Store Transfer ${r.sec} ${r.seasons.map(trSeasonLbl).join('+')} ${new Date().toISOString().slice(0, 10)}.xlsx`);
       } catch (e) { showToast('ما قدرت أجهّز الإكسل: ' + e.message, true); }
       finally { btn.disabled = false; btn.innerHTML = lbl; }
     }
@@ -6972,30 +7458,85 @@
     }
 
     // Excel in the same layout as the old weekly files: "Details Color & Size" + "Details with Color"
-    function velExportExcel() {
-      if (!VEL.data[VEL.sec] || typeof XLSX === 'undefined') return;
-      const m = VEL.meta, W = m.weeks.length, sec = VEL.sec, q = VEL.q.trim().toUpperCase();
-      const keep = r => (!VEL.cat || r.cat === VEL.cat) && (!q || r.item.toUpperCase().includes(q) || r.bc.includes(q) || String(r.ven).toUpperCase().includes(q) || String(r.desc).toUpperCase().includes(q));
-      const order = (a, b) => (a.item + a.color + a.size).localeCompare(b.item + b.color + b.size);
-      const weekHdr = m.weeks.map((_, i) => `Week ${i + 1}`);
-      const sheet = (rows, withBc) => {
-        const lead = withBc ? ['Section', 'Item Code', 'Barcode', 'Category', 'Description', 'Vendor Item No.', 'Color', 'Size', 'Received']
-          : ['Section', 'Item Code', 'Category', 'Description', 'Vendor Item No.', 'Color', 'Received'];
-        const aoa = [[...lead.map((_, i) => i === lead.length - 1 ? 'Week dates' : ''), ...m.weeks], [...lead, ...weekHdr, 'Total Sales', 'On Hand', 'Sellout', 'Stock (actual)']];
-        rows.filter(keep).sort(order).forEach(r => aoa.push([
-          sec, r.item, ...(withBc ? [r.bc] : []), r.cat, r.desc, r.ven, r.color, ...(withBc ? [r.size] : []), r.rec,
-          ...r.weeks, r.sold, r.left, r.rec > 0 ? r.so : '', r.stock == null ? '' : r.stock]));
-        const ws = XLSX.utils.aoa_to_sheet(aoa);
-        const so = lead.length + W + 2;
-        for (let i = 2; i < aoa.length; i++) { const c = ws[XLSX.utils.encode_cell({ r: i, c: so })]; if (c && c.t === 'n') c.z = '0%'; }
-        ws['!cols'] = aoa[1].map((h, i) => ({ wch: i < lead.length ? Math.max(10, String(h).length + 2) : 9 }));
-        return ws;
-      };
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, sheet(VEL.data[sec].bc, true), 'Details Color & Size');
-      XLSX.utils.book_append_sheet(wb, sheet(VEL.data[sec].color, false), 'Details with Color');
-      const end = (m.weeks[W - 1].split(' → ')[1] || '').replace(/\s/g, '');
-      saveWorkbookSmart(wb, `${sec}_Sales_Velocity_W${W}_${end}.xlsx`);
+    async function velExportExcel() {
+      if (!VEL.data[VEL.sec]) return;
+      const btn = document.getElementById('vlExportBtn'), lbl = btn.innerHTML;
+      btn.disabled = true;
+      try {
+        btn.textContent = 'تحميل…';
+        await trLoadExcelJS();
+        const m = VEL.meta, W = m.weeks.length, sec = VEL.sec, q = VEL.q.trim().toUpperCase();
+        const keep = r => (!VEL.cat || r.cat === VEL.cat) && (!q || r.item.toUpperCase().includes(q) || r.bc.includes(q) || String(r.ven).toUpperCase().includes(q) || String(r.desc).toUpperCase().includes(q));
+        const order = (a, b) => xlCmp(a.item, b.item) || xlCmp(a.color, b.color) || xlCmp(a.bc, b.bc);
+        const bcRows = VEL.data[sec].bc.filter(keep).sort(order), colorRows = VEL.data[sec].color.filter(keep).sort(order);
+        await xlLoadPhotos(bcRows.map(r => [r.item, r.bc]), (d, t) => btn.textContent = `صور ${d}/${t}`);
+        btn.textContent = 'تجهيز الملف…';
+        const reg = (cloudBundle && cloudBundle.reg_by_bc) || {};
+        const sizeOf = r => { const g = reg[r.bc]; return g && g[1] ? g[1].split('/').pop() : r.size; };
+        const CENTER = { horizontal: 'center', vertical: 'middle' };
+        const wb = new ExcelJS.Workbook();
+        const sheet = (name, rows, withBc) => {
+          const ws = wb.addWorksheet(name, { views: [{ state: 'frozen', ySplit: 4 }] });
+          const lead = withBc ? ['Section', 'Item Code', 'Barcode', 'Category', 'Item No./Pic', 'Description', 'Vendor Item No.', 'Color', 'Size', 'Received']
+            : ['Section', 'Item Code', 'Category', 'Item No./Pic', 'Description', 'Vendor Item No.', 'Color', 'Received'];
+          const nL = lead.length, cPic = lead.indexOf('Item No./Pic') + 1, cRec = nL, cW = nL + 1, cTot = nL + W + 1, cOH = cTot + 1, cSO = cTot + 2;
+          const r3 = ws.getRow(3); r3.height = 31.95;
+          const d3 = r3.getCell(cRec); d3.value = 'Week dates'; d3.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FF595959' } }; d3.alignment = CENTER;
+          m.weeks.forEach((w, i) => { const c = r3.getCell(cW + i); c.value = w.replace(/\s*→\s*/, '\n'); c.font = { name: 'Calibri', size: 11, color: { argb: 'FF595959' } }; c.alignment = { ...CENTER, wrapText: true }; });
+          const r4 = ws.getRow(4); r4.height = 46.8;
+          [...lead, ...m.weeks.map((_, i) => `Week\n${i + 1}`), 'Total Sales', 'On Hand', 'Sellout'].forEach((t, i) => {
+            const c = r4.getCell(i + 1), wk = i >= nL && i < nL + W;
+            c.value = t; c.font = { name: 'Calibri', size: 18, bold: true, color: { argb: wk ? 'FF000000' : 'FFFFFFFF' } };
+            c.fill = xlFill(wk ? 'FFF2F2F2' : 'FF757171'); c.alignment = { ...CENTER, wrapText: wk }; c.border = XL_THIN;
+          });
+          const A = ws.getColumn(cW).letter, B = ws.getColumn(cW + W - 1).letter, R = ws.getColumn(cRec).letter, T = ws.getColumn(cTot).letter;
+          // rows grouped by item; each item: photo on its first row (70 high) + a navy "<item> Total" row, like the laptop file
+          const picW = 26, BAND = xlFill('FFD9E1F2'), NAVY = xlFill('FF333F50');
+          const groups = []; rows.forEach(r => { const g = groups[groups.length - 1]; if (g && g.item === r.item) g.rows.push(r); else groups.push({ item: r.item, rows: [r] }); });
+          let n = 4, band = 0;
+          const style = (row, fill, bold) => { for (let c = 1; c <= cSO; c++) { const x = row.getCell(c); x.font = bold ? { name: 'Calibri', size: 14, bold: true, color: { argb: 'FFFFFFFF' } } : { name: 'Calibri', size: 14 }; x.alignment = CENTER; x.border = XL_THIN; if (fill) x.fill = fill; } row.getCell(cSO).numFmt = '0%'; };
+          for (const g of groups) {
+            const s0 = n + 1;
+            g.rows.forEach((r, k) => {
+              n++;
+              const row = ws.getRow(n);
+              (withBc ? [sec, r.item, Number(r.bc) || r.bc, r.cat, '', r.desc, r.ven, r.color, sizeOf(r), r.rec] : [sec, r.item, r.cat, '', r.desc, r.ven, r.color, r.rec]).forEach((v, i) => row.getCell(i + 1).value = v);
+              r.weeks.forEach((v, i) => row.getCell(cW + i).value = v);
+              row.getCell(cTot).value = { formula: `SUM(${A}${n}:${B}${n})`, result: r.sold };
+              row.getCell(cOH).value = { formula: `${R}${n}-${T}${n}`, result: r.left };
+              row.getCell(cSO).value = { formula: `IF(${R}${n}>0,${T}${n}/${R}${n},"")`, result: r.rec > 0 ? r.so : '' };
+              style(row, band++ % 2 === 0 ? BAND : null, false);
+              if (withBc) row.getCell(3).numFmt = '0';
+              row.height = k === 0 ? 70 : 18;
+            });
+            xlPutPhoto(wb, ws, g.item, g.rows[0].bc, cPic - 1, s0 - 1, picW * 7 - 6, 70 * 4 / 3 - 6);
+            n++;
+            const row = ws.getRow(n), r0 = g.rows[0], sumOf = f => g.rows.reduce((a, r) => a + f(r), 0), PL = ws.getColumn(cPic).letter;
+            row.getCell(1).value = sec; row.getCell(2).value = g.item; row.getCell(withBc ? 4 : 3).value = r0.cat;
+            row.getCell(cPic).value = `${g.item} Total`; if (withBc) row.getCell(3).value = { formula: `${PL}${n}`, result: `${g.item} Total` };
+            row.getCell(cPic + 1).value = r0.desc; row.getCell(cPic + 2).value = r0.ven;
+            const rec = sumOf(r => r.rec), sold = sumOf(r => r.sold);
+            row.getCell(cRec).value = { formula: `SUM(${R}${s0}:${R}${n - 1})`, result: rec };
+            m.weeks.forEach((_, i) => { const L = ws.getColumn(cW + i).letter; row.getCell(cW + i).value = { formula: `SUM(${L}${s0}:${L}${n - 1})`, result: sumOf(r => r.weeks[i] || 0) }; });
+            row.getCell(cTot).value = { formula: `SUM(${A}${n}:${B}${n})`, result: sold };
+            row.getCell(cOH).value = { formula: `${R}${n}-${T}${n}`, result: rec - sold };
+            row.getCell(cSO).value = { formula: `IF(${R}${n}>0,${T}${n}/${R}${n},"")`, result: rec > 0 ? sold / rec : '' };
+            style(row, NAVY, true);
+            row.height = 18;
+          }
+          const widths = withBc ? [14, 18, 22, 27, picW, 40, 30, 20, 13, 16] : [14, 18, 27, picW, 40, 30, 20, 16];
+          [...widths, ...Array(W).fill(11), 20.6, 17.7, 14].forEach((w, i) => ws.getColumn(i + 1).width = w);
+          ws.autoFilter = { from: { row: 4, column: 1 }, to: { row: n, column: cSO } };
+        };
+        sheet('Details Color & Size', bcRows, true);
+        sheet('Details with Color', colorRows, false);
+        const lw = (m.sales_weeks || []).slice(-1)[0], pad = x => String(x).padStart(2, '0');
+        let end = new Date();
+        if (lw && lw.start) { end = new Date(lw.start + 'T00:00:00'); end.setDate(end.getDate() + (lw.days || 7) - 1); }
+        btn.textContent = 'حفظ…';
+        await xlSave(wb, `Updated_${sec}_Sales_Velocity_${pad(end.getDate())}-${pad(end.getMonth() + 1)}-${end.getFullYear()}_With_Images.xlsx`);
+      } catch (e) { showToast('ما قدرت أجهّز الإكسل: ' + e.message, true); }
+      finally { btn.disabled = false; btn.innerHTML = lbl; }
     }
 
     // ---- Weekly upload: sales file / item ledger. Read on this device; only codes, dates and
