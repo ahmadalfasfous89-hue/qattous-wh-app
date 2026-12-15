@@ -2257,6 +2257,9 @@
       <button class="nav-tab" id="navUsersTab" data-view="usersView" onclick="switchView('usersView')">
         <span>👥</span> <span data-i18n="nav_users">اليوزرات</span>
       </button>
+      <button class="nav-tab" id="navVelocityTab" style="display:none;" onclick="openVelocity()">
+        <span>📈</span> <span data-mi="sh_vel">سرعة البيع</span>
+      </button>
     </div>
   </nav>
 
@@ -2855,7 +2858,10 @@
       if (bnD) bnD.style.display = p.manage_data ? 'flex' : 'none';
       if (bnU) bnU.style.display = p.manage_users ? 'flex' : 'none';
       const shV = document.getElementById('shVelocity');
-      if (shV) shV.style.display = (p.velocity_men || p.velocity_women || p.velocity_kids) ? 'flex' : 'none';
+      const hasVel = !!(p.velocity_men || p.velocity_women || p.velocity_kids);
+      if (shV) shV.style.display = hasVel ? 'flex' : 'none';
+      const nV = document.getElementById('navVelocityTab');
+      if (nV) nV.style.display = hasVel ? 'flex' : 'none';
       const ms = document.getElementById('menuUserShort');
       if (ms) ms.textContent = (currentUser.display_name || '').split('(')[0].trim().slice(0, 14) || currentUser.username;
 
