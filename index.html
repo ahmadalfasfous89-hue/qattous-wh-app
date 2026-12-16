@@ -7767,11 +7767,12 @@
       const tops = {};
       WR.d.items.forEach((it, i) => {
         it._i = i;
-        it._so = (it.sold + it.oh) > 0 ? it.sold / (it.sold + it.oh) : 0;
+        const oh = Math.max(0, it.oh || 0);   // negative stock in the system counts as sold out
+        it._so = (it.sold + oh) > 0 ? it.sold / (it.sold + oh) : 0;
         const wk = it.wk;
-        it._wst = wk == null ? null : (wk + it.oh) > 0 ? wk / (wk + it.oh) : 0;
+        it._wst = wk == null ? null : (wk + oh) > 0 ? wk / (wk + oh) : 0;
         it._st = it._so >= .10 ? 'strong' : it._so >= .05 ? 'normal' : it._so >= .02 ? 'slow' : 'dead';
-        it._cover = wk > 0 ? it.oh / wk : null;
+        it._cover = wk > 0 ? oh / wk : null;
         (tops[it.sec] = tops[it.sec] || []).push(it);
       });
       Object.values(tops).forEach(l => l.filter(x => x.rec > 0).sort((a, b) => b._so - a._so).slice(0, 10).forEach(x => { x._st = 'top'; }));
