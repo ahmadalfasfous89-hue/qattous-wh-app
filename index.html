@@ -2234,22 +2234,39 @@
     .wr-btn.on { color: var(--v2-bronze-d); }
     .wr-hero { display: flex; gap: 12px; align-items: center; }
     .wr-hero .vl-ph { width: 92px; height: 112px; }
-    /* break-even blocks: 10 cells, gap after cell 5 = cost covered (cost accounts only) */
-    .be-line { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
-    .be-line .be-l { font-size: .64rem; color: var(--v2-muted); white-space: nowrap; flex: none; }
-    .be-seg { flex: 1; display: flex; gap: 3px; direction: rtl; }
-    .be-seg i { flex: 1; height: 7px; border-radius: 2px; background: color-mix(in srgb, var(--v2-ink) 8%, transparent); position: relative; overflow: hidden; }
-    .be-seg i:nth-child(5) { margin-inline-end: 5px; }
-    .be-seg i b { position: absolute; inset-block: 0; inset-inline-start: 0; }
-    .be-seg i u { position: absolute; inset-block: 0; inset-inline-start: 0; opacity: .25; }
-    .be-line > b { font-size: .8rem; font-weight: 700; min-width: 46px; text-align: end; flex: none; }
-    .be-line.ok .be-seg b, .be-line.ok .be-seg u { background: var(--v2-ok); } .be-line.ok > b { color: var(--v2-ok); }
-    .be-line.near .be-seg b, .be-line.near .be-seg u { background: var(--v2-bronze); } .be-line.near > b { color: var(--v2-bronze-d); }
-    .be-line.far .be-seg b, .be-line.far .be-seg u { background: color-mix(in srgb, var(--v2-bronze) 55%, var(--v2-muted)); } .be-line.far > b { color: var(--v2-muted); }
-    .be-line.mid .be-seg i { height: 9px; } .be-line.mid > b { font-size: .95rem; }
-    .be-line.big { margin: 4px 0 8px; } .be-line.big .be-l { display: none; } .be-line.big .be-seg i { height: 14px; border-radius: 3px; } .be-line.big > b { font-size: 1.35rem; min-width: 70px; }
+    /* break-even scale: 0..150% of target; dashed tick = cost covered (50%), green BE line = break-even (100%), dot = where the item is */
+    .bs { margin-top: 8px; }
+    .bs-row { display: flex; align-items: center; gap: 8px; }
+    .bs-row > .bs-l { font-size: .64rem; color: var(--v2-muted); flex: none; }
+    .bs-tr { position: relative; flex: 1; height: 8px; border-radius: 99px; margin: 7px 0 4px;
+      background: linear-gradient(to left,
+        color-mix(in srgb, var(--v2-warn) 14%, transparent) 0 33.33%,
+        color-mix(in srgb, var(--v2-bronze) 16%, transparent) 33.33% 66.67%,
+        color-mix(in srgb, var(--v2-ok) 16%, transparent) 66.67% 100%); }
+    .bs-tr > i { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: 99px; transition: width .5s; }
+    .bs-tr > u { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: 99px; opacity: .22; }
+    .bs-tr > s { position: absolute; top: -4px; bottom: -4px; width: 0; border-inline-start: 1.5px dashed color-mix(in srgb, var(--v2-ink) 35%, transparent); }
+    .bs-tr > em { position: absolute; top: -7px; bottom: -7px; width: 3px; margin-inline-start: -1.5px; border-radius: 2px; background: var(--v2-ok); }
+    .bs-tr > em::after { content: 'BE'; position: absolute; top: -13px; inset-inline-start: 50%; transform: translateX(50%); font-size: .5rem; line-height: 1; font-weight: 700; font-style: normal; color: var(--v2-ok); letter-spacing: .03em; }
+    .bs-tr > b { position: absolute; top: 50%; width: 14px; height: 14px; margin-inline-start: -7px; transform: translateY(-50%); border-radius: 50%; background: #fff; border: 3.5px solid; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+    .bs-tag { flex: none; display: inline-flex; align-items: center; gap: 5px; font-size: .64rem; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+    .bs-tag b { font-size: .78rem; }
+    .bs.far .bs-tr > i, .bs.far .bs-tr > u { background: var(--v2-warn); } .bs.far .bs-tr > b { border-color: var(--v2-warn); } .bs.far .bs-tag { background: var(--v2-warn-t); color: var(--v2-warn); }
+    .bs.mid .bs-tr > i, .bs.mid .bs-tr > u { background: var(--v2-bronze); } .bs.mid .bs-tr > b { border-color: var(--v2-bronze); } .bs.mid .bs-tag { background: var(--v2-bronze-t); color: var(--v2-bronze-d); }
+    .bs.near .bs-tr > i, .bs.near .bs-tr > u { background: color-mix(in srgb, var(--v2-ok) 60%, var(--v2-bronze)); } .bs.near .bs-tr > b { border-color: color-mix(in srgb, var(--v2-ok) 60%, var(--v2-bronze)); } .bs.near .bs-tag { background: color-mix(in srgb, var(--v2-ok-t) 60%, var(--v2-bronze-t)); color: var(--v2-ok); }
+    .bs.ok .bs-tr > i { background: var(--v2-ok); } .bs.ok .bs-tr > b { border-color: var(--v2-ok); background: var(--v2-ok); } .bs.ok .bs-tag { background: var(--v2-ok-t); color: var(--v2-ok); }
+    .bs-ax { position: relative; height: 13px; font-size: .58rem; color: var(--v2-muted); }
+    .bs-ax span { position: absolute; transform: translateX(50%); white-space: nowrap; }
+    .bs-ax span:first-child { transform: none; } .bs-ax span:last-child { transform: translateX(0); inset-inline-start: auto !important; inset-inline-end: 0; }
+    .bs-ax .g { color: var(--v2-ok); font-weight: 700; }
+    .bs.big .bs-tr { height: 14px; margin: 26px 0 6px; }
+    .bs.md .bs-tr { height: 10px; margin: 14px 0 6px; } .bs.md .bs-tr > b { width: 17px; height: 17px; margin-inline-start: -8.5px; } .bs.md .bs-tag b { font-size: .9rem; } .bs.md .bs-row > .bs-l { display: none; } .bs.big .bs-tr > b { width: 22px; height: 22px; margin-inline-start: -11px; border-width: 5px; }
+    .bs.big .bs-tr > em { top: -9px; bottom: -9px; } .bs.big .bs-tr > em::after { top: -16px; font-size: .62rem; }
+    .bs.big .bs-tag { font-size: .74rem; padding: 3px 10px; } .bs.big .bs-tag b { font-size: 1.15rem; }
+    .bs.big .bs-row > .bs-l { display: none; }
+    .bs-hd { display: flex; justify-content: space-between; align-items: center; }
+    .bs-hd small { font-size: .7rem; color: var(--v2-muted); }
     .be-sub { display: flex; justify-content: space-between; font-size: .66rem; color: var(--v2-muted); margin-top: 2px; }
-    .be-scale { margin-inline-end: 78px; margin-top: -4px; }
     .be-card { margin-top: 10px; padding: 12px; border-radius: 16px; background: color-mix(in srgb, var(--v2-bronze) 7%, transparent); }
     .be-card h5 { margin: 0 0 6px; font-size: .78rem; color: var(--v2-bronze-d); display: flex; justify-content: space-between; }
     .be-card h5 small { color: var(--v2-muted); font-weight: 400; }
@@ -7703,15 +7720,21 @@
       return { target, cost: c.costPo, pct: it.amt / target * 100, mult: it.amt / c.costPo, left, avg, done: it.amt >= target,
         pcs: avg > 0 ? Math.ceil(left / avg) : null, proj: (it.amt + Math.max(0, it.oh) * avg) / target * 100 };
     }
-    // 10 blocks, each 10% of the target; a wider gap after block 5 marks "cost covered"
-    function wrBeLine(pct, size, proj) {
-      const cls = pct >= 100 ? 'ok' : pct >= 70 ? 'near' : 'far', w = Math.min(100, pct), pj = proj && pct < 100 ? Math.min(100, proj) : 0;
-      const fill = (v, k) => Math.max(0, Math.min(100, (v - k * 10) * 10));
-      let cells = '';
-      for (let k = 0; k < 10; k++) cells += `<i>${pj ? `<u style="width:${fill(pj, k)}%"></u>` : ''}<b style="width:${fill(w, k)}%"></b></i>`;
-      return `<div class="be-line ${cls} ${size || ''}"><span class="be-l">بريك ايفين</span><div class="be-seg">${cells}</div><b class="num">${pct >= 100 ? '✓ ' : ''}${Math.round(pct)}%</b></div>`;
+    // Break-even scale: status word + track 0..150% of target with a fixed BE mark at 100%
+    function wrBeState(pct) {
+      pct = Math.round(pct);
+      return pct >= 100 ? ['ok', '✓ وصل'] : pct >= 80 ? ['near', 'قريب'] : pct >= 50 ? ['mid', 'غطّى التكلفة'] : ['far', 'بعيد'];
     }
-    const WR_BE_SCALE = `<div class="be-sub be-scale"><span>0</span><span>رجعت التكلفة</span><span>البريك ايفين</span></div>`;
+    function wrBeLine(pct, size, proj) {
+      const [cls, word] = wrBeState(pct), pos = v => Math.min(100, v / 1.5), big = size === 'big';
+      const track = `<div class="bs-tr">${proj && pct < 100 ? `<u style="width:${pos(proj)}%"></u>` : ''}<i style="width:${pos(pct)}%"></i>` +
+        `<s style="inset-inline-start:33.33%" title="رجعت التكلفة"></s><em style="inset-inline-start:66.67%" title="البريك ايفين"></em>` +
+        `<b style="inset-inline-start:${pos(pct)}%"></b></div>`;
+      const tag = `<span class="bs-tag">${word} <b class="num">${Math.round(pct)}%${pct > 150 ? '+' : ''}</b></span>`;
+      if (!big) return `<div class="bs ${cls} ${size === 'mid' ? 'md' : ''}"><div class="bs-row"><span class="bs-l">بريك ايفين</span>${track}${tag}</div></div>`;
+      return `<div class="bs ${cls} big"><div class="bs-hd">${tag}<small>${Math.round(pct) >= 100 ? 'فوق البريك ايفين بـ ' + Math.round(pct - 100) + '%' : 'باقي ' + Math.round(100 - pct) + '% للبريك ايفين'}</small></div>` +
+        `<div class="bs-row">${track}</div><div class="bs-ax"><span style="inset-inline-start:0">0</span><span style="inset-inline-start:33.33%">رجعت التكلفة</span><span class="g" style="inset-inline-start:66.67%">البريك ايفين</span><span>150%</span></div></div>`;
+    }
     const wrBeTxt = b => b.done ? `<span class="up">✓ وصل البريك ايفين</span>` : `باقي <b class="num">${velFmt(b.left)}</b> دينار`;
     const wrCanCost = () => !!((currentUser.permissions || {}).weekly_cost);
     const wrKey = v => String(v || '').trim().toLowerCase();
@@ -7835,7 +7858,7 @@
         const cPo = cur.reduce((a, r) => a + (cc(r).costPo || 0), 0), be = wrBe(amt, cPo);
         h += `<div class="vl-sec vl-g"><h4>البريك ايفين <small>المبيعات = ضعف تكلفة الباكنج ليست</small></h4>
           <div class="wr-be"><span>${wrBeTxt(be)}</span></div>
-          ${wrBeLine(be.pct, 'big')}${WR_BE_SCALE}
+          ${wrBeLine(be.pct, 'big')}
           <div class="wr-leg" style="margin-top:6px"><span>المبيعات <b class="num">${velFmt(amt)}</b></span><span>المبيعات = <b class="num">${be.mult.toFixed(2)}×</b> التكلفة</span><span>الهدف (2 × <span class="num">${velFmt(cPo)}</span>) <b class="num">${velFmt(be.target)}</b></span></div></div>`;
       }
       const order = { China: 0, Pakistan: 1, Bangladesh: 2, India: 3 };
@@ -7949,7 +7972,7 @@
       const note = b.done ? `<div class="be-note ok">✓ وصل البريك ايفين. كل قطعة بتنباع من هون ربح فوق ضعف التكلفة.</div>`
         : b.pcs != null && b.pcs <= it.oh ? `<div class="be-note info">لازم ينباع <b>${f(b.pcs)}</b> قطعة كمان (من ${f(it.oh)} بالمخزون) بمتوسط سعر ${b.avg.toFixed(2)} دينار. المخزون بيكفي.</div>`
         : `<div class="be-note warn">⚠ حتى لو انباع كل المخزون (${f(Math.max(0, it.oh))} قطعة) بنفس متوسط السعر، بيوصل لحوالي <b>${Math.round(b.proj)}%</b> بس.</div>`;
-      return `<div class="be-card"><h5>البريك ايفين <small>المبيعات = ضعف تكلفة الباكنج ليست</small></h5>${wrBeLine(b.pct, 'big', b.proj)}${WR_BE_SCALE}
+      return `<div class="be-card"><h5>البريك ايفين <small>المبيعات = ضعف تكلفة الباكنج ليست</small></h5>${wrBeLine(b.pct, 'big', b.proj)}
         <div class="be-rows">${b.done ? '' : `<span>باقي للبريك ايفين</span><b class="num">${f(b.left)} دينار</b>`}<span>المبيعات لهلق</span><b class="num">${f(it.amt)}</b>
         <span>المبيعات ÷ التكلفة</span><b class="num">${b.mult.toFixed(2)}×</b><span>الهدف (2 × ${f(b.cost)})</span><b class="num">${f(b.target)}</b>
         ${b.done ? `<span>فوق الهدف</span><b class="num up">${f(it.amt - b.target)}</b>` : `<span>قطع لازم تنباع كمان</span><b class="num">${b.pcs != null ? f(b.pcs) : '—'}</b>`}</div>${note}</div>`;
