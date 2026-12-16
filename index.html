@@ -2184,6 +2184,58 @@
     .vl-st { display: flex; align-items: center; gap: 8px; font-size: .76rem; margin-bottom: 5px; }
     .vl-st > span:first-child { width: 50px; color: var(--v2-muted); }
     .vl-st .vl-bar { flex: 1; }
+    /* ---- Weekly FW26 report (approved prototype design/weekly/index.html) ---- */
+    .wr { --c-Women: #a0577a; --c-Men: #3d6a8f; --c-Kids: #c28a2c; --c-YIWU: #5e8a5a; }
+    html.dark .wr { --c-Women: #d98bb0; --c-Men: #7fb0d8; --c-Kids: #e2b45e; --c-YIWU: #93c08e; }
+    .wr-chip { display: flex; align-items: center; gap: 5px; }
+    .wr-chip i { width: 8px; height: 8px; border-radius: 50%; }
+    .wr-kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 8px; }
+    @media (min-width: 560px) { .wr-kpis { grid-template-columns: repeat(4, 1fr); } }
+    .wr-kpi { padding: 11px 10px; border-radius: 18px; }
+    .wr-kpi span { font-size: .7rem; color: var(--v2-muted); display: block; }
+    .wr-kpi b { display: block; font-size: 1.3rem; font-weight: 700; line-height: 1.3; }
+    .wr-kpi small { font-size: .68rem; }
+    .wr .up { color: var(--v2-ok); } .wr .down { color: var(--v2-bad); } .wr .mut { color: var(--v2-muted); }
+    .wr-split { display: flex; height: 12px; border-radius: 9px; overflow: hidden; margin: 6px 0; background: color-mix(in srgb, var(--v2-ink) 9%, transparent); }
+    .wr-split i { display: block; height: 100%; }
+    .wr-leg { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .72rem; color: var(--v2-muted); }
+    .wr-leg span { display: flex; align-items: center; gap: 5px; }
+    .wr-leg i { width: 10px; height: 10px; border-radius: 3px; }
+    .wr-dept { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 10px 2px; border-top: 1px solid var(--v2-line); }
+    .wr-dept:first-of-type { border-top: 0; }
+    .wr-dept .n { font-size: .84rem; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .wr-dept .n i { width: 8px; height: 8px; border-radius: 50%; }
+    .wr-dept .n em { font-style: normal; font-weight: 400; font-size: .68rem; color: var(--v2-muted); }
+    .wr-dept .p { font-size: .95rem; font-weight: 700; text-align: end; }
+    .wr-bar { grid-column: 1 / -1; height: 6px; border-radius: 9px; background: color-mix(in srgb, var(--v2-ink) 9%, transparent); overflow: hidden; }
+    .wr-bar i { display: block; height: 100%; border-radius: 9px; }
+    .wr-dept .m { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: .7rem; color: var(--v2-muted); }
+    .wr-dept .m b, .wr-row .l3 b { color: var(--v2-ink); font-weight: 600; }
+    .wr-dept .cost { grid-column: 1 / -1; font-size: .68rem; color: var(--v2-bronze-d); }
+    .wr-chart { direction: ltr; display: flex; align-items: flex-end; gap: 4px; height: 170px; padding-top: 18px; }
+    .wr-col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; position: relative; border-radius: 6px; padding: 0; }
+    .wr-col.sel { background: color-mix(in srgb, var(--v2-bronze) 12%, transparent); }
+    .wr-col i { display: block; width: 100%; }
+    .wr-col i:first-of-type { border-radius: 4px 4px 0 0; }
+    .wr-col em { position: absolute; top: -16px; left: 0; right: 0; text-align: center; font-style: normal; font-size: .58rem; color: var(--v2-muted); }
+    .wr-xl { direction: ltr; display: flex; gap: 4px; font-size: .56rem; color: var(--v2-muted); margin-top: 4px; }
+    .wr-xl span { flex: 1; text-align: center; min-width: 0; }
+    .wr-tbl { width: 100%; border-collapse: collapse; font-size: .74rem; }
+    .wr-tbl th { color: var(--v2-muted); font-weight: 400; text-align: start; padding: 5px 4px; border-bottom: 1px solid var(--v2-line); }
+    .wr-tbl td { padding: 6px 4px; border-bottom: 1px solid var(--v2-line); }
+    .wr-tbl .r { text-align: end; }
+    .wr-tag { font-size: .62rem; padding: 1px 7px; border-radius: 6px; white-space: nowrap; }
+    .wr .s-top { background: var(--v2-ok-t); color: var(--v2-ok); } .wr .s-strong { background: color-mix(in srgb, var(--v2-ok) 10%, transparent); color: var(--v2-ok); }
+    .wr .s-normal { background: var(--v2-bronze-t); color: var(--v2-bronze-d); } .wr .s-slow { background: var(--v2-warn-t); color: var(--v2-warn); } .wr .s-dead { background: var(--v2-bad-t); color: var(--v2-bad); }
+    .wr .b-top, .wr .b-strong { background: var(--v2-ok); } .wr .b-normal { background: var(--v2-bronze); } .wr .b-slow { background: var(--v2-warn); } .wr .b-dead { background: var(--v2-bad); }
+    .wr-lock { display: flex; gap: 6px; align-items: center; font-size: .7rem; color: var(--v2-muted); margin: 10px 4px 0; }
+    .wr-lock svg.i { width: 14px; height: 14px; }
+    .wr-btn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 44px; border-radius: 999px; margin-top: 8px; font-weight: 600; border: 1px solid var(--v2-line) !important; }
+    .wr-btn.on { color: var(--v2-bronze-d); }
+    .wr-hero { display: flex; gap: 12px; align-items: center; }
+    .wr-hero .vl-ph { width: 92px; height: 112px; }
+    .wr-advice { margin-top: 10px; padding: 10px 12px; border-radius: 14px; font-size: .8rem; line-height: 1.7; background: var(--v2-bronze-t); }
+    .wr-advice b { display: block; font-size: .72rem; color: var(--v2-bronze-d); }
     .vl-fab { position: absolute; bottom: 18px; inset-inline-end: 18px; z-index: 6; height: 50px; border-radius: 999px; padding: 0 18px; display: flex; align-items: center; gap: 8px; color: #fff !important; font-size: .86rem; font-weight: 600;
       background: radial-gradient(120% 120% at 30% 20%, var(--bronze-l), var(--v2-bronze) 55%, var(--v2-bronze-d)) !important; box-shadow: 0 10px 24px -8px rgba(116, 87, 54, .7), inset 0 1px 0 rgba(255, 255, 255, .45); }
     .vl-veil { position: absolute; inset: 0; background: rgba(20, 14, 10, .3); z-index: 7; display: none; }
@@ -2423,6 +2475,11 @@
           <button type="button" class="rh-card" id="rhVelocity" onclick="openVelocity()">
             <span class="rh-ic"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></span>
             <span><b>سرعة البيع</b><small>Sellout أسبوعي FW26 لكل صنف، مع اللون والقياس</small></span>
+            <span class="rh-go">‹</span>
+          </button>
+          <button type="button" class="rh-card" id="rhWeekly" onclick="openWeekly()">
+            <span class="rh-ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 14h3M7 17h6"/></svg></span>
+            <span><b>التقرير الأسبوعي</b><small>ملخص FW26 بالأقسام والأسابيع والأصناف، من ملفات الأسبوع</small></span>
             <span class="rh-go">‹</span>
           </button>
           <button type="button" class="rh-card" id="rhTrWhSt" onclick="openWhDist()">
@@ -2822,6 +2879,29 @@
     <div class="vl-sheet vl-g" id="vlPickSheet"><div class="vl-pickhead" id="vlPickHead"></div><div id="vlPickOpts"></div></div>
   </div>
 
+  <!-- ===== Weekly FW26 report (approved prototype design/weekly/index.html) ===== -->
+  <div class="vl wr" id="wrView" hidden>
+    <section class="vl-pane on">
+      <div class="vl-scroll" id="wrScroll">
+        <div class="vl-seg vl-g" id="wrTabs">
+          <button type="button" data-wt="sum" class="on">الملخص</button>
+          <button type="button" data-wt="wk">الأسابيع</button>
+          <button type="button" data-wt="it">الأصناف</button>
+        </div>
+        <div class="vl-chips" id="wrSecs"></div>
+        <div id="wrBody"></div>
+      </div>
+      <header class="vl-top vl-g">
+        <button class="vl-ib" type="button" onclick="closeWeekly()" title="رجوع"><svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+        <div class="t"><b>التقرير الأسبوعي · FW26</b><small id="wrSub"></small></div>
+        <button class="vl-ib" type="button" id="wrReload" title="تحديث"><svg class="i" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+      </header>
+      <button class="vl-fab" type="button" id="wrExportBtn" hidden><svg class="i" viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>Excel</button>
+    </section>
+    <div class="vl-veil" id="wrVeil"></div>
+    <div class="vl-sheet vl-g" id="wrSheet"></div>
+  </div>
+
   <!-- ===== Export sheet: share (WhatsApp etc.) or save ===== -->
   <div class="sheet-backdrop" id="exportBackdrop" onclick="closeExportSheet()"></div>
   <div class="sheet" id="exportSheet" role="dialog" aria-labelledby="exportSheetTitle">
@@ -2865,11 +2945,13 @@
       manage_users: { ar: '👥 إدارة اليوزرات والصلاحيات', en: '👥 Manage Users & Permissions' },
       velocity_men: { ar: '📈 سرعة البيع: رجالي', en: '📈 Sales Velocity: Men' },
       velocity_women: { ar: '📈 سرعة البيع: نسائي', en: '📈 Sales Velocity: Women' },
-      velocity_kids: { ar: '📈 سرعة البيع: أطفال', en: '📈 Sales Velocity: Kids' }
+      velocity_kids: { ar: '📈 سرعة البيع: أطفال', en: '📈 Sales Velocity: Kids' },
+      weekly_report: { ar: '🗓️ التقرير الأسبوعي FW26', en: '🗓️ Weekly Report FW26' },
+      weekly_cost: { ar: '💰 التقرير الأسبوعي: التكاليف', en: '💰 Weekly Report: Costs' }
     };
 
     const ROLE_PRESETS = {
-      admin: { mode_wh_only: true, mode_stores_only: true, mode_wh_stores: true, scan_bin: true, view_eligible_store: true, generate_reports: true, manage_data: true, manage_users: true, velocity_men: true, velocity_women: true, velocity_kids: true },
+      admin: { mode_wh_only: true, mode_stores_only: true, mode_wh_stores: true, scan_bin: true, view_eligible_store: true, generate_reports: true, manage_data: true, manage_users: true, velocity_men: true, velocity_women: true, velocity_kids: true, weekly_report: true, weekly_cost: true },
       supervisor: { mode_wh_only: true, mode_stores_only: true, mode_wh_stores: true, scan_bin: true, view_eligible_store: true, generate_reports: true, manage_data: false, manage_users: false },
       user: { mode_wh_only: true, mode_stores_only: false, mode_wh_stores: true, scan_bin: true, view_eligible_store: false, generate_reports: false, manage_data: false, manage_users: false }
     };
@@ -2965,9 +3047,10 @@
 
       // Top nav visibility
       const hasVel = !!(p.velocity_men || p.velocity_women || p.velocity_kids);
-      const hasReports = !!(p.generate_reports || hasVel);
+      const hasReports = !!(p.generate_reports || hasVel || p.weekly_report);
       document.getElementById('navReportTab').style.display = hasReports ? 'flex' : 'none';
       document.getElementById('rhVelocity').style.display = hasVel ? 'flex' : 'none';
+      document.getElementById('rhWeekly').style.display = p.weekly_report ? 'flex' : 'none';
       document.getElementById('rhTrWhSt').style.display = p.generate_reports ? 'flex' : 'none';
       document.getElementById('rhTrStSt').style.display = p.generate_reports ? 'flex' : 'none';
       document.getElementById('rhNone').hidden = hasReports;
@@ -6165,7 +6248,7 @@
     // After sign-in: get the update session quietly, so uploads never ask for the password
     function primeGatewaySession() {
       const p = currentUser.permissions || {};
-      if (!gatewayConfigured() || !gatewayPass || !(p.manage_data || p.manage_users || p.velocity_men || p.velocity_women || p.velocity_kids)) return;
+      if (!gatewayConfigured() || !gatewayPass || !(p.manage_data || p.manage_users || p.velocity_men || p.velocity_women || p.velocity_kids || p.weekly_report)) return;
       gw('/me').catch(() => { });
     }
 
@@ -7545,6 +7628,311 @@
         if (lw && lw.start) { end = new Date(lw.start + 'T00:00:00'); end.setDate(end.getDate() + (lw.days || 7) - 1); }
         btn.textContent = 'حفظ…';
         await xlSave(wb, `Updated_${secFile}_Sales_Velocity_${pad(end.getDate())}-${pad(end.getMonth() + 1)}-${end.getFullYear()}_With_Images.xlsx`);
+      } catch (e) { showToast('ما قدرت أجهّز الإكسل: ' + e.message, true); }
+      finally { btn.disabled = false; btn.innerHTML = lbl; }
+    }
+
+    // ==================== WEEKLY FW26 REPORT ====================
+    // Built on the laptop (WeeklyFW.py) and pushed by cloud_pipeline/publish_weekly.py to the private branch
+    // "weekly-out". report.json (weekly_report) has no costs; cost.json comes only to weekly_cost accounts.
+    const WR = { d: null, cost: null, tab: 'sum', sec: 'all', q: '', sort: 'st', shown: 40, wkSel: null, bound: false, loading: false };
+    const WR_SECS = [['all', 'الكل'], ['Women', 'نسائي'], ['Men', 'رجالي'], ['Kids', 'أطفال'], ['YIWU', 'YIWU']];
+    const WR_NAME = Object.fromEntries(WR_SECS);
+    const WR_COL = { all: 'var(--v2-bronze)', Women: 'var(--c-Women)', Men: 'var(--c-Men)', Kids: 'var(--c-Kids)', YIWU: 'var(--c-YIWU)' };
+    const wrPct = (a, b) => b ? Math.round(a / b * 1000) / 10 : 0;
+    const wrSign = n => (n > 0 ? '+' : n < 0 ? '−' : '') + velFmt(Math.abs(n));
+    const wrSum = (rows, k) => rows.reduce((a, r) => a + (r[k] || 0), 0);
+    const wrCanCost = () => !!((currentUser.permissions || {}).weekly_cost);
+    const wrPick = rows => WR.sec === 'all' ? rows : rows.filter(r => r.sec === WR.sec);
+
+    async function openWeekly() {
+      if (!(currentUser.permissions || {}).weekly_report) { showToast('التقرير الأسبوعي مش ضمن صلاحياتك', true); return; }
+      document.getElementById('wrView').hidden = false;
+      document.body.style.overflow = 'hidden';
+      wrBindOnce();
+      loadImageIndex().then(() => { if (WR.d && WR.tab === 'it') wrRender(); });
+      if (!WR.d) await wrLoad();
+      else wrRender();
+    }
+    function closeWeekly() {
+      document.getElementById('wrView').hidden = true;
+      document.body.style.overflow = '';
+      wrCloseSheet();
+    }
+    async function wrLoad() {
+      if (WR.loading) return;
+      WR.loading = true;
+      document.getElementById('wrBody').innerHTML = '<div class="vl-skel"></div>'.repeat(5);
+      document.getElementById('wrExportBtn').hidden = true;
+      try {
+        const d = await velGw('/weekly/report');
+        if (!d) { wrError('لازم تأكد كلمة المرور عشان تفتح التقرير.'); return; }
+        WR.d = d; WR.cost = null;
+        wrRender();
+      } catch (e) {
+        wrError(e.status === 404 ? 'التقرير الأسبوعي لسه ما انرفع. بعد ما تشغّل التقرير على اللابتوب، شغّل "Publish_Weekly_To_App".' : e.message);
+      } finally { WR.loading = false; }
+    }
+    function wrError(msg) {
+      document.getElementById('wrBody').innerHTML = `<div class="vl-empty vl-g" style="border-radius:20px">${velSvg('M12 8v5M12 16h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z')}<br>${escHtml(msg)}<button type="button" class="wr-btn vl-g" data-wr="reload">جرّب كمان مرة</button></div>`;
+    }
+    // Costs: only with the permission, and only with a password-confirmed session (asked once per 30 days)
+    async function wrLoadCost() {
+      if (!wrCanCost()) return;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          if (!getGwSession() && !gatewayPass) {
+            const pw = await askPassword('أكّد كلمة المرور', `التكاليف محمية. اكتب كلمة مرور حساب <b>${escHtml(currentUser.username)}</b>. بعدها ما بتنطلب على هالجهاز لمدة 30 يوم.`);
+            if (pw == null) return;
+            gatewayPass = pw;
+            await gw('/me');   // checks the password and keeps a 30-day session on this device
+          }
+          const c = await gw('/weekly/cost');
+          if (c && c.week === WR.d.week) { WR.cost = c; wrRender(); }
+          else showToast('ملف التكاليف مش لنفس الأسبوع. حدّث التقرير.', true);
+          return;
+        } catch (e) {
+          if (e.status !== 401) { showToast(e.message, true); return; }
+          gatewayPass = null; setGwSession(''); showToast(e.message, true);
+        }
+      }
+    }
+    function wrRender() {
+      const d = WR.d; if (!d) return;
+      document.getElementById('wrSub').innerHTML = `<span class="num">${escHtml(String(d.weekNo).replace(/ - \d{4}$/, ''))}</span> · لغاية <span class="num">${escHtml(d.week)}</span>`;
+      document.querySelectorAll('#wrTabs button').forEach(b => b.classList.toggle('on', b.dataset.wt === WR.tab));
+      document.getElementById('wrSecs').innerHTML = WR_SECS.map(([k, n]) => `<button type="button" class="vl-chip wr-chip ${WR.sec === k ? 'on' : ''}" data-ws="${k}"><i style="background:${WR.sec === k ? '#fff' : WR_COL[k]}"></i>${n}</button>`).join('');
+      document.getElementById('wrBody').innerHTML = WR.tab === 'sum' ? wrSumHtml() : WR.tab === 'wk' ? wrWeeksHtml() : wrItemsHtml();
+      document.getElementById('wrExportBtn').hidden = false;
+      const q = document.getElementById('wrQ');
+      if (q) q.oninput = e => { WR.q = e.target.value; WR.shown = 40; const p = q.selectionStart; wrRender(); const n = document.getElementById('wrQ'); n.focus(); n.setSelectionRange(p, p); };
+    }
+
+    function wrSumHtml() {
+      const d = WR.d, cur = wrPick(d.cur), prev = wrPick(d.prev || []);
+      const idx = r => d.cur.indexOf(r), cc = r => (WR.cost && WR.cost.cur[idx(r)]) || {};
+      const sold = wrSum(cur, 'sold'), sold0 = wrSum(prev, 'sold'), rec = wrSum(cur, 'rec'), oh = wrSum(cur, 'oh');
+      const amt = wrSum(cur, 'amt'), amt0 = wrSum(prev, 'amt'), bf = wrSum(cur, 'bf'), full = wrSum(cur, 'full'), sale = wrSum(cur, 'sale');
+      const thru = wrPct(sold, rec), thru0 = wrPct(sold0, wrSum(prev, 'rec'));
+      let h = `<div class="wr-kpis">
+        <div class="wr-kpi vl-g"><span>المباع للآن</span><b class="num">${velFmt(sold)}</b><small class="up">${wrSign(sold - sold0)} هالأسبوع</small></div>
+        <div class="wr-kpi vl-g"><span>Sell Thru</span><b class="num">${thru}%</b><small class="${thru >= thru0 ? 'up' : 'down'}">${thru0}% الأسبوع الماضي</small></div>
+        <div class="wr-kpi vl-g"><span>المبيعات (دينار)</span><b class="num">${velFmt(amt)}</b><small class="up">${wrSign(amt - amt0)} هالأسبوع</small></div>
+        <div class="wr-kpi vl-g"><span>بالمخزون</span><b class="num">${velFmt(oh)}</b><small class="mut">من ${velFmt(rec)} مستلم</small></div></div>
+        <div class="vl-sec vl-g"><h4>كيف انباعت القطع <small>Full · Black Friday · Sale</small></h4>
+        <div class="wr-split"><i style="width:${wrPct(full, sold)}%;background:var(--v2-bronze)"></i><i style="width:${wrPct(bf, sold)}%;background:var(--v2-ink)"></i><i style="width:${wrPct(sale, sold)}%;background:var(--v2-warn)"></i></div>
+        <div class="wr-leg"><span><i style="background:var(--v2-bronze)"></i>Full <b class="num">${velFmt(full)}</b></span><span><i style="background:var(--v2-ink)"></i>Black Friday <b class="num">${velFmt(bf)}</b></span><span><i style="background:var(--v2-warn)"></i>Sale <b class="num">${velFmt(sale)}</b></span></div></div>`;
+      if (WR.cost) {
+        const cRec = cur.reduce((a, r) => a + (cc(r).costRec || 0), 0), cOh = cur.reduce((a, r) => a + (cc(r).costOh || 0), 0);
+        h += `<div class="vl-sec vl-g"><h4>التكلفة (دينار) <small>بصلاحية التكلفة بس</small></h4><div class="vl-g3"><div><b class="num">${velFmt(cRec)}</b><span>تكلفة المستلم</span></div><div><b class="num">${velFmt(cOh)}</b><span>تكلفة المخزون</span></div><div><b class="num">${wrPct(cRec - cOh, cRec)}%</b><span>من التكلفة انباع</span></div></div></div>`;
+      }
+      const order = { China: 0, Pakistan: 1, Bangladesh: 2, India: 3 };
+      const p0 = Object.fromEntries(prev.map(r => [r.sup + '|' + r.dept, r]));
+      const rows = [...cur].sort((a, b) => (order[a.sup] ?? 9) - (order[b.sup] ?? 9) || b.sold - a.sold);
+      h += `<div class="vl-sec vl-g"><h4>الأقسام <small>${rows.length} قسم · حسب المورّد</small></h4>` + rows.map(r => {
+        const t = wrPct(r.sold, r.rec), dd = r.sold - ((p0[r.sup + '|' + r.dept] || {}).sold || 0), c = cc(r);
+        return `<div class="wr-dept"><div class="n"><i style="background:${WR_COL[r.sec]}"></i>${escHtml(r.dept)}<em>${escHtml(r.sup)}</em></div><div class="p num">${t}%</div>
+          <div class="wr-bar"><i style="width:${Math.min(100, t)}%;background:${WR_COL[r.sec]}"></i></div>
+          <div class="m"><span>مباع <b class="num">${velFmt(r.sold)}</b> <span class="up num">${wrSign(dd)}</span></span><span>مستلم <b class="num">${velFmt(r.rec)}</b></span><span>مخزون <b class="num">${velFmt(r.oh)}</b></span>${r.bf ? `<span>BF <b class="num">${velFmt(r.bf)}</b></span>` : ''}<span>دينار <b class="num">${velFmt(r.amt)}</b></span></div>
+          ${WR.cost ? `<div class="cost">تكلفة المخزون <b class="num">${velFmt(c.costOh)}</b> · تكلفة المستلم <b class="num">${velFmt(c.costRec)}</b></div>` : ''}</div>`;
+      }).join('') + `</div>`;
+      if (wrCanCost() && !WR.cost) h += `<button type="button" class="wr-btn vl-g" data-wr="cost">${velSvg('M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6')}اعرض التكاليف</button>`;
+      if (!wrCanCost()) h += `<div class="wr-lock">${velSvg('M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4')}التكاليف بتظهر بس للي معه صلاحية "التقرير الأسبوعي: التكاليف".</div>`;
+      return h;
+    }
+
+    function wrWeeksHtml() {
+      const H = WR.d.history || [], keys = WR.sec === 'all' ? ['Women', 'Men', 'Kids', 'YIWU'] : [WR.sec];
+      if (H.length < 2) return `<div class="vl-empty">ما في أسابيع كفاية للمقارنة.</div>`;
+      const weekly = H.map((w, i) => Object.fromEntries(keys.map(k => [k, i ? Math.max(0, (w[k] || 0) - (H[i - 1][k] || 0)) : (w[k] || 0)])));
+      const tot = weekly.map(w => keys.reduce((a, k) => a + w[k], 0));
+      const max = Math.max(1, ...tot.slice(1)), sel = WR.wkSel ?? H.length - 1, lbl = w => w.slice(0, 5);
+      let h = `<div class="vl-sec vl-g"><h4>القطع المباعة كل أسبوع <small>اكبس على أي أسبوع</small></h4><div class="wr-chart">` +
+        H.map((w, i) => i === 0 ? '' : `<button type="button" class="wr-col ${i === sel ? 'sel' : ''}" data-wi="${i}"><em class="num">${(tot[i] / 1000).toFixed(1)}k</em>` +
+          keys.map(k => `<i style="height:${weekly[i][k] / max * 100}%;background:${WR_COL[k]};opacity:${i === sel ? 1 : .55}"></i>`).join('') + `</button>`).join('') +
+        `</div><div class="wr-xl">${H.map((w, i) => i ? `<span>${lbl(w.wk)}</span>` : '').join('')}</div>`;
+      if (keys.length > 1) h += `<div class="wr-leg" style="margin-top:8px">${keys.map(k => `<span><i style="background:${WR_COL[k]}"></i>${WR_NAME[k]}</span>`).join('')}</div>`;
+      const dd = tot[sel], d0 = tot[sel - 1] || 0;
+      h += `<div class="vl-wk">أسبوع <b class="num">${lbl(H[sel].wk)}</b>: بعنا <b class="num">${velFmt(dd)}</b> قطعة${sel > 1 ? ` (<span class="${dd >= d0 ? 'up' : 'down'}">${dd >= d0 ? 'أكثر' : 'أقل'} بـ <span class="num">${velFmt(Math.abs(dd - d0))}</span></span> من الأسبوع اللي قبله)` : ''}<br>` +
+        keys.map(k => `${WR_NAME[k]} <b class="num">${velFmt(weekly[sel][k])}</b>`).join(' · ') + `</div></div>`;
+      h += `<div class="vl-sec vl-g"><h4>التراكمي <small>المباع من أول السيزن</small></h4><table class="wr-tbl"><tr><th>الأسبوع</th>${keys.map(k => `<th class="r">${WR_NAME[k]}</th>`).join('')}${keys.length > 1 ? '<th class="r">المجموع</th>' : ''}</tr>` +
+        [...H].reverse().slice(0, 10).map(w => `<tr><td class="num">${lbl(w.wk)}</td>${keys.map(k => `<td class="r num">${velFmt(w[k])}</td>`).join('')}${keys.length > 1 ? `<td class="r num"><b>${velFmt(keys.reduce((a, k) => a + (w[k] || 0), 0))}</b></td>` : ''}</tr>`).join('') + `</table></div>`;
+      return h;
+    }
+
+    // Item status like the laptop buyers' reports: sell-out = sold / (sold + on hand);
+    // Strong >= 10%, Normal 5-10%, Slow 2-5%, Dead < 2%; Top 10 = best sell-out per section
+    function wrDerive() {
+      if (WR.d._derived) return;
+      const tops = {};
+      WR.d.items.forEach((it, i) => {
+        it._i = i;
+        it._so = (it.sold + it.oh) > 0 ? it.sold / (it.sold + it.oh) : 0;
+        const wk = it.wk;
+        it._wst = wk == null ? null : (wk + it.oh) > 0 ? wk / (wk + it.oh) : 0;
+        it._st = it._so >= .10 ? 'strong' : it._so >= .05 ? 'normal' : it._so >= .02 ? 'slow' : 'dead';
+        it._cover = wk > 0 ? it.oh / wk : null;
+        (tops[it.sec] = tops[it.sec] || []).push(it);
+      });
+      Object.values(tops).forEach(l => l.filter(x => x.rec > 0).sort((a, b) => b._so - a._so).slice(0, 10).forEach(x => { x._st = 'top'; }));
+      WR.d._derived = true;
+    }
+    const WR_ST = { top: 'Top 10', strong: 'Strong', normal: 'Normal', slow: 'Slow', dead: 'Dead', new: 'جديد' };
+    function wrAdvice(it) {
+      const c = it._cover;
+      if (it.oh <= 0) return 'خلص المخزون.';
+      if (it.wk == null) return 'صنف جديد بالتقرير هالأسبوع، ما في مقارنة مع الأسبوع الماضي.';
+      if (c != null && c <= 6) return `قرّب يخلص (متبقي ${velFmt(it.oh)} = حوالي ${c.toFixed(1)} أسبوع): جمّع المتبقي بالفروع الأقوى وأبقِه خارج أي حملة سعرية.`;
+      const cov = c != null ? ` (المخزون بيكفي حوالي ${Math.round(c)} أسبوع)` : ' (ما انباع هالأسبوع)';
+      if (it._st === 'top' || it._st === 'strong') return `ماشي منيح${cov}: تأكد من توفر المقاسات بالفروع الأقوى وخلّيه بمكان بارز.`;
+      if (it._st === 'normal') return `وتيرة عادية${cov}: راقبه الأسبوع الجاي.`;
+      return `بطيء${c != null ? ` (المخزون بيكفي حوالي ${Math.round(c)} أسبوع)` : ' (ما انباع هالأسبوع)'}: انقل جزء للفروع القوية وارفع عرضه، وإذا ما تحرك ادرس حملة.`;
+    }
+    function wrItemsList() {
+      wrDerive();
+      let it = WR.sec === 'all' ? WR.d.items : WR.d.items.filter(i => i.sec === WR.sec);
+      const q = WR.q.trim().toLowerCase();
+      if (q) it = it.filter(i => [i.item, i.art, i.desc, i.fam, i.dept].join(' ').toLowerCase().includes(q));
+      const by = { st: (a, b) => b._so - a._so, slow: (a, b) => (a._wst ?? 1) - (b._wst ?? 1) || b.oh - a.oh, sold: (a, b) => (b.wk || 0) - (a.wk || 0) || b.sold - a.sold, oh: (a, b) => b.oh - a.oh };
+      return [...it].sort(by[WR.sort]);
+    }
+    const WR_SORTS = { st: 'الأعلى Sell-out', slow: 'الأبطأ (يحتاج حركة)', sold: 'الأكثر بيعاً هالأسبوع', oh: 'الأكثر مخزوناً' };
+    function wrItemsHtml() {
+      const it = wrItemsList();
+      let h = `<div class="vl-tools"><div class="vl-search vl-g">${velSvg('M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5')}<input id="wrQ" placeholder="كود، موديل أو وصف" value="${escHtml(WR.q)}" inputmode="search" autocomplete="off"></div>
+        <button class="vl-pill vl-g" type="button" data-wr="sort">${velSvg('M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4')}${WR_SORTS[WR.sort]}</button></div>`;
+      const cnt = {}; it.forEach(i => cnt[i._st] = (cnt[i._st] || 0) + 1);
+      h += `<div class="wr-leg" style="margin:0 4px 8px">${Object.keys(WR_ST).map(c => cnt[c] ? `<span><span class="wr-tag s-${c === 'new' ? 'normal' : c}">${WR_ST[c]}</span><b class="num">${cnt[c]}</b></span>` : '').join('')}</div>`;
+      if (!it.length) return h + `<div class="vl-empty">ما في أصناف بهالبحث.</div>`;
+      h += it.slice(0, WR.shown).map(i => {
+        const c = i._st === 'new' ? 'normal' : i._st, so = Math.round(i._so * 100), ph = velPhoto(i.item, '');
+        return `<button type="button" class="vl-row vl-g wr-row" data-wit="${i._i}"><div class="vl-ph">${ph ? `<img loading="lazy" src="${escHtml(ph)}" alt="">` : 'بدون صورة'}</div>
+          <div class="vl-ri"><div class="vl-l1"><span class="vl-code num">${escHtml(i.art || i.item)}</span><span class="vl-pct num">${so}%</span></div>
+          <div class="vl-d">${escHtml(i.desc)}${i.fam ? ' · ' + escHtml(i.fam) : ''}${i.dept ? ' · ' + escHtml(i.dept) : ''}</div>
+          <div class="vl-bar"><i class="b-${c}" style="width:${so}%"></i></div>
+          <div class="vl-l3"><span>مباع <b class="num">${velFmt(i.sold)}</b>${i.wk ? ` <span class="up num">+${velFmt(i.wk)}</span>` : ''} · مخزون <b class="num">${velFmt(i.oh)}</b></span><span class="wr-tag s-${c}">${WR_ST[i._st]}</span></div></div></button>`;
+      }).join('');
+      if (it.length > WR.shown) h += `<button type="button" class="vl-more vl-g" data-wr="more">عرض المزيد (${velFmt(it.length - WR.shown)})</button>`;
+      return h;
+    }
+    function wrOpenItem(i) {
+      const it = WR.d.items[i], c = it._st === 'new' ? 'normal' : it._st, ph = velPhoto(it.item, ''), cost = WR.cost && WR.cost.items[i];
+      const sh = document.getElementById('wrSheet');
+      sh.innerHTML = `<div class="wr-hero"><div class="vl-ph">${ph ? `<img src="${escHtml(ph)}" alt="">` : ''}</div>
+        <div><b class="num" style="font-size:1rem">${escHtml(it.art || it.item)}</b><div class="vl-d" style="white-space:normal">${escHtml(it.desc)}<br><span class="num">${escHtml(it.item)}</span> · ${escHtml(it.fam || it.grp || '')} · ${escHtml(it.dept || WR_NAME[it.sec])}<br><span class="num">${it.price}</span> دينار · ${escHtml(it.sup || '')}</div><span class="wr-tag s-${c}">${WR_ST[it._st]}</span></div></div>
+        <div class="vl-g3" style="margin-top:10px"><div><b class="num">${Math.round(it._so * 100)}%</b><span>Sell-out</span></div><div><b class="num">${velFmt(it.sold)}</b><span>مباع${it.wk ? ` (+${velFmt(it.wk)})` : ''}</span></div><div><b class="num">${velFmt(it.oh)}</b><span>بالمخزون</span></div></div>
+        <div class="vl-g3" style="margin-top:6px"><div><b class="num">${velFmt(it.rec)}</b><span>مستلم</span></div><div><b class="num">${velFmt(it.bf)}</b><span>Black Friday</span></div><div><b class="num">${velFmt(it.amt)}</b><span>مبيعات دينار</span></div></div>
+        ${cost ? `<div class="vl-g3" style="margin-top:6px"><div><b class="num">${(cost.cost || 0).toFixed(2)}</b><span>تكلفة القطعة</span></div><div><b class="num">${velFmt(cost.costOh)}</b><span>تكلفة المخزون</span></div><div><b class="num">${velFmt(cost.costRec)}</b><span>تكلفة المستلم</span></div></div>` : ''}
+        <div class="wr-advice"><b>الاقتراح</b>${escHtml(wrAdvice(it))}</div>`;
+      sh.classList.add('on'); document.getElementById('wrVeil').classList.add('on');
+    }
+    function wrSortSheet() {
+      const sh = document.getElementById('wrSheet');
+      sh.innerHTML = `<h3>ترتيب حسب</h3>` + Object.entries(WR_SORTS).map(([k, n]) => `<button type="button" class="wr-btn ${WR.sort === k ? 'on vl-g' : ''}" data-wsort="${k}">${n}</button>`).join('');
+      sh.classList.add('on'); document.getElementById('wrVeil').classList.add('on');
+    }
+    function wrCloseSheet() { document.getElementById('wrSheet').classList.remove('on'); document.getElementById('wrVeil').classList.remove('on'); }
+
+    function wrBindOnce() {
+      if (WR.bound) return;
+      WR.bound = true;
+      const view = document.getElementById('wrView');
+      view.addEventListener('click', e => {
+        const t = e.target.closest('button'); if (!t || !view.contains(t)) return;
+        if (t.dataset.wt) { WR.tab = t.dataset.wt; WR.wkSel = null; document.getElementById('wrScroll').scrollTop = 0; wrRender(); }
+        else if (t.dataset.ws) { WR.sec = t.dataset.ws; WR.shown = 40; WR.wkSel = null; wrRender(); }
+        else if (t.dataset.wi) { WR.wkSel = +t.dataset.wi; wrRender(); }
+        else if (t.dataset.wit) wrOpenItem(+t.dataset.wit);
+        else if (t.dataset.wsort) { WR.sort = t.dataset.wsort; WR.shown = 40; wrCloseSheet(); wrRender(); }
+        else if (t.dataset.wr === 'sort') wrSortSheet();
+        else if (t.dataset.wr === 'more') { WR.shown += 40; wrRender(); }
+        else if (t.dataset.wr === 'cost') wrLoadCost();
+        else if (t.dataset.wr === 'reload' || t.id === 'wrReload') { WR.d = null; WR.cost = null; wrLoad(); }
+        else if (t.id === 'wrExportBtn') wrExportExcel();
+      });
+      document.getElementById('wrVeil').onclick = wrCloseSheet;
+    }
+
+    // Excel: Summary (layout of Final_FW26 Sammary) + one sheet per section in the Done-file layout, with photos.
+    // Cost columns only when the costs are loaded (weekly_cost).
+    async function wrExportExcel() {
+      if (!WR.d) return;
+      const btn = document.getElementById('wrExportBtn'), lbl = btn.innerHTML, d = WR.d, C = WR.cost;
+      btn.disabled = true;
+      try {
+        btn.textContent = 'تحميل…';
+        await trLoadExcelJS();
+        wrDerive();
+        const secs = WR.sec === 'all' ? ['Women', 'Men', 'Kids', 'YIWU'] : [WR.sec];
+        const items = d.items.filter(i => secs.includes(i.sec));
+        await xlLoadPhotos(items.map(i => [i.item, '']), (a, b) => btn.textContent = `صور ${a}/${b}`);
+        btn.textContent = 'تجهيز الملف…';
+        const wb = new ExcelJS.Workbook(), CENTER = { horizontal: 'center', vertical: 'middle' };
+        // --- Summary
+        const ws = wb.addWorksheet('Summary', { views: [{ state: 'frozen', ySplit: 1, rightToLeft: false }] });
+        const scols = [['Supplier', 'sup'], ['DEPT', 'dept'], ['Qty Received', 'rec'], ['QTY Packing List', 'pack'], ['Sold Full Price', 'full'], ['Sold Sale', 'sale'], ['Black Friday Qty', 'bf'], ['Sold All', 'sold'], ['Qty On Hand', 'oh'],
+          ['Sales Amount Full', 'amtFull'], ['Sales Amount Sale', 'amtSale'], ['Black Friday Amount', 'amtBf'], ['Total Sales Amount', 'amt'],
+          ...(C ? [['T.Cost Po', 'costPo'], ['Total Cost REC', 'costRec'], ['T.Cost On Hand', 'costOh'], ['Original Amount', 'orig']] : []), ['Sell Thru Qty.', '_st']];
+        let n = 0;
+        const head = () => { n++; const r = ws.getRow(n); scols.forEach(([t], i) => { const c = r.getCell(i + 1); c.value = t; c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = xlFill('FF757171'); c.alignment = { ...CENTER, wrapText: true }; c.border = XL_THIN; }); r.height = 32; };
+        const L = k => ws.getColumn(scols.findIndex(x => x[1] === k) + 1).letter;
+        const put = (vals, style) => {
+          n++; const r = ws.getRow(n);
+          scols.forEach(([, k], i) => {
+            const c = r.getCell(i + 1);
+            c.value = k === '_st' ? { formula: `IFERROR(${L('sold')}${n}/${L('rec')}${n},0)` } : vals[k];
+            c.border = XL_THIN; c.alignment = CENTER; if (style) Object.assign(c, style);
+            if (i > 1 && k !== '_st') c.numFmt = /amt|cost|orig/i.test(k) ? '#,##0.00' : '#,##0';
+            if (k === '_st') c.numFmt = '0.0%';
+          });
+        };
+        const order = ['China', 'Pakistan', 'Bangladesh', 'India'];
+        const sups = [...new Set(d.cur.map(r => r.sup))].sort((a, b) => (order.indexOf(a) + 1 || 9) - (order.indexOf(b) + 1 || 9));
+        const totRows = [];
+        for (const s of sups) {
+          const rows = d.cur.map((r, i) => ({ ...r, ...((C && C.cur[i]) || {}) })).filter(r => r.sup === s && secs.includes(r.sec));
+          if (!rows.length) continue;
+          head(); const s0 = n + 1;
+          rows.forEach(r => put(r));
+          const sum = {}; scols.slice(2).forEach(([, k]) => { if (k !== '_st') sum[k] = { formula: `SUM(${L(k)}${s0}:${L(k)}${n})` }; });
+          put({ sup: 'Total ' + s, dept: '', ...sum }, { font: { bold: true }, fill: xlFill('FFD9E1F2') });
+          totRows.push(n);
+        }
+        const gt = {}; scols.slice(2).forEach(([, k]) => { if (k !== '_st') gt[k] = { formula: totRows.map(x => L(k) + x).join('+') || '0' }; });
+        put({ sup: 'Total All', dept: '', ...gt }, { font: { bold: true, color: { argb: 'FFFFFFFF' } }, fill: xlFill('FF333F50') });
+        scols.forEach((_, i) => ws.getColumn(i + 1).width = i < 2 ? 16 : 14);
+        // --- Done-layout sheets
+        const dcols = [['Barcode', 'item'], ['Pic', '_pic'], ['ART NO..', 'art'], ['Description', 'desc'], ['Item Sub Family Name', 'grp'], ['Item Sub 2 Family Name', 'fam'], ['DEPT', 'dept'], ['Supplier', 'sup'], ['Country', 'country'], ['Price', 'price'],
+          ...(C ? [['Cost (JOD)', 'cost']] : []), ['Qty Packing list', 'pack'], ['QTY Received', 'rec'], ['Diff', '_diff'], ['Qty Sold - FULL', 'full'], ['Qty Sold - Black Friday', 'bf'], ['Qty Sold - SALE', 'sale'], ['Qty Sold All', 'sold'], ['Qty on hand', 'oh'],
+          ['Amount - FULL', 'amtFull'], ['Amount - Black Friday', 'amtBf'], ['Amount - SALE', 'amtSale'], ['Total Sales Amount', 'amt'],
+          ...(C ? [['T. Cost PO (JOD)', 'costPo'], ['T. Cost Qty Received', 'costRec'], ['T.Cost On Hand ', 'costOh'], ['Orginal Amount Packing List', 'origPack'], ['Orginal Amount Qty Received', 'origRec']] : []),
+          ['Sell Out %', '_so'], ['Sold This Week', 'wk'], ['Status', '_stl']];
+        const SHEET = { Women: "Women's", Men: 'Men', Kids: 'Kids', YIWU: 'YIWU' };
+        for (const s of secs) {
+          const rows = items.filter(i => i.sec === s);
+          if (!rows.length) continue;
+          const sh = wb.addWorksheet(SHEET[s], { views: [{ state: 'frozen', ySplit: 1 }] });
+          const DL = k => sh.getColumn(dcols.findIndex(x => x[1] === k) + 1).letter;
+          const hr = sh.getRow(1); hr.height = 36;
+          dcols.forEach(([t], i) => { const c = hr.getCell(i + 1); c.value = t; c.font = { bold: true }; c.fill = xlFill('FFBDE3F5'); c.alignment = { ...CENTER, wrapText: true }; c.border = XL_THIN; });
+          rows.forEach((it, k) => {
+            const rn = k + 2, r = sh.getRow(rn), cst = (C && C.items[it._i]) || {};
+            dcols.forEach(([, key], i) => {
+              const c = r.getCell(i + 1);
+              c.value = key === '_pic' ? '' : key === '_diff' ? { formula: `${DL('pack')}${rn}-${DL('rec')}${rn}` } : key === '_so' ? { formula: `IFERROR(${DL('sold')}${rn}/${DL('rec')}${rn},0)` }
+                : key === '_stl' ? WR_ST[it._st] : key in cst ? cst[key] : it[key] ?? '';
+              c.border = XL_THIN; c.alignment = { ...CENTER, wrapText: key === 'desc' };
+              if (/amt|cost|orig/i.test(key)) c.numFmt = '#,##0.00';
+              if (key === '_so') c.numFmt = '0%';
+            });
+            r.height = 60;
+            xlPutPhoto(wb, sh, it.item, '', 1, rn - 1, 70, 74);
+          });
+          dcols.forEach(([, k], i) => sh.getColumn(i + 1).width = k === '_pic' ? 11 : k === 'desc' ? 28 : k === 'item' || k === 'art' ? 18 : 12);
+          sh.autoFilter = { from: { row: 1, column: 1 }, to: { row: rows.length + 1, column: dcols.length } };
+        }
+        btn.textContent = 'حفظ…';
+        await xlSave(wb, `FW26_Weekly_${WR.sec === 'all' ? 'All' : WR.sec}_${d.week}${C ? '_With_Cost' : ''}.xlsx`);
       } catch (e) { showToast('ما قدرت أجهّز الإكسل: ' + e.message, true); }
       finally { btn.disabled = false; btn.innerHTML = lbl; }
     }
