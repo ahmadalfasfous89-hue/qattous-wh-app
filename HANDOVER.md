@@ -86,6 +86,11 @@ The PC **no longer publishes**: the flag file `CLOUD_PIPELINE_ON` makes `cloud_s
   - Status: `/health`, `/me`
   - Sheet upload and build: `/blob` (streams into the git blobs API), `/commit-sheets`, `/run`
   - Users: `/users`, `/users/save`, `/users/reset`, `/users/delete`
+  - Velocity report: `/velocity/meta`, `/velocity/section`, `/velocity/commit`
+  - Weekly report: `/weekly/report?sec=`, `/weekly/cost?sec=` (see 4.5)
+  - Notifications: `/notify/list`, `/notify/read`, `/notify/send`, `/notify/delete` (see 4.6)
+- **Username-only reads:** `/velocity/meta`, `/velocity/section`, `/weekly/report`, `/notify/list` (GET) and `/notify/read` (POST) need only `X-QSM-User`; section permissions still apply. Everything else needs the password or a valid session.
+- **Deploy:** the Worker is not deployed by git. After changing `cloud_pipeline/worker.js`, paste the whole file into the Cloudflare editor (Workers → `qattous-sm` → Edit code) and press Deploy.
 - **Secret:** `GITHUB_TOKEN`. It's the same fine-grained PAT as `PUBLIC_REPO_TOKEN` and covers both repos (Contents RW, Actions Read).
 
 ### 3.3 Passwords
@@ -180,6 +185,32 @@ The "التقارير" tab in the bottom bar opens three reports: Sales Velocity
 - Shared helpers: `xlPhoto`, `xlLoadPhotos`, `xlPutPhoto`, `xlSave`, `xlHeader`, `xlFill`. Photos are per item + colour (`photoUrl(item, barcode)`), drawn as JPEG.
 - Also styled: series report (`exportReportExcelStyled`), scan wide table (`exportWideExcel`), any table (`exportTableStyled`). Each falls back to the old plain export on error.
 
+### 4.5 Weekly FW26 report (added 2026-12-16)
+- **Screen:** Reports, then "التقرير الأسبوعي" (`openWeekly`, overlay `#wrView`). Tabs: Summary / Weeks / Items, with filters for section, country and supplier.
+- **Where the numbers come from:** the laptop builds the report (`Weekly Report\<date>\WeeklyFW.py`), then `Weekly Report\Publish_Weekly_To_App.bat` runs `cloud_pipeline/publish_weekly.py`. It reads the Final summary and the Done files and force-pushes per-section JSON to the private branch `weekly-out` (a temp repo; `main` is never touched). `--dry` writes the same files to `cloud_pipeline/out/weekly/` (gitignored) without sending.
+- **Files per section** (`Women`, `Men`, `Kids`, `YIWU`):
+  - `report_<Sec>.json`: quantities only (received, sold, stock, Full/BF/Sale pieces, history of pieces).
+  - `cost_<Sec>.json`: costs **and all JOD sales** (`amt`, `amtFull`, `amtBf`, `amtSale`, history `<Sec>_amt`), same row order as the report file. `publish_weekly.py` stops if any cost or `amt*` field reaches a report file.
+- **Permissions:** `weekly_women` / `weekly_men` / `weekly_kids` / `weekly_yiwu` (one per section) and `weekly_cost` (costs, JOD sales, break-even). The Worker enforces them; `/weekly/cost` also needs the password or a session.
+- **App rules:**
+  - Stock on hand = Received − Sold (`publish_weekly.py`), so the app matches the laptop Final summary. Item status: sell-out = sold / (sold + stock); Strong ≥10%, Normal 5–10%, Slow 2–5%, Dead <2%; Top 10 per section.
+  - JOD sales are merged into the rows only after the cost files load (`wrLoadCost`); without `weekly_cost` they are not shown anywhere, including the Excel export.
+  - Costs load automatically when the device already has a session; otherwise the "اعرض التكاليف" button asks for the password.
+  - **Break-even:** target = 2 × packing-list cost (`T.Cost Po`, what is actually paid). % = sales ÷ target. Shown as a scale (`wrBeLine`): 0–150% of target, dashed tick at 50% (cost covered), green BE mark at 100%, dot = the item; words بعيد / غطّى التكلفة / قريب / ✓ وصل (`wrBeState`). Item card and sorts closest/furthest (`wrBeItem`, `wrBeCard`).
+- **YIWU photos:** the Done_YIWU file holds in-cell pictures; `cloud_pipeline/yiwu_photos.py` (called by the publisher) saves new ones to `images/` and pushes the photo site. Only items with no photo get one.
+- **WeeklyFW.py** (laptop) writes Qty on hand = Received − Sold and Sell Out % = Sold ÷ Received per cell (block formula writes skip rows hidden by an AutoFilter).
+
+### 4.6 In-app notifications (added 2026-12-16)
+- **Who:** only `manage_users` accounts send and withdraw (checked by the Worker, strong password or session). Every signed-in account gets a bell in the header (`#ntBell`).
+- **Storage:** private repo, branch `notices`, file `notices.json` (not `main`, so sending never starts the cloud build). Each notice: id, title (≤60), body (≤400), important flag, time, expiry (day / week / month), sender, label, recipient usernames, readers. Expired ones are dropped on the next write; at most 200 kept.
+- **Recipients:** all active accounts, chosen accounts, or by permission group (weekly / velocity / reports / data), resolved to usernames when sent. The sender is never a recipient.
+- **App:** `ntStart` / `ntStop` (sign-in / logout), `ntFetch` (on start, on return to the app, every 2 min), inbox / compose / sent tabs (`ntBody`), important notices show a pop-up until "تمام" (`ntPopNext`), read state sent with `/notify/read`. Admin sees "read by x of y" and can withdraw.
+- Notices arrive when the app is open; there is no phone push notification.
+
+### 4.7 Automatic app update (added 2026-12-16)
+- The APK keeps the page alive in the background, so new versions used to need a full close.
+- On return after 30 s or more, the page asks the site for its version (HEAD, ETag / Last-Modified). If it changed: reload at once and return to the same screen (`qsm_update_view`), or show a "tap to update" bar while a dialog is open. While in use it checks every 15 min and only shows the bar. Code: `qsmCheckUpdate`.
+
 ## 5. Daily operations
 
 - **Update stock data:** sign in with a `manage_data` account → upload the Excel files → wait for "published" (about 30 s with the cache, longer when the master sheets change).
@@ -187,6 +218,8 @@ The "التقارير" tab in the bottom bar opens three reports: Sales Velocity
 - **New photos:** drop them into the source folders → `Update_Photos.bat`.
 - **Back up PC-only files:** `Backup_To_GitHub.bat`.
 - **Local PC server:** `Run_Qattous_App.bat` (optional; the cloud doesn't need the PC).
+- **Weekly report:** run the report on the laptop, then `Weekly Report\Publish_Weekly_To_App.bat`. Phones get it on the next open.
+- **Send a notification:** bell → "إرسال إشعار" (admin only).
 
 ---
 
