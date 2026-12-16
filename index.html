@@ -7114,6 +7114,10 @@
 
     // Gateway call that asks for the password when this device has no session yet (or it ended)
     async function velGw(path) {
+      // Reports open without a password (the Worker checks the username + section permission).
+      // An older Worker still answers 401: then ask for the password as before.
+      try { return await gw(path); }
+      catch (e) { if (e.status !== 401) throw e; }
       for (let attempt = 0; attempt < 3; attempt++) {
         if (!gatewayPass && !getGwSession()) {
           const pw = await askPassword('أكّد كلمة المرور', `تقرير سرعة البيع محمي. اكتب كلمة مرور حساب <b>${escHtml(currentUser.username)}</b>. بعدها ما بتنطلب على هالجهاز لمدة 30 يوم.`);
