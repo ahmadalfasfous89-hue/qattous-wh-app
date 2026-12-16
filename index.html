@@ -8260,7 +8260,7 @@
       wrDerive();
       let it = wrFiltered();
       const q = WR.q.trim().toLowerCase();
-      if (q) it = it.filter(i => [i.item, i.art, i.desc, i.fam, i.dept, i.sup, i.country, wrCountry(i.country)].join(' ').toLowerCase().includes(q));
+      if (q) it = it.filter(i => [i.item, i.art, i.desc, i.fam, i.dept, i.sup, i.country, wrCountry(i.country), i.fab, i.cut].join(' ').toLowerCase().includes(q));
       const bv = i => { const b = wrBeItem(i); return !b || b.none ? -1 : b.pct; };
       const by = { be_hi: (a, b) => bv(b) - bv(a), be_lo: (a, b) => (bv(a) < 0) - (bv(b) < 0) || bv(a) - bv(b), st: (a, b) => b._so - a._so, slow: (a, b) => (a._wst ?? 1) - (b._wst ?? 1) || b.oh - a.oh, sold: (a, b) => (b.wk || 0) - (a.wk || 0) || b.sold - a.sold, oh: (a, b) => b.oh - a.oh };
       if (!WR.cost && WR.sort.startsWith('be_')) WR.sort = 'st';
@@ -8303,7 +8303,7 @@
       const it = WR.d.items[i], c = it._st === 'new' ? 'normal' : it._st, ph = velPhoto(it.item, ''), cost = WR.cost && WR.cost.items[i];
       const sh = document.getElementById('wrSheet');
       sh.innerHTML = `<div class="wr-hero"><div class="vl-ph">${ph ? `<img src="${escHtml(ph)}" alt="">` : ''}</div>
-        <div><b class="num" style="font-size:1rem">${escHtml(it.art || it.item)}</b><div class="vl-d" style="white-space:normal">${escHtml(it.desc)}<br><span class="num">${escHtml(it.item)}</span> · ${escHtml(it.fam || it.grp || '')} · ${escHtml(it.dept || WR_NAME[it.sec])}<br><span class="num">${it.price}</span> دينار${it.country ? `<br>البلد: <b>${escHtml(wrCountry(it.country))}</b>` : ''}${it.sup ? ` · المورّد: <b>${escHtml(it.sup)}</b>` : ''}</div><span class="wr-tag s-${c}">${WR_ST[it._st]}</span></div></div>
+        <div><b class="num" style="font-size:1rem">${escHtml(it.art || it.item)}</b><div class="vl-d" style="white-space:normal">${escHtml(it.desc)}<br><span class="num">${escHtml(it.item)}</span> · ${escHtml(it.fam || it.grp || '')} · ${escHtml(it.dept || WR_NAME[it.sec])}<br><span class="num">${it.price}</span> دينار${it.country ? `<br>البلد: <b>${escHtml(wrCountry(it.country))}</b>` : ''}${it.sup ? ` · المورّد: <b>${escHtml(it.sup)}</b>` : ''}${it.fab ? `<br>القماش: <b><bdi>${escHtml(it.fab)}</bdi></b>` : ''}${it.cut ? `<br>القَصّة: <b><bdi>${escHtml(it.cut)}</bdi></b>` : ''}</div><span class="wr-tag s-${c}">${WR_ST[it._st]}</span></div></div>
         <div class="vl-g3" style="margin-top:10px"><div><b class="num">${Math.round(it._so * 100)}%</b><span>Sell-out</span></div><div><b class="num">${velFmt(it.sold)}</b><span>مباع${it.wk ? ` (+${velFmt(it.wk)})` : ''}</span></div><div><b class="num">${velFmt(it.oh)}</b><span>بالمخزون</span></div></div>
         <div class="vl-g3" style="margin-top:6px"><div><b class="num">${velFmt(it.rec)}</b><span>مستلم</span></div><div><b class="num">${velFmt(it.bf)}</b><span>Black Friday</span></div>${WR.cost ? `<div><b class="num">${velFmt(it.amt)}</b><span>مبيعات دينار</span></div>` : `<div><b class="num">${velFmt(it.full)}</b><span>Full Price</span></div>`}</div>
         ${cost ? `<div class="vl-g3" style="margin-top:6px"><div><b class="num">${(cost.cost || 0).toFixed(2)}</b><span>تكلفة القطعة</span></div><div><b class="num">${velFmt(cost.costOh)}</b><span>تكلفة المخزون</span></div><div><b class="num">${velFmt(cost.costRec)}</b><span>تكلفة المستلم</span></div></div>` : ''}
@@ -8396,7 +8396,7 @@
         put({ sup: 'Total All', dept: '', ...gt }, { font: { bold: true, color: { argb: 'FFFFFFFF' } }, fill: xlFill('FF333F50') });
         scols.forEach((_, i) => ws.getColumn(i + 1).width = i < 2 ? 16 : 14);
         // --- Done-layout sheets
-        const dcols = [['Barcode', 'item'], ['Pic', '_pic'], ['ART NO..', 'art'], ['Description', 'desc'], ['Item Sub Family Name', 'grp'], ['Item Sub 2 Family Name', 'fam'], ['DEPT', 'dept'], ['Supplier', 'sup'], ['Country', 'country'], ['Price', 'price'],
+        const dcols = [['Barcode', 'item'], ['Pic', '_pic'], ['ART NO..', 'art'], ['Description', 'desc'], ['Item Sub Family Name', 'grp'], ['Item Sub 2 Family Name', 'fam'], ['DEPT', 'dept'], ['Supplier', 'sup'], ['Country', 'country'], ...(WR.d.items.some(i => i.fab || i.cut) ? [['Fabric', 'fab'], ['Cut', 'cut']] : []), ['Price', 'price'],
           ...(C ? [['Cost (JOD)', 'cost']] : []), ['Qty Packing list', 'pack'], ['QTY Received', 'rec'], ['Diff', '_diff'], ['Qty Sold - FULL', 'full'], ['Qty Sold - Black Friday', 'bf'], ['Qty Sold - SALE', 'sale'], ['Qty Sold All', 'sold'], ['Qty on hand', 'oh'],
           ...(C ? [['Amount - FULL', 'amtFull'], ['Amount - Black Friday', 'amtBf'], ['Amount - SALE', 'amtSale'], ['Total Sales Amount', 'amt']] : []),
           ...(C ? [['T. Cost PO (JOD)', 'costPo'], ['T. Cost Qty Received', 'costRec'], ['T.Cost On Hand ', 'costOh'], ['Orginal Amount Packing List', 'origPack'], ['Orginal Amount Qty Received', 'origRec']] : []),
