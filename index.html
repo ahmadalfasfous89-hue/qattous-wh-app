@@ -2234,6 +2234,8 @@
     .wr-btn.on { color: var(--v2-bronze-d); }
     .wr-hero { display: flex; gap: 12px; align-items: center; }
     .wr-hero .vl-ph { width: 92px; height: 112px; }
+    .wr-src { display: flex; align-items: center; gap: 4px; font-size: .68rem; color: var(--v2-bronze-d); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wr-src svg.i { width: 12px; height: 12px; flex: none; }
     .wr-advice { margin-top: 10px; padding: 10px 12px; border-radius: 14px; font-size: .8rem; line-height: 1.7; background: var(--v2-bronze-t); }
     .wr-advice b { display: block; font-size: .72rem; color: var(--v2-bronze-d); }
     .vl-fab { position: absolute; bottom: 18px; inset-inline-end: 18px; z-index: 6; height: 50px; border-radius: 999px; padding: 0 18px; display: flex; align-items: center; gap: 8px; color: #fff !important; font-size: .86rem; font-weight: 600;
@@ -7778,6 +7780,14 @@
       Object.values(tops).forEach(l => l.filter(x => x.rec > 0).sort((a, b) => b._so - a._so).slice(0, 10).forEach(x => { x._st = 'top'; }));
       WR.d._derived = true;
     }
+    const WR_COUNTRY = { china: 'الصين', pakistan: 'باكستان', bangladesh: 'بنغلادش', india: 'الهند', turkey: 'تركيا', egypt: 'مصر', vietnam: 'فيتنام' };
+    const wrCountry = c => WR_COUNTRY[String(c || '').trim().toLowerCase()] || String(c || '').trim();
+    // "الصين · Qwanzo 2" — the supplier exactly as written in the Done file (skipped when it only repeats the country)
+    function wrSrc(it) {
+      const c = wrCountry(it.country), sup = String(it.sup || '').trim();
+      const showSup = sup && sup.toLowerCase() !== String(it.country || '').trim().toLowerCase();
+      return [c, showSup ? sup : ''].filter(Boolean).join(' · ');
+    }
     const WR_ST = { top: 'Top 10', strong: 'Strong', normal: 'Normal', slow: 'Slow', dead: 'Dead', new: 'جديد' };
     function wrAdvice(it) {
       const c = it._cover;
@@ -7793,14 +7803,14 @@
       wrDerive();
       let it = WR.sec === 'all' ? WR.d.items : WR.d.items.filter(i => i.sec === WR.sec);
       const q = WR.q.trim().toLowerCase();
-      if (q) it = it.filter(i => [i.item, i.art, i.desc, i.fam, i.dept].join(' ').toLowerCase().includes(q));
+      if (q) it = it.filter(i => [i.item, i.art, i.desc, i.fam, i.dept, i.sup, i.country, wrCountry(i.country)].join(' ').toLowerCase().includes(q));
       const by = { st: (a, b) => b._so - a._so, slow: (a, b) => (a._wst ?? 1) - (b._wst ?? 1) || b.oh - a.oh, sold: (a, b) => (b.wk || 0) - (a.wk || 0) || b.sold - a.sold, oh: (a, b) => b.oh - a.oh };
       return [...it].sort(by[WR.sort]);
     }
     const WR_SORTS = { st: 'الأعلى Sell-out', slow: 'الأبطأ (يحتاج حركة)', sold: 'الأكثر بيعاً هالأسبوع', oh: 'الأكثر مخزوناً' };
     function wrItemsHtml() {
       const it = wrItemsList();
-      let h = `<div class="vl-tools"><div class="vl-search vl-g">${velSvg('M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5')}<input id="wrQ" placeholder="كود، موديل أو وصف" value="${escHtml(WR.q)}" inputmode="search" autocomplete="off"></div>
+      let h = `<div class="vl-tools"><div class="vl-search vl-g">${velSvg('M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5')}<input id="wrQ" placeholder="كود، موديل، وصف أو مورّد" value="${escHtml(WR.q)}" inputmode="search" autocomplete="off"></div>
         <button class="vl-pill vl-g" type="button" data-wr="sort">${velSvg('M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4')}${WR_SORTS[WR.sort]}</button></div>`;
       const cnt = {}; it.forEach(i => cnt[i._st] = (cnt[i._st] || 0) + 1);
       h += `<div class="wr-leg" style="margin:0 4px 8px">${Object.keys(WR_ST).map(c => cnt[c] ? `<span><span class="wr-tag s-${c === 'new' ? 'normal' : c}">${WR_ST[c]}</span><b class="num">${cnt[c]}</b></span>` : '').join('')}</div>`;
@@ -7810,6 +7820,7 @@
         return `<button type="button" class="vl-row vl-g wr-row" data-wit="${i._i}"><div class="vl-ph">${ph ? `<img loading="lazy" src="${escHtml(ph)}" alt="">` : 'بدون صورة'}</div>
           <div class="vl-ri"><div class="vl-l1"><span class="vl-code num">${escHtml(i.art || i.item)}</span><span class="vl-pct num">${so}%</span></div>
           <div class="vl-d">${escHtml(i.desc)}${i.fam ? ' · ' + escHtml(i.fam) : ''}${i.dept ? ' · ' + escHtml(i.dept) : ''}</div>
+          ${wrSrc(i) ? `<div class="wr-src">${velSvg('M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z')}${escHtml(wrSrc(i))}</div>` : ''}
           <div class="vl-bar"><i class="b-${c}" style="width:${so}%"></i></div>
           <div class="vl-l3"><span>مباع <b class="num">${velFmt(i.sold)}</b>${i.wk ? ` <span class="up num">+${velFmt(i.wk)}</span>` : ''} · مخزون <b class="num">${velFmt(i.oh)}</b></span><span class="wr-tag s-${c}">${WR_ST[i._st]}</span></div></div></button>`;
       }).join('');
@@ -7820,7 +7831,7 @@
       const it = WR.d.items[i], c = it._st === 'new' ? 'normal' : it._st, ph = velPhoto(it.item, ''), cost = WR.cost && WR.cost.items[i];
       const sh = document.getElementById('wrSheet');
       sh.innerHTML = `<div class="wr-hero"><div class="vl-ph">${ph ? `<img src="${escHtml(ph)}" alt="">` : ''}</div>
-        <div><b class="num" style="font-size:1rem">${escHtml(it.art || it.item)}</b><div class="vl-d" style="white-space:normal">${escHtml(it.desc)}<br><span class="num">${escHtml(it.item)}</span> · ${escHtml(it.fam || it.grp || '')} · ${escHtml(it.dept || WR_NAME[it.sec])}<br><span class="num">${it.price}</span> دينار · ${escHtml(it.sup || '')}</div><span class="wr-tag s-${c}">${WR_ST[it._st]}</span></div></div>
+        <div><b class="num" style="font-size:1rem">${escHtml(it.art || it.item)}</b><div class="vl-d" style="white-space:normal">${escHtml(it.desc)}<br><span class="num">${escHtml(it.item)}</span> · ${escHtml(it.fam || it.grp || '')} · ${escHtml(it.dept || WR_NAME[it.sec])}<br><span class="num">${it.price}</span> دينار${it.country ? `<br>البلد: <b>${escHtml(wrCountry(it.country))}</b>` : ''}${it.sup ? ` · المورّد: <b>${escHtml(it.sup)}</b>` : ''}</div><span class="wr-tag s-${c}">${WR_ST[it._st]}</span></div></div>
         <div class="vl-g3" style="margin-top:10px"><div><b class="num">${Math.round(it._so * 100)}%</b><span>Sell-out</span></div><div><b class="num">${velFmt(it.sold)}</b><span>مباع${it.wk ? ` (+${velFmt(it.wk)})` : ''}</span></div><div><b class="num">${velFmt(it.oh)}</b><span>بالمخزون</span></div></div>
         <div class="vl-g3" style="margin-top:6px"><div><b class="num">${velFmt(it.rec)}</b><span>مستلم</span></div><div><b class="num">${velFmt(it.bf)}</b><span>Black Friday</span></div><div><b class="num">${velFmt(it.amt)}</b><span>مبيعات دينار</span></div></div>
         ${cost ? `<div class="vl-g3" style="margin-top:6px"><div><b class="num">${(cost.cost || 0).toFixed(2)}</b><span>تكلفة القطعة</span></div><div><b class="num">${velFmt(cost.costOh)}</b><span>تكلفة المخزون</span></div><div><b class="num">${velFmt(cost.costRec)}</b><span>تكلفة المستلم</span></div></div>` : ''}
