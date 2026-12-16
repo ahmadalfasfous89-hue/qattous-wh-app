@@ -3881,7 +3881,60 @@
       focusScanForLaser(false);
       if (!cloudBundle) refreshRemoteCloudData(false);
       if (currentUser.must_change) setTimeout(() => changeOwnPassword(true), 300);
+      // Back on the screen the user was on before an automatic update reload
+      const back = sessionStorage.getItem('qsm_update_view');
+      if (back) { sessionStorage.removeItem('qsm_update_view'); if (document.getElementById(back)) switchView(back); showToast('تم تحديث التطبيق لآخر نسخة'); }
     }
+
+    // ==================== AUTO-UPDATE (GitHub Pages / APK) ====================
+    // The APK keeps the page alive in the background, so a new version only arrived after closing the app.
+    // Now: when the app comes back to the screen, ask the site for the page's version (ETag / Last-Modified,
+    // a header-only request). If it changed: reload at once when nothing is in progress, otherwise show a bar to tap.
+    const QSM_UPD = { ver: null, hiddenAt: 0, lastCheck: 0, bar: false };
+    async function qsmPageVersion() {
+      try {
+        const r = await fetch(location.pathname + '?upd=' + Date.now(), { method: 'HEAD', cache: 'no-store' });
+        if (!r.ok) return null;
+        return r.headers.get('etag') || r.headers.get('last-modified');
+      } catch (_) { return null; }
+    }
+    function qsmBusy() {
+      // an open dialog (not the sign-in screen), or text typed in a visible box, means the user is in the middle of something
+      if ([...document.querySelectorAll('.modal-backdrop.open')].some(m => m.id !== 'loginModal')) return true;
+      return [...document.querySelectorAll('textarea')].some(t => t.offsetParent && t.value.trim());
+    }
+    function qsmReloadNow() {
+      const v = document.querySelector('.view-section.active');
+      if (v && currentUser && currentUser.username) sessionStorage.setItem('qsm_update_view', v.id);
+      location.reload();
+    }
+    function qsmShowUpdateBar() {
+      if (QSM_UPD.bar) return;
+      QSM_UPD.bar = true;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = 'في نسخة أحدث من التطبيق · اضغط للتحديث';
+      b.style.cssText = 'position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9998;padding:11px 18px;border:0;border-radius:999px;background:#16794b;color:#fff;font:inherit;font-weight:700;font-size:.85rem;box-shadow:0 6px 20px rgba(0,0,0,.25);white-space:nowrap';
+      b.onclick = qsmReloadNow;
+      document.body.appendChild(b);
+    }
+    async function qsmCheckUpdate(fromBackground) {
+      if (!isStaticCloudHost || !navigator.onLine) return;
+      if (Date.now() - QSM_UPD.lastCheck < 20000) return;
+      QSM_UPD.lastCheck = Date.now();
+      const v = await qsmPageVersion();
+      if (!v) return;
+      if (!QSM_UPD.ver) { QSM_UPD.ver = v; return; }
+      if (v === QSM_UPD.ver) return;
+      if (fromBackground && !qsmBusy()) qsmReloadNow(); else qsmShowUpdateBar();
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { QSM_UPD.hiddenAt = Date.now(); return; }
+      // back on screen after 30 s or more in the background
+      if (QSM_UPD.hiddenAt && Date.now() - QSM_UPD.hiddenAt > 30000) qsmCheckUpdate(true);
+    });
+    setTimeout(() => qsmCheckUpdate(false), 4000);          // remember the version this page was loaded with
+    setInterval(() => { if (!document.hidden) qsmCheckUpdate(false); }, 15 * 60 * 1000);   // in use: bar only
 
     // ==================== SCANNER, PDA WEDGE & MANUAL AUTOCOMPLETE ====================
     const scanInput = document.getElementById('scanInput');
