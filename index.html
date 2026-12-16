@@ -2234,6 +2234,15 @@
     .wr-btn.on { color: var(--v2-bronze-d); }
     .wr-hero { display: flex; gap: 12px; align-items: center; }
     .wr-hero .vl-ph { width: 92px; height: 112px; }
+    .wr-flt { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 2px 8px; }
+    .wr-fp { display: inline-flex; align-items: center; border-radius: 999px; height: 34px; padding: 0 4px; font-size: .74rem; max-width: 100%; }
+    .wr-fp > button { display: flex; align-items: center; gap: 5px; height: 100%; padding: 0 8px; background: none; border: 0; color: inherit; font: inherit; min-width: 0; }
+    .wr-fp > button b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+    .wr-fp svg.i { width: 14px; height: 14px; flex: none; }
+    .wr-fp.on { color: var(--v2-bronze-d); box-shadow: inset 0 0 0 1.5px var(--v2-bronze) !important; }
+    .wr-fx { width: 26px; height: 26px; border-radius: 50%; border: 0; background: var(--v2-bronze-t); color: var(--v2-bronze-d); font-size: 1rem; line-height: 1; }
+    .wr-opts { max-height: 55vh; overflow-y: auto; }
+    .wr-btn small { color: var(--v2-muted); font-weight: 400; margin-inline-start: 4px; }
     .wr-src { display: flex; align-items: center; gap: 4px; font-size: .68rem; color: var(--v2-bronze-d); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .wr-src svg.i { width: 12px; height: 12px; flex: none; }
     .wr-advice { margin-top: 10px; padding: 10px 12px; border-radius: 14px; font-size: .8rem; line-height: 1.7; background: var(--v2-bronze-t); }
@@ -7637,7 +7646,7 @@
     // ==================== WEEKLY FW26 REPORT ====================
     // Built on the laptop (WeeklyFW.py) and pushed by cloud_pipeline/publish_weekly.py to the private branch
     // "weekly-out". report.json (weekly_report) has no costs; cost.json comes only to weekly_cost accounts.
-    const WR = { d: null, cost: null, tab: 'sum', sec: 'all', q: '', sort: 'st', shown: 40, wkSel: null, bound: false, loading: false };
+    const WR = { d: null, cost: null, tab: 'sum', sec: 'all', cty: '', sup: '', q: '', sort: 'st', shown: 40, wkSel: null, bound: false, loading: false };
     const WR_SECS = [['all', 'الكل'], ['Women', 'نسائي'], ['Men', 'رجالي'], ['Kids', 'أطفال'], ['YIWU', 'YIWU']];
     const WR_NAME = Object.fromEntries(WR_SECS);
     const WR_COL = { all: 'var(--v2-bronze)', Women: 'var(--c-Women)', Men: 'var(--c-Men)', Kids: 'var(--c-Kids)', YIWU: 'var(--c-YIWU)' };
@@ -7645,7 +7654,32 @@
     const wrSign = n => (n > 0 ? '+' : n < 0 ? '−' : '') + velFmt(Math.abs(n));
     const wrSum = (rows, k) => rows.reduce((a, r) => a + (r[k] || 0), 0);
     const wrCanCost = () => !!((currentUser.permissions || {}).weekly_cost);
-    const wrPick = rows => WR.sec === 'all' ? rows : rows.filter(r => r.sec === WR.sec);
+    const wrKey = v => String(v || '').trim().toLowerCase();
+    const wrPick = rows => rows.filter(r => (WR.sec === 'all' || r.sec === WR.sec) && (!WR.cty || wrKey(r.sup) === WR.cty));
+    // Items after section + country + supplier (search not included); skip = ignore that filter (for the option counts)
+    function wrFiltered(skip) {
+      return WR.d.items.filter(i => (WR.sec === 'all' || i.sec === WR.sec) && (skip === 'cty' || !WR.cty || wrKey(i.country) === WR.cty)
+        && (skip === 'cty' || skip === 'sup' || !WR.sup || String(i.sup || '').trim() === WR.sup));
+    }
+    // Filter bar: country (Summary + Items) and supplier (Items only)
+    function wrFltHtml(withSup) {
+      const pin = velSvg('M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z');
+      const box = velSvg('M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7M12 11v10');
+      const x = k => `<button type="button" class="wr-fx" data-wclr="${k}" title="إلغاء">×</button>`;
+      return `<div class="wr-flt"><span class="wr-fp vl-g ${WR.cty ? 'on' : ''}"><button type="button" data-wr="cty">${pin}البلد: <b>${WR.cty ? escHtml(wrCountry(WR.cty)) : 'الكل'}</b></button>${WR.cty ? x('cty') : ''}</span>` +
+        (withSup ? `<span class="wr-fp vl-g ${WR.sup ? 'on' : ''}"><button type="button" data-wr="sup">${box}المورّد: <b>${WR.sup ? escHtml(WR.sup) : 'الكل'}</b></button>${WR.sup ? x('sup') : ''}</span>` : '') + `</div>`;
+    }
+    function wrFltSheet(kind) {
+      wrDerive();
+      const base = wrFiltered(kind), cnt = new Map();
+      base.forEach(i => { const k = kind === 'cty' ? wrKey(i.country) : String(i.sup || '').trim(); if (k) cnt.set(k, (cnt.get(k) || 0) + 1); });
+      const cur = kind === 'cty' ? WR.cty : WR.sup, opts = [...cnt].sort((a, b) => b[1] - a[1]);
+      const sh = document.getElementById('wrSheet');
+      sh.innerHTML = `<h3>${kind === 'cty' ? 'فلتر حسب البلد' : 'فلتر حسب المورّد'}</h3><div class="wr-opts">` +
+        `<button type="button" class="wr-btn ${!cur ? 'on vl-g' : ''}" data-wpick="${kind}|">الكل <small class="num">${base.length}</small></button>` +
+        opts.map(([k, n]) => `<button type="button" class="wr-btn ${cur === k ? 'on vl-g' : ''}" data-wpick="${kind}|${escHtml(k)}">${escHtml(kind === 'cty' ? wrCountry(k) : k)} <small class="num">${n}</small></button>`).join('') + `</div>`;
+      sh.classList.add('on'); document.getElementById('wrVeil').classList.add('on');
+    }
 
     async function openWeekly() {
       if (!(currentUser.permissions || {}).weekly_report) { showToast('التقرير الأسبوعي مش ضمن صلاحياتك', true); return; }
@@ -7716,7 +7750,8 @@
       const sold = wrSum(cur, 'sold'), sold0 = wrSum(prev, 'sold'), rec = wrSum(cur, 'rec'), oh = wrSum(cur, 'oh');
       const amt = wrSum(cur, 'amt'), amt0 = wrSum(prev, 'amt'), bf = wrSum(cur, 'bf'), full = wrSum(cur, 'full'), sale = wrSum(cur, 'sale');
       const thru = wrPct(sold, rec), thru0 = wrPct(sold0, wrSum(prev, 'rec'));
-      let h = `<div class="wr-kpis">
+      if (!cur.length) return wrFltHtml(false) + `<div class="vl-empty">ما في بضاعة من ${escHtml(wrCountry(WR.cty))} بهالقسم.</div>`;
+      let h = wrFltHtml(false) + `<div class="wr-kpis">
         <div class="wr-kpi vl-g"><span>المباع للآن</span><b class="num">${velFmt(sold)}</b><small class="up">${wrSign(sold - sold0)} هالأسبوع</small></div>
         <div class="wr-kpi vl-g"><span>Sell Thru</span><b class="num">${thru}%</b><small class="${thru >= thru0 ? 'up' : 'down'}">${thru0}% الأسبوع الماضي</small></div>
         <div class="wr-kpi vl-g"><span>المبيعات (دينار)</span><b class="num">${velFmt(amt)}</b><small class="up">${wrSign(amt - amt0)} هالأسبوع</small></div>
@@ -7749,7 +7784,8 @@
       const weekly = H.map((w, i) => Object.fromEntries(keys.map(k => [k, i ? Math.max(0, (w[k] || 0) - (H[i - 1][k] || 0)) : (w[k] || 0)])));
       const tot = weekly.map(w => keys.reduce((a, k) => a + w[k], 0));
       const max = Math.max(1, ...tot.slice(1)), sel = WR.wkSel ?? H.length - 1, lbl = w => w.slice(0, 5);
-      let h = `<div class="vl-sec vl-g"><h4>القطع المباعة كل أسبوع <small>اكبس على أي أسبوع</small></h4><div class="wr-chart">` +
+      let h = (WR.cty || WR.sup) ? `<div class="wr-lock">${velSvg('M12 8v5M12 16h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z')}الأسابيع بتنعرض حسب القسم بس؛ فلتر البلد والمورّد بينطبق على الملخص والأصناف.</div>` : '';
+      h += `<div class="vl-sec vl-g"><h4>القطع المباعة كل أسبوع <small>اكبس على أي أسبوع</small></h4><div class="wr-chart">` +
         H.map((w, i) => i === 0 ? '' : `<button type="button" class="wr-col ${i === sel ? 'sel' : ''}" data-wi="${i}"><em class="num">${(tot[i] / 1000).toFixed(1)}k</em>` +
           keys.map(k => `<i style="height:${weekly[i][k] / max * 100}%;background:${WR_COL[k]};opacity:${i === sel ? 1 : .55}"></i>`).join('') + `</button>`).join('') +
         `</div><div class="wr-xl">${H.map((w, i) => i ? `<span>${lbl(w.wk)}</span>` : '').join('')}</div>`;
@@ -7801,7 +7837,7 @@
     }
     function wrItemsList() {
       wrDerive();
-      let it = WR.sec === 'all' ? WR.d.items : WR.d.items.filter(i => i.sec === WR.sec);
+      let it = wrFiltered();
       const q = WR.q.trim().toLowerCase();
       if (q) it = it.filter(i => [i.item, i.art, i.desc, i.fam, i.dept, i.sup, i.country, wrCountry(i.country)].join(' ').toLowerCase().includes(q));
       const by = { st: (a, b) => b._so - a._so, slow: (a, b) => (a._wst ?? 1) - (b._wst ?? 1) || b.oh - a.oh, sold: (a, b) => (b.wk || 0) - (a.wk || 0) || b.sold - a.sold, oh: (a, b) => b.oh - a.oh };
@@ -7810,11 +7846,11 @@
     const WR_SORTS = { st: 'الأعلى Sell-out', slow: 'الأبطأ (يحتاج حركة)', sold: 'الأكثر بيعاً هالأسبوع', oh: 'الأكثر مخزوناً' };
     function wrItemsHtml() {
       const it = wrItemsList();
-      let h = `<div class="vl-tools"><div class="vl-search vl-g">${velSvg('M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5')}<input id="wrQ" placeholder="كود، موديل، وصف أو مورّد" value="${escHtml(WR.q)}" inputmode="search" autocomplete="off"></div>
+      let h = wrFltHtml(true) + `<div class="vl-tools"><div class="vl-search vl-g">${velSvg('M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5')}<input id="wrQ" placeholder="كود، موديل، وصف أو مورّد" value="${escHtml(WR.q)}" inputmode="search" autocomplete="off"></div>
         <button class="vl-pill vl-g" type="button" data-wr="sort">${velSvg('M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4')}${WR_SORTS[WR.sort]}</button></div>`;
       const cnt = {}; it.forEach(i => cnt[i._st] = (cnt[i._st] || 0) + 1);
       h += `<div class="wr-leg" style="margin:0 4px 8px">${Object.keys(WR_ST).map(c => cnt[c] ? `<span><span class="wr-tag s-${c === 'new' ? 'normal' : c}">${WR_ST[c]}</span><b class="num">${cnt[c]}</b></span>` : '').join('')}</div>`;
-      if (!it.length) return h + `<div class="vl-empty">ما في أصناف بهالبحث.</div>`;
+      if (!it.length) return h + `<div class="vl-empty">ما في أصناف بهالبحث أو الفلتر.</div>`;
       h += it.slice(0, WR.shown).map(i => {
         const c = i._st === 'new' ? 'normal' : i._st, so = Math.round(i._so * 100), ph = velPhoto(i.item, '');
         return `<button type="button" class="vl-row vl-g wr-row" data-wit="${i._i}"><div class="vl-ph">${ph ? `<img loading="lazy" src="${escHtml(ph)}" alt="">` : 'بدون صورة'}</div>
@@ -7852,7 +7888,14 @@
       view.addEventListener('click', e => {
         const t = e.target.closest('button'); if (!t || !view.contains(t)) return;
         if (t.dataset.wt) { WR.tab = t.dataset.wt; WR.wkSel = null; document.getElementById('wrScroll').scrollTop = 0; wrRender(); }
-        else if (t.dataset.ws) { WR.sec = t.dataset.ws; WR.shown = 40; WR.wkSel = null; wrRender(); }
+        else if (t.dataset.ws) { WR.sec = t.dataset.ws; WR.sup = ''; WR.shown = 40; WR.wkSel = null; wrRender(); }
+        else if (t.dataset.wr === 'cty' || t.dataset.wr === 'sup') wrFltSheet(t.dataset.wr);
+        else if (t.dataset.wclr) { WR[t.dataset.wclr] = ''; if (t.dataset.wclr === 'cty') WR.sup = ''; WR.shown = 40; wrRender(); }
+        else if (t.dataset.wpick) {
+          const [k, v] = t.dataset.wpick.split(/\|(.*)/s);
+          WR[k] = v || ''; if (k === 'cty') WR.sup = '';
+          WR.shown = 40; wrCloseSheet(); wrRender();
+        }
         else if (t.dataset.wi) { WR.wkSel = +t.dataset.wi; wrRender(); }
         else if (t.dataset.wit) wrOpenItem(+t.dataset.wit);
         else if (t.dataset.wsort) { WR.sort = t.dataset.wsort; WR.shown = 40; wrCloseSheet(); wrRender(); }
@@ -7876,7 +7919,7 @@
         await trLoadExcelJS();
         wrDerive();
         const secs = WR.sec === 'all' ? ['Women', 'Men', 'Kids', 'YIWU'] : [WR.sec];
-        const items = d.items.filter(i => secs.includes(i.sec));
+        const items = wrFiltered();
         await xlLoadPhotos(items.map(i => [i.item, '']), (a, b) => btn.textContent = `صور ${a}/${b}`);
         btn.textContent = 'تجهيز الملف…';
         const wb = new ExcelJS.Workbook(), CENTER = { horizontal: 'center', vertical: 'middle' };
@@ -7902,7 +7945,7 @@
         const sups = [...new Set(d.cur.map(r => r.sup))].sort((a, b) => (order.indexOf(a) + 1 || 9) - (order.indexOf(b) + 1 || 9));
         const totRows = [];
         for (const s of sups) {
-          const rows = d.cur.map((r, i) => ({ ...r, ...((C && C.cur[i]) || {}) })).filter(r => r.sup === s && secs.includes(r.sec));
+          const rows = d.cur.map((r, i) => ({ ...r, ...((C && C.cur[i]) || {}) })).filter(r => r.sup === s && secs.includes(r.sec) && (!WR.cty || wrKey(r.sup) === WR.cty));
           if (!rows.length) continue;
           head(); const s0 = n + 1;
           rows.forEach(r => put(r));
@@ -7944,7 +7987,7 @@
           sh.autoFilter = { from: { row: 1, column: 1 }, to: { row: rows.length + 1, column: dcols.length } };
         }
         btn.textContent = 'حفظ…';
-        await xlSave(wb, `FW26_Weekly_${WR.sec === 'all' ? 'All' : WR.sec}_${d.week}${C ? '_With_Cost' : ''}.xlsx`);
+        await xlSave(wb, `FW26_Weekly_${WR.sec === 'all' ? 'All' : WR.sec}${WR.cty ? '_' + WR.cty.replace(/\W+/g, '') : ''}${WR.sup ? '_' + WR.sup.replace(/[^\w-]+/g, '') : ''}_${d.week}${C ? '_With_Cost' : ''}.xlsx`);
       } catch (e) { showToast('ما قدرت أجهّز الإكسل: ' + e.message, true); }
       finally { btn.disabled = false; btn.innerHTML = lbl; }
     }
