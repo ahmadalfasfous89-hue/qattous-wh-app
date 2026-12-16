@@ -2234,6 +2234,31 @@
     .wr-btn.on { color: var(--v2-bronze-d); }
     .wr-hero { display: flex; gap: 12px; align-items: center; }
     .wr-hero .vl-ph { width: 92px; height: 112px; }
+    /* break-even blocks: 10 cells, gap after cell 5 = cost covered (cost accounts only) */
+    .be-line { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+    .be-line .be-l { font-size: .64rem; color: var(--v2-muted); white-space: nowrap; flex: none; }
+    .be-seg { flex: 1; display: flex; gap: 3px; direction: rtl; }
+    .be-seg i { flex: 1; height: 7px; border-radius: 2px; background: color-mix(in srgb, var(--v2-ink) 8%, transparent); position: relative; overflow: hidden; }
+    .be-seg i:nth-child(5) { margin-inline-end: 5px; }
+    .be-seg i b { position: absolute; inset-block: 0; inset-inline-start: 0; }
+    .be-seg i u { position: absolute; inset-block: 0; inset-inline-start: 0; opacity: .25; }
+    .be-line > b { font-size: .8rem; font-weight: 700; min-width: 46px; text-align: end; flex: none; }
+    .be-line.ok .be-seg b, .be-line.ok .be-seg u { background: var(--v2-ok); } .be-line.ok > b { color: var(--v2-ok); }
+    .be-line.near .be-seg b, .be-line.near .be-seg u { background: var(--v2-bronze); } .be-line.near > b { color: var(--v2-bronze-d); }
+    .be-line.far .be-seg b, .be-line.far .be-seg u { background: color-mix(in srgb, var(--v2-bronze) 55%, var(--v2-muted)); } .be-line.far > b { color: var(--v2-muted); }
+    .be-line.mid .be-seg i { height: 9px; } .be-line.mid > b { font-size: .95rem; }
+    .be-line.big { margin: 4px 0 8px; } .be-line.big .be-l { display: none; } .be-line.big .be-seg i { height: 14px; border-radius: 3px; } .be-line.big > b { font-size: 1.35rem; min-width: 70px; }
+    .be-sub { display: flex; justify-content: space-between; font-size: .66rem; color: var(--v2-muted); margin-top: 2px; }
+    .be-scale { margin-inline-end: 78px; margin-top: -4px; }
+    .be-card { margin-top: 10px; padding: 12px; border-radius: 16px; background: color-mix(in srgb, var(--v2-bronze) 7%, transparent); }
+    .be-card h5 { margin: 0 0 6px; font-size: .78rem; color: var(--v2-bronze-d); display: flex; justify-content: space-between; }
+    .be-card h5 small { color: var(--v2-muted); font-weight: 400; }
+    .be-rows { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; font-size: .74rem; color: var(--v2-muted); margin-top: 8px; }
+    .be-rows b { color: var(--v2-ink); font-weight: 600; text-align: end; }
+    .be-note { margin-top: 8px; font-size: .76rem; line-height: 1.7; padding: 8px 10px; border-radius: 10px; }
+    .be-note.ok { background: var(--v2-ok-t); color: var(--v2-ok); }
+    .be-note.warn { background: var(--v2-warn-t); color: var(--v2-warn); }
+    .be-note.info { background: var(--v2-bronze-t); color: var(--v2-bronze-d); }
     .wr-be { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: .8rem; }
     .wr-be > b { font-size: 1.5rem; font-weight: 700; }
     .wr-flt { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 2px 8px; }
@@ -7668,6 +7693,25 @@
       const target = 2 * (cost || 0);
       return { target, pct: target ? amt / target * 100 : 0, mult: cost ? amt / cost : 0, left: Math.max(0, target - amt), done: target > 0 && amt >= target };
     }
+    // Item break-even (cost accounts only): target = 2 x the item's packing list cost
+    function wrBeItem(it) {
+      const c = WR.cost && WR.cost.items[it._i];
+      if (!c) return null;
+      const target = 2 * (c.costPo || 0);
+      if (!target) return { none: true };
+      const avg = it.sold > 0 ? it.amt / it.sold : it.price, left = Math.max(0, target - it.amt);
+      return { target, cost: c.costPo, pct: it.amt / target * 100, mult: it.amt / c.costPo, left, avg, done: it.amt >= target,
+        pcs: avg > 0 ? Math.ceil(left / avg) : null, proj: (it.amt + Math.max(0, it.oh) * avg) / target * 100 };
+    }
+    // 10 blocks, each 10% of the target; a wider gap after block 5 marks "cost covered"
+    function wrBeLine(pct, size, proj) {
+      const cls = pct >= 100 ? 'ok' : pct >= 70 ? 'near' : 'far', w = Math.min(100, pct), pj = proj && pct < 100 ? Math.min(100, proj) : 0;
+      const fill = (v, k) => Math.max(0, Math.min(100, (v - k * 10) * 10));
+      let cells = '';
+      for (let k = 0; k < 10; k++) cells += `<i>${pj ? `<u style="width:${fill(pj, k)}%"></u>` : ''}<b style="width:${fill(w, k)}%"></b></i>`;
+      return `<div class="be-line ${cls} ${size || ''}"><span class="be-l">بريك ايفين</span><div class="be-seg">${cells}</div><b class="num">${pct >= 100 ? '✓ ' : ''}${Math.round(pct)}%</b></div>`;
+    }
+    const WR_BE_SCALE = `<div class="be-sub be-scale"><span>0</span><span>رجعت التكلفة</span><span>البريك ايفين</span></div>`;
     const wrBeTxt = b => b.done ? `<span class="up">✓ وصل البريك ايفين</span>` : `باقي <b class="num">${velFmt(b.left)}</b> دينار`;
     const wrCanCost = () => !!((currentUser.permissions || {}).weekly_cost);
     const wrKey = v => String(v || '').trim().toLowerCase();
@@ -7790,8 +7834,8 @@
       if (WR.cost) {
         const cPo = cur.reduce((a, r) => a + (cc(r).costPo || 0), 0), be = wrBe(amt, cPo);
         h += `<div class="vl-sec vl-g"><h4>البريك ايفين <small>المبيعات = ضعف تكلفة الباكنج ليست</small></h4>
-          <div class="wr-be"><b class="num ${be.done ? 'up' : ''}">${Math.round(be.pct)}%</b><span>${wrBeTxt(be)}</span></div>
-          <div class="wr-bar"><i style="width:${Math.min(100, be.pct)}%;background:${be.done ? 'var(--v2-ok)' : 'var(--v2-bronze)'}"></i></div>
+          <div class="wr-be"><span>${wrBeTxt(be)}</span></div>
+          ${wrBeLine(be.pct, 'big')}${WR_BE_SCALE}
           <div class="wr-leg" style="margin-top:6px"><span>المبيعات <b class="num">${velFmt(amt)}</b></span><span>المبيعات = <b class="num">${be.mult.toFixed(2)}×</b> التكلفة</span><span>الهدف (2 × <span class="num">${velFmt(cPo)}</span>) <b class="num">${velFmt(be.target)}</b></span></div></div>`;
       }
       const order = { China: 0, Pakistan: 1, Bangladesh: 2, India: 3 };
@@ -7803,7 +7847,7 @@
           <div class="wr-bar"><i style="width:${Math.min(100, t)}%;background:${WR_COL[r.sec]}"></i></div>
           <div class="m"><span>مباع <b class="num">${velFmt(r.sold)}</b> <span class="up num">${wrSign(dd)}</span></span><span>مستلم <b class="num">${velFmt(r.rec)}</b></span><span>مخزون <b class="num">${velFmt(r.oh)}</b></span>${r.bf ? `<span>BF <b class="num">${velFmt(r.bf)}</b></span>` : ''}<span>دينار <b class="num">${velFmt(r.amt)}</b></span></div>
           ${WR.cost ? (() => { const b = wrBe(r.amt, c.costPo); return `<div class="cost">تكلفة المخزون <b class="num">${velFmt(c.costOh)}</b> · تكلفة المستلم <b class="num">${velFmt(c.costRec)}</b></div>
-          <div class="cost">بريك ايفين <b class="num ${b.done ? 'up' : ''}">${Math.round(b.pct)}%</b> · ${wrBeTxt(b)}</div>`; })() : ''}</div>`;
+          <div style="grid-column:1/-1">${wrBeLine(b.pct, 'mid')}<div class="be-sub" style="justify-content:flex-end"><span>${wrBeTxt(b)}</span></div></div>`; })() : ''}</div>`;
       }).join('') + `</div>`;
       if (wrCanCost() && !WR.cost) h += `<button type="button" class="wr-btn vl-g" data-wr="cost">${velSvg('M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6')}اعرض التكاليف</button>`;
       if (!wrCanCost()) h += `<div class="wr-lock">${velSvg('M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4')}التكاليف بتظهر بس للي معه صلاحية "التقرير الأسبوعي: التكاليف".</div>`;
@@ -7872,10 +7916,12 @@
       let it = wrFiltered();
       const q = WR.q.trim().toLowerCase();
       if (q) it = it.filter(i => [i.item, i.art, i.desc, i.fam, i.dept, i.sup, i.country, wrCountry(i.country)].join(' ').toLowerCase().includes(q));
-      const by = { st: (a, b) => b._so - a._so, slow: (a, b) => (a._wst ?? 1) - (b._wst ?? 1) || b.oh - a.oh, sold: (a, b) => (b.wk || 0) - (a.wk || 0) || b.sold - a.sold, oh: (a, b) => b.oh - a.oh };
+      const bv = i => { const b = wrBeItem(i); return !b || b.none ? -1 : b.pct; };
+      const by = { be_hi: (a, b) => bv(b) - bv(a), be_lo: (a, b) => (bv(a) < 0) - (bv(b) < 0) || bv(a) - bv(b), st: (a, b) => b._so - a._so, slow: (a, b) => (a._wst ?? 1) - (b._wst ?? 1) || b.oh - a.oh, sold: (a, b) => (b.wk || 0) - (a.wk || 0) || b.sold - a.sold, oh: (a, b) => b.oh - a.oh };
+      if (!WR.cost && WR.sort.startsWith('be_')) WR.sort = 'st';
       return [...it].sort(by[WR.sort]);
     }
-    const WR_SORTS = { st: 'الأعلى Sell-out', slow: 'الأبطأ (يحتاج حركة)', sold: 'الأكثر بيعاً هالأسبوع', oh: 'الأكثر مخزوناً' };
+    const WR_SORTS = { st: 'الأعلى Sell-out', slow: 'الأبطأ (يحتاج حركة)', sold: 'الأكثر بيعاً هالأسبوع', oh: 'الأكثر مخزوناً', be_hi: 'الأقرب للبريك ايفين', be_lo: 'الأبعد عن البريك ايفين' };
     function wrItemsHtml() {
       const it = wrItemsList();
       let h = wrFltHtml(true) + `<div class="vl-tools"><div class="vl-search vl-g">${velSvg('M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5')}<input id="wrQ" placeholder="كود، موديل، وصف أو مورّد" value="${escHtml(WR.q)}" inputmode="search" autocomplete="off"></div>
@@ -7890,10 +7936,23 @@
           <div class="vl-d">${escHtml(i.desc)}${i.fam ? ' · ' + escHtml(i.fam) : ''}${i.dept ? ' · ' + escHtml(i.dept) : ''}</div>
           ${wrSrc(i) ? `<div class="wr-src">${velSvg('M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z')}${escHtml(wrSrc(i))}</div>` : ''}
           <div class="vl-bar"><i class="b-${c}" style="width:${so}%"></i></div>
-          <div class="vl-l3"><span>مباع <b class="num">${velFmt(i.sold)}</b>${i.wk ? ` <span class="up num">+${velFmt(i.wk)}</span>` : ''} · مخزون <b class="num">${velFmt(i.oh)}</b></span><span class="wr-tag s-${c}">${WR_ST[i._st]}</span></div></div></button>`;
+          <div class="vl-l3"><span>مباع <b class="num">${velFmt(i.sold)}</b>${i.wk ? ` <span class="up num">+${velFmt(i.wk)}</span>` : ''} · مخزون <b class="num">${velFmt(i.oh)}</b></span><span class="wr-tag s-${c}">${WR_ST[i._st]}</span></div>${(b => b && !b.none ? wrBeLine(b.pct) : '')(wrBeItem(i))}</div></button>`;
       }).join('');
       if (it.length > WR.shown) h += `<button type="button" class="vl-more vl-g" data-wr="more">عرض المزيد (${velFmt(it.length - WR.shown)})</button>`;
       return h;
+    }
+    function wrBeCard(it) {
+      const b = wrBeItem(it);
+      if (!b) return '';
+      if (b.none) return `<div class="be-card"><h5>البريك ايفين</h5><div class="be-note info">ما في تكلفة باكنج ليست لهالصنف بملف Done، فما بنقدر نحسبه.</div></div>`;
+      const f = velFmt;
+      const note = b.done ? `<div class="be-note ok">✓ وصل البريك ايفين. كل قطعة بتنباع من هون ربح فوق ضعف التكلفة.</div>`
+        : b.pcs != null && b.pcs <= it.oh ? `<div class="be-note info">لازم ينباع <b>${f(b.pcs)}</b> قطعة كمان (من ${f(it.oh)} بالمخزون) بمتوسط سعر ${b.avg.toFixed(2)} دينار. المخزون بيكفي.</div>`
+        : `<div class="be-note warn">⚠ حتى لو انباع كل المخزون (${f(Math.max(0, it.oh))} قطعة) بنفس متوسط السعر، بيوصل لحوالي <b>${Math.round(b.proj)}%</b> بس.</div>`;
+      return `<div class="be-card"><h5>البريك ايفين <small>المبيعات = ضعف تكلفة الباكنج ليست</small></h5>${wrBeLine(b.pct, 'big', b.proj)}${WR_BE_SCALE}
+        <div class="be-rows">${b.done ? '' : `<span>باقي للبريك ايفين</span><b class="num">${f(b.left)} دينار</b>`}<span>المبيعات لهلق</span><b class="num">${f(it.amt)}</b>
+        <span>المبيعات ÷ التكلفة</span><b class="num">${b.mult.toFixed(2)}×</b><span>الهدف (2 × ${f(b.cost)})</span><b class="num">${f(b.target)}</b>
+        ${b.done ? `<span>فوق الهدف</span><b class="num up">${f(it.amt - b.target)}</b>` : `<span>قطع لازم تنباع كمان</span><b class="num">${b.pcs != null ? f(b.pcs) : '—'}</b>`}</div>${note}</div>`;
     }
     function wrOpenItem(i) {
       const it = WR.d.items[i], c = it._st === 'new' ? 'normal' : it._st, ph = velPhoto(it.item, ''), cost = WR.cost && WR.cost.items[i];
@@ -7903,12 +7962,13 @@
         <div class="vl-g3" style="margin-top:10px"><div><b class="num">${Math.round(it._so * 100)}%</b><span>Sell-out</span></div><div><b class="num">${velFmt(it.sold)}</b><span>مباع${it.wk ? ` (+${velFmt(it.wk)})` : ''}</span></div><div><b class="num">${velFmt(it.oh)}</b><span>بالمخزون</span></div></div>
         <div class="vl-g3" style="margin-top:6px"><div><b class="num">${velFmt(it.rec)}</b><span>مستلم</span></div><div><b class="num">${velFmt(it.bf)}</b><span>Black Friday</span></div><div><b class="num">${velFmt(it.amt)}</b><span>مبيعات دينار</span></div></div>
         ${cost ? `<div class="vl-g3" style="margin-top:6px"><div><b class="num">${(cost.cost || 0).toFixed(2)}</b><span>تكلفة القطعة</span></div><div><b class="num">${velFmt(cost.costOh)}</b><span>تكلفة المخزون</span></div><div><b class="num">${velFmt(cost.costRec)}</b><span>تكلفة المستلم</span></div></div>` : ''}
+        ${wrBeCard(it)}
         <div class="wr-advice"><b>الاقتراح</b>${escHtml(wrAdvice(it))}</div>`;
       sh.classList.add('on'); document.getElementById('wrVeil').classList.add('on');
     }
     function wrSortSheet() {
       const sh = document.getElementById('wrSheet');
-      sh.innerHTML = `<h3>ترتيب حسب</h3>` + Object.entries(WR_SORTS).map(([k, n]) => `<button type="button" class="wr-btn ${WR.sort === k ? 'on vl-g' : ''}" data-wsort="${k}">${n}</button>`).join('');
+      sh.innerHTML = `<h3>ترتيب حسب</h3>` + Object.entries(WR_SORTS).filter(([k]) => WR.cost || !k.startsWith('be_')).map(([k, n]) => `<button type="button" class="wr-btn ${WR.sort === k ? 'on vl-g' : ''}" data-wsort="${k}">${n}</button>`).join('');
       sh.classList.add('on'); document.getElementById('wrVeil').classList.add('on');
     }
     function wrCloseSheet() { document.getElementById('wrSheet').classList.remove('on'); document.getElementById('wrVeil').classList.remove('on'); }
