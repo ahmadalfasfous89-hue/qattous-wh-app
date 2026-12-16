@@ -2234,6 +2234,84 @@
     .wr-btn.on { color: var(--v2-bronze-d); }
     .wr-hero { display: flex; gap: 12px; align-items: center; }
     .wr-hero .vl-ph { width: 92px; height: 112px; }
+    /* ===== In-app notifications (bell, inbox sheet, admin compose, important pop-up) ===== */
+    .nt-bell { position: relative; width: 40px; height: 40px; border-radius: 12px; border: 0; display: inline-grid; place-items: center; cursor: pointer;
+      background: color-mix(in srgb, var(--v2-bronze) 14%, transparent); color: var(--v2-bronze-d); }
+    .nt-bell svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .nt-bell i { position: absolute; top: -4px; inset-inline-end: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: var(--v2-bad); color: #fff;
+      font: 700 .66rem/18px system-ui; font-style: normal; box-shadow: 0 0 0 2px var(--v2-bg); }
+    .nt-bell.ring svg { animation: ntRing .9s ease 2; transform-origin: 50% 10%; }
+    @keyframes ntRing { 0%,100% { transform: rotate(0) } 20% { transform: rotate(14deg) } 40% { transform: rotate(-12deg) } 60% { transform: rotate(8deg) } 80% { transform: rotate(-4deg) } }
+
+    .nt-veil { position: fixed; inset: 0; background: rgba(20,14,8,.38); opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 9000; }
+    .nt-veil.on { opacity: 1; pointer-events: auto; }
+    .nt-sheet { position: fixed; inset-inline: 0; bottom: 0; max-height: 86vh; display: flex; flex-direction: column; z-index: 9001; border-radius: 24px 24px 0 0;
+      background: var(--v2-bg); transform: translateY(105%); transition: transform .32s cubic-bezier(.2,.8,.2,1); box-shadow: 0 -10px 30px -10px rgba(0,0,0,.3); }
+    .nt-sheet.on { transform: none; }
+    .nt-grab { width: 40px; height: 4px; border-radius: 9px; background: var(--v2-line); margin: 8px auto 2px; flex: none; }
+    .nt-hd { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px 6px; flex: none; }
+    .nt-hd h3 { margin: 0; font-size: 1.05rem; color: var(--v2-ink); }
+    .nt-hd button { border: 0; background: none; color: var(--v2-bronze-d); font: inherit; font-size: .78rem; cursor: pointer; }
+    .nt-tabs { display: flex; gap: 4px; margin: 4px 16px 8px; padding: 4px; border-radius: 14px; background: color-mix(in srgb, var(--v2-ink) 6%, transparent); flex: none; }
+    .nt-tabs button { flex: 1; border: 0; background: none; padding: 8px 4px; border-radius: 10px; font: inherit; font-size: .8rem; color: var(--v2-muted); cursor: pointer; }
+    .nt-tabs button.on { background: var(--v2-surface); color: var(--v2-ink); font-weight: 700; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+    .nt-body { overflow-y: auto; padding: 2px 12px calc(16px + env(safe-area-inset-bottom)); }
+
+    .nt-card { display: flex; gap: 10px; width: 100%; text-align: start; padding: 12px; margin-bottom: 8px; border-radius: 16px; border: 1px solid var(--v2-line);
+      background: var(--v2-surface); font: inherit; color: var(--v2-ink); cursor: pointer; position: relative; }
+    .nt-card.unread { border-color: color-mix(in srgb, var(--v2-bronze) 45%, var(--v2-line)); background: color-mix(in srgb, var(--v2-bronze) 6%, var(--v2-surface)); }
+    .nt-card.unread::after { content: ''; position: absolute; top: 14px; inset-inline-end: 12px; width: 8px; height: 8px; border-radius: 50%; background: var(--v2-bronze); }
+    .nt-ic { flex: none; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: var(--v2-bronze-t); color: var(--v2-bronze-d); }
+    .nt-ic.imp { background: var(--v2-bad-t); color: var(--v2-bad); }
+    .nt-ic svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .nt-tx { min-width: 0; flex: 1; }
+    .nt-tx b { display: block; font-size: .86rem; padding-inline-end: 14px; }
+    .nt-tx p { margin: 3px 0 5px; font-size: .78rem; line-height: 1.65; color: var(--v2-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .nt-card.open .nt-tx p { -webkit-line-clamp: unset; color: var(--v2-ink); }
+    .nt-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: .66rem; color: var(--v2-muted); }
+    .nt-pill { padding: 1px 7px; border-radius: 6px; background: var(--v2-bad-t); color: var(--v2-bad); font-weight: 700; }
+    .nt-reads { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: .7rem; color: var(--v2-muted); }
+    .nt-reads > span:first-child { white-space: nowrap; }
+    .nt-reads b { display: inline; padding: 0; color: var(--v2-ink); }
+    .nt-reads .tr { flex: 1; height: 5px; border-radius: 9px; background: color-mix(in srgb, var(--v2-ink) 8%, transparent); overflow: hidden; }
+    .nt-reads .tr i { display: block; height: 100%; background: var(--v2-ok); border-radius: 9px; }
+    .nt-del { white-space: nowrap; border: 0; background: none; color: var(--v2-bad); font: inherit; font-size: .7rem; cursor: pointer; padding: 0; }
+    .nt-empty { text-align: center; padding: 40px 20px; color: var(--v2-muted); font-size: .84rem; line-height: 1.8; }
+    .nt-empty svg { width: 46px; height: 46px; fill: none; stroke: var(--v2-line); stroke-width: 1.5; display: block; margin: 0 auto 8px; }
+
+    .nt-f { margin-bottom: 12px; }
+    .nt-f > label { display: flex; justify-content: space-between; font-size: .76rem; font-weight: 700; color: var(--v2-ink); margin: 0 4px 5px; }
+    .nt-f > label small { font-weight: 400; color: var(--v2-muted); }
+    .nt-f input[type=text], .nt-f textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--v2-line); border-radius: 12px; padding: 10px 12px; font: inherit; font-size: .86rem;
+      background: var(--v2-surface); color: var(--v2-ink); resize: none; }
+    .nt-f input:focus, .nt-f textarea:focus { outline: 2px solid color-mix(in srgb, var(--v2-bronze) 50%, transparent); border-color: var(--v2-bronze); }
+    .nt-f.err input, .nt-f.err textarea { border-color: var(--v2-bad); }
+    .nt-f .e { display: none; color: var(--v2-bad); font-size: .7rem; margin: 4px 4px 0; } .nt-f.err .e { display: block; }
+    .nt-seg { display: flex; gap: 6px; flex-wrap: wrap; }
+    .nt-seg button { flex: 1; min-width: 80px; border: 1px solid var(--v2-line); background: var(--v2-surface); border-radius: 12px; padding: 9px 6px; font: inherit; font-size: .78rem; color: var(--v2-ink); cursor: pointer; }
+    .nt-seg button.on { background: var(--v2-bronze); border-color: var(--v2-bronze); color: #fff; font-weight: 700; }
+    .nt-seg button small { display: block; font-size: .62rem; opacity: .8; font-weight: 400; margin-top: 1px; }
+    .nt-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .nt-chips button { border: 1px solid var(--v2-line); background: var(--v2-surface); color: var(--v2-ink); border-radius: 99px; padding: 5px 11px; font: inherit; font-size: .74rem; cursor: pointer; }
+    .nt-chips button.on { background: var(--v2-bronze-t); border-color: var(--v2-bronze); color: var(--v2-bronze-d); font-weight: 700; }
+    .nt-chips button.on::before { content: '✓ '; }
+    .nt-prev { border-radius: 14px; padding: 10px; background: color-mix(in srgb, var(--v2-ink) 4%, transparent); margin-bottom: 12px; }
+    .nt-prev > span { display: block; font-size: .66rem; color: var(--v2-muted); margin: 0 4px 6px; }
+    .nt-prev .nt-card { margin: 0; cursor: default; }
+    .nt-send { width: 100%; border: 0; border-radius: 14px; padding: 13px; font: inherit; font-weight: 700; font-size: .92rem; background: var(--v2-bronze); color: #fff; cursor: pointer; }
+    .nt-send:disabled { opacity: .55; }
+    .nt-count { text-align: center; font-size: .72rem; color: var(--v2-muted); margin: 6px 0 0; }
+
+    .nt-pop { position: fixed; inset: 0; z-index: 9500; display: grid; place-items: center; padding: 22px; background: rgba(20,14,8,.5); opacity: 0; pointer-events: none; transition: opacity .2s; }
+    .nt-pop.on { opacity: 1; pointer-events: auto; }
+    .nt-pop > div { width: 100%; max-width: 340px; border-radius: 24px; background: var(--v2-surface); padding: 22px 20px 16px; text-align: center; transform: scale(.94); transition: transform .25s; box-shadow: 0 20px 50px -10px rgba(0,0,0,.4); }
+    .nt-pop.on > div { transform: none; }
+    .nt-pop .nt-ic { margin: 0 auto 10px; width: 52px; height: 52px; border-radius: 16px; }
+    .nt-pop .nt-ic svg { width: 26px; height: 26px; }
+    .nt-pop h4 { margin: 0 0 6px; font-size: 1.05rem; color: var(--v2-ink); }
+    .nt-pop p { margin: 0 0 6px; font-size: .86rem; line-height: 1.8; color: var(--v2-ink); }
+    .nt-pop small { display: block; font-size: .68rem; color: var(--v2-muted); margin-bottom: 14px; }
+    .nt-pop button { width: 100%; border: 0; border-radius: 14px; padding: 12px; font: inherit; font-weight: 700; background: var(--v2-bronze); color: #fff; cursor: pointer; }
     /* break-even scale: 0..150% of target; dashed tick = cost covered (50%), green BE line = break-even (100%), dot = where the item is */
     .bs { margin-top: 8px; }
     .bs-row { display: flex; align-items: center; gap: 8px; }
@@ -2386,6 +2464,7 @@
       </div>
 
       <div class="header-controls">
+        <button type="button" class="nt-bell" id="ntBell" hidden onclick="ntOpen('in')" aria-label="الإشعارات"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><i hidden></i></button>
         <button class="btn btn-bronze btn-sm" id="btnMobileRefresh" style="display:none;"
           onclick="refreshRemoteCloudData(true)" aria-label="تحديث البيانات"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
         <button class="btn btn-charcoal btn-sm" id="btnMenu" style="display:none;" onclick="openSheet()"
@@ -3834,6 +3913,7 @@
     }
 
     function logoutAccount() {
+      ntStop();
       localStorage.removeItem('qattous_session_user');
       try { localStorage.removeItem('qattous_gw_session'); } catch (_) { }
       if (typeof gatewayPass !== 'undefined') gatewayPass = null;
@@ -3881,9 +3961,186 @@
       focusScanForLaser(false);
       if (!cloudBundle) refreshRemoteCloudData(false);
       if (currentUser.must_change) setTimeout(() => changeOwnPassword(true), 300);
+      ntStart();
       // Back on the screen the user was on before an automatic update reload
       const back = sessionStorage.getItem('qsm_update_view');
       if (back) { sessionStorage.removeItem('qsm_update_view'); if (document.getElementById(back)) switchView(back); showToast('تم تحديث التطبيق لآخر نسخة'); }
+    }
+
+
+    // ==================== IN-APP NOTIFICATIONS ====================
+    // The admin (manage_users) sends; the Worker keeps them on the private branch "notices" and gives each
+    // account only what was sent to it. Checked at sign-in, on return to the app and every 2 minutes.
+    const NT = { inbox: [], sent: null, tab: 'in', timer: null, busy: false,
+      f: { title: '', body: '', imp: false, to: 'all', users: [], perms: [], exp: 'week', err: '' } };
+    const NT_GROUPS = { weekly: 'التقرير الأسبوعي', velocity: 'سرعة البيع', reports: 'التقارير', data: 'تحديث البيانات' };
+    const NT_EXP = { day: 'يوم', week: 'أسبوع', month: 'شهر' };
+    const NT_ICON = {
+      imp: '<svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>',
+      msg: '<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+      bell: '<svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
+    };
+    const ntAdmin = () => !!(currentUser.permissions || {}).manage_users;
+    const ntAgo = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'هلق' : m < 60 ? `قبل ${m} دقيقة` : m < 1440 ? `قبل ${Math.round(m / 60)} ساعة` : `قبل ${Math.round(m / 1440)} يوم`; };
+
+    function ntStart() {
+      ntStop();
+      if (!gatewayConfigured() || !currentUser.username) return;
+      document.getElementById('ntBell').hidden = false;
+      ntFetch();
+      NT.timer = setInterval(() => { if (!document.hidden) ntFetch(); }, 2 * 60 * 1000);
+    }
+    function ntStop() {
+      clearInterval(NT.timer); NT.timer = null; NT.inbox = []; NT.sent = null;
+      const b = document.getElementById('ntBell'); if (b) b.hidden = true;
+      ntClose(); document.getElementById('ntPop').classList.remove('on');
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && NT.timer) ntFetch(); });
+
+    async function ntFetch() {
+      if (NT.busy) return;
+      NT.busy = true;
+      try {
+        const before = new Set(NT.inbox.filter(n => !n.read).map(n => n.id));
+        const d = await gw('/notify/list');
+        NT.inbox = d.inbox || []; NT.sent = d.sent || null;
+        ntBadge(NT.inbox.some(n => !n.read && !before.has(n.id)));
+        if (document.getElementById('ntSheet').classList.contains('on') && NT.tab !== 'new') ntBody();
+        ntPopNext();
+      } catch (_) { /* offline or an older Worker: stay quiet */ }
+      finally { NT.busy = false; }
+    }
+    function ntBadge(ring) {
+      const n = NT.inbox.filter(x => !x.read).length, b = document.getElementById('ntBell'), i = b.querySelector('i');
+      i.hidden = !n; i.textContent = n > 9 ? '9+' : n;
+      if (ring && n) { b.classList.remove('ring'); void b.offsetWidth; b.classList.add('ring'); }
+    }
+    function ntMarkRead(ids) {
+      ids = ids.filter(id => NT.inbox.some(n => n.id === id && !n.read));
+      if (!ids.length) return;
+      NT.inbox.forEach(n => { if (ids.includes(n.id)) n.read = true; });
+      ntBadge(false);
+      gw('/notify/read', { method: 'POST', json: { ids } }).catch(() => { });
+    }
+    function ntReadAll() { ntMarkRead(NT.inbox.map(n => n.id)); ntBody(); }
+
+    // Important + unread: a pop-up that stays until "OK" (one at a time, oldest first)
+    function ntPopNext() {
+      const pop = document.getElementById('ntPop');
+      if (pop.classList.contains('on')) return;
+      const m = NT.inbox.filter(n => n.imp && !n.read).sort((a, b) => a.at - b.at)[0];
+      if (!m) return;
+      pop.firstElementChild.innerHTML = `<span class="nt-ic imp">${NT_ICON.imp}</span><h4>${escHtml(m.title)}</h4><p>${escHtml(m.body)}</p><small>من ${escHtml(m.by || 'Admin')} · ${ntAgo(m.at)}</small><button type="button">تمام، فهمت</button>`;
+      pop.querySelector('button').onclick = () => { pop.classList.remove('on'); ntMarkRead([m.id]); if (NT.tab === 'in') ntBody(); setTimeout(ntPopNext, 300); };
+      pop.classList.add('on');
+    }
+
+    function ntOpen(tab) {
+      NT.tab = ntAdmin() ? (tab || 'in') : 'in';
+      ntBody();
+      document.getElementById('ntSheet').classList.add('on'); document.getElementById('ntVeil').classList.add('on');
+      ntFetch();
+    }
+    function ntClose() {
+      const s = document.getElementById('ntSheet'); if (!s) return;
+      s.classList.remove('on'); document.getElementById('ntVeil').classList.remove('on');
+    }
+
+    function ntCard(m, admin) {
+      return `<div class="nt-card ${m.read || admin ? '' : 'unread'}" data-ntid="${escHtml(m.id)}"><span class="nt-ic ${m.imp ? 'imp' : ''}">${m.imp ? NT_ICON.imp : NT_ICON.msg}</span>
+        <span class="nt-tx"><b>${escHtml(m.title)}</b><p>${escHtml(m.body)}</p><span class="nt-meta">${m.imp ? '<span class="nt-pill">مهم</span>' : ''}<span>من ${escHtml(m.by || 'Admin')} · ${ntAgo(m.at)}</span>${admin ? `<span>إلى: ${escHtml(m.label || '')}</span><span>لغاية ${new Date(m.exp).toLocaleDateString('en-GB')}</span>` : ''}</span>
+        ${admin ? `<span class="nt-reads"><span>قرأه <b>${m.reads}</b> من ${m.of}</span><span class="tr"><i style="width:${m.of ? m.reads / m.of * 100 : 0}%"></i></span><button type="button" class="nt-del" data-ntdel="${escHtml(m.id)}">سحب الإشعار</button></span>` : ''}</span></div>`;
+    }
+    function ntAccounts() {
+      return (cloudUsers || []).filter(u => u.active !== false && u.username.toLowerCase() !== currentUser.username.toLowerCase()).map(u => u.username.toLowerCase());
+    }
+    function ntRecipients() {
+      const f = NT.f, acc = (cloudUsers || []).filter(u => u.active !== false && u.username.toLowerCase() !== currentUser.username.toLowerCase());
+      const has = { weekly: p => p.weekly_women || p.weekly_men || p.weekly_kids || p.weekly_yiwu, velocity: p => p.velocity_men || p.velocity_women || p.velocity_kids, reports: p => p.generate_reports, data: p => p.manage_data };
+      if (f.to === 'all') return acc.length;
+      if (f.to === 'users') return f.users.length;
+      return acc.filter(u => f.perms.some(k => has[k](u.permissions || {}))).length;
+    }
+    function ntComposeHtml() {
+      const f = NT.f, n = ntRecipients();
+      const pv = { title: f.title || 'عنوان الإشعار', body: f.body || 'نص الرسالة رح يبين هون.', imp: f.imp, at: Date.now(), by: currentUser.display_name || currentUser.username, read: false };
+      return `<div class="nt-f ${f.err === 'title' ? 'err' : ''}"><label>العنوان <small id="ntCT">${f.title.length}/60</small></label><input type="text" id="ntTitle" maxlength="60" value="${escHtml(f.title)}" placeholder="مثلاً: جرد الفروع يوم السبت"><div class="e">اكتب عنوان للإشعار</div></div>
+        <div class="nt-f ${f.err === 'body' ? 'err' : ''}"><label>الرسالة <small id="ntCB">${f.body.length}/400</small></label><textarea id="ntText" rows="4" maxlength="400" placeholder="اكتب التفاصيل...">${escHtml(f.body)}</textarea><div class="e">اكتب نص الرسالة</div></div>
+        <div class="nt-f"><label>النوع</label><div class="nt-seg">
+          <button type="button" data-ntimp="0" class="${f.imp ? '' : 'on'}">عادي<small>رقم عالجرس بس</small></button>
+          <button type="button" data-ntimp="1" class="${f.imp ? 'on' : ''}">مهم<small>نافذة لازم يضغط «تمام»</small></button></div></div>
+        <div class="nt-f ${f.err === 'to' ? 'err' : ''}"><label>لمين؟</label><div class="nt-seg">
+          <button type="button" data-ntto="all" class="${f.to === 'all' ? 'on' : ''}">الكل</button>
+          <button type="button" data-ntto="users" class="${f.to === 'users' ? 'on' : ''}">حسابات محددة</button>
+          <button type="button" data-ntto="perms" class="${f.to === 'perms' ? 'on' : ''}">حسب الصلاحية</button></div>
+          ${f.to === 'users' ? `<div class="nt-chips">${ntAccounts().map(a => `<button type="button" data-ntu="${escHtml(a)}" class="${f.users.includes(a) ? 'on' : ''}">${escHtml(a)}</button>`).join('')}</div>` : ''}
+          ${f.to === 'perms' ? `<div class="nt-chips">${Object.entries(NT_GROUPS).map(([k, t]) => `<button type="button" data-ntp="${k}" class="${f.perms.includes(k) ? 'on' : ''}">${t}</button>`).join('')}</div>` : ''}
+          <div class="e">اختار حساب واحد عالأقل</div></div>
+        <div class="nt-f"><label>يضل ظاهر لمدة</label><div class="nt-seg">${Object.entries(NT_EXP).map(([k, t]) => `<button type="button" data-ntexp="${k}" class="${f.exp === k ? 'on' : ''}">${t}</button>`).join('')}</div></div>
+        <div class="nt-prev"><span>هيك رح يبين عندهم</span>${ntCard(pv, false)}</div>
+        <button type="button" class="nt-send" id="ntSend">إرسال${n ? ` لـ ${n} ${n === 1 ? 'حساب' : 'حسابات'}` : ''}</button>
+        <p class="nt-count">بيوصل لما يفتحوا التطبيق أو يرجعوله، وكل دقيقتين وهو مفتوح.</p>`;
+    }
+    function ntBody() {
+      const admin = ntAdmin(), tabs = document.getElementById('ntTabs'), b = document.getElementById('ntBody');
+      tabs.style.display = admin ? '' : 'none';
+      tabs.innerHTML = [['in', 'الواردة'], ['new', 'إرسال إشعار'], ['sent', 'المرسلة']].map(([k, t]) => `<button type="button" data-nttab="${k}" class="${NT.tab === k ? 'on' : ''}">${t}</button>`).join('');
+      document.getElementById('ntAllRead').style.visibility = NT.tab === 'in' && NT.inbox.some(n => !n.read) ? '' : 'hidden';
+      if (NT.tab === 'in') b.innerHTML = NT.inbox.length ? NT.inbox.map(m => ntCard(m, false)).join('') : `<div class="nt-empty">${NT_ICON.bell}ما في إشعارات هلق.<br>أي رسالة من الإدارة رح تبين هون.</div>`;
+      else if (NT.tab === 'sent') b.innerHTML = (NT.sent || []).length ? NT.sent.map(m => ntCard(m, true)).join('') : `<div class="nt-empty">${NT_ICON.msg}ما في إشعارات مرسلة شغّالة هلق.</div>`;
+      else b.innerHTML = ntComposeHtml();
+      ntBind();
+    }
+    function ntBind() {
+      const b = document.getElementById('ntBody'), f = NT.f;
+      document.querySelectorAll('#ntTabs [data-nttab]').forEach(x => x.onclick = () => { NT.tab = x.dataset.nttab; ntBody(); });
+      b.querySelectorAll('.nt-card[data-ntid]').forEach(c => c.onclick = e => {
+        if (e.target.closest('[data-ntdel]') || c.closest('.nt-prev')) return;
+        c.classList.toggle('open'); c.classList.remove('unread');
+        if (NT.tab === 'in') { ntMarkRead([c.dataset.ntid]); document.getElementById('ntAllRead').style.visibility = NT.inbox.some(n => !n.read) ? '' : 'hidden'; }
+      });
+      b.querySelectorAll('[data-ntdel]').forEach(x => x.onclick = async () => {
+        if (!confirm('تسحب هالإشعار؟ رح يختفي عند الكل.')) return;
+        try { if (!(await ntAuth())) return; await gw('/notify/delete', { method: 'POST', json: { id: x.dataset.ntdel } }); NT.sent = (NT.sent || []).filter(n => n.id !== x.dataset.ntdel); ntBody(); showToast('انسحب الإشعار'); }
+        catch (e) { showToast(e.message, true); }
+      });
+      const t = document.getElementById('ntTitle');
+      if (!t) return;
+      const tx = document.getElementById('ntText');
+      t.oninput = tx.oninput = () => {
+        f.title = t.value; f.body = tx.value;
+        document.getElementById('ntCT').textContent = f.title.length + '/60'; document.getElementById('ntCB').textContent = f.body.length + '/400';
+        b.querySelector('.nt-prev .nt-card b').textContent = f.title || 'عنوان الإشعار';
+        b.querySelector('.nt-prev .nt-card p').textContent = f.body || 'نص الرسالة رح يبين هون.';
+      };
+      const re = () => { const y = b.scrollTop; ntBody(); b.scrollTop = y; };
+      b.querySelectorAll('[data-ntimp]').forEach(x => x.onclick = () => { f.imp = x.dataset.ntimp === '1'; re(); });
+      b.querySelectorAll('[data-ntto]').forEach(x => x.onclick = () => { f.to = x.dataset.ntto; f.err = ''; re(); });
+      b.querySelectorAll('[data-ntu]').forEach(x => x.onclick = () => { const u = x.dataset.ntu; f.users = f.users.includes(u) ? f.users.filter(v => v !== u) : [...f.users, u]; f.err = ''; re(); });
+      b.querySelectorAll('[data-ntp]').forEach(x => x.onclick = () => { const k = x.dataset.ntp; f.perms = f.perms.includes(k) ? f.perms.filter(v => v !== k) : [...f.perms, k]; f.err = ''; re(); });
+      b.querySelectorAll('[data-ntexp]').forEach(x => x.onclick = () => { f.exp = x.dataset.ntexp; re(); });
+      document.getElementById('ntSend').onclick = ntSend;
+    }
+    // Sending and withdrawing are admin writes: same password / session check as saving users
+    async function ntAuth() {
+      const me = await ensureGatewayAuth();
+      if (!me) return false;
+      if (!me.strong) { await handleWeakPassword(); return false; }
+      return true;
+    }
+    async function ntSend() {
+      const f = NT.f;
+      f.err = !f.title.trim() ? 'title' : !f.body.trim() ? 'body' : !ntRecipients() ? 'to' : '';
+      if (f.err) { const y = document.getElementById('ntBody').scrollTop; ntBody(); document.getElementById('ntBody').scrollTop = y; return; }
+      const btn = document.getElementById('ntSend');
+      btn.disabled = true; btn.textContent = 'جاري الإرسال…';
+      try {
+        if (!(await ntAuth())) { btn.disabled = false; ntBody(); return; }
+        const r = await gw('/notify/send', { method: 'POST', json: { title: f.title.trim(), body: f.body.trim(), imp: f.imp, to: f.to, users: f.users, perms: f.perms, exp: f.exp } });
+        Object.assign(NT.f, { title: '', body: '', imp: false, to: 'all', users: [], perms: [], exp: 'week', err: '' });
+        showToast(`انبعت الإشعار لـ ${r.count} ${r.count === 1 ? 'حساب' : 'حسابات'} ✓`);
+        NT.tab = 'sent'; await ntFetch(); ntBody();
+      } catch (e) { showToast(e.message, true); btn.disabled = false; btn.textContent = 'إرسال'; }
     }
 
     // ==================== AUTO-UPDATE (GitHub Pages / APK) ====================
@@ -8587,6 +8844,11 @@
       openLoginModal();
     });
   </script>
+  <div class="nt-veil" id="ntVeil" onclick="ntClose()"></div>
+  <div class="nt-sheet" id="ntSheet" role="dialog" aria-label="الإشعارات"><div class="nt-grab"></div>
+    <div class="nt-hd"><h3>الإشعارات</h3><button type="button" id="ntAllRead" onclick="ntReadAll()">اعتبرها كلها مقروءة</button></div>
+    <div class="nt-tabs" id="ntTabs"></div><div class="nt-body" id="ntBody"></div></div>
+  <div class="nt-pop" id="ntPop" role="alertdialog"><div></div></div>
 </body>
 
 </html>
