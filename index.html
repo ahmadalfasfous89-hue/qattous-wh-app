@@ -2957,12 +2957,15 @@
       velocity_men: { ar: '📈 سرعة البيع: رجالي', en: '📈 Sales Velocity: Men' },
       velocity_women: { ar: '📈 سرعة البيع: نسائي', en: '📈 Sales Velocity: Women' },
       velocity_kids: { ar: '📈 سرعة البيع: أطفال', en: '📈 Sales Velocity: Kids' },
-      weekly_report: { ar: '🗓️ التقرير الأسبوعي FW26', en: '🗓️ Weekly Report FW26' },
+      weekly_women: { ar: '🗓️ التقرير الأسبوعي: نسائي', en: '🗓️ Weekly Report: Women' },
+      weekly_men: { ar: '🗓️ التقرير الأسبوعي: رجالي', en: '🗓️ Weekly Report: Men' },
+      weekly_kids: { ar: '🗓️ التقرير الأسبوعي: أطفال', en: '🗓️ Weekly Report: Kids' },
+      weekly_yiwu: { ar: '🗓️ التقرير الأسبوعي: YIWU', en: '🗓️ Weekly Report: YIWU' },
       weekly_cost: { ar: '💰 التقرير الأسبوعي: التكاليف', en: '💰 Weekly Report: Costs' }
     };
 
     const ROLE_PRESETS = {
-      admin: { mode_wh_only: true, mode_stores_only: true, mode_wh_stores: true, scan_bin: true, view_eligible_store: true, generate_reports: true, manage_data: true, manage_users: true, velocity_men: true, velocity_women: true, velocity_kids: true, weekly_report: true, weekly_cost: true },
+      admin: { mode_wh_only: true, mode_stores_only: true, mode_wh_stores: true, scan_bin: true, view_eligible_store: true, generate_reports: true, manage_data: true, manage_users: true, velocity_men: true, velocity_women: true, velocity_kids: true, weekly_women: true, weekly_men: true, weekly_kids: true, weekly_yiwu: true, weekly_cost: true },
       supervisor: { mode_wh_only: true, mode_stores_only: true, mode_wh_stores: true, scan_bin: true, view_eligible_store: true, generate_reports: true, manage_data: false, manage_users: false },
       user: { mode_wh_only: true, mode_stores_only: false, mode_wh_stores: true, scan_bin: true, view_eligible_store: false, generate_reports: false, manage_data: false, manage_users: false }
     };
@@ -3058,10 +3061,11 @@
 
       // Top nav visibility
       const hasVel = !!(p.velocity_men || p.velocity_women || p.velocity_kids);
-      const hasReports = !!(p.generate_reports || hasVel || p.weekly_report);
+      const hasWeekly = !!(p.weekly_women || p.weekly_men || p.weekly_kids || p.weekly_yiwu);
+      const hasReports = !!(p.generate_reports || hasVel || hasWeekly);
       document.getElementById('navReportTab').style.display = hasReports ? 'flex' : 'none';
       document.getElementById('rhVelocity').style.display = hasVel ? 'flex' : 'none';
-      document.getElementById('rhWeekly').style.display = p.weekly_report ? 'flex' : 'none';
+      document.getElementById('rhWeekly').style.display = hasWeekly ? 'flex' : 'none';
       document.getElementById('rhTrWhSt').style.display = p.generate_reports ? 'flex' : 'none';
       document.getElementById('rhTrStSt').style.display = p.generate_reports ? 'flex' : 'none';
       document.getElementById('rhNone').hidden = hasReports;
@@ -6259,7 +6263,7 @@
     // After sign-in: get the update session quietly, so uploads never ask for the password
     function primeGatewaySession() {
       const p = currentUser.permissions || {};
-      if (!gatewayConfigured() || !gatewayPass || !(p.manage_data || p.manage_users || p.velocity_men || p.velocity_women || p.velocity_kids || p.weekly_report)) return;
+      if (!gatewayConfigured() || !gatewayPass || !(p.manage_data || p.manage_users || p.velocity_men || p.velocity_women || p.velocity_kids || p.weekly_women || p.weekly_men || p.weekly_kids || p.weekly_yiwu)) return;
       gw('/me').catch(() => { });
     }
 
@@ -7645,10 +7649,13 @@
 
     // ==================== WEEKLY FW26 REPORT ====================
     // Built on the laptop (WeeklyFW.py) and pushed by cloud_pipeline/publish_weekly.py to the private branch
-    // "weekly-out". report.json (weekly_report) has no costs; cost.json comes only to weekly_cost accounts.
+    // "weekly-out", one pair of files per section: report_<Sec>.json (weekly_<sec>) has no costs; cost_<Sec>.json needs weekly_cost too.
     const WR = { d: null, cost: null, tab: 'sum', sec: 'all', cty: '', sup: '', q: '', sort: 'st', shown: 40, wkSel: null, bound: false, loading: false };
     const WR_SECS = [['all', 'الكل'], ['Women', 'نسائي'], ['Men', 'رجالي'], ['Kids', 'أطفال'], ['YIWU', 'YIWU']];
     const WR_NAME = Object.fromEntries(WR_SECS);
+    // Sections this account may see (one permission per section; the Worker checks the same)
+    const wrAllowed = () => ['Women', 'Men', 'Kids', 'YIWU'].filter(s => (currentUser.permissions || {})['weekly_' + s.toLowerCase()]);
+    const wrSecList = () => WR.sec === 'all' ? (WR.d && WR.d.secs || wrAllowed()) : [WR.sec];
     const WR_COL = { all: 'var(--v2-bronze)', Women: 'var(--c-Women)', Men: 'var(--c-Men)', Kids: 'var(--c-Kids)', YIWU: 'var(--c-YIWU)' };
     const wrPct = (a, b) => b ? Math.round(a / b * 1000) / 10 : 0;
     const wrSign = n => (n > 0 ? '+' : n < 0 ? '−' : '') + velFmt(Math.abs(n));
@@ -7682,7 +7689,7 @@
     }
 
     async function openWeekly() {
-      if (!(currentUser.permissions || {}).weekly_report) { showToast('التقرير الأسبوعي مش ضمن صلاحياتك', true); return; }
+      if (!wrAllowed().length) { showToast('التقرير الأسبوعي مش ضمن صلاحياتك', true); return; }
       document.getElementById('wrView').hidden = false;
       document.body.style.overflow = 'hidden';
       wrBindOnce();
@@ -7701,9 +7708,16 @@
       document.getElementById('wrBody').innerHTML = '<div class="vl-skel"></div>'.repeat(5);
       document.getElementById('wrExportBtn').hidden = true;
       try {
-        const d = await velGw('/weekly/report');
-        if (!d) { wrError('لازم تأكد كلمة المرور عشان تفتح التقرير.'); return; }
-        WR.d = d; WR.cost = null;
+        const secs = wrAllowed();
+        const parts = await Promise.all(secs.map(s => velGw('/weekly/report?sec=' + s)));
+        if (parts.some(x => !x)) { wrError('لازم تأكد كلمة المرور عشان تفتح التقرير.'); return; }
+        const hist = new Map();
+        parts.forEach(x => (x.history || []).forEach(h => hist.set(h.wk, { ...(hist.get(h.wk) || {}), ...h })));
+        const sortWk = w => w.slice(6) + w.slice(3, 5) + w.slice(0, 2);
+        WR.d = { ...parts[0], secs, cur: parts.flatMap(x => x.cur), prev: parts.flatMap(x => x.prev || []), items: parts.flatMap(x => x.items),
+          history: [...hist.values()].sort((a, b) => sortWk(a.wk).localeCompare(sortWk(b.wk))) };
+        WR.cost = null;
+        if (!secs.includes(WR.sec)) WR.sec = secs.length > 1 ? 'all' : secs[0];
         wrRender();
       } catch (e) {
         wrError(e.status === 404 ? 'التقرير الأسبوعي لسه ما انرفع. بعد ما تشغّل التقرير على اللابتوب، شغّل "Publish_Weekly_To_App".' : e.message);
@@ -7723,8 +7737,8 @@
             gatewayPass = pw;
             await gw('/me');   // checks the password and keeps a 30-day session on this device
           }
-          const c = await gw('/weekly/cost');
-          if (c && c.week === WR.d.week) { WR.cost = c; wrRender(); }
+          const cs = await Promise.all(WR.d.secs.map(s => gw('/weekly/cost?sec=' + s)));
+          if (cs.every(c => c && c.week === WR.d.week)) { WR.cost = { week: WR.d.week, cur: cs.flatMap(c => c.cur), prev: cs.flatMap(c => c.prev || []), items: cs.flatMap(c => c.items) }; wrRender(); }
           else showToast('ملف التكاليف مش لنفس الأسبوع. حدّث التقرير.', true);
           return;
         } catch (e) {
@@ -7737,7 +7751,8 @@
       const d = WR.d; if (!d) return;
       document.getElementById('wrSub').innerHTML = `<span class="num">${escHtml(String(d.weekNo).replace(/ - \d{4}$/, ''))}</span> · لغاية <span class="num">${escHtml(d.week)}</span>`;
       document.querySelectorAll('#wrTabs button').forEach(b => b.classList.toggle('on', b.dataset.wt === WR.tab));
-      document.getElementById('wrSecs').innerHTML = WR_SECS.map(([k, n]) => `<button type="button" class="vl-chip wr-chip ${WR.sec === k ? 'on' : ''}" data-ws="${k}"><i style="background:${WR.sec === k ? '#fff' : WR_COL[k]}"></i>${n}</button>`).join('');
+      const al = d.secs || wrAllowed();
+      document.getElementById('wrSecs').innerHTML = WR_SECS.filter(([k]) => k === 'all' ? al.length > 1 : al.includes(k)).map(([k, n]) => `<button type="button" class="vl-chip wr-chip ${WR.sec === k ? 'on' : ''}" data-ws="${k}"><i style="background:${WR.sec === k ? '#fff' : WR_COL[k]}"></i>${n}</button>`).join('');
       document.getElementById('wrBody').innerHTML = WR.tab === 'sum' ? wrSumHtml() : WR.tab === 'wk' ? wrWeeksHtml() : wrItemsHtml();
       document.getElementById('wrExportBtn').hidden = false;
       const q = document.getElementById('wrQ');
@@ -7779,7 +7794,7 @@
     }
 
     function wrWeeksHtml() {
-      const H = WR.d.history || [], keys = WR.sec === 'all' ? ['Women', 'Men', 'Kids', 'YIWU'] : [WR.sec];
+      const H = WR.d.history || [], keys = wrSecList();
       if (H.length < 2) return `<div class="vl-empty">ما في أسابيع كفاية للمقارنة.</div>`;
       const weekly = H.map((w, i) => Object.fromEntries(keys.map(k => [k, i ? Math.max(0, (w[k] || 0) - (H[i - 1][k] || 0)) : (w[k] || 0)])));
       const tot = weekly.map(w => keys.reduce((a, k) => a + w[k], 0));
@@ -7918,7 +7933,7 @@
         btn.textContent = 'تحميل…';
         await trLoadExcelJS();
         wrDerive();
-        const secs = WR.sec === 'all' ? ['Women', 'Men', 'Kids', 'YIWU'] : [WR.sec];
+        const secs = wrSecList();
         const items = wrFiltered();
         await xlLoadPhotos(items.map(i => [i.item, '']), (a, b) => btn.textContent = `صور ${a}/${b}`);
         btn.textContent = 'تجهيز الملف…';
