@@ -212,11 +212,16 @@ The "التقارير" tab in the bottom bar opens three reports: Sales Velocity
 - The APK keeps the page alive in the background, so new versions used to need a full close.
 - On return after 30 s or more, the page asks the site for its version (HEAD, ETag / Last-Modified). If it changed: reload at once and return to the same screen (`qsm_update_view`), or show a "tap to update" bar while a dialog is open. While in use it checks every 15 min and only shows the bar. Code: `qsmCheckUpdate`.
 
+### 4.8 360° photos (added 2026-12-16)
+- Source: turnaround sheets made by Antigravity (built-in image tool, free quota of about 5–8 a window) in `design/3d/sheets/<item>-<cc>_sheet.png` (4×3 = 12 angles, 4×2 = 8), queue and progress in `design/3d/queue_2620.csv` (ranked by sales). Prompt: `design/3d/ANTIGRAVITY_360_PROMPT.md`.
+- `build_360.py` (run by `Update_Photos.bat`) cuts each sheet into one strip `images_web/360/<item>-<cc>.webp` (480×640 per angle, same scale for all angles, ~50 KB) and writes `images_web/360/index.json` `{key: angles}`.
+- App: `p360(url)` finds the 360° for a photo (same item + colour, or for a main photo the item's first 360° colour). A "360°" badge (`b360`) shows on photos in scan/availability, velocity and the weekly report. `openPhoto` opens the viewer `open360` instead of the plain photo: it turns only when dragged (no auto-spin, user decision), front / side / back buttons, angle dots, and a "الصورة" switch back to the original photo.
+
 ## 5. Daily operations
 
 - **Update stock data:** sign in with a `manage_data` account → upload the Excel files → wait for "published" (about 30 s with the cache, longer when the master sheets change).
 - **Add or change users:** Users tab (needs `manage_users`). Forgotten password: use the reset button and pass the temporary password to the user, who must change it at sign-in.
-- **New photos:** drop them into the source folders → `Update_Photos.bat`.
+- **New photos / new 360° sheets:** drop them into the source folders (360°: Antigravity saves to `design/3d/sheets`) → `Update_Photos.bat`.
 - **Back up PC-only files:** `Backup_To_GitHub.bat`.
 - **Local PC server:** `Run_Qattous_App.bat` (optional; the cloud doesn't need the PC).
 - **Weekly report:** run the report on the laptop, then `Weekly Report\Publish_Weekly_To_App.bat`. Phones get it on the next open.

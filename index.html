@@ -1890,6 +1890,32 @@
     .photo-lightbox { position: fixed; inset: 0; z-index: 4000; background: rgba(15, 12, 10, .86); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; cursor: zoom-out; }
     .photo-lightbox img { max-width: 100%; max-height: 82vh; border-radius: 12px; background: #fff; }
     .photo-lightbox .cap { color: #f3ede5; margin-top: 12px; font-size: .9rem; text-align: center; }
+    /* 360° photos: badge on the thumbnail + drag-to-turn viewer */
+    .p360-host { position: relative; }
+    .b360 { position: absolute; bottom: 5px; inset-inline-start: 5px; z-index: 2; display: inline-flex; align-items: center; gap: 3px; background: rgba(42,38,34,.86); color: #fff; font: 700 10px 'Roboto', sans-serif; border-radius: 99px; padding: 2px 6px 2px 5px; pointer-events: none; line-height: 1.3; }
+    .b360 svg { width: 11px; height: 11px; }
+    .v360 { position: fixed; inset: 0; z-index: 4000; background: #15110e; display: flex; flex-direction: column; padding: max(14px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom)); color: #f3ede5; opacity: 0; transition: opacity .2s; }
+    .v360.in { opacity: 1; }
+    .v360-top { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 560px; margin: 0 auto; }
+    .v360-top .t { flex: 1; min-width: 0; font-size: .9rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .v360-x { width: 38px; height: 38px; border-radius: 50%; border: 0; background: rgba(255,255,255,.14); color: #fff; font-size: 18px; cursor: pointer; flex: none; }
+    .v360-seg { display: flex; background: rgba(255,255,255,.12); border-radius: 99px; padding: 3px; margin: 12px auto 10px; }
+    .v360-seg button { border: 0; background: none; color: #e8e0d6; font: 600 .8rem inherit; font-family: inherit; padding: 4px 16px; border-radius: 99px; cursor: pointer; }
+    .v360-seg button.on { background: #fff; color: #2a2622; }
+    .v360-stage { position: relative; flex: 1; min-height: 0; width: 100%; max-width: 560px; margin: 0 auto; background: #fff; border-radius: 18px; overflow: hidden; touch-action: none; user-select: none; cursor: grab; }
+    .v360-stage:active { cursor: grabbing; }
+    .v360-stage canvas, .v360-stage > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+    .v360-hint { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); background: rgba(42,38,34,.8); color: #fff; font-size: .74rem; border-radius: 99px; padding: 4px 12px; display: flex; gap: 6px; align-items: center; white-space: nowrap; pointer-events: none; transition: opacity .4s; }
+    .v360-hint svg { width: 14px; height: 14px; }
+    .v360-hint.off { opacity: 0; }
+    .v360-load { position: absolute; inset: 0; display: grid; place-items: center; color: #7a7168; font-size: .8rem; background: #fff; text-align: center; }
+    .v360-load i { width: 26px; height: 26px; border: 3px solid #efe6da; border-top-color: #906f49; border-radius: 50%; animation: v2spin .8s linear infinite; display: block; margin: 0 auto 8px; }
+    .v360-dots { display: flex; justify-content: center; gap: 5px; margin: 10px 0 2px; }
+    .v360-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.25); transition: background .2s, transform .2s; }
+    .v360-dots i.on { background: #fff; transform: scale(1.3); }
+    .v360-ctl { display: flex; gap: 8px; margin: 10px auto 0; width: 100%; max-width: 560px; }
+    .v360-ctl button { flex: 1; border: 0; border-radius: 12px; padding: 9px 2px; background: rgba(255,255,255,.12); color: #f3ede5; font: 600 .85rem inherit; font-family: inherit; cursor: pointer; }
+    .v360-ctl button.on { background: #fff; color: #2a2622; }
 
     /* Cloud updating */
     .cc-card { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border: 1px solid var(--v2-line); border-radius: 12px; background: var(--v2-bronze-t); margin-bottom: 14px; }
@@ -5452,14 +5478,16 @@
     // Hosted in the public repo qattous-wh-images (GitHub Pages), made by build_images.py:
     // <item>.webp = main photo, <item>-<colour>.webp = colour photo; index.json lists what exists.
     const IMG_BASE = 'https://ahmadalfasfous89-hue.github.io/qattous-wh-images/';
-    let imageIndex = null, imageIndexPromise = null;
+    let imageIndex = null, imageIndexPromise = null, img360 = {};
 
     function loadImageIndex() {
       if (imageIndex) return Promise.resolve(imageIndex);
       if (!imageIndexPromise) {
         imageIndexPromise = fetch(IMG_BASE + 'index.json?t=' + Math.floor(Date.now() / 36e5), { cache: 'no-cache' })
           .then(r => r.ok ? r.json() : {}).catch(() => ({}))
-          .then(j => (imageIndex = j || {}));
+          .then(j => (imageIndex = j || {}))
+          .then(j => fetch(IMG_BASE + '360/index.json?t=' + Math.floor(Date.now() / 36e5), { cache: 'no-cache' })
+            .then(r => r.ok ? r.json() : {}).catch(() => ({})).then(x => { img360 = x || {}; return j; }));
       }
       return imageIndexPromise;
     }
@@ -5476,7 +5504,80 @@
       return `${IMG_BASE}${item}${cols.includes('') ? '' : '-' + cols[0]}.webp`;
     }
 
+    // 360° photos (images_web/360, made by build_360.py from the Antigravity turnaround sheets):
+    // <item>-<cc>.webp = one strip of N angles (480x640 each); 360/index.json = { "<item>-<cc>": N }
+    const ICON360 = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 12a9 4 0 0 0 15.5 2.8"/><path d="M21 12a9 4 0 0 0-15.5-2.8"/><path d="M16 17.5l2.5-2.7L15.5 13"/></svg>';
+    // The 360° key for a photo URL: the same item + colour, or (main photo) the item's first 360° colour
+    function p360(url) {
+      const m = String(url || '').match(/([^/]+)\.webp$/);
+      if (!m) return '';
+      const n = m[1];
+      if (img360[n]) return n;
+      return n.includes('-') ? '' : (Object.keys(img360).find(k => k.startsWith(n + '-')) || '');
+    }
+    const b360 = url => p360(url) ? `<span class="b360">${ICON360}360°</span>` : '';
+    // Viewer: turns only when dragged (or with the front / side / back buttons), never by itself
+    function open360(key, photoSrc, caption) {
+      const n = img360[key], FW = 480, FH = 640;
+      const v = document.createElement('div');
+      v.className = 'v360';
+      v.innerHTML = `<div class="v360-top"><button class="v360-x" aria-label="إغلاق">✕</button><div class="t">${escHtml(caption || key)}</div></div>
+        <div class="v360-seg"><button class="on" data-m="360">360°</button><button data-m="ph">الصورة</button></div>
+        <div class="v360-stage"><canvas width="${FW}" height="${FH}"></canvas><div class="v360-load"><div><i></i>جاري تحميل 360°…</div></div><div class="v360-hint">${ICON360} اسحب بإصبعك لتلف</div></div>
+        <div class="v360-dots">${'<i></i>'.repeat(n)}</div>
+        <div class="v360-ctl"><button data-go="0">قدام</button><button data-go="${Math.round(n / 4)}">جنب</button><button data-go="${Math.round(n / 2)}">ظهر</button></div>`;
+      document.body.appendChild(v);
+      requestAnimationFrame(() => v.classList.add('in'));
+      const stage = v.querySelector('.v360-stage'), cv = v.querySelector('canvas'), g = cv.getContext('2d'), hint = v.querySelector('.v360-hint');
+      const dots = [...v.querySelectorAll('.v360-dots i')], ctl = v.querySelector('.v360-ctl');
+      let pos = 0, target = null, down = null, strip = null, photo = null, alive = true, shown = -1, dirty = true;
+      const close = () => { alive = false; v.classList.remove('in'); setTimeout(() => v.remove(), 200); document.removeEventListener('keydown', esc); };
+      const esc = e => { if (e.key === 'Escape') close(); };
+      document.addEventListener('keydown', esc);
+      v.querySelector('.v360-x').onclick = close;
+      v.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
+        v.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x === b));
+        const ph = b.dataset.m === 'ph';
+        if (ph && !photo) { photo = new Image(); photo.src = photoSrc; stage.appendChild(photo); }
+        if (photo) photo.style.display = ph ? '' : 'none';
+        cv.style.visibility = ph ? 'hidden' : '';
+        hint.style.display = ph ? 'none' : '';
+        ctl.style.visibility = v.querySelector('.v360-dots').style.visibility = ph ? 'hidden' : '';
+      });
+      const img = new Image();
+      img.onload = () => { strip = img; const l = v.querySelector('.v360-load'); if (l) l.remove(); dirty = true; };
+      img.onerror = () => { const l = v.querySelector('.v360-load'); if (l) l.innerHTML = 'ما قدرنا نحمّل 360°. جرّب «الصورة».'; };
+      img.src = `${IMG_BASE}360/${key}.webp`;
+      const frame = i => g.drawImage(strip, i * FW, 0, FW, FH, 0, 0, FW, FH);
+      (function tick() {
+        if (!alive) return;
+        if (target != null && !down) { const d = target - pos; if (Math.abs(d) < .01) { pos = target; target = null; } else pos += d * .18; dirty = true; }
+        if (strip && dirty) {
+          dirty = false;
+          const x = ((pos % n) + n) % n, i = Math.floor(x), k = x - i;
+          g.globalAlpha = 1; frame(i);
+          if (k > .001) { g.globalAlpha = k; frame((i + 1) % n); g.globalAlpha = 1; }
+          const on = Math.round(x) % n;
+          if (on !== shown) { shown = on; dots.forEach((d, j) => d.classList.toggle('on', j === on)); }
+        }
+        requestAnimationFrame(tick);
+      })();
+      stage.onpointerdown = e => { if (!strip) return; down = { x: e.clientX, p: pos }; target = null; hint.classList.add('off'); stage.setPointerCapture(e.pointerId); };
+      // one full turn = dragging across the image about 1.5 times
+      stage.onpointermove = e => { if (down) { pos = down.p - (e.clientX - down.x) / stage.clientWidth * n / 1.5; dirty = true; } };
+      stage.onpointerup = stage.onpointercancel = () => { if (down) { down = null; target = Math.round(pos); } };
+      v.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
+        if (!strip) return;
+        const want = Number(b.dataset.go), base = Math.round(pos / n) * n;
+        // shortest way round to that angle
+        target = [base + want - n, base + want, base + want + n].reduce((a, c) => Math.abs(c - pos) < Math.abs(a - pos) ? c : a);
+        hint.classList.add('off');
+      });
+    }
+
     function openPhoto(src, caption) {
+      const k360 = p360(src);
+      if (k360) { open360(k360, src, caption); return; }
       const wrap = document.createElement('div');
       wrap.className = 'photo-lightbox';
       wrap.innerHTML = `<img src="${escHtml(src)}" alt="">${caption ? `<div class="cap">${escHtml(caption)}</div>` : ''}`;
@@ -5508,6 +5609,7 @@
         img.onclick = e => { e.stopPropagation(); openPhoto(url, el.dataset.phCap || ''); };
         el.appendChild(img);
         el.classList.add('has');
+        if (p360(url)) { el.classList.add('p360-host'); el.insertAdjacentHTML('beforeend', b360(url)); }
         // Liquid Glass hero: the same photo, blurred, behind the numbers card
         const head = el.closest('.v2-item-head');
         if (head) { head.style.setProperty('--hero', `url("${url}")`); head.classList.add('hero'); }
@@ -7737,7 +7839,7 @@
       const t = r.recBad ? 'slow' : velTier(r.so), p = r.rec ? Math.round(r.so * 100) : null, u = velPhoto(r.item, r.bc);
       const flag = r.recBad ? '<span class="vl-flag">مستلم ناقص</span>' : r.isNew ? '<span class="vl-flag new">جديد</span>' : velSpark(r.weeks);
       return `<button type="button" class="vl-row vl-g${small ? ' sm' : ''}" ${attrs}>
-        <div class="vl-ph">${u ? `<img loading="lazy" src="${u}" alt="">` : 'بدون<br>صورة'}</div>
+        <div class="vl-ph p360-host">${u ? `<img loading="lazy" src="${u}" alt="">${b360(u)}` : 'بدون<br>صورة'}</div>
         <div class="vl-ri">
           <div class="vl-l1"><span class="vl-code num">${escHtml(title)}</span><span class="vl-pct num t-${t}">${r.recBad ? '؟' : p == null ? '—' : p + '%'}</span></div>
           <div class="vl-d">${sub}</div>
@@ -7790,7 +7892,7 @@
 
     function velHeroHtml(r) {
       const t = r.recBad ? 'slow' : velTier(r.so), u = velPhoto(r.item, r.bc);
-      return `<div class="vl-hero"${u ? ` data-vphoto="${escHtml(u)}" style="cursor:zoom-in"` : ''}>${u ? `<img src="${u}" alt="">` : 'بدون صورة'}<span class="tag vl-g num t-${t}">Sellout ${r.recBad ? '؟' : r.rec ? Math.round(r.so * 100) + '%' : '—'}</span></div>`;
+      return `<div class="vl-hero"${u ? ` data-vphoto="${escHtml(u)}" style="cursor:zoom-in"` : ''}>${u ? `<img src="${u}" alt="">${b360(u)}` : 'بدون صورة'}<span class="tag vl-g num t-${t}">Sellout ${r.recBad ? '؟' : r.rec ? Math.round(r.so * 100) + '%' : '—'}</span></div>`;
     }
     function velKpiHtml(r, lvl) {
       const W = VEL.meta.weeks.length;
@@ -8276,7 +8378,7 @@
       if (!it.length) return h + `<div class="vl-empty">ما في أصناف بهالبحث أو الفلتر.</div>`;
       h += it.slice(0, WR.shown).map(i => {
         const c = i._st === 'new' ? 'normal' : i._st, so = Math.round(i._so * 100), ph = velPhoto(i.item, '');
-        return `<button type="button" class="vl-row vl-g wr-row" data-wit="${i._i}"><div class="vl-ph">${ph ? `<img loading="lazy" src="${escHtml(ph)}" alt="">` : 'بدون صورة'}</div>
+        return `<button type="button" class="vl-row vl-g wr-row" data-wit="${i._i}"><div class="vl-ph p360-host">${ph ? `<img loading="lazy" src="${escHtml(ph)}" alt="">${b360(ph)}` : 'بدون صورة'}</div>
           <div class="vl-ri"><div class="vl-l1"><span class="vl-code num">${escHtml(i.art || i.item)}</span><span class="vl-pct num">${so}%</span></div>
           <div class="vl-d">${escHtml(i.desc)}${i.fam ? ' · ' + escHtml(i.fam) : ''}${i.dept ? ' · ' + escHtml(i.dept) : ''}</div>
           ${wrSrc(i) ? `<div class="wr-src">${velSvg('M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z')}${escHtml(wrSrc(i))}</div>` : ''}
@@ -8303,13 +8405,15 @@
     function wrOpenItem(i) {
       const it = WR.d.items[i], c = it._st === 'new' ? 'normal' : it._st, ph = velPhoto(it.item, ''), cost = WR.cost && WR.cost.items[i];
       const sh = document.getElementById('wrSheet');
-      sh.innerHTML = `<div class="wr-hero"><div class="vl-ph">${ph ? `<img src="${escHtml(ph)}" alt="">` : ''}</div>
+      sh.innerHTML = `<div class="wr-hero"><div class="vl-ph p360-host"${ph ? ` data-p360="${escHtml(ph)}" style="cursor:zoom-in"` : ''}>${ph ? `<img src="${escHtml(ph)}" alt="">${b360(ph)}` : ''}</div>
         <div><b class="num" style="font-size:1rem">${escHtml(it.art || it.item)}</b><div class="vl-d" style="white-space:normal">${escHtml(it.desc)}<br><span class="num">${escHtml(it.item)}</span> · ${escHtml(it.fam || it.grp || '')} · ${escHtml(it.dept || WR_NAME[it.sec])}<br><span class="num">${it.price}</span> دينار${it.country ? `<br>البلد: <b>${escHtml(wrCountry(it.country))}</b>` : ''}${it.sup ? ` · المورّد: <b>${escHtml(it.sup)}</b>` : ''}${it.fab ? `<br>القماش: <b><bdi>${escHtml(it.fab)}</bdi></b>${it.fabSrc ? `<br><small style="opacity:.7"><bdi>${escHtml(it.fabSrc)}</bdi></small>` : ''}` : ''}${it.cut ? `<br>القَصّة: <b><bdi>${escHtml(it.cut)}</bdi></b>` : ''}</div><span class="wr-tag s-${c}">${WR_ST[it._st]}</span></div></div>
         <div class="vl-g3" style="margin-top:10px"><div><b class="num">${Math.round(it._so * 100)}%</b><span>Sell-out</span></div><div><b class="num">${velFmt(it.sold)}</b><span>مباع${it.wk ? ` (+${velFmt(it.wk)})` : ''}</span></div><div><b class="num">${velFmt(it.oh)}</b><span>بالمخزون</span></div></div>
         <div class="vl-g3" style="margin-top:6px"><div><b class="num">${velFmt(it.rec)}</b><span>مستلم</span></div><div><b class="num">${velFmt(it.bf)}</b><span>Black Friday</span></div>${WR.cost ? `<div><b class="num">${velFmt(it.amt)}</b><span>مبيعات دينار</span></div>` : `<div><b class="num">${velFmt(it.full)}</b><span>Full Price</span></div>`}</div>
         ${cost ? `<div class="vl-g3" style="margin-top:6px"><div><b class="num">${(cost.cost || 0).toFixed(2)}</b><span>تكلفة القطعة</span></div><div><b class="num">${velFmt(cost.costOh)}</b><span>تكلفة المخزون</span></div><div><b class="num">${velFmt(cost.costRec)}</b><span>تكلفة المستلم</span></div></div>` : ''}
         ${wrBeCard(it)}
         <div class="wr-advice"><b>الاقتراح</b>${escHtml(wrAdvice(it))}</div>`;
+      const hp = sh.querySelector('[data-p360]');
+      if (hp) hp.onclick = () => openPhoto(hp.dataset.p360, (it.art || it.item) + ' · ' + (it.desc || ''));
       sh.classList.add('on'); document.getElementById('wrVeil').classList.add('on');
     }
     function wrSortSheet() {
