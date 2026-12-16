@@ -2401,7 +2401,9 @@
     .vl-veil { position: absolute; inset: 0; background: rgba(20, 14, 10, .3); z-index: 7; display: none; }
     .vl-veil.on { display: block; }
     .vl-sheet { position: absolute; inset-inline: 8px; bottom: 8px; z-index: 8; border-radius: 28px; padding: 16px; transform: translateY(115%); transition: transform .28s cubic-bezier(.2, .8, .2, 1); max-width: 740px; margin: 0 auto; background: var(--g-fill-strong) !important; }
+    .vl-sheet { max-height: calc(100% - 16px - env(safe-area-inset-top, 0px)); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
     .vl-sheet.on { transform: none; }
+    .vl-sheet-x { position: sticky; top: 0; float: inline-end; z-index: 2; width: 34px; height: 34px; margin: -4px -4px 0 6px; border: 0; border-radius: 50%; background: rgba(42, 38, 34, .1); color: inherit; font-size: 1rem; cursor: pointer; }
     .vl-sheet h3 { font-size: .95rem; margin: 0 0 10px; }
     .vl-opt { display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 10px; border-radius: 14px; font-size: .88rem; text-align: start; }
     .vl-opt.on { background: color-mix(in srgb, var(--v2-bronze) 15%, transparent); font-weight: 600; }
@@ -5517,6 +5519,26 @@
     }
     const b360 = url => p360(url) ? `<span class="b360">${ICON360}360°</span>` : '';
     // Viewer: turns only when dragged (or with the front / side / back buttons), never by itself
+    // Phone back button: each open layer (report, sheet, photo, 360) adds a history step,
+    // so Back closes the top layer instead of leaving the app (the APK calls webView.goBack()).
+    const BACK = [];
+    let backSkip = 0;
+    function backPush(fn) { BACK.push(fn); history.pushState({ qb: BACK.length }, ''); }
+    // Closed from the screen: drop its step (and close anything still open on top of it)
+    function backDrop(fn) {
+      const i = BACK.lastIndexOf(fn);
+      if (i < 0) return;
+      const gone = BACK.splice(i);
+      gone.slice(1).forEach(f => f(true));
+      backSkip++;
+      history.go(-gone.length);
+    }
+    window.addEventListener('popstate', () => {
+      if (backSkip) { backSkip--; return; }
+      const fn = BACK.pop();
+      if (fn) fn(true);
+    });
+
     function open360(key, photoSrc, caption) {
       const n = img360[key], FW = 480, FH = 640;
       const v = document.createElement('div');
@@ -5531,8 +5553,9 @@
       const stage = v.querySelector('.v360-stage'), cv = v.querySelector('canvas'), g = cv.getContext('2d'), hint = v.querySelector('.v360-hint');
       const dots = [...v.querySelectorAll('.v360-dots i')], ctl = v.querySelector('.v360-ctl');
       let pos = 0, target = null, down = null, strip = null, photo = null, alive = true, shown = -1, dirty = true;
-      const close = () => { alive = false; v.classList.remove('in'); setTimeout(() => v.remove(), 200); document.removeEventListener('keydown', esc); };
+      const close = fromBack => { if (!alive) return; alive = false; v.classList.remove('in'); setTimeout(() => v.remove(), 200); document.removeEventListener('keydown', esc); if (fromBack !== true) backDrop(close); };
       const esc = e => { if (e.key === 'Escape') close(); };
+      backPush(close);
       document.addEventListener('keydown', esc);
       v.querySelector('.v360-x').onclick = close;
       v.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
@@ -5581,9 +5604,12 @@
       const wrap = document.createElement('div');
       wrap.className = 'photo-lightbox';
       wrap.innerHTML = `<img src="${escHtml(src)}" alt="">${caption ? `<div class="cap">${escHtml(caption)}</div>` : ''}`;
-      wrap.onclick = () => wrap.remove();
-      document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { wrap.remove(); document.removeEventListener('keydown', esc); } });
+      const close = fromBack => { if (!wrap.isConnected) return; wrap.remove(); document.removeEventListener('keydown', esc); if (fromBack !== true) backDrop(close); };
+      const esc = e => { if (e.key === 'Escape') close(); };
+      wrap.onclick = close;
+      document.addEventListener('keydown', esc);
       document.body.appendChild(wrap);
+      backPush(close);
     }
 
     // Fill the photo slots of the current result once the (small, cached) photo list is here
@@ -8174,11 +8200,12 @@
       sh.innerHTML = `<h3>${kind === 'cty' ? 'فلتر حسب البلد' : 'فلتر حسب المورّد'}</h3><div class="wr-opts">` +
         `<button type="button" class="wr-btn ${!cur ? 'on vl-g' : ''}" data-wpick="${kind}|">الكل <small class="num">${base.length}</small></button>` +
         opts.map(([k, n]) => `<button type="button" class="wr-btn ${cur === k ? 'on vl-g' : ''}" data-wpick="${kind}|${escHtml(k)}">${escHtml(kind === 'cty' ? wrCountry(k) : k)} <small class="num">${n}</small></button>`).join('') + `</div>`;
-      sh.classList.add('on'); document.getElementById('wrVeil').classList.add('on');
+      wrShowSheet();
     }
 
     async function openWeekly() {
       if (!wrAllowed().length) { showToast('التقرير الأسبوعي مش ضمن صلاحياتك', true); return; }
+      if (document.getElementById('wrView').hidden) backPush(closeWeekly);
       document.getElementById('wrView').hidden = false;
       document.body.style.overflow = 'hidden';
       wrBindOnce();
@@ -8186,10 +8213,13 @@
       if (!WR.d) await wrLoad();
       else wrRender();
     }
-    function closeWeekly() {
-      document.getElementById('wrView').hidden = true;
+    function closeWeekly(fromBack) {
+      const view = document.getElementById('wrView');
+      if (view.hidden) return;
+      view.hidden = true;
       document.body.style.overflow = '';
-      wrCloseSheet();
+      if (fromBack !== true) backDrop(closeWeekly);
+      else wrCloseSheet(true);
     }
     async function wrLoad() {
       if (WR.loading) return;
@@ -8414,14 +8444,26 @@
         <div class="wr-advice"><b>الاقتراح</b>${escHtml(wrAdvice(it))}</div>`;
       const hp = sh.querySelector('[data-p360]');
       if (hp) hp.onclick = () => openPhoto(hp.dataset.p360, (it.art || it.item) + ' · ' + (it.desc || ''));
-      sh.classList.add('on'); document.getElementById('wrVeil').classList.add('on');
+      wrShowSheet();
     }
     function wrSortSheet() {
       const sh = document.getElementById('wrSheet');
       sh.innerHTML = `<h3>ترتيب حسب</h3>` + Object.entries(WR_SORTS).filter(([k]) => WR.cost || !k.startsWith('be_')).map(([k, n]) => `<button type="button" class="wr-btn ${WR.sort === k ? 'on vl-g' : ''}" data-wsort="${k}">${n}</button>`).join('');
+      wrShowSheet();
+    }
+    function wrShowSheet() {
+      const sh = document.getElementById('wrSheet');
+      sh.insertAdjacentHTML('afterbegin', '<button type="button" class="vl-sheet-x" aria-label="إغلاق" onclick="wrCloseSheet()">✕</button>');
+      sh.scrollTop = 0;
+      if (!sh.classList.contains('on')) backPush(wrCloseSheet);
       sh.classList.add('on'); document.getElementById('wrVeil').classList.add('on');
     }
-    function wrCloseSheet() { document.getElementById('wrSheet').classList.remove('on'); document.getElementById('wrVeil').classList.remove('on'); }
+    function wrCloseSheet(fromBack) {
+      const sh = document.getElementById('wrSheet');
+      if (!sh.classList.contains('on')) return;
+      sh.classList.remove('on'); document.getElementById('wrVeil').classList.remove('on');
+      if (fromBack !== true) backDrop(wrCloseSheet);
+    }
 
     function wrBindOnce() {
       if (WR.bound) return;
