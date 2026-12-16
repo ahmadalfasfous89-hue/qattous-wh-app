@@ -2326,7 +2326,7 @@
     .bs-tr > u { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: 99px; opacity: .22; }
     .bs-tr > s { position: absolute; top: -4px; bottom: -4px; width: 0; border-inline-start: 1.5px dashed color-mix(in srgb, var(--v2-ink) 35%, transparent); }
     .bs-tr > em { position: absolute; top: -7px; bottom: -7px; width: 3px; margin-inline-start: -1.5px; border-radius: 2px; background: var(--v2-ok); }
-    .bs-tr > em::after { content: 'BE'; position: absolute; top: -13px; inset-inline-start: 50%; transform: translateX(50%); font-size: .5rem; line-height: 1; font-weight: 700; font-style: normal; color: var(--v2-ok); letter-spacing: .03em; }
+    .bs-tr > em::after { content: attr(data-l); position: absolute; top: -13px; white-space: nowrap; inset-inline-start: 50%; transform: translateX(50%); font-size: .5rem; line-height: 1; font-weight: 700; font-style: normal; color: var(--v2-ok); letter-spacing: .03em; }
     .bs-tr > b { position: absolute; top: 50%; width: 14px; height: 14px; margin-inline-start: -7px; transform: translateY(-50%); border-radius: 50%; background: #fff; border: 3.5px solid; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
     .bs-tag { flex: none; display: inline-flex; align-items: center; gap: 5px; font-size: .64rem; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
     .bs-tag b { font-size: .78rem; }
@@ -8015,38 +8015,38 @@
     const wrPct = (a, b) => b ? Math.round(a / b * 1000) / 10 : 0;
     const wrSign = n => (n > 0 ? '+' : n < 0 ? '−' : '') + velFmt(Math.abs(n));
     const wrSum = (rows, k) => rows.reduce((a, r) => a + (r[k] || 0), 0);
-    // Break-even: sales reach double the packing list cost (T.Cost Po x 2), what we actually pay.
-    // pct = sales / (2 x cost): 100% = break-even; mult = sales / cost (2.0x = break-even)
+    // Break-even = sales reach the packing list cost (T.Cost Po, what we actually pay); Double BE = 2 x that cost.
+    // pct = sales / cost: 100% = BE, 200% = Double BE; mult = sales / cost
     function wrBe(amt, cost) {
-      const target = 2 * (cost || 0);
-      return { target, pct: target ? amt / target * 100 : 0, mult: cost ? amt / cost : 0, left: Math.max(0, target - amt), done: target > 0 && amt >= target };
+      cost = cost || 0;
+      return { target: cost, dbl: 2 * cost, pct: cost ? amt / cost * 100 : 0, mult: cost ? amt / cost : 0,
+        left: Math.max(0, cost - amt), leftD: Math.max(0, 2 * cost - amt), done: cost > 0 && amt >= cost, done2: cost > 0 && amt >= 2 * cost };
     }
-    // Item break-even (cost accounts only): target = 2 x the item's packing list cost
+    // Item break-even (cost accounts only), same rule on the item's packing list cost
     function wrBeItem(it) {
       const c = WR.cost && WR.cost.items[it._i];
       if (!c) return null;
-      const target = 2 * (c.costPo || 0);
-      if (!target) return { none: true };
-      const avg = it.sold > 0 ? it.amt / it.sold : it.price, left = Math.max(0, target - it.amt);
-      return { target, cost: c.costPo, pct: it.amt / target * 100, mult: it.amt / c.costPo, left, avg, done: it.amt >= target,
-        pcs: avg > 0 ? Math.ceil(left / avg) : null, proj: (it.amt + Math.max(0, it.oh) * avg) / target * 100 };
+      if (!c.costPo) return { none: true };
+      const b = wrBe(it.amt, c.costPo), avg = it.sold > 0 ? it.amt / it.sold : it.price, need = b.done ? b.leftD : b.left;
+      return { ...b, cost: c.costPo, avg, pcs: avg > 0 ? Math.ceil(need / avg) : null, proj: (it.amt + Math.max(0, it.oh) * avg) / c.costPo * 100 };
     }
-    // Break-even scale: status word + track 0..150% of target with a fixed BE mark at 100%
+    // Scale 0..300% of cost: BE mark at 100% (1/3), Double BE mark at 200% (2/3)
     function wrBeState(pct) {
       pct = Math.round(pct);
-      return pct >= 100 ? ['ok', '✓ وصل'] : pct >= 80 ? ['near', 'قريب'] : pct >= 50 ? ['mid', 'غطّى التكلفة'] : ['far', 'بعيد'];
+      return pct >= 200 ? ['ok', '✓ دبل BE'] : pct >= 100 ? ['near', '✓ وصل BE'] : pct >= 80 ? ['mid', 'قريب'] : ['far', 'بعيد'];
     }
     function wrBeLine(pct, size, proj) {
-      const [cls, word] = wrBeState(pct), pos = v => Math.min(100, v / 1.5), big = size === 'big';
-      const track = `<div class="bs-tr">${proj && pct < 100 ? `<u style="width:${pos(proj)}%"></u>` : ''}<i style="width:${pos(pct)}%"></i>` +
-        `<s style="inset-inline-start:33.33%" title="رجعت التكلفة"></s><em style="inset-inline-start:66.67%" title="البريك ايفين"></em>` +
+      const [cls, word] = wrBeState(pct), pos = v => Math.min(100, v / 3), big = size === 'big', r = Math.round(pct);
+      const track = `<div class="bs-tr">${proj && pct < 200 ? `<u style="width:${pos(proj)}%"></u>` : ''}<i style="width:${pos(pct)}%"></i>` +
+        `<em data-l="BE" style="inset-inline-start:33.33%" title="البريك ايفين"></em><em data-l="Double BE" style="inset-inline-start:66.67%" title="دبل البريك ايفين"></em>` +
         `<b style="inset-inline-start:${pos(pct)}%"></b></div>`;
-      const tag = `<span class="bs-tag">${word} <b class="num">${Math.round(pct)}%${pct > 150 ? '+' : ''}</b></span>`;
+      const tag = `<span class="bs-tag">${word} <b class="num">${r}%${pct > 300 ? '+' : ''}</b></span>`;
       if (!big) return `<div class="bs ${cls} ${size === 'mid' ? 'md' : ''}"><div class="bs-row"><span class="bs-l">بريك ايفين</span>${track}${tag}</div></div>`;
-      return `<div class="bs ${cls} big"><div class="bs-hd">${tag}<small>${Math.round(pct) >= 100 ? 'فوق البريك ايفين بـ ' + Math.round(pct - 100) + '%' : 'باقي ' + Math.round(100 - pct) + '% للبريك ايفين'}</small></div>` +
-        `<div class="bs-row">${track}</div><div class="bs-ax"><span style="inset-inline-start:0">0</span><span style="inset-inline-start:33.33%">رجعت التكلفة</span><span class="g" style="inset-inline-start:66.67%">البريك ايفين</span><span>150%</span></div></div>`;
+      const msg = r >= 200 ? 'فوق الدبل BE بـ ' + (r - 200) + '%' : r >= 100 ? 'باقي ' + (200 - r) + '% للدبل BE' : 'باقي ' + (100 - r) + '% للبريك ايفين';
+      return `<div class="bs ${cls} big"><div class="bs-hd">${tag}<small>${msg}</small></div>` +
+        `<div class="bs-row">${track}</div><div class="bs-ax"><span style="inset-inline-start:0">0</span><span style="inset-inline-start:33.33%">التكلفة</span><span class="g" style="inset-inline-start:66.67%">ضعف التكلفة</span><span>300%</span></div></div>`;
     }
-    const wrBeTxt = b => b.done ? `<span class="up">✓ وصل البريك ايفين</span>` : `باقي <b class="num">${velFmt(b.left)}</b> دينار`;
+    const wrBeTxt = b => b.done2 ? `<span class="up">✓ وصل الدبل BE</span>` : b.done ? `<span class="up">✓ وصل BE</span> · باقي <b class="num">${velFmt(b.leftD)}</b> دينار للدبل` : `باقي <b class="num">${velFmt(b.left)}</b> دينار للبريك ايفين`;
     const wrCanCost = () => !!((currentUser.permissions || {}).weekly_cost);
     const wrKey = v => String(v || '').trim().toLowerCase();
     const wrPick = rows => rows.filter(r => (WR.sec === 'all' || r.sec === WR.sec) && (!WR.cty || wrKey(r.sup) === WR.cty));
@@ -8178,10 +8178,10 @@
       }
       if (WR.cost) {
         const cPo = cur.reduce((a, r) => a + (cc(r).costPo || 0), 0), be = wrBe(amt, cPo);
-        h += `<div class="vl-sec vl-g"><h4>البريك ايفين <small>المبيعات = ضعف تكلفة الباكنج ليست</small></h4>
+        h += `<div class="vl-sec vl-g"><h4>البريك ايفين <small>BE = تكلفة الباكنج ليست · Double BE = ضعفها</small></h4>
           <div class="wr-be"><span>${wrBeTxt(be)}</span></div>
           ${wrBeLine(be.pct, 'big')}
-          <div class="wr-leg" style="margin-top:6px"><span>المبيعات <b class="num">${velFmt(amt)}</b></span><span>المبيعات = <b class="num">${be.mult.toFixed(2)}×</b> التكلفة</span><span>الهدف (2 × <span class="num">${velFmt(cPo)}</span>) <b class="num">${velFmt(be.target)}</b></span></div></div>`;
+          <div class="wr-leg" style="margin-top:6px"><span>المبيعات <b class="num">${velFmt(amt)}</b></span><span>المبيعات = <b class="num">${be.mult.toFixed(2)}×</b> التكلفة</span><span>BE <b class="num">${velFmt(be.target)}</b></span><span>Double BE <b class="num">${velFmt(be.dbl)}</b></span></div></div>`;
       }
       const order = { China: 0, Pakistan: 1, Bangladesh: 2, India: 3 };
       const p0 = Object.fromEntries(prev.map(r => [r.sup + '|' + r.dept, r]));
@@ -8260,7 +8260,7 @@
       wrDerive();
       let it = wrFiltered();
       const q = WR.q.trim().toLowerCase();
-      if (q) it = it.filter(i => [i.item, i.art, i.desc, i.fam, i.dept, i.sup, i.country, wrCountry(i.country), i.fab, i.cut].join(' ').toLowerCase().includes(q));
+      if (q) it = it.filter(i => [i.item, i.art, i.desc, i.fam, i.dept, i.sup, i.country, wrCountry(i.country), i.fab, i.fabSrc, i.cut].join(' ').toLowerCase().includes(q));
       const bv = i => { const b = wrBeItem(i); return !b || b.none ? -1 : b.pct; };
       const by = { be_hi: (a, b) => bv(b) - bv(a), be_lo: (a, b) => (bv(a) < 0) - (bv(b) < 0) || bv(a) - bv(b), st: (a, b) => b._so - a._so, slow: (a, b) => (a._wst ?? 1) - (b._wst ?? 1) || b.oh - a.oh, sold: (a, b) => (b.wk || 0) - (a.wk || 0) || b.sold - a.sold, oh: (a, b) => b.oh - a.oh };
       if (!WR.cost && WR.sort.startsWith('be_')) WR.sort = 'st';
@@ -8291,19 +8291,20 @@
       if (!b) return '';
       if (b.none) return `<div class="be-card"><h5>البريك ايفين</h5><div class="be-note info">ما في تكلفة باكنج ليست لهالصنف بملف Done، فما بنقدر نحسبه.</div></div>`;
       const f = velFmt;
-      const note = b.done ? `<div class="be-note ok">✓ وصل البريك ايفين. كل قطعة بتنباع من هون ربح فوق ضعف التكلفة.</div>`
-        : b.pcs != null && b.pcs <= it.oh ? `<div class="be-note info">لازم ينباع <b>${f(b.pcs)}</b> قطعة كمان (من ${f(it.oh)} بالمخزون) بمتوسط سعر ${b.avg.toFixed(2)} دينار. المخزون بيكفي.</div>`
-        : `<div class="be-note warn">⚠ حتى لو انباع كل المخزون (${f(Math.max(0, it.oh))} قطعة) بنفس متوسط السعر، بيوصل لحوالي <b>${Math.round(b.proj)}%</b> بس.</div>`;
-      return `<div class="be-card"><h5>البريك ايفين <small>المبيعات = ضعف تكلفة الباكنج ليست</small></h5>${wrBeLine(b.pct, 'big', b.proj)}
-        <div class="be-rows">${b.done ? '' : `<span>باقي للبريك ايفين</span><b class="num">${f(b.left)} دينار</b>`}<span>المبيعات لهلق</span><b class="num">${f(it.amt)}</b>
-        <span>المبيعات ÷ التكلفة</span><b class="num">${b.mult.toFixed(2)}×</b><span>الهدف (2 × ${f(b.cost)})</span><b class="num">${f(b.target)}</b>
-        ${b.done ? `<span>فوق الهدف</span><b class="num up">${f(it.amt - b.target)}</b>` : `<span>قطع لازم تنباع كمان</span><b class="num">${b.pcs != null ? f(b.pcs) : '—'}</b>`}</div>${note}</div>`;
+      const goal = b.done ? 'الدبل BE' : 'البريك ايفين';
+      const note = b.done2 ? `<div class="be-note ok">✓ وصل الدبل BE. المبيعات صارت فوق ضعف التكلفة.</div>`
+        : b.pcs != null && b.pcs <= it.oh ? `<div class="be-note ${b.done ? 'ok' : 'info'}">${b.done ? '✓ وصل البريك ايفين (رجعت التكلفة). ' : ''}للوصول لـ${goal} لازم ينباع <b>${f(b.pcs)}</b> قطعة كمان (من ${f(it.oh)} بالمخزون) بمتوسط سعر ${b.avg.toFixed(2)} دينار. المخزون بيكفي.</div>`
+        : `<div class="be-note warn">${b.done ? '✓ وصل البريك ايفين. ' : ''}⚠ حتى لو انباع كل المخزون (${f(Math.max(0, it.oh))} قطعة) بنفس متوسط السعر، بيوصل لحوالي <b>${Math.round(b.proj)}%</b> من التكلفة بس، و${goal} = ${b.done ? 200 : 100}%.</div>`;
+      return `<div class="be-card"><h5>البريك ايفين <small>BE = تكلفة الباكنج ليست · Double BE = ضعفها</small></h5>${wrBeLine(b.pct, 'big', b.proj)}
+        <div class="be-rows">${b.done ? '' : `<span>باقي للبريك ايفين</span><b class="num">${f(b.left)} دينار</b>`}${b.done2 ? '' : `<span>باقي للدبل BE</span><b class="num">${f(b.leftD)} دينار</b>`}<span>المبيعات لهلق</span><b class="num">${f(it.amt)}</b>
+        <span>المبيعات ÷ التكلفة</span><b class="num">${b.mult.toFixed(2)}×</b><span>BE (تكلفة الباكنج ليست)</span><b class="num">${f(b.cost)}</b><span>Double BE (2 × التكلفة)</span><b class="num">${f(b.dbl)}</b>
+        ${b.done2 ? `<span>فوق الدبل BE</span><b class="num up">${f(it.amt - b.dbl)}</b>` : `<span>قطع لازم تنباع لـ${goal}</span><b class="num">${b.pcs != null ? f(b.pcs) : '—'}</b>`}</div>${note}</div>`;
     }
     function wrOpenItem(i) {
       const it = WR.d.items[i], c = it._st === 'new' ? 'normal' : it._st, ph = velPhoto(it.item, ''), cost = WR.cost && WR.cost.items[i];
       const sh = document.getElementById('wrSheet');
       sh.innerHTML = `<div class="wr-hero"><div class="vl-ph">${ph ? `<img src="${escHtml(ph)}" alt="">` : ''}</div>
-        <div><b class="num" style="font-size:1rem">${escHtml(it.art || it.item)}</b><div class="vl-d" style="white-space:normal">${escHtml(it.desc)}<br><span class="num">${escHtml(it.item)}</span> · ${escHtml(it.fam || it.grp || '')} · ${escHtml(it.dept || WR_NAME[it.sec])}<br><span class="num">${it.price}</span> دينار${it.country ? `<br>البلد: <b>${escHtml(wrCountry(it.country))}</b>` : ''}${it.sup ? ` · المورّد: <b>${escHtml(it.sup)}</b>` : ''}${it.fab ? `<br>القماش: <b><bdi>${escHtml(it.fab)}</bdi></b>` : ''}${it.cut ? `<br>القَصّة: <b><bdi>${escHtml(it.cut)}</bdi></b>` : ''}</div><span class="wr-tag s-${c}">${WR_ST[it._st]}</span></div></div>
+        <div><b class="num" style="font-size:1rem">${escHtml(it.art || it.item)}</b><div class="vl-d" style="white-space:normal">${escHtml(it.desc)}<br><span class="num">${escHtml(it.item)}</span> · ${escHtml(it.fam || it.grp || '')} · ${escHtml(it.dept || WR_NAME[it.sec])}<br><span class="num">${it.price}</span> دينار${it.country ? `<br>البلد: <b>${escHtml(wrCountry(it.country))}</b>` : ''}${it.sup ? ` · المورّد: <b>${escHtml(it.sup)}</b>` : ''}${it.fab ? `<br>القماش: <b><bdi>${escHtml(it.fab)}</bdi></b>${it.fabSrc ? `<br><small style="opacity:.7"><bdi>${escHtml(it.fabSrc)}</bdi></small>` : ''}` : ''}${it.cut ? `<br>القَصّة: <b><bdi>${escHtml(it.cut)}</bdi></b>` : ''}</div><span class="wr-tag s-${c}">${WR_ST[it._st]}</span></div></div>
         <div class="vl-g3" style="margin-top:10px"><div><b class="num">${Math.round(it._so * 100)}%</b><span>Sell-out</span></div><div><b class="num">${velFmt(it.sold)}</b><span>مباع${it.wk ? ` (+${velFmt(it.wk)})` : ''}</span></div><div><b class="num">${velFmt(it.oh)}</b><span>بالمخزون</span></div></div>
         <div class="vl-g3" style="margin-top:6px"><div><b class="num">${velFmt(it.rec)}</b><span>مستلم</span></div><div><b class="num">${velFmt(it.bf)}</b><span>Black Friday</span></div>${WR.cost ? `<div><b class="num">${velFmt(it.amt)}</b><span>مبيعات دينار</span></div>` : `<div><b class="num">${velFmt(it.full)}</b><span>Full Price</span></div>`}</div>
         ${cost ? `<div class="vl-g3" style="margin-top:6px"><div><b class="num">${(cost.cost || 0).toFixed(2)}</b><span>تكلفة القطعة</span></div><div><b class="num">${velFmt(cost.costOh)}</b><span>تكلفة المخزون</span></div><div><b class="num">${velFmt(cost.costRec)}</b><span>تكلفة المستلم</span></div></div>` : ''}
@@ -8364,7 +8365,7 @@
         const ws = wb.addWorksheet('Summary', { views: [{ state: 'frozen', ySplit: 1, rightToLeft: false }] });
         const scols = [['Supplier', 'sup'], ['DEPT', 'dept'], ['Qty Received', 'rec'], ['QTY Packing List', 'pack'], ['Sold Full Price', 'full'], ['Sold Sale', 'sale'], ['Black Friday Qty', 'bf'], ['Sold All', 'sold'], ['Qty On Hand', 'oh'],
           ...(C ? [['Sales Amount Full', 'amtFull'], ['Sales Amount Sale', 'amtSale'], ['Black Friday Amount', 'amtBf'], ['Total Sales Amount', 'amt']] : []),
-          ...(C ? [['T.Cost Po', 'costPo'], ['Total Cost REC', 'costRec'], ['T.Cost On Hand', 'costOh'], ['Original Amount', 'orig'], ['Break Even (2 x T.Cost Po)', '_be'], ['Break Even %', '_bep'], ['Left to Break Even', '_bel']] : []), ['Sell Thru Qty.', '_st']];
+          ...(C ? [['T.Cost Po', 'costPo'], ['Total Cost REC', 'costRec'], ['T.Cost On Hand', 'costOh'], ['Original Amount', 'orig'], ['Break Even (T.Cost Po)', '_be'], ['Break Even %', '_bep'], ['Left to Break Even', '_bel'], ['Double BE (2 x T.Cost Po)', '_be2'], ['Left to Double BE', '_bel2']] : []), ['Sell Thru Qty.', '_st']];
         let n = 0;
         const head = () => { n++; const r = ws.getRow(n); scols.forEach(([t], i) => { const c = r.getCell(i + 1); c.value = t; c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = xlFill('FF757171'); c.alignment = { ...CENTER, wrapText: true }; c.border = XL_THIN; }); r.height = 32; };
         const L = k => ws.getColumn(scols.findIndex(x => x[1] === k) + 1).letter;
@@ -8373,10 +8374,10 @@
           scols.forEach(([, k], i) => {
             const c = r.getCell(i + 1);
             const fx = { _st: `IFERROR(${L('sold')}${n}/${L('rec')}${n},0)` };
-            if (C) Object.assign(fx, { _be: `2*${L('costPo')}${n}`, _bep: `IFERROR(${L('amt')}${n}/${L('_be')}${n},0)`, _bel: `MAX(0,${L('_be')}${n}-${L('amt')}${n})` });
+            if (C) Object.assign(fx, { _be: `${L('costPo')}${n}`, _bep: `IFERROR(${L('amt')}${n}/${L('_be')}${n},0)`, _bel: `MAX(0,${L('_be')}${n}-${L('amt')}${n})`, _be2: `2*${L('costPo')}${n}`, _bel2: `MAX(0,${L('_be2')}${n}-${L('amt')}${n})` });
             c.value = fx[k] ? { formula: fx[k] } : vals[k];
             c.border = XL_THIN; c.alignment = CENTER; if (style) Object.assign(c, style);
-            if (i > 1 && k !== '_st') c.numFmt = /amt|cost|orig|_be$|_bel/i.test(k) ? '#,##0.00' : '#,##0';
+            if (i > 1 && k !== '_st') c.numFmt = /amt|cost|orig|_be2?$|_bel/i.test(k) ? '#,##0.00' : '#,##0';
             if (k === '_st' || k === '_bep') c.numFmt = '0.0%';
           });
         };
@@ -8396,7 +8397,7 @@
         put({ sup: 'Total All', dept: '', ...gt }, { font: { bold: true, color: { argb: 'FFFFFFFF' } }, fill: xlFill('FF333F50') });
         scols.forEach((_, i) => ws.getColumn(i + 1).width = i < 2 ? 16 : 14);
         // --- Done-layout sheets
-        const dcols = [['Barcode', 'item'], ['Pic', '_pic'], ['ART NO..', 'art'], ['Description', 'desc'], ['Item Sub Family Name', 'grp'], ['Item Sub 2 Family Name', 'fam'], ['DEPT', 'dept'], ['Supplier', 'sup'], ['Country', 'country'], ...(WR.d.items.some(i => i.fab || i.cut) ? [['Fabric', 'fab'], ['Cut', 'cut']] : []), ['Price', 'price'],
+        const dcols = [['Barcode', 'item'], ['Pic', '_pic'], ['ART NO..', 'art'], ['Description', 'desc'], ['Item Sub Family Name', 'grp'], ['Item Sub 2 Family Name', 'fam'], ['DEPT', 'dept'], ['Supplier', 'sup'], ['Country', 'country'], ...(WR.d.items.some(i => i.fab || i.cut) ? [['Fabric', 'fab'], ['Fabric (sheet)', 'fabSrc'], ['Cut', 'cut']] : []), ['Price', 'price'],
           ...(C ? [['Cost (JOD)', 'cost']] : []), ['Qty Packing list', 'pack'], ['QTY Received', 'rec'], ['Diff', '_diff'], ['Qty Sold - FULL', 'full'], ['Qty Sold - Black Friday', 'bf'], ['Qty Sold - SALE', 'sale'], ['Qty Sold All', 'sold'], ['Qty on hand', 'oh'],
           ...(C ? [['Amount - FULL', 'amtFull'], ['Amount - Black Friday', 'amtBf'], ['Amount - SALE', 'amtSale'], ['Total Sales Amount', 'amt']] : []),
           ...(C ? [['T. Cost PO (JOD)', 'costPo'], ['T. Cost Qty Received', 'costRec'], ['T.Cost On Hand ', 'costOh'], ['Orginal Amount Packing List', 'origPack'], ['Orginal Amount Qty Received', 'origRec']] : []),
