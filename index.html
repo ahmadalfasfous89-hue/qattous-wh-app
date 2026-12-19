@@ -2640,7 +2640,7 @@
     <section id="reportsHub" class="view-section">
       <div class="rh">
         <h2 class="rh-t">التقارير</h2>
-        <p class="rh-s">اختار التقرير اللي بدك ياه</p>
+        <p class="rh-s">اختر التقرير الذي تريده</p>
         <div class="rh-grid">
           <button type="button" class="rh-card" id="rhVelocity" onclick="openVelocity()">
             <span class="rh-ic"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></span>
@@ -2654,7 +2654,7 @@
           </button>
           <button type="button" class="rh-card" id="rhSale" onclick="openSaleSuggest()">
             <span class="rh-ic"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"/></svg></span>
-            <span><b>اقتراحات السيل</b><small>نسبة السيل المقترحة لكل موديل بالتدريج 25 ← 50 ← 70 ← 90، مبنية على الخصم الحالي</small></span>
+            <span><b>اقتراحات السيل</b><small>نسبة السيل المقترحة لكل موديل بالتدريج 25 ← 50 ← 70 ← 90، بناءً على الخصم الحالي</small></span>
             <span class="rh-go">‹</span>
           </button>
           <button type="button" class="rh-card" id="rhTrWhSt" onclick="openWhDist()">
@@ -2668,7 +2668,7 @@
             <span class="rh-go">‹</span>
           </button>
         </div>
-        <div class="rh-empty" id="rhNone" hidden>ما في تقارير ضمن صلاحيات حسابك.</div>
+        <div class="rh-empty" id="rhNone" hidden>لا توجد تقارير ضمن صلاحيات حسابك.</div>
       </div>
     </section>
 
@@ -2949,7 +2949,7 @@
       style="display:none; background:#f5efe8; border:1px solid var(--q-bronze); border-radius:10px; padding:10px 12px; margin:6px 0; font-size:0.82rem;">
     </div>
     <div class="row" style="cursor:pointer;" onclick="toggleProxyCheckbox('pdaAutoFocusToggle')">
-      <span><span data-mi="sh_pda">مسح بالليزر (PDA)</span><small class="row-sub" data-mi="sh_pda_sub">يخفي الكيبورد وقت المسح</small></span>
+      <span><span data-mi="sh_pda">مسح بالليزر (PDA)</span><small class="row-sub" data-mi="sh_pda_sub">يخفي لوحة المفاتيح أثناء المسح</small></span>
       <span class="sw" id="swPda" role="switch"></span>
     </div>
     <div class="row" style="cursor:pointer;" onclick="toggleProxyCheckbox('autoEnterToggle')">
@@ -2961,7 +2961,7 @@
       <span class="sw" id="swSolid" role="switch"></span>
     </div>
     <div class="row" style="cursor:pointer;" onclick="toggleDisplayPref('dark')">
-      <span><span data-mi="sh_dark">الوضع الليلي</span><small class="row-sub" data-mi="sh_dark_sub">أريح للعين بالمستودع</small></span>
+      <span><span data-mi="sh_dark">الوضع الليلي</span><small class="row-sub" data-mi="sh_dark_sub">مريح للعين في المستودع</small></span>
       <span class="sw" id="swDark" role="switch"></span>
     </div>
     <div class="row" style="cursor:pointer;" onclick="closeSheet(); changeOwnPassword();">
@@ -3003,7 +3003,7 @@
     <section class="vl-pane on" id="trMain">
       <div class="vl-scroll" id="trMainScroll">
         <div class="vl-seg vl-g" id="trSecSeg"></div>
-        <div class="vl-sec vl-g"><h4>السيزن <small>اختار سيزن أو أكثر</small></h4><div class="vl-chips" id="trSeasons" style="flex-wrap:wrap;overflow:visible"></div></div>
+        <div class="vl-sec vl-g"><h4>السيزن <small>اختر سيزن أو أكثر</small></h4><div class="vl-chips" id="trSeasons" style="flex-wrap:wrap;overflow:visible"></div></div>
         <button type="button" class="tr-run" id="trRun">سحب التقرير</button>
         <div id="trRes"></div>
       </div>
@@ -3515,7 +3515,7 @@
         }
         if (!navigator.onLine) {
           state = 'off';
-          bannerTxt = ar ? 'أنت بدون إنترنت. البحث شغّال على آخر بيانات محمّلة.' : 'You are offline. Search uses the last loaded data.';
+          bannerTxt = ar ? 'أنت بدون إنترنت. البحث يعمل على آخر بيانات محمّلة.' : 'You are offline. Search uses the last loaded data.';
         }
       }
       if (badge) badge.textContent = txt;
@@ -4139,7 +4139,7 @@
       bell: '<svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
     };
     const ntAdmin = () => !!(currentUser.permissions || {}).manage_users;
-    const ntAgo = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'هلق' : m < 60 ? `قبل ${m} دقيقة` : m < 1440 ? `قبل ${Math.round(m / 60)} ساعة` : `قبل ${Math.round(m / 1440)} يوم`; };
+    const ntAgo = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'الآن' : m < 60 ? `قبل ${m} دقيقة` : m < 1440 ? `قبل ${Math.round(m / 60)} ساعة` : `قبل ${Math.round(m / 1440)} يوم`; };
 
     function ntStart() {
       ntStop();
@@ -4188,7 +4188,7 @@
       if (pop.classList.contains('on')) return;
       const m = NT.inbox.filter(n => n.imp && !n.read).sort((a, b) => a.at - b.at)[0];
       if (!m) return;
-      pop.firstElementChild.innerHTML = `<span class="nt-ic imp">${NT_ICON.imp}</span><h4>${escHtml(m.title)}</h4><p>${escHtml(m.body)}</p><small>من ${escHtml(m.by || 'Admin')} · ${ntAgo(m.at)}</small><button type="button">تمام، فهمت</button>`;
+      pop.firstElementChild.innerHTML = `<span class="nt-ic imp">${NT_ICON.imp}</span><h4>${escHtml(m.title)}</h4><p>${escHtml(m.body)}</p><small>من ${escHtml(m.by || 'Admin')} · ${ntAgo(m.at)}</small><button type="button">حسناً، فهمت</button>`;
       pop.querySelector('button').onclick = () => { pop.classList.remove('on'); ntMarkRead([m.id]); if (NT.tab === 'in') ntBody(); setTimeout(ntPopNext, 300); };
       pop.classList.add('on');
     }
@@ -4221,31 +4221,31 @@
     }
     function ntComposeHtml() {
       const f = NT.f, n = ntRecipients();
-      const pv = { title: f.title || 'عنوان الإشعار', body: f.body || 'نص الرسالة رح يبين هون.', imp: f.imp, at: Date.now(), by: currentUser.display_name || currentUser.username, read: false };
+      const pv = { title: f.title || 'عنوان الإشعار', body: f.body || 'نص الرسالة سيظهر هنا.', imp: f.imp, at: Date.now(), by: currentUser.display_name || currentUser.username, read: false };
       return `<div class="nt-f ${f.err === 'title' ? 'err' : ''}"><label>العنوان <small id="ntCT">${f.title.length}/60</small></label><input type="text" id="ntTitle" maxlength="60" value="${escHtml(f.title)}" placeholder="مثلاً: جرد الفروع يوم السبت"><div class="e">اكتب عنوان للإشعار</div></div>
         <div class="nt-f ${f.err === 'body' ? 'err' : ''}"><label>الرسالة <small id="ntCB">${f.body.length}/400</small></label><textarea id="ntText" rows="4" maxlength="400" placeholder="اكتب التفاصيل...">${escHtml(f.body)}</textarea><div class="e">اكتب نص الرسالة</div></div>
         <div class="nt-f"><label>النوع</label><div class="nt-seg">
-          <button type="button" data-ntimp="0" class="${f.imp ? '' : 'on'}">عادي<small>رقم عالجرس بس</small></button>
-          <button type="button" data-ntimp="1" class="${f.imp ? 'on' : ''}">مهم<small>نافذة لازم يضغط «تمام»</small></button></div></div>
-        <div class="nt-f ${f.err === 'to' ? 'err' : ''}"><label>لمين؟</label><div class="nt-seg">
+          <button type="button" data-ntimp="0" class="${f.imp ? '' : 'on'}">عادي<small>رقم على الجرس فقط</small></button>
+          <button type="button" data-ntimp="1" class="${f.imp ? 'on' : ''}">مهم<small>نافذة يجب الضغط فيها على «حسناً»</small></button></div></div>
+        <div class="nt-f ${f.err === 'to' ? 'err' : ''}"><label>إلى من؟</label><div class="nt-seg">
           <button type="button" data-ntto="all" class="${f.to === 'all' ? 'on' : ''}">الكل</button>
           <button type="button" data-ntto="users" class="${f.to === 'users' ? 'on' : ''}">حسابات محددة</button>
           <button type="button" data-ntto="perms" class="${f.to === 'perms' ? 'on' : ''}">حسب الصلاحية</button></div>
           ${f.to === 'users' ? `<div class="nt-chips">${ntAccounts().map(a => `<button type="button" data-ntu="${escHtml(a)}" class="${f.users.includes(a) ? 'on' : ''}">${escHtml(a)}</button>`).join('')}</div>` : ''}
           ${f.to === 'perms' ? `<div class="nt-chips">${Object.entries(NT_GROUPS).map(([k, t]) => `<button type="button" data-ntp="${k}" class="${f.perms.includes(k) ? 'on' : ''}">${t}</button>`).join('')}</div>` : ''}
-          <div class="e">اختار حساب واحد عالأقل</div></div>
-        <div class="nt-f"><label>يضل ظاهر لمدة</label><div class="nt-seg">${Object.entries(NT_EXP).map(([k, t]) => `<button type="button" data-ntexp="${k}" class="${f.exp === k ? 'on' : ''}">${t}</button>`).join('')}</div></div>
-        <div class="nt-prev"><span>هيك رح يبين عندهم</span>${ntCard(pv, false)}</div>
+          <div class="e">اختر حساباً واحداً على الأقل</div></div>
+        <div class="nt-f"><label>يبقى ظاهراً لمدة</label><div class="nt-seg">${Object.entries(NT_EXP).map(([k, t]) => `<button type="button" data-ntexp="${k}" class="${f.exp === k ? 'on' : ''}">${t}</button>`).join('')}</div></div>
+        <div class="nt-prev"><span>هكذا سيظهر عندهم</span>${ntCard(pv, false)}</div>
         <button type="button" class="nt-send" id="ntSend">إرسال${n ? ` لـ ${n} ${n === 1 ? 'حساب' : 'حسابات'}` : ''}</button>
-        <p class="nt-count">بيوصل لما يفتحوا التطبيق أو يرجعوله، وكل دقيقتين وهو مفتوح.</p>`;
+        <p class="nt-count">يصل عند فتح التطبيق أو الرجوع إليه، وكل دقيقتين أثناء فتحه.</p>`;
     }
     function ntBody() {
       const admin = ntAdmin(), tabs = document.getElementById('ntTabs'), b = document.getElementById('ntBody');
       tabs.style.display = admin ? '' : 'none';
       tabs.innerHTML = [['in', 'الواردة'], ['new', 'إرسال إشعار'], ['sent', 'المرسلة']].map(([k, t]) => `<button type="button" data-nttab="${k}" class="${NT.tab === k ? 'on' : ''}">${t}</button>`).join('');
       document.getElementById('ntAllRead').style.visibility = NT.tab === 'in' && NT.inbox.some(n => !n.read) ? '' : 'hidden';
-      if (NT.tab === 'in') b.innerHTML = NT.inbox.length ? NT.inbox.map(m => ntCard(m, false)).join('') : `<div class="nt-empty">${NT_ICON.bell}ما في إشعارات هلق.<br>أي رسالة من الإدارة رح تبين هون.</div>`;
-      else if (NT.tab === 'sent') b.innerHTML = (NT.sent || []).length ? NT.sent.map(m => ntCard(m, true)).join('') : `<div class="nt-empty">${NT_ICON.msg}ما في إشعارات مرسلة شغّالة هلق.</div>`;
+      if (NT.tab === 'in') b.innerHTML = NT.inbox.length ? NT.inbox.map(m => ntCard(m, false)).join('') : `<div class="nt-empty">${NT_ICON.bell}لا توجد إشعارات الآن.<br>أي رسالة من الإدارة ستظهر هنا.</div>`;
+      else if (NT.tab === 'sent') b.innerHTML = (NT.sent || []).length ? NT.sent.map(m => ntCard(m, true)).join('') : `<div class="nt-empty">${NT_ICON.msg}لا توجد إشعارات مرسلة فعّالة الآن.</div>`;
       else b.innerHTML = ntComposeHtml();
       ntBind();
     }
@@ -4258,8 +4258,8 @@
         if (NT.tab === 'in') { ntMarkRead([c.dataset.ntid]); document.getElementById('ntAllRead').style.visibility = NT.inbox.some(n => !n.read) ? '' : 'hidden'; }
       });
       b.querySelectorAll('[data-ntdel]').forEach(x => x.onclick = async () => {
-        if (!confirm('تسحب هالإشعار؟ رح يختفي عند الكل.')) return;
-        try { if (!(await ntAuth())) return; await gw('/notify/delete', { method: 'POST', json: { id: x.dataset.ntdel } }); NT.sent = (NT.sent || []).filter(n => n.id !== x.dataset.ntdel); ntBody(); showToast('انسحب الإشعار'); }
+        if (!confirm('سحب هذا الإشعار؟ سيختفي عند الجميع.')) return;
+        try { if (!(await ntAuth())) return; await gw('/notify/delete', { method: 'POST', json: { id: x.dataset.ntdel } }); NT.sent = (NT.sent || []).filter(n => n.id !== x.dataset.ntdel); ntBody(); showToast('تم سحب الإشعار'); }
         catch (e) { showToast(e.message, true); }
       });
       const t = document.getElementById('ntTitle');
@@ -4269,7 +4269,7 @@
         f.title = t.value; f.body = tx.value;
         document.getElementById('ntCT').textContent = f.title.length + '/60'; document.getElementById('ntCB').textContent = f.body.length + '/400';
         b.querySelector('.nt-prev .nt-card b').textContent = f.title || 'عنوان الإشعار';
-        b.querySelector('.nt-prev .nt-card p').textContent = f.body || 'نص الرسالة رح يبين هون.';
+        b.querySelector('.nt-prev .nt-card p').textContent = f.body || 'نص الرسالة سيظهر هنا.';
       };
       const re = () => { const y = b.scrollTop; ntBody(); b.scrollTop = y; };
       b.querySelectorAll('[data-ntimp]').forEach(x => x.onclick = () => { f.imp = x.dataset.ntimp === '1'; re(); });
@@ -4296,7 +4296,7 @@
         if (!(await ntAuth())) { btn.disabled = false; ntBody(); return; }
         const r = await gw('/notify/send', { method: 'POST', json: { title: f.title.trim(), body: f.body.trim(), imp: f.imp, to: f.to, users: f.users, perms: f.perms, exp: f.exp } });
         Object.assign(NT.f, { title: '', body: '', imp: false, to: 'all', users: [], perms: [], exp: 'week', err: '' });
-        showToast(`انبعت الإشعار لـ ${r.count} ${r.count === 1 ? 'حساب' : 'حسابات'} ✓`);
+        showToast(`تم إرسال الإشعار إلى ${r.count} ${r.count === 1 ? 'حساب' : 'حسابات'} ✓`);
         NT.tab = 'sent'; await ntFetch(); ntBody();
       } catch (e) { showToast(e.message, true); btn.disabled = false; btn.textContent = 'إرسال'; }
     }
@@ -4587,8 +4587,8 @@
       document.getElementById('scanResultsArea').innerHTML = `
         <div class="v2-state err">
           <div class="ill">${ICONS.warn}</div>
-          <h3>${ar ? `الكود ${escHtml(code)} مش موجود` : `${escHtml(code)} was not found`}</h3>
-          <p>${ar ? 'ما لقينا باركود أو آيتم أو رف أو TO بهذا الكود.<br>تأكد إن الكود مكتمل، أو جرّب المسح بالكاميرا.' : 'No barcode, item, bin or TO matches this code.<br>Check the code is complete, or try the camera.'}</p>
+          <h3>${ar ? `الكود ${escHtml(code)} غير موجود` : `${escHtml(code)} was not found`}</h3>
+          <p>${ar ? 'لم نجد باركود أو آيتم أو رف أو TO بهذا الكود.<br>تأكد أن الكود مكتمل، أو جرّب المسح بالكاميرا.' : 'No barcode, item, bin or TO matches this code.<br>Check the code is complete, or try the camera.'}</p>
           <div class="v2-actions">
             <button type="button" class="btn btn-outline" onclick="clearScanInput()">${ar ? 'مسح الحقل' : 'Clear'}</button>
             <button type="button" class="btn btn-bronze" onclick="toggleCameraScanner()">${ar ? 'مسح بالكاميرا' : 'Use camera'}</button>
@@ -4627,7 +4627,7 @@
           if (!cloudBundle) {
             const ar = currentLang === 'ar';
             area.innerHTML = `<div class="v2-state err"><div class="ill">${ICONS.cloud}</div>
-              <h3>${ar ? 'البيانات مش محمّلة' : 'Data is not loaded'}</h3>
+              <h3>${ar ? 'البيانات غير محمّلة' : 'Data is not loaded'}</h3>
               <p>${ar ? 'تأكد من الإنترنت (4G أو واي فاي) ثم اضغط إعادة المحاولة.' : 'Check your connection (4G or Wi-Fi), then retry.'}</p>
               <div class="v2-actions"><button type="button" class="btn btn-bronze" onclick="executeLookup('${escHtml(code)}')">${ar ? 'إعادة المحاولة' : 'Retry'}</button></div></div>`;
             return;
@@ -4648,7 +4648,7 @@
         if (data.scan_type === 'bin' && !(currentUser.permissions && currentUser.permissions.scan_bin)) {
           const ar = currentLang === 'ar';
           area.innerHTML = `<div class="v2-state"><div class="ill">${ICONS.lock}</div>
-            <h3>${ar ? 'حسابك ما عنده صلاحية فحص الرفوف' : 'Your account cannot view bin contents'}</h3>
+            <h3>${ar ? 'حسابك لا يملك صلاحية فحص الرفوف' : 'Your account cannot view bin contents'}</h3>
             <p>${ar ? 'تقدر تفحص الباركود والآيتم. لفحص محتويات الرف اطلب الصلاحية من مسؤول النظام.' : 'You can still check barcodes and items. Ask your admin for bin access.'}</p></div>`;
           return;
         }
@@ -4663,7 +4663,7 @@
           focusScanForLaser(true);
         }
       } catch (e) {
-        area.innerHTML = `<div class="v2-state err"><div class="ill">${ICONS.warn}</div><h3>${currentLang === 'ar' ? 'صار خطأ أثناء الفحص' : 'Something went wrong'}</h3><p>${escHtml(e.message)}</p></div>`;
+        area.innerHTML = `<div class="v2-state err"><div class="ill">${ICONS.warn}</div><h3>${currentLang === 'ar' ? 'حدث خطأ أثناء الفحص' : 'Something went wrong'}</h3><p>${escHtml(e.message)}</p></div>`;
       }
     }
 
@@ -4922,9 +4922,9 @@
             <div style="font-weight:800; color:#16794b; margin-bottom:6px;">🎉 يتوفر تحديث جديد للتطبيق: v${remoteVer} (الحالي: v${INSTALLED_APK_VER})</div>
             <button type="button" class="btn btn-success btn-sm" style="width:100%;" onclick="openExternalUpdateUrl('${apkUrl}')">تحميل التحديث</button>
             <ol class="install-steps">
-              <li>بعد ما يخلص التحميل، افتح الملف من الإشعار أو من تطبيق الملفات ← التنزيلات.</li>
-              <li>إذا ما فتح أو طلعت رسالة "غير مسموح"، اضغط <b>الإعدادات</b> وفعّل <b>السماح من هذا المصدر</b>، وارجع اضغط على الملف.</li>
-              <li>اضغط <b>تحديث</b>. إذا طلع تحذير Play Protect اضغط <b>تفاصيل ← التثبيت على أي حال</b>.</li>
+              <li>بعد انتهاء التحميل، افتح الملف من الإشعار أو من تطبيق الملفات ← التنزيلات.</li>
+              <li>إذا لم يفتح أو ظهرت رسالة "غير مسموح"، اضغط <b>الإعدادات</b> وفعّل <b>السماح من هذا المصدر</b>، ثم ارجع واضغط على الملف.</li>
+              <li>اضغط <b>تحديث</b>. إذا ظهر تحذير Play Protect اضغط <b>تفاصيل ← التثبيت على أي حال</b>.</li>
             </ol>
           `;
         } else {
@@ -5251,8 +5251,8 @@
         sh_sync: 'آخر تحديث للبيانات', sh_refresh: 'تحديث الداتا الآن', sh_update: 'فحص تحديث التطبيق', sh_lang: 'اللغة: عربي / English', sh_login: 'تسجيل دخول بحساب آخر', sh_quick: 'تبديل سريع للحساب (للتجربة)', sh_close: 'إغلاق',
         wh: 'المستودع', transit: 'بالطريق', stores: 'المحلات', bins: 'الأرفف (Bin)', nobin: 'غير موجود بأي رف', send: 'أرسل إلى', hold: 'يبقى بالمستودع', none: 'لا إجراء',
         barcodes: 'باركود', total: 'الإجمالي', inwh: 'في المستودع', instores: 'في المحلات', pcs: 'قطعة', moreitems: 'كل باركودات الآيتم', exp: 'تصدير إكسل', items: 'أصناف', skus: 'باركود', to: 'أمر نقل',
-        sh_solid: 'تقليل الشفافية', sh_solid_sub: 'أسرع على أجهزة الـ PDA القديمة', sh_dark: 'الوضع الليلي', sh_dark_sub: 'أريح للعين بالمستودع',
-        sh_pw: 'تغيير كلمة المرور', sh_logout: 'تسجيل الخروج', sh_pda: 'مسح بالليزر (PDA)', sh_pda_sub: 'يخفي الكيبورد وقت المسح', sh_ae: 'بحث تلقائي بعد المسح', sh_ae_sub: 'بدون ما تضغط بحث',
+        sh_solid: 'تقليل الشفافية', sh_solid_sub: 'أسرع على أجهزة الـ PDA القديمة', sh_dark: 'الوضع الليلي', sh_dark_sub: 'مريح للعين في المستودع',
+        sh_pw: 'تغيير كلمة المرور', sh_logout: 'تسجيل الخروج', sh_pda: 'مسح بالليزر (PDA)', sh_pda_sub: 'يخفي لوحة المفاتيح أثناء المسح', sh_ae: 'بحث تلقائي بعد المسح', sh_ae_sub: 'بدون ما تضغط بحث',
         ex_title: 'ملف الإكسل جاهز', ex_share: 'مشاركة', ex_save: 'حفظ على الجهاز', ex_save_sub: 'في مجلد التنزيلات', sh_vel: 'سرعة البيع', sh_vel_sub: 'تقرير Sellout الأسبوعي FW26'
       },
       en: {
@@ -5391,7 +5391,7 @@
           </div>
           ${v2Totals(cells)}
         </div>
-        ${opts.showWH ? `<div class="v2-sec"><div class="v2-sec-h"><h3>${ar ? 'وين موجود بالمستودع' : 'Where it is in the warehouse'}</h3><span>${bins.length ? `${bins.length} ${ar ? 'رف' : 'bins'} · ${binsQty} ${ar ? 'قطعة' : 'pcs'}` : ''}</span></div>${v2Plates(bins)}</div>` : ''}
+        ${opts.showWH ? `<div class="v2-sec"><div class="v2-sec-h"><h3>${ar ? 'أين يوجد في المستودع' : 'Where it is in the warehouse'}</h3><span>${bins.length ? `${bins.length} ${ar ? 'رف' : 'bins'} · ${binsQty} ${ar ? 'قطعة' : 'pcs'}` : ''}</span></div>${v2Plates(bins)}</div>` : ''}
         ${opts.showStores ? `<div class="v2-sec"><div class="v2-sec-h"><h3>${ar ? 'المحلات' : 'Stores'}</h3></div>${v2Stores(r, opts)}</div>` : ''}
         ${(opts.showStores && r.transfers && r.transfers.length) ? `<div class="v2-sec"><div class="v2-sec-h"><h3>${ar ? 'أوامر النقل' : 'Transfer orders'}</h3></div><div class="v2-box v2-rows">${r.transfers.map(t => `
           <button type="button" class="v2-r v2-r-btn" onclick="executeLookup('${escHtml(t.to_number)}')"><span class="n num">${escHtml(t.to_number)}<small>${escHtml(t.from_code)} ← ${escHtml(storeName(t.to_code))} · ${escHtml(t.status)}</small></span><b class="num">${t.qty}</b></button>`).join('')}</div></div>` : ''}
@@ -5676,7 +5676,7 @@
         <div class="v360-seg"><button class="on" data-m="360">360°</button><button data-m="ph">الصورة</button></div>
         <div class="v360-stage"><canvas width="${FW}" height="${FH}"></canvas><div class="v360-load"><div><i></i>جاري تحميل 360°…</div></div><div class="v360-hint">${ICON360} اسحب بإصبعك لتلف</div></div>
         <div class="v360-dots">${'<i></i>'.repeat(n)}</div>
-        <div class="v360-ctl"><button data-go="0">قدام</button><button data-go="${Math.round(n / 4)}">جنب</button><button data-go="${Math.round(n / 2)}">ظهر</button></div>`;
+        <div class="v360-ctl"><button data-go="0">أمام</button><button data-go="${Math.round(n / 4)}">جانب</button><button data-go="${Math.round(n / 2)}">ظهر</button></div>`;
       document.body.appendChild(v);
       requestAnimationFrame(() => v.classList.add('in'));
       const stage = v.querySelector('.v360-stage'), cv = v.querySelector('canvas'), g = cv.getContext('2d'), hint = v.querySelector('.v360-hint');
@@ -5698,7 +5698,7 @@
       });
       const img = new Image();
       img.onload = () => { strip = img; const l = v.querySelector('.v360-load'); if (l) l.remove(); dirty = true; };
-      img.onerror = () => { const l = v.querySelector('.v360-load'); if (l) l.innerHTML = 'ما قدرنا نحمّل 360°. جرّب «الصورة».'; };
+      img.onerror = () => { const l = v.querySelector('.v360-load'); if (l) l.innerHTML = 'تعذّر تحميل 360°. جرّب «الصورة».'; };
       img.src = `${IMG_BASE}360/${key}.webp`;
       const frame = i => g.drawImage(strip, i * FW, 0, FW, FH, 0, 0, FW, FH);
       (function tick() {
@@ -5894,7 +5894,7 @@
           <button type="button" class="btn btn-bronze btn-sm" onclick="exportWideExcel()">${ar ? 'تصدير إكسل' : 'Export Excel'}</button>
         </div>
         ${buildWideTableHtml(model)}
-        <p class="v2-hint">${ar ? 'اسحب الجدول يمين ويسار لباقي الأعمدة. اضغط على الباركود أو الآيتم أو الرف لفتحه.' : 'Swipe the table sideways for more columns. Tap a barcode, item or bin to open it.'}</p>`;
+        <p class="v2-hint">${ar ? 'اسحب الجدول يميناً ويساراً لباقي الأعمدة. اضغط على الباركود أو الآيتم أو الرف لفتحه.' : 'Swipe the table sideways for more columns. Tap a barcode, item or bin to open it.'}</p>`;
       attachPhotos();
     }
 
@@ -6347,7 +6347,7 @@
       }
       const rows = currentReportData.all_rows_full || currentReportData.rows || [];
       const lfStores = STORE_COLUMNS.slice(0, 7);
-      exportReportExcelStyled(rows, lfStores, scopeValue || scopeType).catch(e => showToast('ما قدرت أجهّز الإكسل: ' + e.message, true));
+      exportReportExcelStyled(rows, lfStores, scopeValue || scopeType).catch(e => showToast('تعذّر تجهيز الإكسل: ' + e.message, true));
       return;
       const aoa = [
         ['Serial', 'Barcode', 'Description', 'Brand', 'DEPT', 'ART NO..', 'Color/Size', ...lfStores.map(s => s.short), 'Wh Qty', 'Location', 'Location2', 'Location3']
@@ -6654,7 +6654,7 @@
       {
         // Without the cloud link nothing reaches other devices (the PC no longer publishes), so don't pretend it did.
         statusEl.style.color = 'var(--q-danger)';
-        statusEl.textContent = currentLang === 'ar' ? 'اربط هذا الجهاز بالتحديث السحابي أولاً عشان التحديث يوصل لكل الأجهزة.' : 'Connect this device to cloud updating first so the update reaches every device.';
+        statusEl.textContent = currentLang === 'ar' ? 'اربط هذا الجهاز بالتحديث السحابي أولاً حتى يصل التحديث لكل الأجهزة.' : 'Connect this device to cloud updating first so the update reaches every device.';
         return;
       }
       statusEl.style.color = 'var(--q-bronze-dark)';
@@ -6909,7 +6909,7 @@
     // Make sure we hold a verified password for this session. Returns /me info or null if cancelled.
     async function ensureGatewayAuth() {
       const ar = currentLang === 'ar';
-      if (!gatewayConfigured()) throw new Error(ar ? 'سيرفر التحديث لسا ما انضبط.' : 'The update server is not set up yet.');
+      if (!gatewayConfigured()) throw new Error(ar ? 'سيرفر التحديث لم يُضبط بعد.' : 'The update server is not set up yet.');
       // A valid session means no prompt at all
       if (!gatewayPass && getGwSession()) {
         try { return await gw('/me'); } catch (e) { if (e.status !== 401) throw e; }
@@ -6917,7 +6917,7 @@
       for (let attempt = 0; attempt < 3; attempt++) {
         if (!gatewayPass) {
           const pw = await askPassword(ar ? 'أكّد كلمة المرور' : 'Confirm your password',
-            ar ? `للتحديث على كل الأجهزة، اكتب كلمة مرور حساب <b>${escHtml(currentUser.username)}</b>. بعدها ما بتنطلب على هالجهاز لمدة 30 يوم.` : `To publish to every device, enter the password for <b>${escHtml(currentUser.username)}</b>. Not asked again on this device for 30 days.`);
+            ar ? `للتحديث على كل الأجهزة، اكتب كلمة مرور حساب <b>${escHtml(currentUser.username)}</b>. بعدها لن تُطلب على هذا الجهاز لمدة 30 يوماً.` : `To publish to every device, enter the password for <b>${escHtml(currentUser.username)}</b>. Not asked again on this device for 30 days.`);
           if (pw == null) return null;
           gatewayPass = pw;
         }
@@ -6937,8 +6937,8 @@
     // Info card at the top of the Data and Users tabs
     function cloudConnectHtml() {
       const ar = currentLang === 'ar';
-      if (!gatewayConfigured()) return `<div class="cc-card"><span class="grow">${ar ? 'سيرفر التحديث لسا ما انضبط، فالتحديث من التطبيق موقف مؤقتاً.' : 'The update server is not set up yet, so updating from the app is paused.'}</span></div>`;
-      return `<div class="cc-card on"><span class="sync-dot ok"></span><span class="grow">${ar ? 'أي تحديث من هون بيوصل لكل الأجهزة خلال دقيقة أو دقيقتين. بيتطلب منك تأكيد كلمة المرور مرة وحدة.' : 'Updates from here reach every device within 1–2 minutes. You confirm your password once.'}</span></div>`;
+      if (!gatewayConfigured()) return `<div class="cc-card"><span class="grow">${ar ? 'سيرفر التحديث لم يُضبط بعد، لذلك التحديث من التطبيق متوقف مؤقتاً.' : 'The update server is not set up yet, so updating from the app is paused.'}</span></div>`;
+      return `<div class="cc-card on"><span class="sync-dot ok"></span><span class="grow">${ar ? 'أي تحديث من هنا يصل لكل الأجهزة خلال دقيقة أو دقيقتين. يُطلب منك تأكيد كلمة المرور مرة واحدة.' : 'Updates from here reach every device within 1–2 minutes. You confirm your password once.'}</span></div>`;
     }
 
     function refreshCloudTabs() {
@@ -6967,36 +6967,36 @@
     // Weak password on an update account: explain and offer to change it right away
     async function handleWeakPassword() {
       const ar = currentLang === 'ar';
-      if (!confirm(ar ? `كلمة مرور حسابك قصيرة. الحسابات اللي بتحدّث لازم كلمة مرورها ${MIN_UPDATE_PASSWORD} خانات أو أكثر.\n\nبدك تغيّرها هلأ؟` : `Your password is too short. Accounts that update need ${MIN_UPDATE_PASSWORD}+ characters.\n\nChange it now?`)) return false;
+      if (!confirm(ar ? `كلمة مرور حسابك قصيرة. الحسابات التي تحدّث البيانات تحتاج كلمة مرور من ${MIN_UPDATE_PASSWORD} خانات أو أكثر.\n\nهل تريد تغييرها الآن؟` : `Your password is too short. Accounts that update need ${MIN_UPDATE_PASSWORD}+ characters.\n\nChange it now?`)) return false;
       return changeOwnPassword();
     }
 
     // Any user changes their own password (10+ characters). forced = after an admin reset: no way around it.
     async function changeOwnPassword(forced = false) {
       const ar = currentLang === 'ar';
-      if (!gatewayConfigured()) { alert(ar ? 'سيرفر التحديث لسا ما انضبط.' : 'The update server is not set up yet.'); return false; }
+      if (!gatewayConfigured()) { alert(ar ? 'سيرفر التحديث لم يُضبط بعد.' : 'The update server is not set up yet.'); return false; }
       for (; ;) {
         if (!gatewayPass) {
           const cur = await askPassword(ar ? 'كلمة المرور الحالية' : 'Current password', forced
-            ? (ar ? 'اكتب كلمة المرور المؤقتة اللي أعطاك ياها المسؤول.' : 'Enter the temporary password your admin gave you.')
+            ? (ar ? 'اكتب كلمة المرور المؤقتة التي أعطاك إياها المسؤول.' : 'Enter the temporary password your admin gave you.')
             : (ar ? 'اكتب كلمة المرور الحالية لحسابك.' : 'Enter your current password.'));
           if (cur == null) { if (forced) logoutAccount(); return false; }
           gatewayPass = cur;
         }
-        const np = await askPassword(forced ? (ar ? 'اختار كلمة مرور جديدة' : 'Choose a new password') : (ar ? 'كلمة المرور الجديدة' : 'New password'),
-          (forced ? (ar ? 'المسؤول عملّك كلمة مرور مؤقتة. اختار كلمة مرور خاصة فيك قبل ما تكمل.<br>' : 'Your admin set a temporary password. Choose your own before you continue.<br>') : '')
-          + (ar ? `<b>${MIN_UPDATE_PASSWORD} خانات أو أكثر</b> (أرقام أو أحرف). لا تستعمل رقم تلفونك.` : `<b>${MIN_UPDATE_PASSWORD}+ characters</b> (digits or letters). Don't use your phone number.`));
+        const np = await askPassword(forced ? (ar ? 'اختر كلمة مرور جديدة' : 'Choose a new password') : (ar ? 'كلمة المرور الجديدة' : 'New password'),
+          (forced ? (ar ? 'المسؤول أنشأ لك كلمة مرور مؤقتة. اختر كلمة مرور خاصة بك قبل المتابعة.<br>' : 'Your admin set a temporary password. Choose your own before you continue.<br>') : '')
+          + (ar ? `<b>${MIN_UPDATE_PASSWORD} خانات أو أكثر</b> (أرقام أو أحرف). لا تستخدم رقم هاتفك.` : `<b>${MIN_UPDATE_PASSWORD}+ characters</b> (digits or letters). Don't use your phone number.`));
         if (np == null) { if (forced) logoutAccount(); return false; }
         if (np.length < MIN_UPDATE_PASSWORD) { alert(ar ? `كلمة المرور لازم ${MIN_UPDATE_PASSWORD} خانات أو أكثر` : `Password must be ${MIN_UPDATE_PASSWORD}+ characters`); continue; }
-        const np2 = await askPassword(ar ? 'أعد كتابة كلمة المرور الجديدة' : 'Repeat the new password', ar ? 'للتأكد إنها مكتوبة صح.' : 'To make sure it is typed right.');
+        const np2 = await askPassword(ar ? 'أعد كتابة كلمة المرور الجديدة' : 'Repeat the new password', ar ? 'للتأكد من كتابتها بشكل صحيح.' : 'To make sure it is typed right.');
         if (np2 == null) { if (forced) logoutAccount(); return false; }
-        if (np2 !== np) { alert(ar ? 'كلمتين المرور مش متطابقات. جرّب مرة ثانية.' : 'The passwords do not match. Try again.'); continue; }
+        if (np2 !== np) { alert(ar ? 'كلمتا المرور غير متطابقتين. حاول مرة أخرى.' : 'The passwords do not match. Try again.'); continue; }
         try {
           await gw('/users/save', { method: 'POST', json: { username: currentUser.username, password: np, display_name: currentUser.display_name, role: currentUser.role, active: true, permissions: currentUser.permissions } });
           gatewayPass = np;
           currentUser.must_change = false;
           await saveSession(currentUser.username, np);
-          showToast(ar ? 'تم تغيير كلمة المرور. بتشتغل على كل الأجهزة خلال دقيقة أو دقيقتين.' : 'Password changed. It works on every device within 1–2 minutes.');
+          showToast(ar ? 'تم تغيير كلمة المرور. تعمل على كل الأجهزة خلال دقيقة أو دقيقتين.' : 'Password changed. It works on every device within 1–2 minutes.');
           return true;
         } catch (e) {
           if (e.status === 401) gatewayPass = null;
@@ -7009,7 +7009,7 @@
     // Admin: a forgotten password gets a random 10-digit temporary one, shown once to hand over
     async function resetUserPassword(username) {
       const ar = currentLang === 'ar';
-      if (!confirm(ar ? `تعمل كلمة مرور جديدة للحساب ${username}؟\nكلمة المرور القديمة بتبطل تشتغل، وبيطلب منه يختار كلمة خاصة فيه أول ما يدخل.` : `Create a new password for ${username}?\nThe old one stops working, and they must choose their own at next sign-in.`)) return;
+      if (!confirm(ar ? `إنشاء كلمة مرور جديدة للحساب ${username}؟\nكلمة المرور القديمة ستتوقف عن العمل، وسيُطلب منه اختيار كلمة خاصة به عند أول دخول.` : `Create a new password for ${username}?\nThe old one stops working, and they must choose their own at next sign-in.`)) return;
       try {
         const me = await ensureGatewayAuth();
         if (!me) return;
@@ -7027,7 +7027,7 @@
       wrap.style.zIndex = 3000;
       wrap.innerHTML = `<div class="modal-card" style="max-width:380px;text-align:center">
         <h3 style="font-weight:600;margin-bottom:6px">${ar ? 'كلمة المرور المؤقتة' : 'Temporary password'}</h3>
-        <p style="font-size:.84rem;color:var(--v2-muted);margin-bottom:12px">${ar ? `أعطيها لـ <b>${escHtml(username)}</b>. بتشتغل خلال دقيقة أو دقيقتين، وأول ما يدخل بيختار كلمة خاصة فيه. ما رح تنعرض مرة ثانية.` : `Give it to <b>${escHtml(username)}</b>. It works within 1–2 minutes; they choose their own at first sign-in. It won't be shown again.`}</p>
+        <p style="font-size:.84rem;color:var(--v2-muted);margin-bottom:12px">${ar ? `أعطها لـ <b>${escHtml(username)}</b>. تعمل خلال دقيقة أو دقيقتين، وعند أول دخول يختار كلمة خاصة به. لن تُعرض مرة أخرى.` : `Give it to <b>${escHtml(username)}</b>. It works within 1–2 minutes; they choose their own at first sign-in. It won't be shown again.`}</p>
         <div class="num" style="font-size:1.8rem;font-weight:600;letter-spacing:.12em;padding:12px;border:1px dashed var(--v2-bronze);border-radius:12px;background:var(--v2-bronze-t);user-select:all">${escHtml(temp)}</div>
         <div style="display:flex;gap:8px;justify-content:center;margin-top:14px">
           <button type="button" class="btn btn-outline" data-copy>${ar ? 'نسخ' : 'Copy'}</button>
@@ -7076,7 +7076,7 @@
             key = detectSheetKeyFromFile(f.name, first.map(String));
           } catch (_) { }
         }
-        if (!key) { statusEl.style.color = 'var(--q-danger)'; statusEl.textContent = (ar ? 'ما عرفنا نوع الملف: ' : 'Unknown sheet type: ') + f.name; return; }
+        if (!key) { statusEl.style.color = 'var(--q-danger)'; statusEl.textContent = (ar ? 'لم نتعرّف على نوع الملف: ' : 'Unknown sheet type: ') + f.name; return; }
         if (f.size > 95 * 1024 * 1024) { statusEl.style.color = 'var(--q-danger)'; statusEl.textContent = (ar ? 'الملف أكبر من 95MB: ' : 'File over 95MB: ') + f.name; return; }
         picked.push({ f, key, name: key === 'disc' ? 'Line_Discount_File.xlsx' : f.name.replace(/[\\/]/g, '_') });
       }
@@ -7103,10 +7103,10 @@
         if (!result.ok) {
           statusEl.style.color = 'var(--q-danger)';
           statusEl.innerHTML = result.noRun
-            ? (ar ? 'الملفات انرفعت بس البناء ما بدأ. ارفع الملف مرة ثانية، وإذا تكررت خبّر المسؤول.' : 'Files uploaded but the build did not start. Upload again; if it repeats, tell the admin.')
+            ? (ar ? 'تم رفع الملفات لكن البناء لم يبدأ. ارفع الملف مرة أخرى، وإذا تكرر ذلك أبلغ المسؤول.' : 'Files uploaded but the build did not start. Upload again; if it repeats, tell the admin.')
             : result.timeout
-            ? (ar ? 'الملفات انرفعت بس البناء طوّل. افحص بعد شوي بزر التحديث.' : 'Files uploaded but the build is slow. Check again shortly with refresh.')
-            : (ar ? `فشل بناء البيانات، والأجهزة لسا على البيانات السابقة. <a href="${result.url}" target="_blank" rel="noopener">تفاصيل الخطأ</a>` : `The build failed; devices still have the previous data. <a href="${result.url}" target="_blank" rel="noopener">Details</a>`);
+            ? (ar ? 'تم رفع الملفات لكن البناء تأخر. افحص بعد قليل بزر التحديث.' : 'Files uploaded but the build is slow. Check again shortly with refresh.')
+            : (ar ? `فشل بناء البيانات، والأجهزة ما زالت على البيانات السابقة. <a href="${result.url}" target="_blank" rel="noopener">تفاصيل الخطأ</a>` : `The build failed; devices still have the previous data. <a href="${result.url}" target="_blank" rel="noopener">Details</a>`);
           return;
         }
         statusEl.innerHTML = cloudProgressHtml('publish', label);
@@ -7117,7 +7117,7 @@
         loadSheetsMetadata();
       } catch (e) {
         statusEl.style.color = 'var(--q-danger)';
-        statusEl.textContent = (ar ? 'ما انرفعت الملفات: ' : 'Upload failed: ') + e.message;
+        statusEl.textContent = (ar ? 'لم يتم رفع الملفات: ' : 'Upload failed: ') + e.message;
       }
     }
 
@@ -7129,7 +7129,7 @@
       try { const r = await gw('/velocity/meta'); m = r && r.meta; } catch (_) { return; }
       if (!m || !document.body.contains(tb)) return;
       const last = (m.sales_weeks || [])[m.sales_weeks.length - 1] || {}, led = m.ledger || {};
-      const row = (title, freq, file, info, at) => `<tr><td><span title="بيترفع من مربع الرفع فوق">📈</span></td><td><strong>${title}</strong></td><td><span class="tag tag-bronze">${freq}</span></td>
+      const row = (title, freq, file, info, at) => `<tr><td><span title="يُرفع من مربع الرفع في الأعلى">📈</span></td><td><strong>${title}</strong></td><td><span class="tag tag-bronze">${freq}</span></td>
         <td style="font-family:Roboto; font-weight:700;">${escHtml(file || '-')}</td><td>${info}</td><td style="font-family:Roboto;">${escHtml(at || '-')}</td></tr>`;
       tb.insertAdjacentHTML('beforeend',
         row('سرعة البيع: مبيعات الأسبوع (Transaction Sales Entries)', 'أسبوعي', last.file, last.week ? `أسبوع <strong>${last.week}</strong> · ${last.days || 0} أيام` : '-', last.uploaded_at) +
@@ -7276,7 +7276,7 @@
     // ---- screen
     async function openWhDist() {
       if (!cloudBundle) { try { await refreshRemoteCloudData(false); } catch (_) { } }
-      if (!cloudBundle || !cloudBundle.inv_by_bc) { showToast('بيانات المخزون لسه ما تحمّلت. جرّب كمان شوي.', true); return; }
+      if (!cloudBundle || !cloudBundle.inv_by_bc) { showToast('بيانات المخزون لم تُحمَّل بعد. حاول بعد قليل.', true); return; }
       document.getElementById('wdView').hidden = false;
       document.body.style.overflow = 'hidden';
       wdShowMain(); wdBindOnce(); wdRenderSetup();
@@ -7293,10 +7293,10 @@
     }
     function wdRun() {
       const btn = document.getElementById('wdRun');
-      btn.disabled = true; btn.textContent = 'عم بحسب التوزيعة…';
+      btn.disabled = true; btn.textContent = 'جاري حساب التوزيعة…';
       setTimeout(() => {
         try { WD.res = wdCompute(WD.season); wdRenderRes(); }
-        catch (e) { document.getElementById('wdRes').innerHTML = `<div class="vl-empty">صار خطأ بالحساب: ${escHtml(e.message)}</div>`; }
+        catch (e) { document.getElementById('wdRes').innerHTML = `<div class="vl-empty">حدث خطأ في الحساب: ${escHtml(e.message)}</div>`; }
         btn.disabled = false; btn.textContent = 'سحب التوزيعة من جديد';
       }, 30);
     }
@@ -7313,22 +7313,22 @@
       const whOrder = WD_S.reduce((a, st) => a + T[st].order, 0), whBefore = r.rows.reduce((a, v) => a + v.wh, 0), whLeft = r.rows.reduce((a, v) => a + v.whLeft, 0);
       const lines = WD_S.reduce((a, st) => a + T[st].lines, 0);
       document.getElementById('wdExportBtn').hidden = !r.rows.length;
-      document.getElementById('wdRes').innerHTML = !r.rows.length ? '<div class="vl-empty">ما في باركودات لهاد السيزن.</div>' : `
+      document.getElementById('wdRes').innerHTML = !r.rows.length ? '<div class="vl-empty">لا توجد باركودات لهذا السيزن.</div>' : `
         <div class="vl-kpis">
           <div class="vl-kpi vl-g"><b class="num">${velFmt(whOrder)}</b><span>طلبية المستودع</span></div>
           <div class="vl-kpi vl-g"><b class="num">${velFmt(lines)}</b><span>سطر ترانسفير</span></div>
-          <div class="vl-kpi vl-g"><b class="num">${velFmt(whLeft)}</b><span>بيضل بالمستودع</span></div>
+          <div class="vl-kpi vl-g"><b class="num">${velFmt(whLeft)}</b><span>يبقى في المستودع</span></div>
           <div class="vl-kpi vl-g"><b class="num">${velFmt(r.lowColors)}</b><span>لون محجوز للريبلنشمنت</span></div>
         </div>
-        <div class="vl-note" style="margin:0 4px 10px">${velFmt(r.rows.length)} باركود · ${velFmt(new Set(r.rows.map(v => v.item)).size)} صنف · ترانسفيرات قادمة من المستودع (Released): <b class="num">${velFmt(r.tr.reduce((a, t) => a + t.qty, 0))}</b> قطعة انحسبت مع المحلات · الأرصدة من <b>Item Variant Inv. By Location</b>${r.invFile ? ` · <span class="num">${escHtml(r.invFile)}</span>` : ''} · <span class="num">${escHtml(r.at)}</span>${r.skipped ? ` · ${r.skipped} حالة ما انبعتت لأن السيري أقل من 30%` : ''}</div>
+        <div class="vl-note" style="margin:0 4px 10px">${velFmt(r.rows.length)} باركود · ${velFmt(new Set(r.rows.map(v => v.item)).size)} صنف · ترانسفيرات قادمة من المستودع (Released): <b class="num">${velFmt(r.tr.reduce((a, t) => a + t.qty, 0))}</b> قطعة محسوبة مع المحلات · الأرصدة من <b>Item Variant Inv. By Location</b>${r.invFile ? ` · <span class="num">${escHtml(r.invFile)}</span>` : ''} · <span class="num">${escHtml(r.at)}</span>${r.skipped ? ` · ${r.skipped} حالة لم تُرسل لأن السيري أقل من 30%` : ''}</div>
         <div class="vl-sec vl-g"><h4>المحلات قبل وبعد <small>القطع</small></h4>
           <table class="tr-tbl"><tr><th>المحل</th><th>قبل<br><small>مع القادم</small></th><th>من المستودع</th><th>بعد</th></tr>
           ${WD_S.map(st => { const o = T[st]; return `<tr><td><b>${WD_NAME[st]}</b><br><small style="opacity:.6">${WD_SER[st]} سيري${WD_PRIO.includes(st) ? ' · أولوية' : ''}</small></td><td class="num">${velFmt(o.before)}${o.incoming ? `<br><small style="opacity:.6">منها ${velFmt(o.incoming)} قادم</small>` : ''}</td><td class="num">${o.order ? `<b class="tr-up">+${velFmt(o.order)}</b>` : '—'}</td><td class="num"><b>${velFmt(o.after)}</b></td></tr>`; }).join('')}
           <tr><td><b>المستودع</b></td><td class="num">${velFmt(whBefore)}</td><td class="num tr-dn">−${velFmt(whOrder)}</td><td class="num"><b>${velFmt(whLeft)}</b></td></tr></table></div>
-        <div class="vl-sec vl-g" style="background:none!important;box-shadow:none;border:0;padding:4px 2px"><h4>From Warehouse <small>المس المحل لتشوف شو بيطلعله</small></h4></div>
+        <div class="vl-sec vl-g" style="background:none!important;box-shadow:none;border:0;padding:4px 2px"><h4>From Warehouse <small>المس المحل لترى ما سيُرسل له</small></h4></div>
         ${WD_S.filter(st => T[st].order > 0).map(st => `<button type="button" class="tr-src vl-g" data-wto="${st}"><span class="ic">${st.slice(-2)}</span>
           <span><b>إلى ${WD_NAME[st]}</b><small>${WD_SER[st]} سيري${WD_PRIO.includes(st) ? ' · أولوية' : ''}</small></span>
-          <span class="q"><b class="num">${velFmt(T[st].order)}</b><small>${velFmt(T[st].lines)} سطر</small></span></button>`).join('') || '<div class="vl-empty">ما في شي لازم يطلع من المستودع.</div>'}`;
+          <span class="q"><b class="num">${velFmt(T[st].order)}</b><small>${velFmt(T[st].lines)} سطر</small></span></button>`).join('') || '<div class="vl-empty">لا يوجد شيء يجب إخراجه من المستودع.</div>'}`;
     }
     function wdOpenStore(st) {
       const r = WD.res, ls = r.rows.filter(v => v.order[st] > 0);
@@ -7336,7 +7336,7 @@
       document.getElementById('wdSrcSub').textContent = `${velFmt(ls.length)} سطر · ${velFmt(ls.reduce((a, v) => a + v.order[st], 0))} قطعة`;
       document.getElementById('wdSrcBody').innerHTML = ls.slice(0, 400).map(v => { const u = velPhoto(v.item, v.bc); return `<div class="tr-ln vl-g"><div class="vl-ph">${u ? `<img loading="lazy" src="${u}" alt="">` : 'بدون<br>صورة'}</div>
           <div class="m"><b class="num">${escHtml(v.item)}</b> <small style="display:inline">${escHtml(v.model)}</small><small>${escHtml(v.desc)}</small><small class="num">${escHtml(v.cs)} · ${escHtml(v.bc)}</small>${v.bins.filter(Boolean).length ? `<small class="wd-bins num">${escHtml(v.bins.filter(Boolean).join(' · '))}</small>` : ''}</div>
-          <div class="qty"><b class="num">${velFmt(v.order[st])}</b><small>${escHtml(WD_NAME[st])} <span class="num">${velFmt(v.before[st])}→${velFmt(v.after[st])}</span></small></div></div>`; }).join('') + (ls.length > 400 ? `<div class="vl-note" style="text-align:center">+${ls.length - 400} سطر كمان بملف الإكسل</div>` : '');
+          <div class="qty"><b class="num">${velFmt(v.order[st])}</b><small>${escHtml(WD_NAME[st])} <span class="num">${velFmt(v.before[st])}→${velFmt(v.after[st])}</span></small></div></div>`; }).join('') + (ls.length > 400 ? `<div class="vl-note" style="text-align:center">+${ls.length - 400} سطر إضافي في ملف الإكسل</div>` : '');
       document.getElementById('wdMain').classList.remove('on');
       document.getElementById('wdSrcPane').classList.add('on');
       document.getElementById('wdSrcBody').scrollTop = 0;
@@ -7457,7 +7457,7 @@
         btn.textContent = 'حفظ…';
         const d = new Date(), pad = x => String(x).padStart(2, '0');
         await xlSave(wb, `Warehouse_Distribution_${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.xlsx`);
-      } catch (e) { showToast('ما قدرت أجهّز الإكسل: ' + e.message, true); }
+      } catch (e) { showToast('تعذّر تجهيز الإكسل: ' + e.message, true); }
       finally { btn.disabled = false; btn.innerHTML = lbl; }
     }
 
@@ -7474,7 +7474,7 @@
 
     async function openTransfer() {
       if (!cloudBundle) { try { await refreshRemoteCloudData(false); } catch (_) { } }
-      if (!cloudBundle || !cloudBundle.inv_by_bc) { showToast('بيانات المخزون لسه ما تحمّلت. جرّب كمان شوي.', true); return; }
+      if (!cloudBundle || !cloudBundle.inv_by_bc) { showToast('بيانات المخزون لم تُحمَّل بعد. حاول بعد قليل.', true); return; }
       document.getElementById('trView').hidden = false;
       document.body.style.overflow = 'hidden';
       trShowMain(); trBindOnce(); trRenderSetup(); loadImageIndex();
@@ -7491,9 +7491,9 @@
       document.getElementById('trSecSeg').innerHTML = ['Men', 'Women', 'Kids'].map(x => `<button type="button" data-tsec="${x}" class="${x === TR.sec ? 'on' : ''}">${VEL_AR[x]}</button>`).join('');
       const list = trSeasonsFor(TR.sec);
       if (![...TR.seasons].some(x => list.find(l => l[0] === x))) { TR.seasons = new Set(list.length ? [list.find(l => /20$/.test(l[0]))?.[0] || list[0][0]] : []); }
-      document.getElementById('trSeasons').innerHTML = list.map(([c, n]) => `<button type="button" class="vl-chip ${TR.seasons.has(c) ? 'on' : ''}" data-tsea="${c}">${trSeasonLbl(c)} <span class="num" style="opacity:.6">${c}</span></button>`).join('') || '<span class="vl-note">ما في سيزنات لهاد السكشن.</span>';
+      document.getElementById('trSeasons').innerHTML = list.map(([c, n]) => `<button type="button" class="vl-chip ${TR.seasons.has(c) ? 'on' : ''}" data-tsea="${c}">${trSeasonLbl(c)} <span class="num" style="opacity:.6">${c}</span></button>`).join('') || '<span class="vl-note">لا توجد سيزنات لهذا السكشن.</span>';
       document.getElementById('trRun').disabled = !TR.seasons.size;
-      document.getElementById('trSub').textContent = `${VEL_AR[TR.sec]} · ${[...TR.seasons].map(trSeasonLbl).join(' + ') || 'اختار سيزن'}`;
+      document.getElementById('trSub').textContent = `${VEL_AR[TR.sec]} · ${[...TR.seasons].map(trSeasonLbl).join(' + ') || 'اختر سيزن'}`;
     }
 
     function trCompute(sec, seasons) {
@@ -7559,10 +7559,10 @@
 
     function trRun() {
       const btn = document.getElementById('trRun');
-      btn.disabled = true; btn.textContent = 'عم بحسب…';
+      btn.disabled = true; btn.textContent = 'جاري الحساب…';
       setTimeout(() => {
         try { TR.res = trCompute(TR.sec, TR.seasons); trRenderRes(); }
-        catch (e) { document.getElementById('trRes').innerHTML = `<div class="vl-empty">صار خطأ بالحساب: ${escHtml(e.message)}</div>`; }
+        catch (e) { document.getElementById('trRes').innerHTML = `<div class="vl-empty">حدث خطأ في الحساب: ${escHtml(e.message)}</div>`; }
         btn.disabled = false; btn.textContent = 'سحب التقرير من جديد';
       }, 30);
     }
@@ -7573,29 +7573,29 @@
       document.getElementById('trExportBtn').hidden = !r.lines.length;
       const diff = (a, b) => { const d = b - a; return d ? `<small class="num ${d > 0 ? 'tr-up' : 'tr-dn'}">${d > 0 ? '+' : ''}${velFmt(d)}</small>` : '<small class="num" style="opacity:.4">0</small>'; };
       const pct = (a, t) => t ? Math.round(a / t * 100) : 0;
-      document.getElementById('trRes').innerHTML = !r.bcs.length ? '<div class="vl-empty">ما في باركودات بالمخزون لهاد السكشن والسيزن.</div>' : `
+      document.getElementById('trRes').innerHTML = !r.bcs.length ? '<div class="vl-empty">لا توجد باركودات في المخزون لهذا السكشن والسيزن.</div>' : `
         <div class="vl-kpis">
           <div class="vl-kpi vl-g"><b class="num">${velFmt(r.lines.length)}</b><span>سطر ترانسفير</span></div>
           <div class="vl-kpi vl-g"><b class="num">${velFmt(pcs)}</b><span>قطعة</span></div>
-          <div class="vl-kpi vl-g"><b class="num">${velFmt(r.n.filled)}</b><span>سايز انعبى من ${velFmt(r.n.gaps)}</span></div>
-          <div class="vl-kpi vl-g"><b class="num">${velFmt(r.n.unfilled)}</b><span>ما في مصدر</span></div>
+          <div class="vl-kpi vl-g"><b class="num">${velFmt(r.n.filled)}</b><span>سايز تمت تعبئته من ${velFmt(r.n.gaps)}</span></div>
+          <div class="vl-kpi vl-g"><b class="num">${velFmt(r.n.unfilled)}</b><span>لا يوجد مصدر</span></div>
         </div>
         <div class="vl-note" style="margin:0 4px 10px">من المستودع <b class="num">${velFmt(whP)}</b> قطعة · من المحلات <b class="num">${velFmt(pcs - whP)}</b> قطعة · الأرصدة من شيت <b>Item Variant Inv. By Location</b> (عمود Inventory)${r.invFile ? ` · <span class="num">${escHtml(r.invFile)}</span>` : ''} · <span class="num">${escHtml(r.at)}</span></div>
         <div class="vl-sec vl-g"><h4>قبل وبعد الترانسفير <small>القطع والسايزات المغطاة</small></h4>
           <table class="tr-tbl"><tr><th>المحل</th><th>القطع<br>قبل ← بعد</th><th>السايزات المغطاة<br>قبل ← بعد</th><th>التغطية</th></tr>
           ${r.sum.map(o => `<tr><td><b>${trName(o.code)}</b></td><td class="num">${velFmt(o.pb)} ← <b>${velFmt(o.pa)}</b><br>${diff(o.pb, o.pa)}</td><td class="num">${velFmt(o.cb)} ← <b>${velFmt(o.ca)}</b><br>${diff(o.cb, o.ca)}</td><td class="num">${o.code === TR_WH ? '—' : `<b>${pct(o.ca, o.tot)}%</b><br><small style="opacity:.6">كان ${pct(o.cb, o.tot)}%</small>`}</td></tr>`).join('')}
           <tr><td><b>المجموع</b></td><td class="num">${velFmt(r.sum.reduce((a, o) => a + o.pb, 0))} ← <b>${velFmt(r.sum.reduce((a, o) => a + o.pa, 0))}</b></td><td></td><td></td></tr></table></div>
-        <div class="vl-sec vl-g"><h4>تغطية السايزات بكل محل <small>من موديلات المحل نفسه</small></h4>
+        <div class="vl-sec vl-g"><h4>تغطية السايزات في كل محل <small>من موديلات المحل نفسه</small></h4>
           <div class="tr-chart">${r.sum.filter(o => o.code !== TR_WH).map(o => `<div class="tr-cr"><span>${trName(o.code)}</span><div class="tr-cb"><i class="b" style="width:${pct(o.cb, o.tot)}%"></i><i class="a" style="width:${pct(o.ca, o.tot)}%"></i></div><b class="num">${pct(o.ca, o.tot)}%</b></div>`).join('')}</div>
           <div class="tr-leg"><span>قبل</span><span class="a">بعد</span></div></div>
-        <div class="vl-sec vl-g" style="background:none!important;box-shadow:none;border:0;padding:4px 2px"><h4>ملفات الترانسفير <small>المس المحل لتشوف شو لازم يطلع منه</small></h4></div>
+        <div class="vl-sec vl-g" style="background:none!important;box-shadow:none;border:0;padding:4px 2px"><h4>ملفات الترانسفير <small>المس المحل لترى ما يجب إخراجه منه</small></h4></div>
         ${r.srcs.map(x => `<button type="button" class="tr-src vl-g" data-tsrc="${x.code}"><span class="ic">${x.code === TR_WH ? 'W' : x.code.slice(-2)}</span>
           <span><b>From ${trName(x.code)}</b><small>${Object.entries(x.by).sort((a, b) => TR_CODES.indexOf(a[0]) - TR_CODES.indexOf(b[0])).map(([t, q]) => `${trName(t)} <span class="num">${q}</span>`).join(' · ')}</small></span>
-          <span class="q"><b class="num">${velFmt(x.pcs)}</b><small>${velFmt(x.lines.length)} سطر</small></span></button>`).join('') || '<div class="vl-empty">كل المحلات مغطاة، ما في ترانسفير لازم.</div>'}
+          <span class="q"><b class="num">${velFmt(x.pcs)}</b><small>${velFmt(x.lines.length)} سطر</small></span></button>`).join('') || '<div class="vl-empty">كل المحلات مغطاة، لا يلزم أي ترانسفير.</div>'}
         <div class="${ok ? 'vl-ok' : 'vl-warn'}" style="margin:10px 2px">${ok ? VEL_ICON_OK : VEL_ICON_WARN}<div>
-          الفحوصات: ولا محل انسحب منه أكثر من رصيده (${ck.over}) · ولا سطر لمحل عنده السايز (${ck.hadSize}) · كل سطر من محل: المستلم أكثر من الباقي عند المصدر (${ck.notMore}) · ما في تكرار (${ck.dup}) · مجموع القطع قبل = بعد (${ck.total}).
-          ${r.neg.length ? `<br>${velFmt(r.neg.length)} رصيد سالب بالبيانات انحسب صفر، وتفاصيلهم بملف الإكسل.` : ''}
-          <br>سايزات انتجاهلت لأن المحل ما عنده الموديل أصلاً: <span class="num">${velFmt(r.n.skipped)}</span></div></div>`;
+          الفحوصات: لم يُسحب من أي محل أكثر من رصيده (${ck.over}) · لا يوجد سطر لمحل لديه السايز (${ck.hadSize}) · كل سطر من محل: المستلم أكثر من الباقي عند المصدر (${ck.notMore}) · لا يوجد تكرار (${ck.dup}) · مجموع القطع قبل = بعد (${ck.total}).
+          ${r.neg.length ? `<br>${velFmt(r.neg.length)} رصيد سالب في البيانات حُسب صفراً، والتفاصيل في ملف الإكسل.` : ''}
+          <br>سايزات تم تجاهلها لأن المحل لا يملك الموديل أصلاً: <span class="num">${velFmt(r.n.skipped)}</span></div></div>`;
     }
 
     function trOpenSrc(code) {
@@ -7691,7 +7691,7 @@
       return new Promise((ok, no) => {
         const sc = document.createElement('script');
         sc.src = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
-        sc.onload = ok; sc.onerror = () => no(new Error('ما قدرت أحمّل مكتبة الإكسل. تأكد من الإنترنت.'));
+        sc.onload = ok; sc.onerror = () => no(new Error('تعذّر تحميل مكتبة الإكسل. تأكد من الإنترنت.'));
         document.head.appendChild(sc);
       });
     }
@@ -7759,9 +7759,9 @@
 
     async function trTop3Export(itemNo, btn) {
       if (!cloudBundle) { try { await refreshRemoteCloudData(false); } catch (_) { } }
-      if (!cloudBundle || !cloudBundle.inv_by_bc) { showToast('بيانات المخزون لسه ما تحمّلت. جرّب كمان شوي.', true); return; }
+      if (!cloudBundle || !cloudBundle.inv_by_bc) { showToast('بيانات المخزون لم تُحمَّل بعد. حاول بعد قليل.', true); return; }
       const r = trTop3Compute(itemNo);
-      if (!r.lines.length) { showToast('ما في قطع من هاد الصنف بالمحلات الأقل أولوية. ما في ترانسفير.', true); return; }
+      if (!r.lines.length) { showToast('لا توجد قطع من هذا الصنف في المحلات الأقل أولوية. لا يوجد ترانسفير.', true); return; }
       const lbl = btn.innerHTML; btn.disabled = true;
       try {
         btn.textContent = 'تحميل…';
@@ -7847,7 +7847,7 @@
         btn.textContent = 'حفظ…';
         const d = new Date(), pad = v => String(v).padStart(2, '0');
         await xlSave(wb, `Transfer_Top3_${r.item}_${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.xlsx`);
-      } catch (e) { showToast('ما قدرت أجهّز الإكسل: ' + e.message, true); }
+      } catch (e) { showToast('تعذّر تجهيز الإكسل: ' + e.message, true); }
       finally { btn.disabled = false; btn.innerHTML = lbl; }
     }
 
@@ -7935,7 +7935,7 @@
         [14, 12, 17, 12, 8, 28].forEach((w, i) => bb.getColumn(i + 1).width = w);
 
         await xlSave(wb, `Store Transfer ${r.sec} ${r.seasons.map(trSeasonLbl).join('+')} ${new Date().toISOString().slice(0, 10)}.xlsx`);
-      } catch (e) { showToast('ما قدرت أجهّز الإكسل: ' + e.message, true); }
+      } catch (e) { showToast('تعذّر تجهيز الإكسل: ' + e.message, true); }
       finally { btn.disabled = false; btn.innerHTML = lbl; }
     }
 
@@ -7970,7 +7970,7 @@
       catch (e) { if (e.status !== 401) throw e; }
       for (let attempt = 0; attempt < 3; attempt++) {
         if (!gatewayPass && !getGwSession()) {
-          const pw = await askPassword('أكّد كلمة المرور', `تقرير سرعة البيع محمي. اكتب كلمة مرور حساب <b>${escHtml(currentUser.username)}</b>. بعدها ما بتنطلب على هالجهاز لمدة 30 يوم.`);
+          const pw = await askPassword('أكّد كلمة المرور', `تقرير سرعة البيع محمي. اكتب كلمة مرور حساب <b>${escHtml(currentUser.username)}</b>. بعدها لن تُطلب على هذا الجهاز لمدة 30 يوماً.`);
           if (pw == null) return null;
           gatewayPass = pw;
         }
@@ -7980,7 +7980,7 @@
       return null;
     }
 
-    function rhSoon() { showToast('هاد التقرير قيد التجهيز. ابعتلي المعادلة وببنيه.'); }
+    function rhSoon() { showToast('هذا التقرير قيد التجهيز.'); }
 
     // ==================== CURRENT DISCOUNT (Line Discount file) ====================
     // The cloud build puts { "pct|offer": [items] } in data_bundle.disc; an item in several offers takes the highest.
@@ -8062,27 +8062,27 @@
       return o;
     }
     const ssPhoto = x => { const u = velPhoto(x.item, ''); return `<div class="ph">${u ? `<img src="${escHtml(u)}" loading="lazy" alt="" onerror="this.remove()">` : ''}</div>`; };
-    const ssCov = x => x.cover === Infinity ? 'ما انباع هالأسبوع' : `بيكفي حوالي ${x.cover < 10 ? x.cover.toFixed(1) : Math.round(x.cover)} أسبوع`;
+    const ssCov = x => x.cover === Infinity ? 'لم يُبع هذا الأسبوع' : `يكفي حوالي ${x.cover < 10 ? x.cover.toFixed(1) : Math.round(x.cover)} أسبوع`;
     const ssLadder = (x, C) => `<span class="lad" style="--c:${SS_PC[x.phase > 0 ? x.phase : 25][0]}">${SS_PH.map(p => `<span class="${x.phase >= p ? 'on' : ''} ${p === x.cur ? 'now' : ''} ${C && p > x.cap ? 'cap' : ''}" title="${p === x.cur ? 'الحالي' : ''}">${p}</span>`).join('')}</span>`;
-    const ssMove = x => x.phase <= 0 ? (x.cur ? `حالياً ${x.cur}%` : 'حالياً بدون سيل') : x.phase === x.cur ? `خليه على ${x.cur}%` : x.cur ? `من ${x.cur}% لـ ${x.phase}%` : 'أول مرة سيل';
+    const ssMove = x => x.phase <= 0 ? (x.cur ? `حالياً ${x.cur}%` : 'حالياً بدون سيل') : x.phase === x.cur ? `أبقِه على ${x.cur}%` : x.cur ? `من ${x.cur}% لـ ${x.phase}%` : 'أول مرة سيل';
     const ssCurChip = x => `<span class="chip cur">${x.cur ? `🏷️ عليه سيل ${x.cur}% <span class="num" style="opacity:.7">${escHtml(x.offer)}</span>` : 'بدون سيل حالياً'}</span>`;
-    const ssComment = x => x.phase === 0 ? `ضايل ${ssF(x.oh)} قطعة، ${ssCov(x)} — بيخلص بالسعر الكامل قبل آخر الموسم.`
-      : `ضايل ${ssF(x.oh)} قطعة، ${ssCov(x)} — رح يضل حوالي ${ssF(x.left)} قطعة لآخر الموسم إذا ضل البيع نفسه.`;
+    const ssComment = x => x.phase === 0 ? `متبقي ${ssF(x.oh)} قطعة، ${ssCov(x)} — سينفد بالسعر الكامل قبل نهاية الموسم.`
+      : `متبقي ${ssF(x.oh)} قطعة، ${ssCov(x)} — سيبقى حوالي ${ssF(x.left)} قطعة لنهاية الموسم إذا استمر البيع بنفس الوتيرة.`;
     const ssBeCol = p => p >= 200 ? '#1f7a4d' : p >= 100 ? '#3f8f5f' : p >= 80 ? '#a5630b' : '#b3261e';
     function ssBeMini(x) {
-      if (x.p == null) return '<span class="bem">ما في تكلفة</span>';
+      if (x.p == null) return '<span class="bem">لا توجد تكلفة</span>';
       return `<span class="bem">BE <span class="tr"><i style="width:${Math.min(100, x.p / 3)}%;background:${ssBeCol(x.p)}"></i><em style="inset-inline-start:33.3%"></em><em style="inset-inline-start:66.6%"></em></span><b class="num" style="color:${ssBeCol(x.p)}">${Math.round(x.p)}%</b></span>`;
     }
     function ssRowHtml(x, C) {
       const [c, t] = SS_PC[x.phase];
       return `<button type="button" class="row" data-it="${escHtml(x.item)}">${ssPhoto(x)}<div><h4>${escHtml(x.desc)}</h4><div class="sub"><span class="num">${escHtml(x.item)}</span> · ${escHtml(x.art)} · ${SS_N[x.sec]} · ${escHtml(x.fam)}</div>
-        <div class="chips">${ssCurChip(x)}<span class="chip so">Sell-out <b class="num">${x.rec ? Math.round(x.sold / x.rec * 100) : 0}%</b></span><span class="chip">ضايل <b class="num">${ssF(x.oh)}</b></span><span class="chip">هالأسبوع <b class="num">${ssF(x.wk)}</b></span><span class="chip ${x.left ? 'w' : ''}">${ssCov(x)}</span>${x.left ? `<span class="chip w">رح يضل حوالي <b class="num">${ssF(x.left)}</b></span>` : ''}${x.forced ? '<span class="chip man">من النسبة اليدوية</span>' : ''}${ssCos(x) ? '<span class="chip cos">🔁 تشينج أوف سيزن</span>' : ''}</div></div>
+        <div class="chips">${ssCurChip(x)}<span class="chip so">Sell-out <b class="num">${x.rec ? Math.round(x.sold / x.rec * 100) : 0}%</b></span><span class="chip">متبقي <b class="num">${ssF(x.oh)}</b></span><span class="chip">هذا الأسبوع <b class="num">${ssF(x.wk)}</b></span><span class="chip ${x.left ? 'w' : ''}">${ssCov(x)}</span>${x.left ? `<span class="chip w">سيبقى حوالي <b class="num">${ssF(x.left)}</b></span>` : ''}${x.forced ? '<span class="chip man">من النسبة اليدوية</span>' : ''}${ssCos(x) ? '<span class="chip cos">🔁 تشينج أوف سيزن</span>' : ''}</div></div>
         <div class="side"><span class="sug" style="--c:${c};--t:${t}">${ssPL(x.phase)}</span><span class="sub">${ssMove(x)}</span>${x.phase > 0 ? ssLadder(x, C) : ''}${C ? ssBeMini(x) : ''}</div></button>`;
     }
 
     async function openSaleSuggest() {
       const p = currentUser.permissions || {};
-      if (!p.sale_suggest || !wrAllowed().length) { showToast('اقتراحات السيل مش ضمن صلاحياتك', true); return; }
+      if (!p.sale_suggest || !wrAllowed().length) { showToast('اقتراحات السيل ليست ضمن صلاحياتك', true); return; }
       const v = document.getElementById('ssView');
       if (v.hidden) backPush(closeSaleSuggest);
       v.hidden = false; document.body.style.overflow = 'hidden';
@@ -8103,10 +8103,10 @@
         if (!cloudBundle || force) await refreshRemoteCloudData(false);
         loadImageIndex().then(() => ssRender());
         if (!WR.d || force) { WR.d = null; await wrLoad(); }
-        if (!WR.d) { body.innerHTML = `<div class="empty vl-g"><div style="font-size:34px">📭</div><h3>ما في تقرير أسبوعي منشور</h3>الاقتراحات مبنية على التقرير الأسبوعي. انشره من اللابتوب (Publish_Weekly_To_App) وارجع هون.<br><button type="button" class="pill" style="margin-top:12px" data-ss="reload">جرّب كمان مرة</button></div>`; return; }
+        if (!WR.d) { body.innerHTML = `<div class="empty vl-g"><div style="font-size:34px">📭</div><h3>لا يوجد تقرير أسبوعي منشور</h3>الاقتراحات مبنية على التقرير الأسبوعي. انشره من اللابتوب (Publish_Weekly_To_App) ثم ارجع هنا.<br><button type="button" class="pill" style="margin-top:12px" data-ss="reload">حاول مرة أخرى</button></div>`; return; }
         ssRender();
       } catch (e) {
-        body.innerHTML = `<div class="empty vl-g"><h3>ما قدرت أفتح الاقتراحات</h3>${escHtml(e.message)}<br><button type="button" class="pill" style="margin-top:12px" data-ss="reload">جرّب كمان مرة</button></div>`;
+        body.innerHTML = `<div class="empty vl-g"><h3>تعذّر فتح الاقتراحات</h3>${escHtml(e.message)}<br><button type="button" class="pill" style="margin-top:12px" data-ss="reload">حاول مرة أخرى</button></div>`;
       }
     }
     function ssRender() {
@@ -8115,13 +8115,13 @@
       const d = WR.d, C = ssCost(), secsOk = ssSecs();
       document.getElementById('ssSub').innerHTML = `<span class="num">${escHtml(String(d.weekNo).replace(/ - \d{4}$/, ''))}</span> · لغاية <span class="num">${escHtml(d.week)}</span>`;
       if (SS.sec !== 'all' && !secsOk.includes(SS.sec)) SS.sec = 'all';
-      const discNote = discLoaded() ? '' : ' · <b style="color:var(--v2-warn)">ملف الخصومات لسا ما انرفع: الكل محسوب بدون سيل حالي</b>';
+      const discNote = discLoaded() ? '' : ' · <b style="color:var(--v2-warn)">ملف الخصومات لم يُرفع بعد: الكل محسوب بدون سيل حالي</b>';
       let h = `<div class="hd"><p>المراحل: 25% ← 50% ← 70% ← 90% · الخصم الحالي من ملف الخصومات${discNote}</p>
         <div class="ctl"><span class="pill">باقي للموسم <span class="step"><button type="button" data-wl="-1">−</button><span class="num">${SS.wl}</span><button type="button" data-wl="1">+</button></span> أسبوع</span>
-        <button type="button" class="pill" data-ss="how">ⓘ كيف بنحسب</button><button type="button" class="pill pr" data-ss="xl">⬇ إكسل (آيتم كود + صور)</button></div></div>`;
+        <button type="button" class="pill" data-ss="how">ⓘ طريقة الحساب</button><button type="button" class="pill pr" data-ss="xl">⬇ إكسل (آيتم كود + صور)</button></div></div>`;
       const rows = ssPlan();
-      h += `<h3 class="t">① كم نسبة السيل من المتوفر <small>المقترح محسوب تلقائياً، وبتقدر تغيّره لكل سكشن (± 5%) والاقتراحات بتنبني عليه</small></h3><div class="vl-g tw"><table class="sh"><thead><tr>
-        <th>السكشن / الفاميلي</th><th>موديلات</th><th>المتوفر</th><th>نسبة السيل من المتوفر</th><th>التوزيع</th>${SS_PH.map(p => `<th style="color:${SS_PC[p][0]}">${p}%</th>`).join('')}<th style="color:var(--act)">أكشن</th><th style="color:var(--full)">سعر كامل</th><th>رح يضل آخر الموسم</th></tr></thead><tbody>`;
+      h += `<h3 class="t">① كم نسبة السيل من المتوفر <small>المقترح محسوب تلقائياً، ويمكنك تغييره لكل سكشن (± 5%) وتُبنى الاقتراحات عليه</small></h3><div class="vl-g tw"><table class="sh"><thead><tr>
+        <th>السكشن / الفاميلي</th><th>موديلات</th><th>المتوفر</th><th>نسبة السيل من المتوفر</th><th>التوزيع</th>${SS_PH.map(p => `<th style="color:${SS_PC[p][0]}">${p}%</th>`).join('')}<th style="color:var(--act)">أكشن</th><th style="color:var(--full)">سعر كامل</th><th>سيبقى لنهاية الموسم</th></tr></thead><tbody>`;
       const mix = o => `<div class="mx">${[...SS_PH, -1, 0].map(p => o.ph[p] ? `<i style="width:${o.ph[p] / o.oh * 100}%;background:${SS_PC[p][0]}"></i>` : '').join('')}</div>`;
       const cells = o => `<td class="num">${ssF(o.n)}</td><td class="num">${ssF(o.oh)}</td>`;
       const tail = o => `<td>${mix(o)}</td>${[...SS_PH, -1, 0].map(p => `<td class="num">${o.ph[p] ? ssF(o.ph[p]) : '<span class="dash">—</span>'}</td>`).join('')}<td class="num">${ssF(o.left)}</td>`;
@@ -8149,58 +8149,58 @@
       const so = { left: (a, b) => b.left - a.left, oh: (a, b) => b.oh - a.oh, slow: (a, b) => b.cover - a.cover || b.oh - a.oh, be: (a, b) => (b.p ?? -1) - (a.p ?? -1) };
       if (!C && SS.sort === 'be') SS.sort = 'left';
       list.sort(so[SS.sort]);
-      const SO = { left: 'الأكثر رح يضل', oh: 'الأكثر مخزوناً', slow: 'الأبطأ', ...(C ? { be: 'الأعلى BE %' } : {}) };
+      const SO = { left: 'الأكثر بقاءً', oh: 'الأكثر مخزوناً', slow: 'الأبطأ', ...(C ? { be: 'الأعلى BE %' } : {}) };
       h += `<div class="bar"><div class="search vl-g">🔎<input id="ssQ" placeholder="كود، موديل أو وصف" value="${escHtml(SS.q)}"></div>
         <div class="seg vl-g">${Object.entries(SO).map(([k, l]) => `<button type="button" data-sort="${k}" class="${SS.sort === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>`;
       h += list.length ? `<div class="list">${list.slice(0, SS.shown).map(x => ssRowHtml(x, C)).join('')}</div>${list.length > SS.shown ? `<button type="button" class="more" data-more="1">عرض المزيد (${list.length - SS.shown})</button>` : ''}`
-        : `<div class="empty vl-g"><div style="font-size:30px">✨</div><h3>ما في موديلات بهالمرحلة</h3>جرّب سكشن أو فاميلي تاني.</div>`;
+        : `<div class="empty vl-g"><div style="font-size:30px">✨</div><h3>لا توجد موديلات في هذه المرحلة</h3>جرّب سكشناً أو فاميلي آخر.</div>`;
       document.getElementById('ssBody').innerHTML = h;
     }
     function ssDetail(id) {
       const x = ssPlan().find(r => r.item === id); if (!x) return;
       const C = ssCost(), [c, t] = SS_PC[x.phase];
-      const why = [x.cover === Infinity ? `ما انباع ولا قطعة هالأسبوع، والرصيد <b class="num">${ssF(x.oh)}</b> قطعة.` : `انباع <b class="num">${ssF(x.wk)}</b> قطعة هالأسبوع، يعني الرصيد (<b class="num">${ssF(x.oh)}</b>) ${ssCov(x)}.`,
-        x.left ? `الموسم باقيله <b class="num">${SS.wl}</b> أسبوع، فحوالي <b class="num">${ssF(x.left)}</b> قطعة (<b class="num">${Math.round(x.ex * 100)}%</b> من الرصيد) رح تضل.` : `الموسم باقيله <b class="num">${SS.wl}</b> أسبوع، فبيخلص قبل آخر الموسم.`];
-      why.push(x.cur ? `عليه حالياً <b>سيل ${x.cur}%</b> (عرض <span class="num">${escHtml(x.offer)}</span> من ملف الخصومات).` : 'ما عليه سيل حالياً حسب ملف الخصومات.');
-      if (x.left) why.push(`كمية اللي رح يضل بتقترح مرحلة <b>${x.want}%</b>${C && x.cap < x.want ? `، والبريك ايفين (<b class="num">${x.p == null ? '—' : Math.round(x.p) + '%'}</b>) بيسمح لحد <b>${x.cap ? x.cap + '%' : 'ولا خصم'}</b>` : ''}.`);
-      if (x.phase > 0 && x.phase > x.cur && x.phase === x.nx && x.phase < Math.min(x.want, x.cap)) why.push(`منمشي <b>مرحلة وحدة</b> بس: ${x.cur ? `من ${x.cur}% لـ ${x.phase}%` : `من بدون سيل لـ ${x.phase}%`}، ما منقفز.`);
-      if (x.phase > 0 && x.phase === x.cur) why.push(`خليه على <b>${x.cur}%</b> هالأسبوع${x.left ? '' : '، بيخلص فيها'}.`);
-      if (x.phase < 0) why.push(C && x.p != null ? `🔒 المبيعات <b class="num">${Math.round(x.p)}%</b> بس من التكلفة: أي خصم هلأ بيعمّق الخسارة، فمنحرّكه بدون خصم.` : 'منحرّكه بدون خصم بالأول.');
-      if (x.forced) why.push('<b>انحط هون بسبب النسبة اليدوية</b> اللي حطيتها للسكشن.');
-      if (ssCos(x)) why.push(`🔁 أداؤه ضعيف جداً: انباع <b class="num">${Math.round(x.sold / (x.rec || 1) * 100)}%</b> بس من المستلم، وحوالي <b class="num">${Math.round(x.ex * 100)}%</b> من الرصيد رح يضل، وما رجّع تكلفته. خصم هلأ بيخسّر، فالأحسن <b>تشينج أوف سيزن</b>: نشيله ونرجّعه بالسيزن الجديد.`);
-      const todo = x.phase > 0 && x.phase !== x.cur ? [['🏷️', `نزّله <b>سيل ${x.phase}%</b> — السعر بعد الخصم <b class="num">${(x.price * (1 - x.phase / 100)).toFixed(2)}</b> دينار`], ['⏭️', x.phase < 90 ? `راجعه بعد أسبوعين: إذا ما تحرك، المرحلة الجاية ${ssNext(x.phase)}%` : 'آخر مرحلة'], ['📦', 'جمّع المقاسات المكسورة بأقوى محلين']]
-        : x.phase > 0 ? [['🏷️', `خليه على <b>سيل ${x.phase}%</b> — <b class="num">${(x.price * (1 - x.phase / 100)).toFixed(2)}</b> دينار`], ['📦', 'جمّع المقاسات المكسورة بأقوى محلين']]
-        : x.phase < 0 ? [...(ssCos(x) ? [['🔁', '<b>تشينج أوف سيزن</b>: اسحبه من المحلات للمستودع وخزّنه، ونزّله بالسيزن الجديد كبضاعة جديدة بسعر كامل']] : []), ['👁️', 'فترينة أو مانيكان بأول المحل'], ['📣', 'حملة سوشال ميديا / ستوري'], ['📦', 'انقله للمحلات الأقوى'], ['🎁', 'عرض قطعتين أو بندل مع صنف ماشي']]
-        : [['✅', 'خليه بالسعر الكامل وما تدخله بأي حملة'], ['📏', 'تأكد إن المقاسات متوفرة بالمحلات القوية']];
+      const why = [x.cover === Infinity ? `لم تُبع أي قطعة هذا الأسبوع، والرصيد <b class="num">${ssF(x.oh)}</b> قطعة.` : `بيع <b class="num">${ssF(x.wk)}</b> قطعة هذا الأسبوع، أي أن الرصيد (<b class="num">${ssF(x.oh)}</b>) ${ssCov(x)}.`,
+        x.left ? `باقي من الموسم <b class="num">${SS.wl}</b> أسبوع، لذلك حوالي <b class="num">${ssF(x.left)}</b> قطعة (<b class="num">${Math.round(x.ex * 100)}%</b> من الرصيد) ستبقى.` : `باقي من الموسم <b class="num">${SS.wl}</b> أسبوع، لذلك سينفد قبل نهاية الموسم.`];
+      why.push(x.cur ? `عليه حالياً <b>سيل ${x.cur}%</b> (عرض <span class="num">${escHtml(x.offer)}</span> من ملف الخصومات).` : 'لا يوجد عليه سيل حالياً حسب ملف الخصومات.');
+      if (x.left) why.push(`الكمية التي ستبقى تقترح مرحلة <b>${x.want}%</b>${C && x.cap < x.want ? `، والبريك ايفين (<b class="num">${x.p == null ? '—' : Math.round(x.p) + '%'}</b>) ${x.cap ? `يسمح حتى <b>${x.cap}%</b>` : '<b>لا يسمح بأي خصم</b>'}` : ''}.`);
+      if (x.phase > 0 && x.phase > x.cur && x.phase === x.nx && x.phase < Math.min(x.want, x.cap)) why.push(`نتقدّم <b>مرحلة واحدة</b> فقط: ${x.cur ? `من ${x.cur}% لـ ${x.phase}%` : `من بدون سيل إلى ${x.phase}%`}، دون قفز.`);
+      if (x.phase > 0 && x.phase === x.cur) why.push(`أبقِه على <b>${x.cur}%</b> هذا الأسبوع${x.left ? '' : '، وسينفد عليها'}.`);
+      if (x.phase < 0) why.push(C && x.p != null ? `🔒 المبيعات <b class="num">${Math.round(x.p)}%</b> فقط من التكلفة: أي خصم الآن يزيد الخسارة، لذلك نحرّكه بدون خصم.` : 'نحرّكه بدون خصم أولاً.');
+      if (x.forced) why.push('<b>وُضع هنا بسبب النسبة اليدوية</b> التي حددتها للسكشن.');
+      if (ssCos(x)) why.push(`🔁 أداؤه ضعيف جداً: بيع <b class="num">${Math.round(x.sold / (x.rec || 1) * 100)}%</b> فقط من المستلم، وحوالي <b class="num">${Math.round(x.ex * 100)}%</b> من الرصيد سيبقى، ولم يسترد تكلفته. الخصم الآن يسبب خسارة، لذلك الأفضل <b>تشينج أوف سيزن</b>: نسحبه ونعيده في السيزن الجديد.`);
+      const todo = x.phase > 0 && x.phase !== x.cur ? [['🏷️', `طبّق عليه <b>سيل ${x.phase}%</b> — السعر بعد الخصم <b class="num">${(x.price * (1 - x.phase / 100)).toFixed(2)}</b> دينار`], ['⏭️', x.phase < 90 ? `راجعه بعد أسبوعين: إذا لم يتحرك، المرحلة التالية ${ssNext(x.phase)}%` : 'آخر مرحلة'], ['📦', 'اجمع المقاسات الناقصة في أقوى محلين']]
+        : x.phase > 0 ? [['🏷️', `أبقِه على <b>سيل ${x.phase}%</b> — <b class="num">${(x.price * (1 - x.phase / 100)).toFixed(2)}</b> دينار`], ['📦', 'اجمع المقاسات الناقصة في أقوى محلين']]
+        : x.phase < 0 ? [...(ssCos(x) ? [['🔁', '<b>تشينج أوف سيزن</b>: اسحبه من المحلات إلى المستودع وخزّنه، وأعد عرضه في السيزن الجديد كبضاعة جديدة بسعر كامل']] : []), ['👁️', 'فترينة أو مانيكان في مدخل المحل'], ['📣', 'حملة سوشال ميديا / ستوري'], ['📦', 'انقله إلى المحلات الأقوى'], ['🎁', 'عرض قطعتين أو بندل مع صنف مطلوب']]
+        : [['✅', 'أبقِه بالسعر الكامل ولا تُدخله في أي حملة'], ['📏', 'تأكد أن المقاسات متوفرة في المحلات القوية']];
       const tot = (x.full + x.sale + x.bf) || 1;
       let h = `<div class="sh-top">${ssPhoto(x)}<div><h3 style="margin:0;font-size:1rem">${escHtml(x.desc)}</h3><div class="sub"><span class="num">${escHtml(x.item)}</span> · ${escHtml(x.art)} · ${escHtml(x.fam)}</div><div style="margin-top:4px;font-size:.8rem">السعر <b class="num">${x.price}</b> دينار</div></div></div>
         <div class="chips" style="margin-top:10px">${ssCurChip(x)}</div>
         <div class="big" style="--c:${c};--t:${t}"><b>${ssPL(x.phase)} · ${ssMove(x)}</b><span>${ssComment(x)}</span>${x.phase > 0 ? ssLadder(x, C) : ''}</div>
-        <div class="sec2"><h5>ليش؟</h5><ul class="why">${why.map(w => `<li>${w}</li>`).join('')}</ul></div>
-        <div class="sec2"><h5>شو تعمل</h5><ul class="todo">${todo.map(([i, tx]) => `<li><span>${i}</span><span>${tx}</span></li>`).join('')}</ul></div>
-        <div class="sec2"><h5>الأرقام</h5><div class="kp"><div><b class="num">${ssF(x.rec)}</b><span>المستلم</span></div><div><b class="num">${ssF(x.sold)}</b><span>المباع</span></div><div><b class="num">${ssF(x.oh)}</b><span>ضايل</span></div><div><b class="num">${x.rec ? Math.round(x.sold / x.rec * 100) : 0}%</b><span>Sell-thru</span></div></div>
-          <h5 style="margin-top:12px">انباع بالسعر الكامل ولا بسيل؟</h5><div class="split"><i style="width:${x.full / tot * 100}%;background:#1f7a4d"></i><i style="width:${x.bf / tot * 100}%;background:#2a2622"></i><i style="width:${x.sale / tot * 100}%;background:#b3261e"></i></div>
+        <div class="sec2"><h5>لماذا؟</h5><ul class="why">${why.map(w => `<li>${w}</li>`).join('')}</ul></div>
+        <div class="sec2"><h5>ماذا تفعل</h5><ul class="todo">${todo.map(([i, tx]) => `<li><span>${i}</span><span>${tx}</span></li>`).join('')}</ul></div>
+        <div class="sec2"><h5>الأرقام</h5><div class="kp"><div><b class="num">${ssF(x.rec)}</b><span>المستلم</span></div><div><b class="num">${ssF(x.sold)}</b><span>المباع</span></div><div><b class="num">${ssF(x.oh)}</b><span>متبقي</span></div><div><b class="num">${x.rec ? Math.round(x.sold / x.rec * 100) : 0}%</b><span>Sell-thru</span></div></div>
+          <h5 style="margin-top:12px">هل بيع بالسعر الكامل أم بسيل؟</h5><div class="split"><i style="width:${x.full / tot * 100}%;background:#1f7a4d"></i><i style="width:${x.bf / tot * 100}%;background:#2a2622"></i><i style="width:${x.sale / tot * 100}%;background:#b3261e"></i></div>
           <div class="lg"><span style="--d:#1f7a4d">سعر كامل <b class="num">${ssF(x.full)}</b></span><span style="--d:#2a2622">Black Friday <b class="num">${ssF(x.bf)}</b></span><span style="--d:#b3261e">سيل <b class="num">${ssF(x.sale)}</b></span></div></div>`;
       if (C && x.p != null) {
-        h += `<div class="sec2 cost"><h5>البريك ايفين <span class="lockt">🔒 الكوست بس</span></h5>
+        h += `<div class="sec2 cost"><h5>البريك ايفين <span class="lockt">🔒 لصلاحية الكوست فقط</span></h5>
           <div class="cg"><span>المبيعات ÷ التكلفة</span><b class="num" style="color:${ssBeCol(x.p)}">${Math.round(x.p)}%</b><span>المبيعات / التكلفة</span><b class="num">${ssF(x.amt)} / ${ssF(x.cost)}</b>
-          <span>أعلى مرحلة مسموحة حسب BE</span><b>${x.cap ? x.cap + '%' : 'ولا مرحلة'}</b></div>
-          <div class="note">تحت 80% من التكلفة: بدون خصم · 80–100%: لحد 25 · 100–200%: لحد 50 · 200–300%: لحد 70 · فوق 300%: لحد 90</div></div>`;
+          <span>أعلى مرحلة مسموحة حسب BE</span><b>${x.cap ? x.cap + '%' : 'لا يوجد'}</b></div>
+          <div class="note">تحت 80% من التكلفة: بدون خصم · 80–100%: حتى 25 · 100–200%: حتى 50 · 200–300%: حتى 70 · فوق 300%: حتى 90</div></div>`;
       }
       ssShowSheet(h);
     }
     // "How we calculate": the same steps as ssBase / ssPlan above
     function ssHowHtml() {
       const C = ssCost();
-      return `<h3 style="margin:0 0 4px">كيف بنحسب</h3><div class="how">
-        <h5>1) كم رح يضل لآخر الموسم؟</h5><p>رح يضل = الرصيد − (مبيع هالأسبوع × الأسابيع الباقية <b class="num">${SS.wl}</b>). إذا طلع صفر، الموديل بيخلص لحاله: إذا بدون سيل بيضل <b style="color:var(--full)">سعر كامل</b>، وإذا عليه سيل بيضل على نفس الخصم.</p>
-        <h5>2) قديش من الرصيد رح يضل ← المرحلة اللي بيحتاجها</h5><table><tr><td>أقل من 30%</td><td><b style="color:var(--p25)">25%</b></td></tr><tr><td>30–60%</td><td><b style="color:var(--p50)">50%</b></td></tr><tr><td>60–85%</td><td><b style="color:var(--p70)">70%</b></td></tr><tr><td>أكثر من 85%</td><td><b style="color:var(--p90)">90%</b></td></tr></table>
-        <h5>3) ${C ? 'البريك ايفين بيحدد أعلى مرحلة (المبيعات ÷ تكلفة الباكنج ليست)' : 'سقف المرحلة <span class="lockt">🔒 محسوب من أرقام مخفية عنك</span>'}</h5>
-        ${C ? `<table><tr><td>تحت 80% من التكلفة</td><td><b style="color:var(--act)">ولا خصم — أكشن بدون خصم</b> (إذا عليه سيل، بيضل عليه وما بنزيد)</td></tr><tr><td>80–100%</td><td>لحد 25%</td></tr><tr><td>100–200%</td><td>لحد 50%</td></tr><tr><td>200–300%</td><td>لحد 70%</td></tr><tr><td>300% وفوق</td><td>لحد 90%</td></tr><tr><td>ما إله تكلفة</td><td>لحد 25%</td></tr></table>`
-          : '<p>في موديلات بتوقف عند مرحلة أقل، أو بتنصح بأكشن بدون خصم (فترينة، حملة، ترانسفير).</p>'}
-        <h5>4) بالتدريج من الخصم الحالي</h5><p>الخصم الحالي من <b>ملف الخصومات</b> (إذا الصنف بأكثر من عرض: أعلى خصم). الاقتراح = الأقل بين (المرحلة اللي بيحتاجها، ${C ? 'سقف البريك ايفين' : 'السقف'}، <b>المرحلة اللي بعد الحالية</b>). يعني بدون سيل ← 25 ← 50 ← 70 ← 90، مرحلة وحدة كل مرة، وما بينزل عن خصمه الحالي.</p>
-        <h5>🔁 تشينج أوف سيزن</h5><p>من موديلات <b style="color:var(--act)">الأكشن</b> (ما رجّعت تكلفتها)، إذا انباع منها <b>أقل من 20%</b> من المستلم و<b>85% أو أكثر</b> من الرصيد رح يضل لآخر الموسم، أول اقتراح إلها: نسحبها ونخزّنها ونرجّعها بالسيزن الجديد، بدل ما نخصم عليها ونخسر.</p>
-        <h5>5) نسبة السيل من المتوفر</h5><p>بالجدول فوق، كل سكشن إله نسبة محسوبة من الاقتراحات. لما تغيّرها بـ ± 5%: إذا زدتها منضيف للموديلات المرحلة اللي بعد خصمها الحالي (أول اللي عليها أكشن، بعدين الأبطأ)، وإذا نقصتها منشيل الاقتراحات الجديدة اللي أقل كمية رح تضل منها (الموديلات اللي عليها سيل أصلاً ما بتنشال).</p></div>`;
+      return `<h3 style="margin:0 0 4px">طريقة الحساب</h3><div class="how">
+        <h5>1) كم سيبقى لنهاية الموسم؟</h5><p>سيبقى = الرصيد − (مبيع هذا الأسبوع × الأسابيع الباقية <b class="num">${SS.wl}</b>). إذا كانت النتيجة صفراً، فالموديل سينفد وحده: إذا كان بدون سيل يبقى <b style="color:var(--full)">سعر كامل</b>، وإذا كان عليه سيل يبقى على نفس الخصم.</p>
+        <h5>2) نسبة الرصيد التي ستبقى ← المرحلة المطلوبة</h5><table><tr><td>أقل من 30%</td><td><b style="color:var(--p25)">25%</b></td></tr><tr><td>30–60%</td><td><b style="color:var(--p50)">50%</b></td></tr><tr><td>60–85%</td><td><b style="color:var(--p70)">70%</b></td></tr><tr><td>أكثر من 85%</td><td><b style="color:var(--p90)">90%</b></td></tr></table>
+        <h5>3) ${C ? 'البريك ايفين يحدد أعلى مرحلة (المبيعات ÷ تكلفة الباكنج ليست)' : 'سقف المرحلة <span class="lockt">🔒 محسوب من أرقام مخفية عنك</span>'}</h5>
+        ${C ? `<table><tr><td>تحت 80% من التكلفة</td><td><b style="color:var(--act)">ولا خصم — أكشن بدون خصم</b> (إذا كان عليه سيل، يبقى عليه دون زيادة)</td></tr><tr><td>80–100%</td><td>حتى 25%</td></tr><tr><td>100–200%</td><td>حتى 50%</td></tr><tr><td>200–300%</td><td>حتى 70%</td></tr><tr><td>300% وفوق</td><td>حتى 90%</td></tr><tr><td>لا توجد له تكلفة</td><td>حتى 25%</td></tr></table>`
+          : '<p>بعض الموديلات تتوقف عند مرحلة أقل، أو يُنصح لها بأكشن بدون خصم (فترينة، حملة، ترانسفير).</p>'}
+        <h5>4) بالتدريج من الخصم الحالي</h5><p>الخصم الحالي من <b>ملف الخصومات</b> (إذا الصنف بأكثر من عرض: أعلى خصم). الاقتراح = الأقل بين (المرحلة المطلوبة، ${C ? 'سقف البريك ايفين' : 'السقف'}، <b>المرحلة التالية للحالية</b>). أي: بدون سيل ← 25 ← 50 ← 70 ← 90، مرحلة واحدة كل مرة، ولا ينزل عن خصمه الحالي.</p>
+        <h5>🔁 تشينج أوف سيزن</h5><p>من موديلات <b style="color:var(--act)">الأكشن</b> (التي لم تسترد تكلفتها)، إذا بيع منها <b>أقل من 20%</b> من المستلم وسيبقى <b>85% أو أكثر</b> من الرصيد لنهاية الموسم، فأول اقتراح لها: نسحبها ونخزّنها ونعيدها في السيزن الجديد، بدلاً من الخصم عليها والخسارة.</p>
+        <h5>5) نسبة السيل من المتوفر</h5><p>في الجدول بالأعلى، لكل سكشن نسبة محسوبة من الاقتراحات. عند تغييرها بـ ± 5%: إذا زدتها نضيف للموديلات المرحلة التالية لخصمها الحالي (أولاً التي عليها أكشن، ثم الأبطأ)، وإذا خفّضتها نزيل الاقتراحات الجديدة التي سيبقى منها أقل كمية (الموديلات التي عليها سيل أصلاً لا تُزال).</p></div>`;
     }
     function ssShowSheet(html) {
       const sh = document.getElementById('ssSheet');
@@ -8274,7 +8274,7 @@
             const r = ws.getRow(2 + i);
             r.values = ['', x.item, x.art, x.desc, x.fam, x.price, x.rec, x.sold, x.oh, x.wk || 0, x.cover === Infinity ? 'No sales' : +x.cover.toFixed(1), x.left,
               x.phase > 0 ? x.phase / 100 : x.phase < 0 ? (ssCos(x) ? 'Change of season' : 'Action, no discount') : 'Full price', x.phase > 0 ? +(x.price * (1 - x.phase / 100)).toFixed(2) : x.price,
-              (ssCos(x) ? '🔁 تشينج أوف سيزن: نخزّنه للسيزن الجديد · ' : '') + ssMove(x) + ' · ' + ssComment(x) + (x.forced ? ' (من النسبة اليدوية)' : ''), x.cur / 100, x.offer || '', x.rec ? x.sold / x.rec : 0,
+              (ssCos(x) ? '🔁 تشينج أوف سيزن: يُخزّن للسيزن الجديد · ' : '') + ssMove(x) + ' · ' + ssComment(x) + (x.forced ? ' (من النسبة اليدوية)' : ''), x.cur / 100, x.offer || '', x.rec ? x.sold / x.rec : 0,
               x.phase > 0 ? x.phase / 100 : x.cur / 100, { formula: `ROUND(F${2 + i}*(1-S${2 + i}),2)` }, ...(C ? [x.p == null ? '' : x.p / 100, x.cap ? x.cap / 100 : 'None'] : [])];
             r.height = 62; r.eachCell({ includeEmpty: true }, c => { c.font = F; c.alignment = { vertical: 'middle', wrapText: true }; });
             const s = r.getCell(13); s.font = { name: 'Arial', size: 12, bold: true, color: { argb: 'FFFFFFFF' } }; s.fill = xlFill(SS_HEX[x.phase]); s.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
@@ -8293,13 +8293,13 @@
         }
         btn.textContent = 'حفظ…';
         await xlSave(wb, `Sale_Suggestions_${WR.d.week}${SS.sec !== 'all' ? '_' + SS.sec : ''}${SS.fam ? '_' + SS.fam.replace(/[^\w]+/g, '_') : ''}.xlsx`);
-      } catch (e) { showToast('ما قدرت أجهّز الإكسل: ' + e.message, true); }
+      } catch (e) { showToast('تعذّر تجهيز الإكسل: ' + e.message, true); }
       finally { btn.disabled = false; btn.textContent = lbl; }
     }
 
     async function openVelocity() {
       const allowed = velAllowed();
-      if (!allowed.length) { showToast('تقرير سرعة البيع مش ضمن صلاحياتك', true); return; }
+      if (!allowed.length) { showToast('تقرير سرعة البيع ليس ضمن صلاحياتك', true); return; }
       if (!allowed.includes(VEL.sec)) VEL.sec = allowed[0];
       document.getElementById('velView').hidden = false;
       document.body.style.overflow = 'hidden';
@@ -8355,7 +8355,7 @@
           const m = await velGw('/velocity/meta');
           if (!m) { closeVelocity(); return; }
           VEL.meta = m.meta;
-          if (!VEL.meta) { velEmpty('التقرير لسه ما انبنى بالسحابة. ارفع ملف المبيعات من تبويب التحديث.'); return; }
+          if (!VEL.meta) { velEmpty('التقرير لم يُبنَ في السحابة بعد. ارفع ملف المبيعات من تبويب التحديث.'); return; }
         }
         const d = await velGw('/velocity/section?s=' + encodeURIComponent(VEL_SRC(sec)));
         if (!d) { closeVelocity(); return; }
@@ -8414,9 +8414,9 @@
 
     const VEL_SORTS = {
       sell: { l: 'الأعلى بيعاً %', d: 'Sellout من الأعلى', f: (a, b) => (a.recBad - b.recBad) || (b.so - a.so) },
-      lw: { l: 'مبيع آخر أسبوع', d: 'الأكثر مبيعاً بآخر أسبوع', f: (a, b) => b.lw - a.lw },
+      lw: { l: 'مبيع آخر أسبوع', d: 'الأكثر مبيعاً في آخر أسبوع', f: (a, b) => b.lw - a.lw },
       slow: { l: 'الأبطأ', d: 'Sellout من الأقل', f: (a, b) => a.so - b.so },
-      cover: { l: 'رح يخلص قريب', d: 'أقل أسابيع متبقية حسب معدل آخر 4 أسابيع', f: (a, b) => a.cover - b.cover },
+      cover: { l: 'سينفد قريباً', d: 'أقل أسابيع متبقية حسب معدل آخر 4 أسابيع', f: (a, b) => a.cover - b.cover },
       gap: { l: 'فرق الرصيد', d: 'المتبقي بالتقرير مختلف عن الرصيد الفعلي', f: (a, b) => Math.abs(b.gap) - Math.abs(a.gap) },
       rec: { l: 'مراجعة المستلم', d: 'المباع أكثر من المستلم بالـ Item Ledger', f: (a, b) => (b.sold - b.rec) - (a.sold - a.rec) }
     };
@@ -8442,7 +8442,7 @@
       document.getElementById('vlSeason').textContent = m.season || 'FW26';
       document.getElementById('vlWkLbl').innerHTML = `${VEL_AR[VEL.sec]} · آخر أسبوع ${W}: <span class="num">${escHtml(m.weeks[W - 1])}</span>`;
       const led = m.ledger || {};
-      document.getElementById('vlMeta').innerHTML = `المستلم حسب Item Ledger لحد <span class="num">${escHtml((led.range || [])[1] || '—')}</span> · الرصيد من بيانات <span class="num">${escHtml(String(m.stock_at || '').slice(0, 10))}</span> · انبنى <span class="num">${escHtml(m.built_at || '')}</span>`;
+      document.getElementById('vlMeta').innerHTML = `المستلم حسب Item Ledger حتى <span class="num">${escHtml((led.range || [])[1] || '—')}</span> · الرصيد من بيانات <span class="num">${escHtml(String(m.stock_at || '').slice(0, 10))}</span> · تم البناء <span class="num">${escHtml(m.built_at || '')}</span>`;
       velRenderKpis(); velRenderCats(); velRenderRows();
     }
     function velRenderKpis() {
@@ -8488,7 +8488,7 @@
       if (!VEL.data[VEL.sec]) return;
       const rows = velFiltered(), W = VEL.meta.weeks.length;
       if (!rows.length) {
-        box.innerHTML = `<div class="vl-empty">${VEL.sort === 'rec' ? 'ما في أصناف مباع منها أكثر من مستلمها. 👌' : VEL.sort === 'gap' ? 'ما في فروقات رصيد واضحة.' : `ما في أصناف بهاد البحث بسكشن ${VEL_AR[VEL.sec]}.<br>جرّب كود أقصر، أو سكشن تاني.`}</div>`;
+        box.innerHTML = `<div class="vl-empty">${VEL.sort === 'rec' ? 'لا توجد أصناف مباع منها أكثر من المستلم. 👌' : VEL.sort === 'gap' ? 'لا توجد فروقات رصيد واضحة.' : `لا توجد أصناف بهذا البحث في سكشن ${VEL_AR[VEL.sec]}.<br>جرّب كوداً أقصر، أو سكشناً آخر.`}</div>`;
         return;
       }
       box.innerHTML = rows.slice(0, VEL.shown).map(r => velRowHtml(r, W, `data-vkey="${escHtml(r.key)}"`, r.item,
@@ -8530,14 +8530,14 @@
     }
     function velKpiHtml(r, lvl) {
       const W = VEL.meta.weeks.length;
-      const cover = isFinite(r.cover) ? (r.cover < 1 ? 'أقل من أسبوع' : `حوالي ${Math.round(r.cover)} ${Math.round(r.cover) > 2 && Math.round(r.cover) <= 10 ? 'أسابيع' : 'أسبوع'}`) : 'ما في بيع بآخر 4 أسابيع';
+      const cover = isFinite(r.cover) ? (r.cover < 1 ? 'أقل من أسبوع' : `حوالي ${Math.round(r.cover)} ${Math.round(r.cover) > 2 && Math.round(r.cover) <= 10 ? 'أسابيع' : 'أسبوع'}`) : 'لا يوجد بيع في آخر 4 أسابيع';
       return `<div class="vl-sec vl-g"><div class="vl-g3">
           <div><b class="num">${velFmt(r.rec)}</b><span>المستلم</span></div>
           <div><b class="num">${velFmt(r.sold)}</b><span>المباع (${W} أسبوع)</span></div>
           <div><b class="num">${velFmt(r.left)}</b><span>المتبقي</span></div></div>
-          ${r.recBad ? `<div class="vl-warn">${VEL_ICON_WARN}<div>المباع (${velFmt(r.sold)}) أكثر من المستلم (${velFmt(r.rec)}). الـ Item Ledger ما فيه استلام كافي لهاد الصنف، فالـ Sellout مش دقيق.</div></div>` : ''}
+          ${r.recBad ? `<div class="vl-warn">${VEL_ICON_WARN}<div>المباع (${velFmt(r.sold)}) أكثر من المستلم (${velFmt(r.rec)}). الـ Item Ledger لا يحتوي استلاماً كافياً لهذا الصنف، لذلك الـ Sellout غير دقيق.</div></div>` : ''}
           ${r.est && lvl !== 'item' ? `<div class="vl-note" style="color:var(--v2-bronze-d)">المستلم ثابت من ملف الويكلي على مستوى الصنف، وتوزيعه على ${lvl === 'bc' ? 'القياسات' : 'الألوان والقياسات'} تقديري حسب المبيع والرصيد.</div>` : ''}
-          <div class="vl-note">معدل آخر 4 أسابيع: <b class="num">${r.avg4.toFixed(1)}</b> قطعة/أسبوع · المتبقي بيكفي: <b>${cover}</b></div></div>`;
+          <div class="vl-note">معدل آخر 4 أسابيع: <b class="num">${r.avg4.toFixed(1)}</b> قطعة/أسبوع · المتبقي يكفي: <b>${cover}</b></div></div>`;
     }
     function velWeeksHtml(r) {
       const m = VEL.meta, W = m.weeks.length, mx = Math.max(1, ...r.weeks);
@@ -8550,7 +8550,7 @@
       const m = VEL.meta;
       return `<div class="vl-sec vl-g"><h4>المتبقي مقابل الرصيد الفعلي <small>الرصيد من بيانات ${escHtml(String(m.stock_at || '').slice(0, 10))}</small></h4>
           <div class="vl-g3"><div><b class="num">${velFmt(r.left)}</b><span>حسب التقرير</span></div>${r.stock == null ? `<div><b class="num">${velFmt(r.stock)}</b><span>بالمحلات والمستودع</span></div>` : `<button type="button" class="vl-tap" data-vscan="${escHtml(VEL.dLvl === 'bc' && r.bc ? r.bc : r.item)}"><b class="num">${velFmt(r.stock)}</b><span>بالمحلات والمستودع</span><small>عرض التوزيع ‹</small></button>`}<div><b class="num ${r.gapFlag ? 't-slow' : ''}">${r.stock == null ? '—' : (r.gap > 0 ? '+' : '') + velFmt(r.gap)}</b><span>الفرق</span></div></div>
-          ${r.stock == null ? '<div class="vl-note">الصنف مش موجود ببيانات المخزون الحالية.</div>' : r.gapFlag ? `<div class="vl-warn">${VEL_ICON_WARN}<div>فرق واضح بين التقرير والرصيد. ممكن مرتجعات زباين، جرد، أو حركة ما انحسبت.</div></div>` : `<div class="vl-ok">${VEL_ICON_OK}<div>الرصيد قريب من المتوقع.</div></div>`}</div>`;
+          ${r.stock == null ? '<div class="vl-note">الصنف غير موجود في بيانات المخزون الحالية.</div>' : r.gapFlag ? `<div class="vl-warn">${VEL_ICON_WARN}<div>فرق واضح بين التقرير والرصيد. قد يكون بسبب مرتجعات زبائن أو جرد أو حركة لم تُحسب.</div></div>` : `<div class="vl-ok">${VEL_ICON_OK}<div>الرصيد قريب من المتوقع.</div></div>`}</div>`;
     }
     const velSizeSort = (a, b) => String(a.size).localeCompare(String(b.size), undefined, { numeric: true });
 
@@ -8598,7 +8598,7 @@
       const m = VEL.meta;
       document.querySelectorAll('#vlDetail .vl-wb').forEach(b => b.classList.toggle('sel', +b.dataset.vwk === i));
       const v = r.weeks[i], prev = i ? r.weeks[i - 1] : null, cum = r.weeks.slice(0, i + 1).reduce((a, b) => a + b, 0);
-      const ch = prev == null ? '' : prev ? `<span class="num ${v >= prev ? 't-fast' : 't-slow'}">${v >= prev ? '▲' : '▼'} ${Math.abs(Math.round((v - prev) / prev * 100))}%</span> عن الأسبوع اللي قبله` : (v ? 'أول بيع بعد أسبوع بدون بيع' : '');
+      const ch = prev == null ? '' : prev ? `<span class="num ${v >= prev ? 't-fast' : 't-slow'}">${v >= prev ? '▲' : '▼'} ${Math.abs(Math.round((v - prev) / prev * 100))}%</span> عن الأسبوع السابق` : (v ? 'أول بيع بعد أسبوع بدون بيع' : '');
       let parts = [], partLbl = '';
       if (VEL.dLvl === 'item') {
         const byC = {};
@@ -8612,11 +8612,11 @@
       const st = Object.entries(r.stores[String(i)] || {}).sort((a, b) => b[1] - a[1]), smax = Math.max(1, ...st.map(s => s[1]));
       document.getElementById('vlWk').innerHTML = `
         <div class="h"><span>أسبوع ${i + 1}</span><span class="num">${escHtml(m.weeks[i])}</span></div>
-        <div class="g"><div><b class="num">${velFmt(v)}</b><span>مبيع الأسبوع</span></div><div><b class="num">${velFmt(cum)}</b><span>المباع لحد هالأسبوع</span></div><div><b class="num">${r.rec ? Math.round(cum / r.rec * 100) + '%' : '—'}</b><span>Sellout لحد هالأسبوع</span></div></div>
+        <div class="g"><div><b class="num">${velFmt(v)}</b><span>مبيع الأسبوع</span></div><div><b class="num">${velFmt(cum)}</b><span>المباع حتى هذا الأسبوع</span></div><div><b class="num">${r.rec ? Math.round(cum / r.rec * 100) + '%' : '—'}</b><span>Sellout حتى هذا الأسبوع</span></div></div>
         ${ch ? `<div>${ch}</div>` : ''}
         ${parts.length ? `<div class="sz">${partLbl}: ${parts.join(' · ')}</div>` : ''}
         ${st.length ? `<div style="margin-top:6px">${st.map(([s, q]) => `<div class="vl-st"><span class="num">${escHtml(s)}</span><div class="vl-bar"><i class="bg-mid" style="width:${q / smax * 100}%"></i></div><b class="num">${q}</b></div>`).join('')}</div>`
-          : v ? '<div class="sz">توزيع المحلات متوفر للأسابيع اللي انرفع ملف مبيعاتها من التطبيق.</div>' : ''}`;
+          : v ? '<div class="sz">توزيع المحلات متوفر للأسابيع التي رُفع ملف مبيعاتها من التطبيق.</div>' : ''}`;
     }
 
     function velOpenSortSheet() {
@@ -8736,7 +8736,7 @@
         if (lw && lw.start) { end = new Date(lw.start + 'T00:00:00'); end.setDate(end.getDate() + (lw.days || 7) - 1); }
         btn.textContent = 'حفظ…';
         await xlSave(wb, `Updated_${secFile}_Sales_Velocity_${pad(end.getDate())}-${pad(end.getMonth() + 1)}-${end.getFullYear()}_With_Images.xlsx`);
-      } catch (e) { showToast('ما قدرت أجهّز الإكسل: ' + e.message, true); }
+      } catch (e) { showToast('تعذّر تجهيز الإكسل: ' + e.message, true); }
       finally { btn.disabled = false; btn.innerHTML = lbl; }
     }
 
@@ -8814,7 +8814,7 @@
     }
 
     async function openWeekly() {
-      if (!wrAllowed().length) { showToast('التقرير الأسبوعي مش ضمن صلاحياتك', true); return; }
+      if (!wrAllowed().length) { showToast('التقرير الأسبوعي ليس ضمن صلاحياتك', true); return; }
       if (document.getElementById('wrView').hidden) backPush(closeWeekly);
       document.getElementById('wrView').hidden = false;
       document.body.style.overflow = 'hidden';
@@ -8839,7 +8839,7 @@
       try {
         const secs = wrAllowed();
         const parts = await Promise.all(secs.map(s => velGw('/weekly/report?sec=' + s)));
-        if (parts.some(x => !x)) { wrError('لازم تأكد كلمة المرور عشان تفتح التقرير.'); return; }
+        if (parts.some(x => !x)) { wrError('يجب تأكيد كلمة المرور لفتح التقرير.'); return; }
         const hist = new Map();
         parts.forEach(x => (x.history || []).forEach(h => hist.set(h.wk, { ...(hist.get(h.wk) || {}), ...h })));
         const sortWk = w => w.slice(6) + w.slice(3, 5) + w.slice(0, 2);
@@ -8851,11 +8851,11 @@
         // Cost accounts with a saved session: load costs, JOD sales and break-even straight away
         if (wrCanCost() && (getGwSession() || gatewayPass)) wrLoadCost();
       } catch (e) {
-        wrError(e.status === 404 ? 'التقرير الأسبوعي لسه ما انرفع. بعد ما تشغّل التقرير على اللابتوب، شغّل "Publish_Weekly_To_App".' : e.message);
+        wrError(e.status === 404 ? 'التقرير الأسبوعي لم يُرفع بعد. بعد تشغيل التقرير على اللابتوب، شغّل "Publish_Weekly_To_App".' : e.message);
       } finally { WR.loading = false; }
     }
     function wrError(msg) {
-      document.getElementById('wrBody').innerHTML = `<div class="vl-empty vl-g" style="border-radius:20px">${velSvg('M12 8v5M12 16h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z')}<br>${escHtml(msg)}<button type="button" class="wr-btn vl-g" data-wr="reload">جرّب كمان مرة</button></div>`;
+      document.getElementById('wrBody').innerHTML = `<div class="vl-empty vl-g" style="border-radius:20px">${velSvg('M12 8v5M12 16h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z')}<br>${escHtml(msg)}<button type="button" class="wr-btn vl-g" data-wr="reload">حاول مرة أخرى</button></div>`;
     }
     // Costs: only with the permission, and only with a password-confirmed session (asked once per 30 days)
     async function wrLoadCost() {
@@ -8863,7 +8863,7 @@
       for (let attempt = 0; attempt < 3; attempt++) {
         try {
           if (!getGwSession() && !gatewayPass) {
-            const pw = await askPassword('أكّد كلمة المرور', `التكاليف محمية. اكتب كلمة مرور حساب <b>${escHtml(currentUser.username)}</b>. بعدها ما بتنطلب على هالجهاز لمدة 30 يوم.`);
+            const pw = await askPassword('أكّد كلمة المرور', `التكاليف محمية. اكتب كلمة مرور حساب <b>${escHtml(currentUser.username)}</b>. بعدها لن تُطلب على هذا الجهاز لمدة 30 يوماً.`);
             if (pw == null) return;
             gatewayPass = pw;
             await gw('/me');   // checks the password and keeps a 30-day session on this device
@@ -8878,7 +8878,7 @@
             cs.forEach(c => (c.history || []).forEach(h => { const w = WR.d.history.find(x => x.wk === h.wk); if (w) Object.assign(w, h); }));
             wrRender(); ssRender();
           }
-          else showToast('ملف التكاليف مش لنفس الأسبوع. حدّث التقرير.', true);
+          else showToast('ملف التكاليف ليس لنفس الأسبوع. حدّث التقرير.', true);
           return;
         } catch (e) {
           if (e.status !== 401) { showToast(e.message, true); return; }
@@ -8904,19 +8904,19 @@
       const sold = wrSum(cur, 'sold'), sold0 = wrSum(prev, 'sold'), rec = wrSum(cur, 'rec'), oh = wrSum(cur, 'oh');
       const amt = wrSum(cur, 'amt'), amt0 = wrSum(prev, 'amt'), bf = wrSum(cur, 'bf'), full = wrSum(cur, 'full'), sale = wrSum(cur, 'sale');
       const thru = wrPct(sold, rec), thru0 = wrPct(sold0, wrSum(prev, 'rec'));
-      if (!cur.length) return wrFltHtml(false) + `<div class="vl-empty">ما في بضاعة من ${escHtml(wrCountry(WR.cty))} بهالقسم.</div>`;
+      if (!cur.length) return wrFltHtml(false) + `<div class="vl-empty">لا توجد بضاعة من ${escHtml(wrCountry(WR.cty))} في هذا القسم.</div>`;
       let h = wrFltHtml(false) + `<div class="wr-kpis">
-        <div class="wr-kpi vl-g"><span>المباع للآن</span><b class="num">${velFmt(sold)}</b><small class="up">${wrSign(sold - sold0)} هالأسبوع</small></div>
+        <div class="wr-kpi vl-g"><span>المباع حتى الآن</span><b class="num">${velFmt(sold)}</b><small class="up">${wrSign(sold - sold0)} هذا الأسبوع</small></div>
         <div class="wr-kpi vl-g"><span>Sell Thru</span><b class="num">${thru}%</b><small class="${thru >= thru0 ? 'up' : 'down'}">${thru0}% الأسبوع الماضي</small></div>
-        ${WR.cost ? `<div class="wr-kpi vl-g"><span>المبيعات (دينار)</span><b class="num">${velFmt(amt)}</b><small class="up">${wrSign(amt - amt0)} هالأسبوع</small></div>`
+        ${WR.cost ? `<div class="wr-kpi vl-g"><span>المبيعات (دينار)</span><b class="num">${velFmt(amt)}</b><small class="up">${wrSign(amt - amt0)} هذا الأسبوع</small></div>`
           : `<div class="wr-kpi vl-g"><span>Full Price</span><b class="num">${velFmt(full)}</b><small class="mut">قطعة بالسعر الكامل</small></div>`}
         <div class="wr-kpi vl-g"><span>بالمخزون</span><b class="num">${velFmt(oh)}</b><small class="mut">من ${velFmt(rec)} مستلم</small></div></div>
-        <div class="vl-sec vl-g"><h4>كيف انباعت القطع <small>Full · Black Friday · Sale</small></h4>
+        <div class="vl-sec vl-g"><h4>كيف بيعت القطع <small>Full · Black Friday · Sale</small></h4>
         <div class="wr-split"><i style="width:${wrPct(full, sold)}%;background:var(--v2-bronze)"></i><i style="width:${wrPct(bf, sold)}%;background:var(--v2-ink)"></i><i style="width:${wrPct(sale, sold)}%;background:var(--v2-warn)"></i></div>
         <div class="wr-leg"><span><i style="background:var(--v2-bronze)"></i>Full <b class="num">${velFmt(full)}</b></span><span><i style="background:var(--v2-ink)"></i>Black Friday <b class="num">${velFmt(bf)}</b></span><span><i style="background:var(--v2-warn)"></i>Sale <b class="num">${velFmt(sale)}</b></span></div></div>`;
       if (WR.cost) {
         const cRec = cur.reduce((a, r) => a + (cc(r).costRec || 0), 0), cOh = cur.reduce((a, r) => a + (cc(r).costOh || 0), 0);
-        h += `<div class="vl-sec vl-g"><h4>التكلفة (دينار) <small>بصلاحية التكلفة بس</small></h4><div class="vl-g3"><div><b class="num">${velFmt(cRec)}</b><span>تكلفة المستلم</span></div><div><b class="num">${velFmt(cOh)}</b><span>تكلفة المخزون</span></div><div><b class="num">${wrPct(cRec - cOh, cRec)}%</b><span>من التكلفة انباع</span></div></div></div>`;
+        h += `<div class="vl-sec vl-g"><h4>التكلفة (دينار) <small>لصلاحية التكلفة فقط</small></h4><div class="vl-g3"><div><b class="num">${velFmt(cRec)}</b><span>تكلفة المستلم</span></div><div><b class="num">${velFmt(cOh)}</b><span>تكلفة المخزون</span></div><div><b class="num">${wrPct(cRec - cOh, cRec)}%</b><span>من التكلفة بيع</span></div></div></div>`;
       }
       if (WR.cost) {
         const cPo = cur.reduce((a, r) => a + (cc(r).costPo || 0), 0), be = wrBe(amt, cPo);
@@ -8937,24 +8937,24 @@
           <div style="grid-column:1/-1">${wrBeLine(b.pct, 'mid')}<div class="be-sub" style="justify-content:flex-end"><span>${wrBeTxt(b)}</span></div></div>`; })() : ''}</div>`;
       }).join('') + `</div>`;
       if (wrCanCost() && !WR.cost) h += `<button type="button" class="wr-btn vl-g" data-wr="cost">${velSvg('M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6')}اعرض التكاليف</button>`;
-      if (!wrCanCost()) h += `<div class="wr-lock">${velSvg('M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4')}التكاليف بتظهر بس للي معه صلاحية "التقرير الأسبوعي: التكاليف".</div>`;
+      if (!wrCanCost()) h += `<div class="wr-lock">${velSvg('M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4')}التكاليف تظهر فقط لمن لديه صلاحية "التقرير الأسبوعي: التكاليف".</div>`;
       return h;
     }
 
     function wrWeeksHtml() {
       const H = WR.d.history || [], keys = wrSecList();
-      if (H.length < 2) return `<div class="vl-empty">ما في أسابيع كفاية للمقارنة.</div>`;
+      if (H.length < 2) return `<div class="vl-empty">لا توجد أسابيع كافية للمقارنة.</div>`;
       const weekly = H.map((w, i) => Object.fromEntries(keys.map(k => [k, i ? Math.max(0, (w[k] || 0) - (H[i - 1][k] || 0)) : (w[k] || 0)])));
       const tot = weekly.map(w => keys.reduce((a, k) => a + w[k], 0));
       const max = Math.max(1, ...tot.slice(1)), sel = WR.wkSel ?? H.length - 1, lbl = w => w.slice(0, 5);
-      let h = (WR.cty || WR.sup) ? `<div class="wr-lock">${velSvg('M12 8v5M12 16h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z')}الأسابيع بتنعرض حسب القسم بس؛ فلتر البلد والمورّد بينطبق على الملخص والأصناف.</div>` : '';
-      h += `<div class="vl-sec vl-g"><h4>القطع المباعة كل أسبوع <small>اكبس على أي أسبوع</small></h4><div class="wr-chart">` +
+      let h = (WR.cty || WR.sup) ? `<div class="wr-lock">${velSvg('M12 8v5M12 16h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z')}الأسابيع تُعرض حسب القسم فقط؛ فلتر البلد والمورّد يُطبّق على الملخص والأصناف.</div>` : '';
+      h += `<div class="vl-sec vl-g"><h4>القطع المباعة كل أسبوع <small>اضغط على أي أسبوع</small></h4><div class="wr-chart">` +
         H.map((w, i) => i === 0 ? '' : `<button type="button" class="wr-col ${i === sel ? 'sel' : ''}" data-wi="${i}"><em class="num">${(tot[i] / 1000).toFixed(1)}k</em>` +
           keys.map(k => `<i style="height:${weekly[i][k] / max * 100}%;background:${WR_COL[k]};opacity:${i === sel ? 1 : .55}"></i>`).join('') + `</button>`).join('') +
         `</div><div class="wr-xl">${H.map((w, i) => i ? `<span>${lbl(w.wk)}</span>` : '').join('')}</div>`;
       if (keys.length > 1) h += `<div class="wr-leg" style="margin-top:8px">${keys.map(k => `<span><i style="background:${WR_COL[k]}"></i>${WR_NAME[k]}</span>`).join('')}</div>`;
       const dd = tot[sel], d0 = tot[sel - 1] || 0;
-      h += `<div class="vl-wk">أسبوع <b class="num">${lbl(H[sel].wk)}</b>: بعنا <b class="num">${velFmt(dd)}</b> قطعة${sel > 1 ? ` (<span class="${dd >= d0 ? 'up' : 'down'}">${dd >= d0 ? 'أكثر' : 'أقل'} بـ <span class="num">${velFmt(Math.abs(dd - d0))}</span></span> من الأسبوع اللي قبله)` : ''}<br>` +
+      h += `<div class="vl-wk">أسبوع <b class="num">${lbl(H[sel].wk)}</b>: بعنا <b class="num">${velFmt(dd)}</b> قطعة${sel > 1 ? ` (<span class="${dd >= d0 ? 'up' : 'down'}">${dd >= d0 ? 'أكثر' : 'أقل'} بـ <span class="num">${velFmt(Math.abs(dd - d0))}</span></span> من الأسبوع السابق)` : ''}<br>` +
         keys.map(k => `${WR_NAME[k]} <b class="num">${velFmt(weekly[sel][k])}</b>`).join(' · ') + `</div></div>`;
       h += `<div class="vl-sec vl-g"><h4>التراكمي <small>المباع من أول السيزن</small></h4><table class="wr-tbl"><tr><th>الأسبوع</th>${keys.map(k => `<th class="r">${WR_NAME[k]}</th>`).join('')}${keys.length > 1 ? '<th class="r">المجموع</th>' : ''}</tr>` +
         [...H].reverse().slice(0, 10).map(w => `<tr><td class="num">${lbl(w.wk)}</td>${keys.map(k => `<td class="r num">${velFmt(w[k])}</td>`).join('')}${keys.length > 1 ? `<td class="r num"><b>${velFmt(keys.reduce((a, k) => a + (w[k] || 0), 0))}</b></td>` : ''}</tr>`).join('') + `</table></div>`;
@@ -8990,13 +8990,13 @@
     const WR_ST = { top: 'Top 10', strong: 'Strong', normal: 'Normal', slow: 'Slow', dead: 'Dead', new: 'جديد' };
     function wrAdvice(it) {
       const c = it._cover;
-      if (it.oh <= 0) return 'خلص المخزون.';
-      if (it.wk == null) return 'صنف جديد بالتقرير هالأسبوع، ما في مقارنة مع الأسبوع الماضي.';
-      if (c != null && c <= 6) return `قرّب يخلص (متبقي ${velFmt(it.oh)} = حوالي ${c.toFixed(1)} أسبوع): جمّع المتبقي بالفروع الأقوى وأبقِه خارج أي حملة سعرية.`;
-      const cov = c != null ? ` (المخزون بيكفي حوالي ${Math.round(c)} أسبوع)` : ' (ما انباع هالأسبوع)';
-      if (it._st === 'top' || it._st === 'strong') return `ماشي منيح${cov}: تأكد من توفر المقاسات بالفروع الأقوى وخلّيه بمكان بارز.`;
-      if (it._st === 'normal') return `وتيرة عادية${cov}: راقبه الأسبوع الجاي.`;
-      return `بطيء${c != null ? ` (المخزون بيكفي حوالي ${Math.round(c)} أسبوع)` : ' (ما انباع هالأسبوع)'}: انقل جزء للفروع القوية وارفع عرضه، وإذا ما تحرك ادرس حملة.`;
+      if (it.oh <= 0) return 'نفد المخزون.';
+      if (it.wk == null) return 'صنف جديد في التقرير هذا الأسبوع، لا توجد مقارنة مع الأسبوع الماضي.';
+      if (c != null && c <= 6) return `قارب على النفاد (متبقي ${velFmt(it.oh)} = حوالي ${c.toFixed(1)} أسبوع): جمّع المتبقي بالفروع الأقوى وأبقِه خارج أي حملة سعرية.`;
+      const cov = c != null ? ` (المخزون يكفي حوالي ${Math.round(c)} أسبوع)` : ' (لم يُبع هذا الأسبوع)';
+      if (it._st === 'top' || it._st === 'strong') return `أداؤه جيد${cov}: تأكد من توفر المقاسات في الفروع الأقوى وضعه في مكان بارز.`;
+      if (it._st === 'normal') return `وتيرة عادية${cov}: راقبه الأسبوع القادم.`;
+      return `بطيء${c != null ? ` (المخزون يكفي حوالي ${Math.round(c)} أسبوع)` : ' (لم يُبع هذا الأسبوع)'}: انقل جزءاً للفروع القوية وحسّن عرضه، وإذا لم يتحرك ادرس حملة.`;
     }
     function wrItemsList() {
       wrDerive();
@@ -9008,14 +9008,14 @@
       if (!WR.cost && WR.sort.startsWith('be_')) WR.sort = 'st';
       return [...it].sort(by[WR.sort]);
     }
-    const WR_SORTS = { st: 'الأعلى Sell-out', slow: 'الأبطأ (يحتاج حركة)', sold: 'الأكثر بيعاً هالأسبوع', oh: 'الأكثر مخزوناً', be_hi: 'الأقرب للبريك ايفين', be_lo: 'الأبعد عن البريك ايفين' };
+    const WR_SORTS = { st: 'الأعلى Sell-out', slow: 'الأبطأ (يحتاج حركة)', sold: 'الأكثر بيعاً هذا الأسبوع', oh: 'الأكثر مخزوناً', be_hi: 'الأقرب للبريك ايفين', be_lo: 'الأبعد عن البريك ايفين' };
     function wrItemsHtml() {
       const it = wrItemsList();
       let h = wrFltHtml(true) + `<div class="vl-tools"><div class="vl-search vl-g">${velSvg('M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5')}<input id="wrQ" placeholder="كود، موديل، وصف أو مورّد" value="${escHtml(WR.q)}" inputmode="search" autocomplete="off"></div>
         <button class="vl-pill vl-g" type="button" data-wr="sort">${velSvg('M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4')}${WR_SORTS[WR.sort]}</button></div>`;
       const cnt = {}; it.forEach(i => cnt[i._st] = (cnt[i._st] || 0) + 1);
       h += `<div class="wr-leg" style="margin:0 4px 8px">${Object.keys(WR_ST).map(c => cnt[c] ? `<span><span class="wr-tag s-${c === 'new' ? 'normal' : c}">${WR_ST[c]}</span><b class="num">${cnt[c]}</b></span>` : '').join('')}</div>`;
-      if (!it.length) return h + `<div class="vl-empty">ما في أصناف بهالبحث أو الفلتر.</div>`;
+      if (!it.length) return h + `<div class="vl-empty">لا توجد أصناف بهذا البحث أو الفلتر.</div>`;
       h += it.slice(0, WR.shown).map(i => {
         const c = i._st === 'new' ? 'normal' : i._st, so = Math.round(i._so * 100), ph = velPhoto(i.item, '');
         return `<button type="button" class="vl-row vl-g wr-row" data-wit="${i._i}"><div class="vl-ph p360-host">${ph ? `<img loading="lazy" src="${escHtml(ph)}" alt="">${b360(ph)}` : 'بدون صورة'}</div>
@@ -9031,14 +9031,14 @@
     function wrBeCard(it) {
       const b = wrBeItem(it);
       if (!b) return '';
-      if (b.none) return `<div class="be-card"><h5>البريك ايفين</h5><div class="be-note info">ما في تكلفة باكنج ليست لهالصنف بملف Done، فما بنقدر نحسبه.</div></div>`;
+      if (b.none) return `<div class="be-card"><h5>البريك ايفين</h5><div class="be-note info">لا توجد تكلفة باكنج ليست لهذا الصنف في ملف Done، لذلك لا يمكن حسابه.</div></div>`;
       const f = velFmt;
       const goal = b.done ? 'الدبل BE' : 'البريك ايفين';
-      const note = b.done2 ? `<div class="be-note ok">✓ وصل الدبل BE. المبيعات صارت فوق ضعف التكلفة.</div>`
-        : b.pcs != null && b.pcs <= it.oh ? `<div class="be-note ${b.done ? 'ok' : 'info'}">${b.done ? '✓ وصل البريك ايفين (رجعت التكلفة). ' : ''}للوصول لـ${goal} لازم ينباع <b>${f(b.pcs)}</b> قطعة كمان (من ${f(it.oh)} بالمخزون) بمتوسط سعر ${b.avg.toFixed(2)} دينار. المخزون بيكفي.</div>`
-        : `<div class="be-note warn">${b.done ? '✓ وصل البريك ايفين. ' : ''}⚠ حتى لو انباع كل المخزون (${f(Math.max(0, it.oh))} قطعة) بنفس متوسط السعر، بيوصل لحوالي <b>${Math.round(b.proj)}%</b> من التكلفة بس، و${goal} = ${b.done ? 200 : 100}%.</div>`;
+      const note = b.done2 ? `<div class="be-note ok">✓ وصل الدبل BE. المبيعات أصبحت فوق ضعف التكلفة.</div>`
+        : b.pcs != null && b.pcs <= it.oh ? `<div class="be-note ${b.done ? 'ok' : 'info'}">${b.done ? '✓ وصل البريك ايفين (عادت التكلفة). ' : ''}للوصول لـ${goal} يجب بيع <b>${f(b.pcs)}</b> قطعة إضافية (من ${f(it.oh)} في المخزون) بمتوسط سعر ${b.avg.toFixed(2)} دينار. المخزون يكفي.</div>`
+        : `<div class="be-note warn">${b.done ? '✓ وصل البريك ايفين. ' : ''}⚠ حتى لو بيع كل المخزون (${f(Math.max(0, it.oh))} قطعة) بنفس متوسط السعر، سيصل إلى حوالي <b>${Math.round(b.proj)}%</b> من التكلفة فقط، و${goal} = ${b.done ? 200 : 100}%.</div>`;
       return `<div class="be-card"><h5>البريك ايفين <small>BE = تكلفة الباكنج ليست · Double BE = ضعفها</small></h5>${wrBeLine(b.pct, 'big', b.proj)}
-        <div class="be-rows">${b.done ? '' : `<span>باقي للبريك ايفين</span><b class="num">${f(b.left)} دينار</b>`}${b.done2 ? '' : `<span>باقي للدبل BE</span><b class="num">${f(b.leftD)} دينار</b>`}<span>المبيعات لهلق</span><b class="num">${f(it.amt)}</b>
+        <div class="be-rows">${b.done ? '' : `<span>باقي للبريك ايفين</span><b class="num">${f(b.left)} دينار</b>`}${b.done2 ? '' : `<span>باقي للدبل BE</span><b class="num">${f(b.leftD)} دينار</b>`}<span>المبيعات حتى الآن</span><b class="num">${f(it.amt)}</b>
         <span>المبيعات ÷ التكلفة</span><b class="num">${b.mult.toFixed(2)}×</b><span>BE (تكلفة الباكنج ليست)</span><b class="num">${f(b.cost)}</b><span>Double BE (2 × التكلفة)</span><b class="num">${f(b.dbl)}</b>
         ${b.done2 ? `<span>فوق الدبل BE</span><b class="num up">${f(it.amt - b.dbl)}</b>` : `<span>قطع لازم تنباع لـ${goal}</span><b class="num">${b.pcs != null ? f(b.pcs) : '—'}</b>`}</div>${note}</div>`;
     }
@@ -9184,7 +9184,7 @@
         }
         btn.textContent = 'حفظ…';
         await xlSave(wb, `FW26_Weekly_${WR.sec === 'all' ? 'All' : WR.sec}${WR.cty ? '_' + WR.cty.replace(/\W+/g, '') : ''}${WR.sup ? '_' + WR.sup.replace(/[^\w-]+/g, '') : ''}_${d.week}${C ? '_With_Cost' : ''}.xlsx`);
-      } catch (e) { showToast('ما قدرت أجهّز الإكسل: ' + e.message, true); }
+      } catch (e) { showToast('تعذّر تجهيز الإكسل: ' + e.message, true); }
       finally { btn.disabled = false; btn.innerHTML = lbl; }
     }
 
@@ -9265,7 +9265,7 @@
       catch (e) { statusEl.style.color = 'var(--q-danger)'; statusEl.textContent = e.message; return false; }
       if (!me) { statusEl.textContent = ''; return false; }
       if (!me.strong) { statusEl.textContent = ''; await handleWeakPassword(); return false; }
-      if (typeof XLSX === 'undefined') { statusEl.style.color = 'var(--q-danger)'; statusEl.textContent = 'مكتبة الإكسل لسه ما تحمّلت. جرّب كمان شوي.'; return false; }
+      if (typeof XLSX === 'undefined') { statusEl.style.color = 'var(--q-danger)'; statusEl.textContent = 'مكتبة الإكسل لم تُحمَّل بعد. حاول بعد قليل.'; return false; }
       const parts = [];
       try {
         for (const f of files) {
@@ -9274,15 +9274,15 @@
           parts.push(...await velReadFile(f, velocityKindOf(f.name)));
         }
       } catch (e) { statusEl.style.color = 'var(--q-danger)'; statusEl.textContent = e.message; return false; }
-      if (!parts.length) { statusEl.style.color = 'var(--q-danger)'; statusEl.textContent = 'الملف ما فيه تواريخ ضمن موسم FW26.'; return false; }
+      if (!parts.length) { statusEl.style.color = 'var(--q-danger)'; statusEl.textContent = 'الملف لا يحتوي تواريخ ضمن موسم FW26.'; return false; }
 
       let known = 0;
       try { const m = await gw('/velocity/meta'); known = m && m.meta ? m.meta.weeks.length : 0; } catch (_) { }
       const lines = parts.map(p => p.body.kind === 'sales'
-        ? `• مبيعات أسبوع ${p.week} (${p.days[0]} → ${p.days[p.days.length - 1]}) · ${p.days.length} ${p.days.length === 1 ? 'يوم' : 'أيام'}${p.days.length < 7 ? ' (أسبوع ناقص)' : ''} · ${velFmt(p.sold)} قطعة · ${p.week <= known ? 'الأسبوع موجود، أرقامه بتنستبدل' : 'أسبوع جديد'}`
-        : `• Item Ledger من ${p.range[0]} لـ ${p.range[1]} · ${velFmt(p.items)} صنف/لون · بيستبدل المستلم الحالي`);
+        ? `• مبيعات أسبوع ${p.week} (${p.days[0]} → ${p.days[p.days.length - 1]}) · ${p.days.length} ${p.days.length === 1 ? 'يوم' : 'أيام'}${p.days.length < 7 ? ' (أسبوع ناقص)' : ''} · ${velFmt(p.sold)} قطعة · ${p.week <= known ? 'الأسبوع موجود، وسيتم استبدال أرقامه' : 'أسبوع جديد'}`
+        : `• Item Ledger من ${p.range[0]} لـ ${p.range[1]} · ${velFmt(p.items)} صنف/لون · يستبدل المستلم الحالي`);
       const early = parts.reduce((a, p) => Math.max(a, p.early || 0), 0);
-      if (!confirm(`تحديث تقرير سرعة البيع:\n\n${lines.join('\n')}${early ? `\n\n(${velFmt(early)} سطر قبل بداية الموسم ما انحسبوا)` : ''}\n\nأسماء الزباين وتلفوناتهم ما بتنرفع. متابعة؟`)) { statusEl.textContent = ''; return false; }
+      if (!confirm(`تحديث تقرير سرعة البيع:\n\n${lines.join('\n')}${early ? `\n\n(${velFmt(early)} سطر قبل بداية الموسم لم تُحسب)` : ''}\n\nأسماء الزبائن وأرقام هواتفهم لا تُرفع. متابعة؟`)) { statusEl.textContent = ''; return false; }
 
       const label = parts.map(p => p.body.kind === 'sales' ? `Week ${p.week}` : 'Item Ledger').join(', ');
       statusEl.innerHTML = cloudProgressHtml('upload', escHtml(label));
@@ -9295,7 +9295,7 @@
         const result = await waitForCloudBuild(commit, st => { statusEl.innerHTML = cloudProgressHtml(st, escHtml(label)) + `<div class="cc-files">${Math.round((Date.now() - t0) / 1000)} ${ar ? 'ثانية' : 's'}</div>`; });
         if (!result.ok) {
           statusEl.style.color = 'var(--q-danger)';
-          statusEl.innerHTML = result.url ? `فشل بناء التقرير. <a href="${result.url}" target="_blank" rel="noopener">تفاصيل الخطأ</a>` : 'الملف انرفع بس البناء ما خلص. افحص التقرير بعد شوي.';
+          statusEl.innerHTML = result.url ? `فشل بناء التقرير. <a href="${result.url}" target="_blank" rel="noopener">تفاصيل الخطأ</a>` : 'تم رفع الملف لكن البناء لم ينتهِ. افحص التقرير بعد قليل.';
           return false;
         }
         VEL.data = {}; VEL.meta = null;
@@ -9304,7 +9304,7 @@
         return true;
       } catch (e) {
         statusEl.style.color = 'var(--q-danger)';
-        statusEl.textContent = 'ما انرفع الملف: ' + e.message;
+        statusEl.textContent = 'لم يتم رفع الملف: ' + e.message;
         return false;
       }
     }
@@ -9323,7 +9323,7 @@
     function onCloudUsersCommitted(commitSha) {
       // Publish in the background; the list updates right away
       const ar = currentLang === 'ar';
-      showToast(ar ? 'تم الحفظ. التعديل بيوصل لكل الأجهزة خلال دقيقة أو دقيقتين.' : 'Saved. Every device gets the change within 1–2 minutes.');
+      showToast(ar ? 'تم الحفظ. التعديل يصل لكل الأجهزة خلال دقيقة أو دقيقتين.' : 'Saved. Every device gets the change within 1–2 minutes.');
       waitForCloudBuild(commitSha, () => { }).then(r => {
         if (r.ok) { refreshCloudUsers().then(syncCurrentUserFromCloud); showToast(ar ? 'تم نشر تعديل اليوزرات لكل الأجهزة' : 'User changes published to every device'); }
         else showToast(ar ? 'تعذر نشر تعديل اليوزرات. افتح تبويب اليوزرات وحاول مرة ثانية.' : 'Could not publish user changes. Open Users and try again.', true);
@@ -9393,7 +9393,7 @@
                     <td>
                       <div style="display:flex; gap:6px;">
                         <button class="btn btn-outline btn-sm" onclick="openUserEditorModal('${u.username}')">✏️ تعديل</button>
-                        ${u.username !== currentUser.username ? `<button class="btn btn-outline btn-sm" title="${currentLang === 'ar' ? 'نسي كلمة المرور؟ اعمله وحدة مؤقتة' : 'Forgot password? Create a temporary one'}" onclick="resetUserPassword('${u.username}')">🔑 ${currentLang === 'ar' ? 'كلمة مرور جديدة' : 'New password'}</button>` : ''}
+                        ${u.username !== currentUser.username ? `<button class="btn btn-outline btn-sm" title="${currentLang === 'ar' ? 'نسي كلمة المرور؟ أنشئ له كلمة مؤقتة' : 'Forgot password? Create a temporary one'}" onclick="resetUserPassword('${u.username}')">🔑 ${currentLang === 'ar' ? 'كلمة مرور جديدة' : 'New password'}</button>` : ''}
                         ${u.username !== 'admin' ? `<button class="btn btn-outline btn-sm" style="color:var(--q-danger);" onclick="deleteUserAccount('${u.username}')">🗑️</button>` : ''}
                       </div>
                     </td>
