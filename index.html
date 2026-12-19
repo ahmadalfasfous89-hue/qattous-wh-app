@@ -7606,12 +7606,15 @@
           model: im[6] && im[6] !== '0' ? im[6] : (im[4] && im[4] !== '0' ? im[4] : ''), sec: im[2] || '', before: { ...st }, st });
       }
       bcs.sort((a, b) => a.color.localeCompare(b.color) || String(a.size).localeCompare(String(b.size), undefined, { numeric: true }) || a.bc.localeCompare(b.bc));
+      // Few pieces to move: 20+ -> Avenue, Mecca, Khalda; 10-19 -> Avenue + Mecca; under 10 -> Avenue alone
+      const moving = bcs.reduce((a, b) => a + TR_LOW.reduce((s, c) => s + b.before[c], 0), 0);
+      const tops = moving >= 20 ? TR_TOP : moving >= 10 ? TR_TOP.slice(0, 2) : TR_TOP.slice(0, 1);
       const lines = [];
       for (const b of bcs) for (const src of TR_LOW) {
         const got = {};
         while (b.st[src] > 0) {
-          let to = TR_TOP[0];
-          for (const t of TR_TOP) if (b.st[t] < b.st[to]) to = t;
+          let to = tops[0];
+          for (const t of tops) if (b.st[t] < b.st[to]) to = t;
           b.st[src]--; b.st[to]++; got[to] = (got[to] || 0) + 1;
         }
         let left = b.before[src];
@@ -7627,7 +7630,7 @@
         return { code: c, lines: ls, pcs: ls.reduce((a, l) => a + l.qty, 0), by };
       }).filter(x => x.lines.length);
       const ims = (cloudBundle.sheets_meta || []).find(x => x.sheet_key === 'inv') || {};
-      return { item: itemNo, desc: im[0] || '', sec: im[2] || '', bcs, lines, srcs, at: ims.last_updated || cloudBundle.updated_at || '' };
+      return { item: itemNo, desc: im[0] || '', sec: im[2] || '', bcs, lines, srcs, tops, moving, at: ims.last_updated || cloudBundle.updated_at || '' };
     }
 
     async function trTop3Export(itemNo, btn) {
@@ -7651,11 +7654,12 @@
         const sm = wb.addWorksheet('Summary');
         sm.getCell('A1').value = `Transfer to the top-priority stores — ${r.item}`; sm.getCell('A1').font = { name: 'Arial', size: 14, bold: true };
         sm.getCell('A2').value = sub; sm.getCell('A2').font = { name: 'Arial', size: 9, color: { argb: 'FF7A7168' } };
-        sm.getCell('A3').value = `${r.lines.length} lines · ${pcs} pieces · to ${TR_TOP.map(trName).join(', ')}`; sm.getCell('A3').font = FB;
+        sm.getCell('A3').value = `${r.lines.length} lines · ${pcs} pieces · to ${r.tops.map(trName).join(', ')}`; sm.getCell('A3').font = FB;
+        sm.getCell('A4').value = `Rule: pieces in the lower stores ${r.moving} → ${r.moving >= 20 ? '20 or more: Avenue, Mecca, Khalda' : r.moving >= 10 ? '10-19: Avenue + Mecca only' : 'under 10: Avenue only'}`; sm.getCell('A4').font = { name: 'Arial', size: 9, color: { argb: 'FF7A7168' } };
         xlHeader(sm, 5, ['Store', 'Role', 'Pieces Before', 'Pieces After', 'Received', 'Sent']).height = 30;
         TR_CODES.forEach((c, i) => {
           const row = sm.getRow(6 + i), b = r.bcs.reduce((a, x) => a + x.before[c], 0), a = r.bcs.reduce((s, x) => s + x.st[c], 0);
-          row.values = [trName(c), i < 3 ? `Priority ${i + 1} (receives)` : `Priority ${i + 1} (sends all)`, b, a, Math.max(0, a - b), Math.max(0, b - a)];
+          row.values = [trName(c), r.tops.includes(c) ? `Priority ${i + 1} (receives)` : i < 3 ? `Priority ${i + 1} (unchanged)` : `Priority ${i + 1} (sends all)`, b, a, Math.max(0, a - b), Math.max(0, b - a)];
           row.eachCell(x => x.font = F); row.getCell(1).font = FB; row.getCell(1).fill = fill(TR_FILL[c]);
         });
         const tn = 6 + TR_CODES.length;
@@ -7663,8 +7667,8 @@
         sm.getRow(tn).eachCell(x => { x.font = FB; x.border = { top: { style: 'thin' } }; });
         const rn = tn + 3;
         sm.getCell(`A${rn}`).value = 'Transfer sheets'; sm.getCell(`A${rn}`).font = FB;
-        xlHeader(sm, rn + 1, ['From', 'Lines', 'Pieces', ...TR_TOP.map(c => 'To ' + trName(c))]).height = 30;
-        r.srcs.forEach((x, i) => { const row = sm.getRow(rn + 2 + i); row.values = ['From ' + trName(x.code), x.lines.length, x.pcs, ...TR_TOP.map(t => x.by[t] || 0)]; row.eachCell(c => c.font = F); });
+        xlHeader(sm, rn + 1, ['From', 'Lines', 'Pieces', ...r.tops.map(c => 'To ' + trName(c))]).height = 30;
+        r.srcs.forEach((x, i) => { const row = sm.getRow(rn + 2 + i); row.values = ['From ' + trName(x.code), x.lines.length, x.pcs, ...r.tops.map(t => x.by[t] || 0)]; row.eachCell(c => c.font = F); });
         sm.columns.forEach((c, i) => c.width = i === 0 ? 22 : i === 1 ? 24 : 15);
 
         // One sheet per giving store: "From Irbid" — grouped by destination, quantity in bold, a total per destination
