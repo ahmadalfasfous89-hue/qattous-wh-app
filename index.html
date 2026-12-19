@@ -2192,7 +2192,10 @@
     .vl-g3 .vl-tap { font: inherit; color: inherit; text-align: center; padding: 8px 4px; border-radius: 12px; cursor: pointer; border: 1px solid color-mix(in srgb, var(--v2-bronze-d) 35%, transparent); background: color-mix(in srgb, var(--v2-bronze-d) 9%, transparent); }
     .vl-g3 .vl-tap:active { transform: scale(.97); }
     .vl-g3 .vl-tap small { display: block; margin-top: 2px; font-size: .62rem; font-weight: 700; color: var(--v2-bronze-d); }
-    .vl-backchip { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 10px; padding: 8px 14px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--v2-bronze-d) 35%, transparent); background: color-mix(in srgb, var(--v2-bronze-d) 9%, transparent); color: var(--v2-bronze-d); font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; }
+    .vl-chiprow { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+    .vl-backchip.vl-trchip { background: var(--v2-bronze-d); color: #fff; border-color: var(--v2-bronze-d); }
+    .vl-backchip.vl-trchip:disabled { opacity: .7; }
+    .vl-backchip { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 8px 14px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--v2-bronze-d) 35%, transparent); background: color-mix(in srgb, var(--v2-bronze-d) 9%, transparent); color: var(--v2-bronze-d); font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; }
     .vl-note { font-size: .72rem; color: var(--v2-muted); line-height: 1.6; margin-top: 6px; }
     .vl-warn, .vl-ok { display: flex; gap: 8px; padding: 10px; border-radius: 14px; font-size: .76rem; line-height: 1.6; margin-top: 8px; }
     .vl-warn { background: var(--v2-bad-t); color: var(--v2-bad); } .vl-ok { background: var(--v2-ok-t); color: var(--v2-ok); }
@@ -7586,6 +7589,140 @@
       return (trImgCache[key] = out);
     }
 
+    // ===== One item -> the 3 top-priority stores =====
+    // Every piece of the item in the lower stores goes to Avenue / Mecca / Khalda (warehouse untouched).
+    // Each piece goes to the top store holding the fewest of that barcode (tie -> higher priority), so sizes stay balanced.
+    const TR_TOP = TR_CODES.slice(0, 3), TR_LOW = TR_CODES.slice(3);
+    function trTop3Compute(itemNo) {
+      const reg = cloudBundle.reg_by_bc, inv = cloudBundle.inv_by_bc, meta = cloudBundle.items_meta, im = meta[itemNo] || [];
+      const bcs = [];
+      for (const [bc, m] of Object.entries(inv)) {
+        const rg = reg[bc]; if (!rg || rg[0] !== itemNo) continue;
+        const st = {};
+        for (const l of TR_CODES) st[l] = Math.max(0, +m[l] || 0);
+        st.S0001 += Math.max(0, +m[TR_ONLINE] || 0);
+        const cs = String(rg[1] || ''), cut = cs.lastIndexOf('/'), size = cut < 0 ? '' : cs.slice(cut + 1).trim();
+        bcs.push({ bc, item: itemNo, color: cut < 0 ? cs : cs.slice(0, cut), size: !size || size === '#N/A' ? 'NOT SET' : size, desc: im[0] || '', cat: im[3] || '',
+          model: im[6] && im[6] !== '0' ? im[6] : (im[4] && im[4] !== '0' ? im[4] : ''), sec: im[2] || '', before: { ...st }, st });
+      }
+      bcs.sort((a, b) => a.color.localeCompare(b.color) || String(a.size).localeCompare(String(b.size), undefined, { numeric: true }) || a.bc.localeCompare(b.bc));
+      const lines = [];
+      for (const b of bcs) for (const src of TR_LOW) {
+        const got = {};
+        while (b.st[src] > 0) {
+          let to = TR_TOP[0];
+          for (const t of TR_TOP) if (b.st[t] < b.st[to]) to = t;
+          b.st[src]--; b.st[to]++; got[to] = (got[to] || 0) + 1;
+        }
+        let left = b.before[src];
+        for (const to of TR_TOP) if (got[to]) {
+          const destBefore = b.st[to] - got[to];
+          lines.push({ src, to, b, qty: got[to], before: left, after: left - got[to], destBefore, destAfter: b.st[to] });
+          left -= got[to];
+        }
+      }
+      const srcs = TR_LOW.map(c => {
+        const ls = lines.filter(l => l.src === c), by = {};
+        ls.forEach(l => by[l.to] = (by[l.to] || 0) + l.qty);
+        return { code: c, lines: ls, pcs: ls.reduce((a, l) => a + l.qty, 0), by };
+      }).filter(x => x.lines.length);
+      const ims = (cloudBundle.sheets_meta || []).find(x => x.sheet_key === 'inv') || {};
+      return { item: itemNo, desc: im[0] || '', sec: im[2] || '', bcs, lines, srcs, at: ims.last_updated || cloudBundle.updated_at || '' };
+    }
+
+    async function trTop3Export(itemNo, btn) {
+      if (!cloudBundle) { try { await refreshRemoteCloudData(false); } catch (_) { } }
+      if (!cloudBundle || !cloudBundle.inv_by_bc) { showToast('بيانات المخزون لسه ما تحمّلت. جرّب كمان شوي.', true); return; }
+      const r = trTop3Compute(itemNo);
+      if (!r.lines.length) { showToast('ما في قطع من هاد الصنف بالمحلات الأقل أولوية. ما في ترانسفير.', true); return; }
+      const lbl = btn.innerHTML; btn.disabled = true;
+      try {
+        btn.textContent = 'تحميل…';
+        await trLoadExcelJS();
+        await xlLoadPhotos(r.lines.map(l => [l.b.item, l.b.bc]), (d, t) => btn.textContent = `صور ${d}/${t}`);
+        btn.textContent = 'تجهيز الملف…';
+        const wb = new ExcelJS.Workbook();
+        const F = { name: 'Arial', size: 10 }, FB = { name: 'Arial', size: 10, bold: true };
+        const fill = argb => ({ type: 'pattern', pattern: 'solid', fgColor: { argb } });
+        const pcs = r.lines.reduce((a, l) => a + l.qty, 0);
+        const sub = `Item ${r.item} · ${r.desc} · Stock as of ${r.at} · Stores only (warehouse not used) · Online counted with Avenue`;
+
+        // Summary: before / after per store, and what each "From" sheet sends to each top store
+        const sm = wb.addWorksheet('Summary');
+        sm.getCell('A1').value = `Transfer to the top-priority stores — ${r.item}`; sm.getCell('A1').font = { name: 'Arial', size: 14, bold: true };
+        sm.getCell('A2').value = sub; sm.getCell('A2').font = { name: 'Arial', size: 9, color: { argb: 'FF7A7168' } };
+        sm.getCell('A3').value = `${r.lines.length} lines · ${pcs} pieces · to ${TR_TOP.map(trName).join(', ')}`; sm.getCell('A3').font = FB;
+        xlHeader(sm, 5, ['Store', 'Role', 'Pieces Before', 'Pieces After', 'Received', 'Sent']).height = 30;
+        TR_CODES.forEach((c, i) => {
+          const row = sm.getRow(6 + i), b = r.bcs.reduce((a, x) => a + x.before[c], 0), a = r.bcs.reduce((s, x) => s + x.st[c], 0);
+          row.values = [trName(c), i < 3 ? `Priority ${i + 1} (receives)` : `Priority ${i + 1} (sends all)`, b, a, Math.max(0, a - b), Math.max(0, b - a)];
+          row.eachCell(x => x.font = F); row.getCell(1).font = FB; row.getCell(1).fill = fill(TR_FILL[c]);
+        });
+        const tn = 6 + TR_CODES.length;
+        sm.getRow(tn).values = ['TOTAL', '', ...['C', 'D', 'E', 'F'].map(c => ({ formula: `SUM(${c}6:${c}${tn - 1})` }))];
+        sm.getRow(tn).eachCell(x => { x.font = FB; x.border = { top: { style: 'thin' } }; });
+        const rn = tn + 3;
+        sm.getCell(`A${rn}`).value = 'Transfer sheets'; sm.getCell(`A${rn}`).font = FB;
+        xlHeader(sm, rn + 1, ['From', 'Lines', 'Pieces', ...TR_TOP.map(c => 'To ' + trName(c))]).height = 30;
+        r.srcs.forEach((x, i) => { const row = sm.getRow(rn + 2 + i); row.values = ['From ' + trName(x.code), x.lines.length, x.pcs, ...TR_TOP.map(t => x.by[t] || 0)]; row.eachCell(c => c.font = F); });
+        sm.columns.forEach((c, i) => c.width = i === 0 ? 22 : i === 1 ? 24 : 15);
+
+        // One sheet per giving store: "From Irbid" — grouped by destination, quantity in bold, a total per destination
+        const COLS = ['From Code', 'From Store', 'To Code', 'To Store', 'Item No.', 'Section', 'Model #', 'Description', 'Variant Code', 'Barcode', 'Color/Size', 'Size', 'Transfer Qty', 'Source OH Before', 'Source OH After', 'Dest OH Before', 'Dest OH After', 'Image'];
+        const QTY = 13, reg = cloudBundle.reg_by_bc || {};
+        for (const x of r.srcs) {
+          const ws = wb.addWorksheet(('From ' + trName(x.code)).slice(0, 31), { views: [{ state: 'frozen', ySplit: 3 }] });
+          ws.getCell('A1').value = `From ${trName(x.code)} (${x.code}) → ${TR_TOP.filter(t => x.by[t]).map(t => `${trName(t)}: ${x.by[t]} pcs`).join(' · ')} · Total ${x.pcs} pcs`;
+          ws.getCell('A1').font = { name: 'Arial', size: 12, bold: true };
+          ws.getCell('A2').value = sub; ws.getCell('A2').font = { name: 'Arial', size: 9, color: { argb: 'FF7A7168' } };
+          xlHeader(ws, 3, COLS);
+          let n = 4;
+          for (const to of TR_TOP) {
+            const ls = x.lines.filter(l => l.to === to); if (!ls.length) continue;
+            ls.forEach(l => {
+              const row = ws.getRow(n), g = reg[l.b.bc] || [];
+              row.values = [x.code, trName(x.code), to, trName(to), l.b.item, l.b.sec, l.b.model, l.b.desc, g[2] || '', String(l.b.bc), g[1] || `${l.b.color}/${l.b.size}`, l.b.size, l.qty, l.before, l.after, l.destBefore, l.destAfter, ''];
+              row.eachCell(c => { c.font = F; c.alignment = { vertical: 'middle' }; });
+              row.getCell(3).fill = row.getCell(4).fill = fill(TR_FILL[to]);
+              row.getCell(QTY).font = { name: 'Arial', size: 12, bold: true }; row.getCell(QTY).alignment = { vertical: 'middle', horizontal: 'center' };
+              row.getCell(QTY).fill = fill('FFFFF2CC');
+              row.getCell(10).numFmt = '@';
+              row.height = 50;
+              xlPutPhoto(wb, ws, l.b.item, l.b.bc, 17, n - 1, 74, 62);
+              n++;
+            });
+            const t = ws.getRow(n);
+            t.getCell(4).value = `Total to ${trName(to)}`; t.getCell(QTY).value = { formula: `SUM(M${n - ls.length}:M${n - 1})`, result: x.by[to] };
+            [4, QTY].forEach(c => { t.getCell(c).font = FB; t.getCell(c).fill = fill(TR_FILL[to]); t.getCell(c).border = { top: { style: 'thin' } }; });
+            t.getCell(QTY).alignment = { horizontal: 'center' };
+            n += 2;
+          }
+          const g = ws.getRow(n);
+          g.getCell(4).value = `TOTAL FROM ${trName(x.code).toUpperCase()}`; g.getCell(QTY).value = x.pcs;
+          [4, QTY].forEach(c => { g.getCell(c).font = { name: 'Arial', size: 11, bold: true }; g.getCell(c).border = { top: { style: 'double' } }; });
+          g.getCell(QTY).alignment = { horizontal: 'center' };
+          [10, 16, 10, 22, 14, 9, 12, 24, 9, 17, 16, 8, 13, 15, 14, 14, 14, 11].forEach((w, i) => ws.getColumn(i + 1).width = w);
+        }
+
+        // Every barcode of the item, before / after per store
+        const bb = wb.addWorksheet('By Barcode — After');
+        xlHeader(bb, 1, ['Barcode', 'Color', 'Size', ...TR_CODES.flatMap(c => [trName(c) + ' Before', trName(c) + ' After'])]).height = 30;
+        r.bcs.forEach((b, i) => {
+          const row = bb.getRow(2 + i);
+          row.values = [String(b.bc), b.color, b.size, ...TR_CODES.flatMap(c => [b.before[c], b.st[c]])];
+          row.eachCell(c => c.font = F); row.getCell(1).numFmt = '@';
+          TR_CODES.forEach((c, j) => { const d = b.st[c] - b.before[c]; if (d) row.getCell(5 + j * 2).fill = fill(d > 0 ? 'FFDDF1DC' : 'FFFBDCD8'); });
+        });
+        bb.views = [{ state: 'frozen', ySplit: 1, xSplit: 1 }];
+        [17, 14, 8].forEach((w, i) => bb.getColumn(i + 1).width = w);
+
+        btn.textContent = 'حفظ…';
+        const d = new Date(), pad = v => String(v).padStart(2, '0');
+        await xlSave(wb, `Transfer_Top3_${r.item}_${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.xlsx`);
+      } catch (e) { showToast('ما قدرت أجهّز الإكسل: ' + e.message, true); }
+      finally { btn.disabled = false; btn.innerHTML = lbl; }
+    }
+
     async function trExportExcel() {
       const r = TR.res; if (!r || !r.lines.length) return;
       const btn = document.getElementById('trExportBtn'), lbl = btn.innerHTML;
@@ -7750,8 +7887,12 @@
       await executeLookup(code, { silent: true });
       if (!open) return;
       const area = document.getElementById('scanResultsArea');
-      area.insertAdjacentHTML('afterbegin', `<button type="button" id="velBackChip" class="vl-backchip"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>رجوع لسرعة البيع</button>`);
-      document.getElementById('velBackChip').onclick = () => back();
+      const itemNo = VEL.item && VEL.item.item, canTr = !!(currentUser.permissions && currentUser.permissions.generate_reports);
+      area.insertAdjacentHTML('afterbegin', `<div id="velBackChip" class="vl-chiprow"><button type="button" class="vl-backchip" data-a="back"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>رجوع لسرعة البيع</button>
+        ${canTr && itemNo ? `<button type="button" class="vl-backchip vl-trchip" data-a="tr"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg>ترانسفير للمحلات الأعلى أولوية</button>` : ''}</div>`);
+      const row = document.getElementById('velBackChip');
+      row.querySelector('[data-a="back"]').onclick = () => back();
+      const trb = row.querySelector('[data-a="tr"]'); if (trb) trb.onclick = () => trTop3Export(itemNo, trb);
     }
     function velShowList() {
       VEL.page = null; VEL.depth = '';
