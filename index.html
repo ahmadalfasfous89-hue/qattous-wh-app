@@ -8076,7 +8076,7 @@
     function ssRowHtml(x, C) {
       const [c, t] = SS_PC[x.phase];
       return `<button type="button" class="row" data-it="${escHtml(x.item)}">${ssPhoto(x)}<div><h4>${escHtml(x.desc)}</h4><div class="sub"><span class="num">${escHtml(x.item)}</span> · ${escHtml(x.art)} · ${SS_N[x.sec]} · ${escHtml(x.fam)}</div>
-        <div class="chips">${ssCurChip(x)}<span class="chip so">Sell-out <b class="num">${x.rec ? Math.round(x.sold / x.rec * 100) : 0}%</b></span><span class="chip">متبقي <b class="num">${ssF(x.oh)}</b></span><span class="chip">هذا الأسبوع <b class="num">${ssF(x.wk)}</b></span><span class="chip ${x.left ? 'w' : ''}">${ssCov(x)}</span>${x.left ? `<span class="chip w">سيبقى حوالي <b class="num">${ssF(x.left)}</b></span>` : ''}${x.forced ? '<span class="chip man">من النسبة اليدوية</span>' : ''}${ssCos(x) ? '<span class="chip cos">🔁 تشينج أوف سيزن</span>' : ''}</div></div>
+        <div class="chips">${ssCurChip(x)}<span class="chip so">Sell-out <b class="num">${x.rec ? Math.round(x.sold / x.rec * 100) : 0}%</b></span><span class="chip">متبقي <b class="num">${ssF(x.oh)}</b></span><span class="chip">إجمالي المباع <b class="num">${ssF(x.sold)}</b> · منها <b class="num">${ssF(x.wk)}</b> هذا الأسبوع</span><span class="chip ${x.left ? 'w' : ''}">${ssCov(x)}</span>${x.left ? `<span class="chip w">سيبقى حوالي <b class="num">${ssF(x.left)}</b></span>` : ''}${x.forced ? '<span class="chip man">من النسبة اليدوية</span>' : ''}${ssCos(x) ? '<span class="chip cos">🔁 تشينج أوف سيزن</span>' : ''}</div></div>
         <div class="side"><span class="sug" style="--c:${c};--t:${t}">${ssPL(x.phase)}</span><span class="sub">${ssMove(x)}</span>${x.phase > 0 ? ssLadder(x, C) : ''}${C ? ssBeMini(x) : ''}</div></button>`;
     }
 
@@ -8906,9 +8906,9 @@
       const thru = wrPct(sold, rec), thru0 = wrPct(sold0, wrSum(prev, 'rec'));
       if (!cur.length) return wrFltHtml(false) + `<div class="vl-empty">لا توجد بضاعة من ${escHtml(wrCountry(WR.cty))} في هذا القسم.</div>`;
       let h = wrFltHtml(false) + `<div class="wr-kpis">
-        <div class="wr-kpi vl-g"><span>المباع حتى الآن</span><b class="num">${velFmt(sold)}</b><small class="up">${wrSign(sold - sold0)} هذا الأسبوع</small></div>
+        <div class="wr-kpi vl-g"><span>إجمالي المباع</span><b class="num">${velFmt(sold)}</b><small class="up">منها <span class="num">${velFmt(sold - sold0)}</span> هذا الأسبوع</small></div>
         <div class="wr-kpi vl-g"><span>Sell Thru</span><b class="num">${thru}%</b><small class="${thru >= thru0 ? 'up' : 'down'}">${thru0}% الأسبوع الماضي</small></div>
-        ${WR.cost ? `<div class="wr-kpi vl-g"><span>المبيعات (دينار)</span><b class="num">${velFmt(amt)}</b><small class="up">${wrSign(amt - amt0)} هذا الأسبوع</small></div>`
+        ${WR.cost ? `<div class="wr-kpi vl-g"><span>إجمالي المبيعات (دينار)</span><b class="num">${velFmt(amt)}</b><small class="up">منها <span class="num">${velFmt(amt - amt0)}</span> هذا الأسبوع</small></div>`
           : `<div class="wr-kpi vl-g"><span>Full Price</span><b class="num">${velFmt(full)}</b><small class="mut">قطعة بالسعر الكامل</small></div>`}
         <div class="wr-kpi vl-g"><span>بالمخزون</span><b class="num">${velFmt(oh)}</b><small class="mut">من ${velFmt(rec)} مستلم</small></div></div>
         <div class="vl-sec vl-g"><h4>كيف بيعت القطع <small>Full · Black Friday · Sale</small></h4>
@@ -8932,7 +8932,7 @@
         const t = wrPct(r.sold, r.rec), dd = r.sold - ((p0[r.sup + '|' + r.dept] || {}).sold || 0), c = cc(r);
         return `<div class="wr-dept"><div class="n"><i style="background:${WR_COL[r.sec]}"></i>${escHtml(r.dept)}<em>${escHtml(r.sup)}</em></div><div class="p num">${t}%</div>
           <div class="wr-bar"><i style="width:${Math.min(100, t)}%;background:${WR_COL[r.sec]}"></i></div>
-          <div class="m"><span>مباع <b class="num">${velFmt(r.sold)}</b> <span class="up num">${wrSign(dd)}</span></span><span>مستلم <b class="num">${velFmt(r.rec)}</b></span><span>مخزون <b class="num">${velFmt(r.oh)}</b></span>${r.bf ? `<span>BF <b class="num">${velFmt(r.bf)}</b></span>` : ''}${WR.cost ? `<span>دينار <b class="num">${velFmt(r.amt)}</b></span>` : ''}</div>
+          <div class="m"><span>إجمالي المباع <b class="num">${velFmt(r.sold)}</b>${dd > 0 ? ` · منها <b class="num up">${velFmt(dd)}</b> هذا الأسبوع` : ''}</span><span>مستلم <b class="num">${velFmt(r.rec)}</b></span><span>مخزون <b class="num">${velFmt(r.oh)}</b></span>${r.bf ? `<span>BF <b class="num">${velFmt(r.bf)}</b></span>` : ''}${WR.cost ? `<span>دينار <b class="num">${velFmt(r.amt)}</b></span>` : ''}</div>
           ${WR.cost ? (() => { const b = wrBe(r.amt, c.costPo); return `<div class="cost">تكلفة المخزون <b class="num">${velFmt(c.costOh)}</b> · تكلفة المستلم <b class="num">${velFmt(c.costRec)}</b></div>
           <div style="grid-column:1/-1">${wrBeLine(b.pct, 'mid')}<div class="be-sub" style="justify-content:flex-end"><span>${wrBeTxt(b)}</span></div></div>`; })() : ''}</div>`;
       }).join('') + `</div>`;
@@ -9023,7 +9023,7 @@
           <div class="vl-d">${escHtml(i.desc)}${i.fam ? ' · ' + escHtml(i.fam) : ''}${i.dept ? ' · ' + escHtml(i.dept) : ''}</div>
           ${wrSrc(i) ? `<div class="wr-src">${velSvg('M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z')}${escHtml(wrSrc(i))}</div>` : ''}
           <div class="vl-bar"><i class="b-${c}" style="width:${so}%"></i></div>
-          <div class="vl-l3"><span>مباع <b class="num">${velFmt(i.sold)}</b>${i.wk ? ` <span class="up num">+${velFmt(i.wk)}</span>` : ''} · مخزون <b class="num">${velFmt(i.oh)}</b></span><span class="wr-tag s-${c}">${WR_ST[i._st]}</span></div>${(b => b && !b.none ? wrBeLine(b.pct) : '')(wrBeItem(i))}</div></button>`;
+          <div class="vl-l3"><span>إجمالي المباع <b class="num">${velFmt(i.sold)}</b>${i.wk ? ` · منها <b class="num up">${velFmt(i.wk)}</b> هذا الأسبوع` : ''} · مخزون <b class="num">${velFmt(i.oh)}</b></span><span class="wr-tag s-${c}">${WR_ST[i._st]}</span></div>${(b => b && !b.none ? wrBeLine(b.pct) : '')(wrBeItem(i))}</div></button>`;
       }).join('');
       if (it.length > WR.shown) h += `<button type="button" class="vl-more vl-g" data-wr="more">عرض المزيد (${velFmt(it.length - WR.shown)})</button>`;
       return h;
@@ -9047,7 +9047,7 @@
       const sh = document.getElementById('wrSheet');
       sh.innerHTML = `<div class="wr-hero"><div class="vl-ph p360-host"${ph ? ` data-p360="${escHtml(ph)}" style="cursor:zoom-in"` : ''}>${ph ? `<img src="${escHtml(ph)}" alt="">${b360(ph)}` : ''}</div>
         <div><b class="num" style="font-size:1rem">${escHtml(it.art || it.item)}</b><div class="vl-d" style="white-space:normal">${escHtml(it.desc)}<br><span class="num">${escHtml(it.item)}</span> · ${escHtml(it.fam || it.grp || '')} · ${escHtml(it.dept || WR_NAME[it.sec])}<br><span class="num">${it.price}</span> دينار${it.country ? `<br>البلد: <b>${escHtml(wrCountry(it.country))}</b>` : ''}${it.sup ? ` · المورّد: <b>${escHtml(it.sup)}</b>` : ''}${it.fab ? `<br>القماش: <b><bdi>${escHtml(it.fab)}</bdi></b>${it.fabSrc ? `<br><small style="opacity:.7"><bdi>${escHtml(it.fabSrc)}</bdi></small>` : ''}` : ''}${it.cut ? `<br>القَصّة: <b><bdi>${escHtml(it.cut)}</bdi></b>` : ''}</div>${discBadge(it.item, it.price)}<span class="wr-tag s-${c}">${WR_ST[it._st]}</span></div></div>
-        <div class="vl-g3" style="margin-top:10px"><div><b class="num">${Math.round(it._so * 100)}%</b><span>Sell-out</span></div><div><b class="num">${velFmt(it.sold)}</b><span>مباع${it.wk ? ` (+${velFmt(it.wk)})` : ''}</span></div><div><b class="num">${velFmt(it.oh)}</b><span>بالمخزون</span></div></div>
+        <div class="vl-g3" style="margin-top:10px"><div><b class="num">${Math.round(it._so * 100)}%</b><span>Sell-out</span></div><div><b class="num">${velFmt(it.sold)}</b><span>إجمالي المباع${it.wk ? `<br>منها <b class="num">${velFmt(it.wk)}</b> هذا الأسبوع` : ''}</span></div><div><b class="num">${velFmt(it.oh)}</b><span>بالمخزون</span></div></div>
         <div class="vl-g3" style="margin-top:6px"><div><b class="num">${velFmt(it.rec)}</b><span>مستلم</span></div><div><b class="num">${velFmt(it.bf)}</b><span>Black Friday</span></div>${WR.cost ? `<div><b class="num">${velFmt(it.amt)}</b><span>مبيعات دينار</span></div>` : `<div><b class="num">${velFmt(it.full)}</b><span>Full Price</span></div>`}</div>
         ${cost ? `<div class="vl-g3" style="margin-top:6px"><div><b class="num">${(cost.cost || 0).toFixed(2)}</b><span>تكلفة القطعة</span></div><div><b class="num">${velFmt(cost.costOh)}</b><span>تكلفة المخزون</span></div><div><b class="num">${velFmt(cost.costRec)}</b><span>تكلفة المستلم</span></div></div>` : ''}
         ${wrBeCard(it)}
