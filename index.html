@@ -2652,6 +2652,11 @@
             <span><b>التقرير الأسبوعي</b><small>ملخص FW26 بالأقسام والأسابيع والأصناف، من ملفات الأسبوع</small></span>
             <span class="rh-go">‹</span>
           </button>
+          <button type="button" class="rh-card" id="rhSale" onclick="openSaleSuggest()">
+            <span class="rh-ic"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"/></svg></span>
+            <span><b>اقتراحات السيل</b><small>نسبة السيل المقترحة لكل موديل بالتدريج 25 ← 50 ← 70 ← 90، مبنية على الخصم الحالي</small></span>
+            <span class="rh-go">‹</span>
+          </button>
           <button type="button" class="rh-card" id="rhTrWhSt" onclick="openWhDist()">
             <span class="rh-ic"><svg viewBox="0 0 24 24"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg></span>
             <span><b>ترانسفير من المستودع للمحلات</b><small>توزيعة سحاب (W0001) حسب السيري وأولوية المحلات</small></span>
@@ -3072,6 +3077,117 @@
     <div class="vl-sheet vl-g" id="wrSheet"></div>
   </div>
 
+  <!-- ===== Sale suggestions (permission sale_suggest + weekly sections) ===== -->
+  <style>
+    .ss { --p25:#c58a12; --p25t:#fdf1d6; --p50:#d9622b; --p50t:#fde6da; --p70:#b3261e; --p70t:#fbe1df; --p90:#7d1a3a; --p90t:#f6dde6; --act:#5b4b9a; --actt:#ebe7f7; --full:#1f7a4d; --fullt:#e3f1e9; }
+    .ss .vl-scroll { max-width: 1100px; }
+    .ss .vl-top { max-width: 1080px; }
+    .ss .hd { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin:2px 2px 10px; }
+    .ss .hd p { margin:0; color:var(--v2-muted); font-size:.78rem; }
+    .ss .ctl { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+    .ss .pill { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--v2-line) !important; background:var(--g-fill-strong) !important; border-radius:999px; padding:6px 12px; font-size:.78rem; font-weight:600; }
+    .ss .pill.pr { background:var(--v2-bronze-d) !important; color:#fff; border-color:var(--v2-bronze-d) !important; }
+    .ss .pill:disabled { opacity:.6; }
+    .ss .step { display:inline-flex; align-items:center; border:1px solid var(--v2-line); background:var(--g-fill-strong); border-radius:999px; overflow:hidden; }
+    .ss .step button { width:28px; height:28px; font-size:16px; font-weight:700; color:var(--v2-bronze-d); }
+    .ss .step span { padding:0 4px; font-size:.78rem; font-weight:700; min-width:34px; text-align:center; }
+    .ss .seg { display:flex; gap:4px; padding:4px; border-radius:16px; width:fit-content; max-width:100%; overflow-x:auto; }
+    .ss .seg button { padding:6px 13px; border-radius:12px; font-weight:600; color:var(--v2-muted); white-space:nowrap; font-size:.8rem; }
+    .ss .seg button.on { background:var(--v2-bronze-d); color:#fff; }
+    .ss .flt { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px; }
+    .ss .sel { border:1px solid var(--v2-line); background:var(--g-fill-strong); color:var(--v2-ink); border-radius:999px; padding:7px 12px; font:inherit; font-size:.8rem; font-weight:600; }
+    .ss h3.t { font-size:.92rem; margin:16px 2px 8px; display:flex; flex-wrap:wrap; gap:4px 8px; align-items:center; }
+    .ss h3.t small { color:var(--v2-muted); font-weight:500; font-size:.74rem; }
+    .ss .tw { overflow-x:auto; padding:4px; border-radius:20px; }
+    .ss table.sh { width:100%; border-collapse:separate; border-spacing:0; font-size:.78rem; min-width:820px; }
+    .ss .sh th { font-size:.72rem; color:var(--v2-muted); font-weight:700; text-align:center; padding:8px 6px; border-bottom:1px solid var(--v2-line); white-space:nowrap; }
+    .ss .sh th:first-child, .ss .sh td:first-child { text-align:start; }
+    .ss .sh td { padding:8px 6px; text-align:center; border-bottom:1px solid var(--v2-line); white-space:nowrap; }
+    .ss .sh tr.sec td { font-weight:700; background:var(--g-fill-strong); }
+    .ss .sh tr.sec td:first-child { display:flex; align-items:center; gap:6px; }
+    .ss .sh tr.fam td { font-size:.74rem; }
+    .ss .sh tr.fam td:first-child { padding-inline-start:30px; }
+    .ss .sh tr.tot td { font-weight:800; border-top:2px solid var(--v2-ink); }
+    .ss .sh .ex { background:var(--v2-bronze-t); width:22px; height:22px; border-radius:7px; font-size:11px; flex:none; }
+    .ss .sh .mx { display:flex; height:8px; border-radius:9px; overflow:hidden; background:var(--v2-line); min-width:110px; }
+    .ss .sh .mx i { display:block; }
+    .ss .share { display:inline-flex; align-items:center; gap:6px; }
+    .ss .share .auto { font-size:.66rem; color:var(--v2-muted); font-weight:600; }
+    .ss .share .man { font-size:.66rem; color:#fff; background:var(--v2-bronze-d); border-radius:999px; padding:0 6px; font-weight:700; }
+    .ss .rst { color:var(--v2-bronze-d); font-size:.7rem; font-weight:700; text-decoration:underline; }
+    .ss .dash { color:var(--v2-line); }
+    .ss .bk { display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin-bottom:10px; }
+    .ss .bk button { text-align:start; border:1px solid var(--v2-line); border-radius:16px; padding:10px 12px; background:var(--g-fill); }
+    .ss .bk button.on { background:var(--g-fill-strong); box-shadow:0 0 0 2px var(--c) inset; }
+    .ss .bk .tt { font-weight:800; font-size:.8rem; color:var(--c); display:flex; align-items:center; gap:6px; }
+    .ss .bk .tt i { font-style:normal; background:var(--t); border-radius:8px; padding:0 6px; }
+    .ss .bk b { display:block; font-size:1.25rem; } .ss .bk small { color:var(--v2-muted); font-size:.7rem; display:block; }
+    .ss .bar { display:flex; gap:8px; align-items:center; margin-bottom:10px; flex-wrap:wrap; }
+    .ss .search { flex:1; min-width:200px; display:flex; align-items:center; gap:8px; padding:8px 12px; border-radius:999px; }
+    .ss .search input { border:0; background:transparent; outline:0; flex:1; font-size:.85rem; }
+    .ss .list { display:flex; flex-direction:column; gap:8px; }
+    .ss .row { display:grid; grid-template-columns:56px 1fr auto; gap:12px; align-items:center; padding:10px 12px; border:1px solid var(--v2-line) !important; background:var(--g-fill-strong) !important; border-radius:18px; text-align:start; width:100%; }
+    .ss .ph { width:56px; height:70px; border-radius:12px; background:var(--v2-bronze-t); overflow:hidden; flex:none; }
+    .ss .ph img { width:100%; height:100%; object-fit:cover; }
+    .ss .row h4 { margin:0; font-size:.86rem; font-weight:700; } .ss .sub { color:var(--v2-muted); font-size:.72rem; }
+    .ss .chips { display:flex; flex-wrap:wrap; gap:4px; margin-top:5px; }
+    .ss .chip { font-size:.68rem; padding:1px 8px; border-radius:999px; background:var(--v2-bronze-t); }
+    .ss .chip.w { background:var(--v2-warn-t); color:var(--v2-warn); }
+    .ss .chip.cur { background:var(--v2-ink); color:var(--v2-bg); font-weight:700; }
+    .ss .chip.man { background:var(--v2-bronze-t); color:var(--v2-bronze-d); }
+    .ss .sug { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:12px; font-weight:800; font-size:.78rem; background:var(--t); color:var(--c); white-space:nowrap; }
+    .ss .side { display:flex; flex-direction:column; align-items:flex-end; gap:5px; }
+    .ss .lad { display:flex; gap:3px; align-items:center; }
+    .ss .lad span { font-size:.66rem; font-weight:700; padding:1px 5px; border-radius:6px; background:var(--v2-line); color:var(--v2-muted); }
+    .ss .lad span.on { background:var(--c); color:#fff; }
+    .ss .lad span.cap { outline:1px dashed var(--v2-muted); }
+    .ss .lad span.now { box-shadow:0 0 0 2px var(--v2-ink) inset; color:var(--v2-ink); } .ss .lad span.now.on { color:#fff; }
+    .ss .bem { display:flex; align-items:center; gap:6px; font-size:.68rem; color:var(--v2-muted); }
+    .ss .bem .tr { width:80px; height:6px; border-radius:9px; background:var(--v2-line); position:relative; }
+    .ss .bem .tr i { position:absolute; inset-block:0; inset-inline-start:0; border-radius:9px; }
+    .ss .bem .tr em { position:absolute; top:-3px; bottom:-3px; width:1.5px; background:var(--v2-muted); }
+    .ss .more { margin:12px auto 0; display:block; border:1px solid var(--v2-line); background:var(--g-fill-strong); border-radius:999px; padding:8px 18px; font-weight:700; }
+    .ss .empty { text-align:center; padding:44px 20px; color:var(--v2-muted); border-radius:20px; } .ss .empty h3 { color:var(--v2-ink); margin:10px 0 4px; font-size:1rem; }
+    #ssSheet .sh-top { display:flex; gap:12px; align-items:flex-start; padding-inline-end:36px; } #ssSheet .sh-top .ph { width:84px; height:104px; }
+    #ssSheet .big { margin:12px 0; padding:14px; border-radius:16px; background:var(--t); color:var(--c); }
+    #ssSheet .big b { font-size:1.05rem; display:block; } #ssSheet .big span { font-size:.78rem; }
+    #ssSheet .big .lad { margin-top:8px; } #ssSheet .big .lad span { font-size:.74rem; padding:2px 9px; }
+    #ssSheet .sec2 { background:var(--g-fill-strong); border:1px solid var(--v2-line); border-radius:16px; padding:12px; margin-top:10px; }
+    #ssSheet .sec2 h5 { margin:0 0 8px; font-size:.82rem; display:flex; gap:6px; align-items:center; }
+    #ssSheet .why { margin:0; padding-inline-start:18px; line-height:1.85; font-size:.8rem; }
+    #ssSheet .todo { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
+    #ssSheet .todo li { display:flex; gap:8px; align-items:flex-start; font-size:.8rem; line-height:1.6; padding:8px 10px; border-radius:12px; background:var(--v2-bronze-t); }
+    #ssSheet .kp { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+    #ssSheet .kp div { text-align:center; padding:8px 4px; border-radius:12px; background:var(--v2-bronze-t); }
+    #ssSheet .kp b { display:block; font-size:.95rem; } #ssSheet .kp span { font-size:.68rem; color:var(--v2-muted); }
+    #ssSheet .split { display:flex; height:12px; border-radius:9px; overflow:hidden; margin:8px 0 6px; background:var(--v2-line); } #ssSheet .split i { display:block; }
+    #ssSheet .lg { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:.72rem; color:var(--v2-muted); }
+    #ssSheet .lg span::before { content:''; display:inline-block; width:8px; height:8px; border-radius:3px; margin-inline-end:4px; background:var(--d); }
+    #ssSheet .cost { border-color:var(--v2-bronze) ; }
+    #ssSheet .lockt { font-size:.66rem; font-weight:700; background:var(--v2-bronze-t); color:var(--v2-bronze-d); border-radius:999px; padding:1px 8px; }
+    #ssSheet .cg { display:grid; grid-template-columns:1fr auto; gap:4px 12px; font-size:.78rem; margin-top:8px; } #ssSheet .cg b { text-align:end; }
+    #ssSheet .note { font-size:.72rem; color:var(--v2-muted); line-height:1.7; margin-top:8px; }
+    #ssSheet .how table { width:100%; border-collapse:collapse; font-size:.78rem; } #ssSheet .how td { padding:7px 6px; border-top:1px solid var(--v2-line); vertical-align:top; }
+    #ssSheet .how h5 { margin:14px 0 6px; font-size:.85rem; } #ssSheet .how p { font-size:.8rem; line-height:1.8; margin:0; }
+    @media (max-width:760px) { .ss .bk { grid-template-columns:repeat(3,1fr); } #ssSheet .kp { grid-template-columns:repeat(2,1fr); } .ss .row { grid-template-columns:48px 1fr; } .ss .row .side { grid-column:1/-1; flex-direction:row; flex-wrap:wrap; justify-content:space-between; align-items:center; } .ss .ph { width:48px; height:60px; } }
+    /* current discount badge (scan card, weekly item sheet) */
+    .disc-b { display:inline-flex; align-items:center; gap:6px; margin-top:6px; padding:4px 11px; border-radius:11px; background:#b3261e; color:#fff; font-weight:700; font-size:.8rem; }
+    .disc-b small { opacity:.8; font-weight:500; }
+    .disc-b.no { background:var(--v2-bronze-t); color:var(--v2-muted); }
+  </style>
+  <div class="vl ss" id="ssView" hidden>
+    <section class="vl-pane on">
+      <div class="vl-scroll" id="ssScroll"><div id="ssBody"></div></div>
+      <header class="vl-top vl-g">
+        <button class="vl-ib" type="button" onclick="closeSaleSuggest()" title="رجوع"><svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+        <div class="t"><b>💡 اقتراحات السيل</b><small id="ssSub"></small></div>
+        <button class="vl-ib" type="button" data-ss="reload" title="تحديث"><svg class="i" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+      </header>
+    </section>
+    <div class="vl-veil" id="ssVeil"></div>
+    <div class="vl-sheet vl-g" id="ssSheet"></div>
+  </div>
+
   <!-- ===== Export sheet: share (WhatsApp etc.) or save ===== -->
   <div class="sheet-backdrop" id="exportBackdrop" onclick="closeExportSheet()"></div>
   <div class="sheet" id="exportSheet" role="dialog" aria-labelledby="exportSheetTitle">
@@ -3120,11 +3236,12 @@
       weekly_men: { ar: '🗓️ التقرير الأسبوعي: رجالي', en: '🗓️ Weekly Report: Men' },
       weekly_kids: { ar: '🗓️ التقرير الأسبوعي: أطفال', en: '🗓️ Weekly Report: Kids' },
       weekly_yiwu: { ar: '🗓️ التقرير الأسبوعي: YIWU', en: '🗓️ Weekly Report: YIWU' },
-      weekly_cost: { ar: '💰 التقرير الأسبوعي: التكاليف', en: '💰 Weekly Report: Costs' }
+      weekly_cost: { ar: '💰 التقرير الأسبوعي: التكاليف', en: '💰 Weekly Report: Costs' },
+      sale_suggest: { ar: '💡 اقتراحات السيل', en: '💡 Sale Suggestions' }
     };
 
     const ROLE_PRESETS = {
-      admin: { mode_wh_only: true, mode_stores_only: true, mode_wh_stores: true, scan_bin: true, view_eligible_store: true, generate_reports: true, manage_data: true, manage_users: true, velocity_men: true, velocity_women: true, velocity_kids: true, weekly_women: true, weekly_men: true, weekly_kids: true, weekly_yiwu: true, weekly_cost: true },
+      admin: { mode_wh_only: true, mode_stores_only: true, mode_wh_stores: true, scan_bin: true, view_eligible_store: true, generate_reports: true, manage_data: true, manage_users: true, velocity_men: true, velocity_women: true, velocity_kids: true, weekly_women: true, weekly_men: true, weekly_kids: true, weekly_yiwu: true, weekly_cost: true, sale_suggest: true },
       supervisor: { mode_wh_only: true, mode_stores_only: true, mode_wh_stores: true, scan_bin: true, view_eligible_store: true, generate_reports: true, manage_data: false, manage_users: false },
       user: { mode_wh_only: true, mode_stores_only: false, mode_wh_stores: true, scan_bin: true, view_eligible_store: false, generate_reports: false, manage_data: false, manage_users: false }
     };
@@ -3221,10 +3338,12 @@
       // Top nav visibility
       const hasVel = !!(p.velocity_men || p.velocity_women || p.velocity_kids);
       const hasWeekly = !!(p.weekly_women || p.weekly_men || p.weekly_kids || p.weekly_yiwu);
+      const hasSale = !!(p.sale_suggest && hasWeekly);
       const hasReports = !!(p.generate_reports || hasVel || hasWeekly);
       document.getElementById('navReportTab').style.display = hasReports ? 'flex' : 'none';
       document.getElementById('rhVelocity').style.display = hasVel ? 'flex' : 'none';
       document.getElementById('rhWeekly').style.display = hasWeekly ? 'flex' : 'none';
+      document.getElementById('rhSale').style.display = hasSale ? 'flex' : 'none';
       document.getElementById('rhTrWhSt').style.display = p.generate_reports ? 'flex' : 'none';
       document.getElementById('rhTrStSt').style.display = p.generate_reports ? 'flex' : 'none';
       document.getElementById('rhNone').hidden = hasReports;
@@ -5759,7 +5878,7 @@
         <div class="v2-box v2-item-head">
           <div class="v2-head-row">
             ${showHeadPhoto ? `<div class="v2-photo" data-ph-item="${escHtml(headItems)}" data-ph-bc="${data.scan_type === 'barcode' ? escHtml(r0.bc) : ''}" data-ph-cap="${escHtml(title)}"></div>` : ''}
-            <div style="min-width:0;flex:1"><div class="d">${escHtml(title)}</div><div class="s">${escHtml(sub)}</div></div>
+            <div style="min-width:0;flex:1"><div class="d">${escHtml(title)}</div><div class="s">${escHtml(sub)}</div>${showHeadPhoto ? discBadge(data.scan_type === 'model' ? data.model_items : [r0.ino]) : ''}</div>
           </div>
           ${v2Totals(cells)}
         </div>
@@ -6423,7 +6542,8 @@
       inv: { title_ar: 'أرصدة المحلات والمستودع (Inventory By Location)', title_en: 'Item Variant Inv. By Location', freq: 'يومي / دوري' },
       tr: { title_ar: 'حركات النقل والـ TO (Al Najma Transfer Line)', title_en: 'Al Najma Transfer Line', freq: 'يومي / دوري' },
       items: { title_ar: 'قائمة الأصناف الرئيسية (Retail Item List)', title_en: 'Retail Item List', freq: 'كل فترة (Master)' },
-      reg: { title_ar: 'سجل باركودات الفيريانت (Variant Registration)', title_en: 'Item Variant Registration', freq: 'كل فترة (Master)' }
+      reg: { title_ar: 'سجل باركودات الفيريانت (Variant Registration)', title_en: 'Item Variant Registration', freq: 'كل فترة (Master)' },
+      disc: { title_ar: 'الخصومات الحالية (Line Discount)', title_en: 'Line Discount File', freq: 'كل ما يتغير السيل' }
     };
 
     async function loadSheetsMetadata() {
@@ -6520,6 +6640,7 @@
       if (n.includes('transferline') || firstRowHeaders.includes('Transfer-from Code')) return 'tr';
       if (n.includes('retailitemlist') || firstRowHeaders.includes('Item Category Description')) return 'items';
       if (n.includes('itemvariantregistration') || firstRowHeaders.includes('Variant Dimension 1')) return 'reg';
+      if (n.includes('discount') || firstRowHeaders.includes('Deal Price/Disc. %') || firstRowHeaders.includes('Offer No.')) return 'disc';
       return '';
     }
 
@@ -6954,7 +7075,7 @@
         }
         if (!key) { statusEl.style.color = 'var(--q-danger)'; statusEl.textContent = (ar ? 'ما عرفنا نوع الملف: ' : 'Unknown sheet type: ') + f.name; return; }
         if (f.size > 95 * 1024 * 1024) { statusEl.style.color = 'var(--q-danger)'; statusEl.textContent = (ar ? 'الملف أكبر من 95MB: ' : 'File over 95MB: ') + f.name; return; }
-        picked.push({ f, key, name: f.name.replace(/[\\/]/g, '_') });
+        picked.push({ f, key, name: key === 'disc' ? 'Line_Discount_File.xlsx' : f.name.replace(/[\\/]/g, '_') });
       }
       const label = picked.map(p => escHtml(p.name)).join('<br>');
       let me;
@@ -7858,6 +7979,309 @@
 
     function rhSoon() { showToast('هاد التقرير قيد التجهيز. ابعتلي المعادلة وببنيه.'); }
 
+    // ==================== CURRENT DISCOUNT (Line Discount file) ====================
+    // The cloud build puts { "pct|offer": [items] } in data_bundle.disc; an item in several offers takes the highest.
+    let DISC_MAP = null, DISC_SRC = null;
+    function discOf(item) {
+      const src = cloudBundle && cloudBundle.disc;
+      if (src !== DISC_SRC) {
+        DISC_SRC = src; DISC_MAP = new Map();
+        if (src) for (const [k, list] of Object.entries(src)) { const [p, o] = k.split('|'); list.forEach(it => DISC_MAP.set(it, [+p, o])); }
+      }
+      return DISC_MAP.get(item) || [0, ''];
+    }
+    const discLoaded = () => !!(cloudBundle && cloudBundle.disc);
+    // Badge: "سيل 90% · PD000681" (with the price after the discount when the price is known)
+    function discBadge(items, price) {
+      if (!discLoaded()) return '';
+      const seen = new Map();
+      (Array.isArray(items) ? items : [items]).filter(Boolean).forEach(it => { const [p, o] = discOf(it); if (p) seen.set(p + '|' + o, [p, o]); });
+      if (!seen.size) return '<span class="disc-b no">بدون سيل حالياً</span>';
+      return [...seen.values()].sort((a, b) => b[0] - a[0]).map(([p, o]) => `<span class="disc-b">🏷️ سيل ${p}%${price ? ` · <span class="num">${(price * (1 - p / 100)).toFixed(2)}</span> دينار` : ''} <small class="num">${escHtml(o)}</small></span>`).join(' ');
+    }
+
+    // ==================== SALE SUGGESTIONS ====================
+    // Built on the weekly report (same data and permissions) + the current discount. Steps 25 -> 50 -> 70 -> 90 only.
+    const SS = { sec: 'all', fam: '', wl: 11, ph: 25, q: '', sort: 'left', shown: 30, open: {}, tgt: {}, bound: false };
+    const SS_SECS = ['Women', 'Men', 'Kids', 'YIWU'], SS_N = { all: 'الكل', Women: 'نسائي', Men: 'رجالي', Kids: 'أطفال', YIWU: 'YIWU' };
+    const SS_PH = [25, 50, 70, 90];
+    const SS_PC = { 25: ['var(--p25)', 'var(--p25t)'], 50: ['var(--p50)', 'var(--p50t)'], 70: ['var(--p70)', 'var(--p70t)'], 90: ['var(--p90)', 'var(--p90t)'], '-1': ['var(--act)', 'var(--actt)'], 0: ['var(--full)', 'var(--fullt)'] };
+    const SS_HEX = { 25: 'FFC58A12', 50: 'FFD9622B', 70: 'FFB3261E', 90: 'FF7D1A3A', '-1': 'FF5B4B9A', 0: 'FF1F7A4D' };
+    const ssPL = p => p > 0 ? `سيل ${p}%` : p < 0 ? 'أكشن بدون خصم' : 'سعر كامل';
+    const ssF = n => Math.round(n || 0).toLocaleString('en-US');
+    const ssCost = () => !!(WR.cost && wrCanCost());
+    const ssSecs = () => (WR.d && WR.d.secs) || wrAllowed();
+    // Break-even step limit: under 80% of cost -> 0 (no discount), 80-100 -> 25, 100-200 -> 50, 200-300 -> 70, 300+ -> 90; no cost -> 25
+    const ssCapOf = p => p == null ? 25 : p >= 300 ? 90 : p >= 200 ? 70 : p >= 100 ? 50 : p >= 80 ? 25 : 0;
+    const ssNext = cur => SS_PH.find(p => p > cur) || 90;
+    // The formula (the "how we calculate" sheet says the same, keep them together)
+    function ssBase(it, i) {
+      const cst = WR.cost && WR.cost.items[i];
+      const [cur, offer] = discOf(it.item);
+      const oh = Math.max(0, it.oh || 0), rate = it.wk > 0 ? it.wk : 0, cover = rate ? oh / rate : Infinity;
+      const left = Math.max(0, Math.round(oh - rate * SS.wl)), ex = oh ? left / oh : 0;
+      const p = cst && cst.costPo ? (it.amt || 0) / cst.costPo * 100 : null;
+      const cap = it.cap != null ? it.cap : ssCapOf(p);              // published with the report (no cost numbers in it)
+      const want = !left ? 0 : ex < .3 ? 25 : ex < .6 ? 50 : ex < .85 ? 70 : 90;
+      const nx = ssNext(cur);
+      let auto;
+      if (!left) auto = cur;                                         // sells out in time: keep today's price
+      else if (cap === 0) auto = cur > 0 ? cur : -1;                 // break-even says no discount: action (or hold the current sale)
+      else auto = Math.max(cur, Math.min(want, cap, nx));            // one step up at most, never below today
+      return { sec: it.sec, item: it.item, art: it.art || '', desc: it.desc || '', fam: it.fam || it.grp || '—', price: it.price || 0, rec: it.rec || 0, sold: it.sold || 0, oh, wk: it.wk, full: it.full || 0, sale: it.sale || 0, bf: it.bf || 0,
+        amt: it.amt, cost: cst && cst.costPo, cur, offer, nx, rate, cover, left, ex, p, cap, want, auto, phase: auto, forced: false };
+    }
+    // Share of available on sale per section (manual target): add the next step to the slowest items, or take back new suggestions
+    function ssPlan() {
+      const rows = WR.d.items.map(ssBase).filter(x => x.oh > 0);
+      for (const sec of SS_SECS) {
+        const t = SS.tgt[sec]; if (t == null) continue;
+        const L = rows.filter(x => x.sec === sec), goal = L.reduce((a, x) => a + x.oh, 0) * t / 100;
+        let on = L.filter(x => x.phase > 0).reduce((a, x) => a + x.oh, 0);
+        if (on < goal) {
+          const add = L.filter(x => x.phase <= 0).sort((a, b) => (b.phase < 0) - (a.phase < 0) || b.ex - a.ex || b.cover - a.cover);
+          for (const x of add) { if (on >= goal) break; x.phase = x.nx; x.forced = true; on += x.oh; }
+        } else if (on > goal) {
+          const cut = L.filter(x => x.phase > 0 && !x.cur).sort((a, b) => a.ex - b.ex || a.phase - b.phase);
+          for (const x of cut) { if (on <= goal) break; x.phase = x.left ? -1 : 0; x.forced = true; on -= x.oh; }
+        }
+      }
+      return rows;
+    }
+    function ssAgg(L) {
+      const o = { oh: 0, n: L.length, ph: { 25: 0, 50: 0, 70: 0, 90: 0, '-1': 0, 0: 0 }, left: 0 };
+      L.forEach(x => { o.oh += x.oh; o.ph[x.phase] += x.oh; o.left += x.left; });
+      o.sale = SS_PH.reduce((a, p) => a + o.ph[p], 0); o.share = o.oh ? o.sale / o.oh * 100 : 0;
+      return o;
+    }
+    const ssPhoto = x => { const u = velPhoto(x.item, ''); return `<div class="ph">${u ? `<img src="${escHtml(u)}" loading="lazy" alt="" onerror="this.remove()">` : ''}</div>`; };
+    const ssCov = x => x.cover === Infinity ? 'ما انباع هالأسبوع' : `بيكفي حوالي ${x.cover < 10 ? x.cover.toFixed(1) : Math.round(x.cover)} أسبوع`;
+    const ssLadder = (x, C) => `<span class="lad" style="--c:${SS_PC[x.phase > 0 ? x.phase : 25][0]}">${SS_PH.map(p => `<span class="${x.phase >= p ? 'on' : ''} ${p === x.cur ? 'now' : ''} ${C && p > x.cap ? 'cap' : ''}" title="${p === x.cur ? 'الحالي' : ''}">${p}</span>`).join('')}</span>`;
+    const ssMove = x => x.phase <= 0 ? (x.cur ? `حالياً ${x.cur}%` : 'حالياً بدون سيل') : x.phase === x.cur ? `خليه على ${x.cur}%` : x.cur ? `من ${x.cur}% لـ ${x.phase}%` : 'أول مرة سيل';
+    const ssCurChip = x => `<span class="chip cur">${x.cur ? `🏷️ عليه سيل ${x.cur}% <span class="num" style="opacity:.7">${escHtml(x.offer)}</span>` : 'بدون سيل حالياً'}</span>`;
+    const ssComment = x => x.phase === 0 ? `ضايل ${ssF(x.oh)} قطعة، ${ssCov(x)} — بيخلص بالسعر الكامل قبل آخر الموسم.`
+      : `ضايل ${ssF(x.oh)} قطعة، ${ssCov(x)} — رح يضل حوالي ${ssF(x.left)} قطعة لآخر الموسم إذا ضل البيع نفسه.`;
+    const ssBeCol = p => p >= 200 ? '#1f7a4d' : p >= 100 ? '#3f8f5f' : p >= 80 ? '#a5630b' : '#b3261e';
+    function ssBeMini(x) {
+      if (x.p == null) return '<span class="bem">ما في تكلفة</span>';
+      return `<span class="bem">BE <span class="tr"><i style="width:${Math.min(100, x.p / 3)}%;background:${ssBeCol(x.p)}"></i><em style="inset-inline-start:33.3%"></em><em style="inset-inline-start:66.6%"></em></span><b class="num" style="color:${ssBeCol(x.p)}">${Math.round(x.p)}%</b></span>`;
+    }
+    function ssRowHtml(x, C) {
+      const [c, t] = SS_PC[x.phase];
+      return `<button type="button" class="row" data-it="${escHtml(x.item)}">${ssPhoto(x)}<div><h4>${escHtml(x.desc)}</h4><div class="sub"><span class="num">${escHtml(x.item)}</span> · ${escHtml(x.art)} · ${SS_N[x.sec]} · ${escHtml(x.fam)}</div>
+        <div class="chips">${ssCurChip(x)}<span class="chip">ضايل <b class="num">${ssF(x.oh)}</b></span><span class="chip">هالأسبوع <b class="num">${ssF(x.wk)}</b></span><span class="chip ${x.left ? 'w' : ''}">${ssCov(x)}</span>${x.left ? `<span class="chip w">رح يضل حوالي <b class="num">${ssF(x.left)}</b></span>` : ''}${x.forced ? '<span class="chip man">من النسبة اليدوية</span>' : ''}</div></div>
+        <div class="side"><span class="sug" style="--c:${c};--t:${t}">${ssPL(x.phase)}</span><span class="sub">${ssMove(x)}</span>${x.phase > 0 ? ssLadder(x, C) : ''}${C ? ssBeMini(x) : ''}</div></button>`;
+    }
+
+    async function openSaleSuggest() {
+      const p = currentUser.permissions || {};
+      if (!p.sale_suggest || !wrAllowed().length) { showToast('اقتراحات السيل مش ضمن صلاحياتك', true); return; }
+      const v = document.getElementById('ssView');
+      if (v.hidden) backPush(closeSaleSuggest);
+      v.hidden = false; document.body.style.overflow = 'hidden';
+      ssBindOnce();
+      await ssLoad();
+    }
+    function closeSaleSuggest(fromBack) {
+      const v = document.getElementById('ssView');
+      if (v.hidden) return;
+      v.hidden = true; document.body.style.overflow = '';
+      if (fromBack !== true) backDrop(closeSaleSuggest);
+      else ssCloseSheet(true);
+    }
+    async function ssLoad(force) {
+      const body = document.getElementById('ssBody');
+      body.innerHTML = '<div class="vl-skel" style="height:220px"></div>' + '<div class="vl-skel"></div>'.repeat(4);
+      try {
+        if (!cloudBundle || force) await refreshRemoteCloudData(false);
+        loadImageIndex().then(() => ssRender());
+        if (!WR.d || force) { WR.d = null; await wrLoad(); }
+        if (!WR.d) { body.innerHTML = `<div class="empty vl-g"><div style="font-size:34px">📭</div><h3>ما في تقرير أسبوعي منشور</h3>الاقتراحات مبنية على التقرير الأسبوعي. انشره من اللابتوب (Publish_Weekly_To_App) وارجع هون.<br><button type="button" class="pill" style="margin-top:12px" data-ss="reload">جرّب كمان مرة</button></div>`; return; }
+        ssRender();
+      } catch (e) {
+        body.innerHTML = `<div class="empty vl-g"><h3>ما قدرت أفتح الاقتراحات</h3>${escHtml(e.message)}<br><button type="button" class="pill" style="margin-top:12px" data-ss="reload">جرّب كمان مرة</button></div>`;
+      }
+    }
+    function ssRender() {
+      const v = document.getElementById('ssView');
+      if (v.hidden || !WR.d) return;
+      const d = WR.d, C = ssCost(), secsOk = ssSecs();
+      document.getElementById('ssSub').innerHTML = `<span class="num">${escHtml(String(d.weekNo).replace(/ - \d{4}$/, ''))}</span> · لغاية <span class="num">${escHtml(d.week)}</span>`;
+      if (SS.sec !== 'all' && !secsOk.includes(SS.sec)) SS.sec = 'all';
+      const discNote = discLoaded() ? '' : ' · <b style="color:var(--v2-warn)">ملف الخصومات لسا ما انرفع: الكل محسوب بدون سيل حالي</b>';
+      let h = `<div class="hd"><p>المراحل: 25% ← 50% ← 70% ← 90% · الخصم الحالي من ملف الخصومات${discNote}</p>
+        <div class="ctl"><span class="pill">باقي للموسم <span class="step"><button type="button" data-wl="-1">−</button><span class="num">${SS.wl}</span><button type="button" data-wl="1">+</button></span> أسبوع</span>
+        <button type="button" class="pill" data-ss="how">ⓘ كيف بنحسب</button><button type="button" class="pill pr" data-ss="xl">⬇ إكسل (آيتم كود + صور)</button></div></div>`;
+      const rows = ssPlan();
+      h += `<h3 class="t">① كم نسبة السيل من المتوفر <small>المقترح محسوب تلقائياً، وبتقدر تغيّره لكل سكشن (± 5%) والاقتراحات بتنبني عليه</small></h3><div class="vl-g tw"><table class="sh"><thead><tr>
+        <th>السكشن / الفاميلي</th><th>موديلات</th><th>المتوفر</th><th>نسبة السيل من المتوفر</th><th>التوزيع</th>${SS_PH.map(p => `<th style="color:${SS_PC[p][0]}">${p}%</th>`).join('')}<th style="color:var(--act)">أكشن</th><th style="color:var(--full)">سعر كامل</th><th>رح يضل آخر الموسم</th></tr></thead><tbody>`;
+      const mix = o => `<div class="mx">${[...SS_PH, -1, 0].map(p => o.ph[p] ? `<i style="width:${o.ph[p] / o.oh * 100}%;background:${SS_PC[p][0]}"></i>` : '').join('')}</div>`;
+      const cells = o => `<td class="num">${ssF(o.n)}</td><td class="num">${ssF(o.oh)}</td>`;
+      const tail = o => `<td>${mix(o)}</td>${[...SS_PH, -1, 0].map(p => `<td class="num">${o.ph[p] ? ssF(o.ph[p]) : '<span class="dash">—</span>'}</td>`).join('')}<td class="num">${ssF(o.left)}</td>`;
+      const secs = SS.sec === 'all' ? SS_SECS.filter(s => secsOk.includes(s)) : [SS.sec];
+      secs.forEach(sec => {
+        const L = rows.filter(x => x.sec === sec); if (!L.length) return;
+        const o = ssAgg(L), man = SS.tgt[sec] != null;
+        h += `<tr class="sec"><td><button type="button" class="ex" data-open="${sec}">${SS.open[sec] ? '▾' : '◂'}</button>${SS_N[sec]}</td>${cells(o)}
+          <td><span class="share"><span class="step"><button type="button" data-tg="${sec}|-5">−</button><span class="num">${Math.round(o.share)}%</span><button type="button" data-tg="${sec}|5">+</button></span>${man ? `<span class="man">يدوي</span><button type="button" class="rst" data-rst="${sec}">رجّع التلقائي</button>` : '<span class="auto">تلقائي</span>'}</span></td>${tail(o)}</tr>`;
+        if (SS.open[sec]) {
+          const fams = {}; L.forEach(x => (fams[x.fam] = fams[x.fam] || []).push(x));
+          Object.entries(fams).sort((a, b) => ssAgg(b[1]).oh - ssAgg(a[1]).oh).forEach(([fm, FL]) => { const q = ssAgg(FL); h += `<tr class="fam"><td>${escHtml(fm)}</td>${cells(q)}<td class="num"><b>${Math.round(q.share)}%</b></td>${tail(q)}</tr>`; });
+        }
+      });
+      const T = ssAgg(rows.filter(x => secs.includes(x.sec)));
+      h += `<tr class="tot"><td>المجموع</td>${cells(T)}<td class="num">${Math.round(T.share)}%</td>${tail(T)}</tr></tbody></table></div>`;
+      const famList = [...new Set(rows.filter(x => SS.sec === 'all' || x.sec === SS.sec).map(x => x.fam))].sort();
+      if (SS.fam && !famList.includes(SS.fam)) SS.fam = '';
+      h += `<h3 class="t">② الموديلات حسب المرحلة</h3><div class="flt"><div class="seg vl-g">${['all', ...SS_SECS.filter(s => secsOk.includes(s))].map(k => `<button type="button" data-sec="${k}" class="${SS.sec === k ? 'on' : ''}">${SS_N[k]}</button>`).join('')}</div>
+        <select class="sel" id="ssFam"><option value="">كل الفاميليز</option>${famList.map(x => `<option ${SS.fam === x ? 'selected' : ''}>${escHtml(x)}</option>`).join('')}</select></div>`;
+      const pool = rows.filter(x => (SS.sec === 'all' || x.sec === SS.sec) && (!SS.fam || x.fam === SS.fam));
+      h += `<div class="bk">${[...SS_PH, -1, 0].map(p => { const L = pool.filter(x => x.phase === p); return `<button type="button" style="--c:${SS_PC[p][0]};--t:${SS_PC[p][1]}" class="${SS.ph === p ? 'on' : ''}" data-ph="${p}"><span class="tt"><i>${p > 0 ? p + '%' : p < 0 ? '📣' : '✓'}</i>${ssPL(p)}</span><b class="num">${L.length}</b><small>موديل · <span class="num">${ssF(L.reduce((a, x) => a + x.oh, 0))}</span> قطعة</small></button>`; }).join('')}</div>`;
+      const q = SS.q.trim().toLowerCase();
+      const list = pool.filter(x => x.phase === SS.ph && (!q || [x.item, x.art, x.desc, x.fam].join(' ').toLowerCase().includes(q)));
+      const so = { left: (a, b) => b.left - a.left, oh: (a, b) => b.oh - a.oh, slow: (a, b) => b.cover - a.cover || b.oh - a.oh, be: (a, b) => (b.p ?? -1) - (a.p ?? -1) };
+      if (!C && SS.sort === 'be') SS.sort = 'left';
+      list.sort(so[SS.sort]);
+      const SO = { left: 'الأكثر رح يضل', oh: 'الأكثر مخزوناً', slow: 'الأبطأ', ...(C ? { be: 'الأعلى BE %' } : {}) };
+      h += `<div class="bar"><div class="search vl-g">🔎<input id="ssQ" placeholder="كود، موديل أو وصف" value="${escHtml(SS.q)}"></div>
+        <div class="seg vl-g">${Object.entries(SO).map(([k, l]) => `<button type="button" data-sort="${k}" class="${SS.sort === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>`;
+      h += list.length ? `<div class="list">${list.slice(0, SS.shown).map(x => ssRowHtml(x, C)).join('')}</div>${list.length > SS.shown ? `<button type="button" class="more" data-more="1">عرض المزيد (${list.length - SS.shown})</button>` : ''}`
+        : `<div class="empty vl-g"><div style="font-size:30px">✨</div><h3>ما في موديلات بهالمرحلة</h3>جرّب سكشن أو فاميلي تاني.</div>`;
+      document.getElementById('ssBody').innerHTML = h;
+    }
+    function ssDetail(id) {
+      const x = ssPlan().find(r => r.item === id); if (!x) return;
+      const C = ssCost(), [c, t] = SS_PC[x.phase];
+      const why = [x.cover === Infinity ? `ما انباع ولا قطعة هالأسبوع، والرصيد <b class="num">${ssF(x.oh)}</b> قطعة.` : `انباع <b class="num">${ssF(x.wk)}</b> قطعة هالأسبوع، يعني الرصيد (<b class="num">${ssF(x.oh)}</b>) ${ssCov(x)}.`,
+        x.left ? `الموسم باقيله <b class="num">${SS.wl}</b> أسبوع، فحوالي <b class="num">${ssF(x.left)}</b> قطعة (<b class="num">${Math.round(x.ex * 100)}%</b> من الرصيد) رح تضل.` : `الموسم باقيله <b class="num">${SS.wl}</b> أسبوع، فبيخلص قبل آخر الموسم.`];
+      why.push(x.cur ? `عليه حالياً <b>سيل ${x.cur}%</b> (عرض <span class="num">${escHtml(x.offer)}</span> من ملف الخصومات).` : 'ما عليه سيل حالياً حسب ملف الخصومات.');
+      if (x.left) why.push(`كمية اللي رح يضل بتقترح مرحلة <b>${x.want}%</b>${C && x.cap < x.want ? `، والبريك ايفين (<b class="num">${x.p == null ? '—' : Math.round(x.p) + '%'}</b>) بيسمح لحد <b>${x.cap ? x.cap + '%' : 'ولا خصم'}</b>` : ''}.`);
+      if (x.phase > 0 && x.phase > x.cur && x.phase === x.nx && x.phase < Math.min(x.want, x.cap)) why.push(`منمشي <b>مرحلة وحدة</b> بس: ${x.cur ? `من ${x.cur}% لـ ${x.phase}%` : `من بدون سيل لـ ${x.phase}%`}، ما منقفز.`);
+      if (x.phase > 0 && x.phase === x.cur) why.push(`خليه على <b>${x.cur}%</b> هالأسبوع${x.left ? '' : '، بيخلص فيها'}.`);
+      if (x.phase < 0) why.push(C && x.p != null ? `🔒 المبيعات <b class="num">${Math.round(x.p)}%</b> بس من التكلفة: أي خصم هلأ بيعمّق الخسارة، فمنحرّكه بدون خصم.` : 'منحرّكه بدون خصم بالأول.');
+      if (x.forced) why.push('<b>انحط هون بسبب النسبة اليدوية</b> اللي حطيتها للسكشن.');
+      const todo = x.phase > 0 && x.phase !== x.cur ? [['🏷️', `نزّله <b>سيل ${x.phase}%</b> — السعر بعد الخصم <b class="num">${(x.price * (1 - x.phase / 100)).toFixed(2)}</b> دينار`], ['⏭️', x.phase < 90 ? `راجعه بعد أسبوعين: إذا ما تحرك، المرحلة الجاية ${ssNext(x.phase)}%` : 'آخر مرحلة'], ['📦', 'جمّع المقاسات المكسورة بأقوى محلين']]
+        : x.phase > 0 ? [['🏷️', `خليه على <b>سيل ${x.phase}%</b> — <b class="num">${(x.price * (1 - x.phase / 100)).toFixed(2)}</b> دينار`], ['📦', 'جمّع المقاسات المكسورة بأقوى محلين']]
+        : x.phase < 0 ? [['👁️', 'فترينة أو مانيكان بأول المحل'], ['📣', 'حملة سوشال ميديا / ستوري'], ['📦', 'انقله للمحلات الأقوى'], ['🎁', 'عرض قطعتين أو بندل مع صنف ماشي']]
+        : [['✅', 'خليه بالسعر الكامل وما تدخله بأي حملة'], ['📏', 'تأكد إن المقاسات متوفرة بالمحلات القوية']];
+      const tot = (x.full + x.sale + x.bf) || 1;
+      let h = `<div class="sh-top">${ssPhoto(x)}<div><h3 style="margin:0;font-size:1rem">${escHtml(x.desc)}</h3><div class="sub"><span class="num">${escHtml(x.item)}</span> · ${escHtml(x.art)} · ${escHtml(x.fam)}</div><div style="margin-top:4px;font-size:.8rem">السعر <b class="num">${x.price}</b> دينار</div></div></div>
+        <div class="chips" style="margin-top:10px">${ssCurChip(x)}</div>
+        <div class="big" style="--c:${c};--t:${t}"><b>${ssPL(x.phase)} · ${ssMove(x)}</b><span>${ssComment(x)}</span>${x.phase > 0 ? ssLadder(x, C) : ''}</div>
+        <div class="sec2"><h5>ليش؟</h5><ul class="why">${why.map(w => `<li>${w}</li>`).join('')}</ul></div>
+        <div class="sec2"><h5>شو تعمل</h5><ul class="todo">${todo.map(([i, tx]) => `<li><span>${i}</span><span>${tx}</span></li>`).join('')}</ul></div>
+        <div class="sec2"><h5>الأرقام</h5><div class="kp"><div><b class="num">${ssF(x.rec)}</b><span>المستلم</span></div><div><b class="num">${ssF(x.sold)}</b><span>المباع</span></div><div><b class="num">${ssF(x.oh)}</b><span>ضايل</span></div><div><b class="num">${x.rec ? Math.round(x.sold / x.rec * 100) : 0}%</b><span>Sell-thru</span></div></div>
+          <h5 style="margin-top:12px">انباع بالسعر الكامل ولا بسيل؟</h5><div class="split"><i style="width:${x.full / tot * 100}%;background:#1f7a4d"></i><i style="width:${x.bf / tot * 100}%;background:#2a2622"></i><i style="width:${x.sale / tot * 100}%;background:#b3261e"></i></div>
+          <div class="lg"><span style="--d:#1f7a4d">سعر كامل <b class="num">${ssF(x.full)}</b></span><span style="--d:#2a2622">Black Friday <b class="num">${ssF(x.bf)}</b></span><span style="--d:#b3261e">سيل <b class="num">${ssF(x.sale)}</b></span></div></div>`;
+      if (C && x.p != null) {
+        h += `<div class="sec2 cost"><h5>البريك ايفين <span class="lockt">🔒 الكوست بس</span></h5>
+          <div class="cg"><span>المبيعات ÷ التكلفة</span><b class="num" style="color:${ssBeCol(x.p)}">${Math.round(x.p)}%</b><span>المبيعات / التكلفة</span><b class="num">${ssF(x.amt)} / ${ssF(x.cost)}</b>
+          <span>أعلى مرحلة مسموحة حسب BE</span><b>${x.cap ? x.cap + '%' : 'ولا مرحلة'}</b></div>
+          <div class="note">تحت 80% من التكلفة: بدون خصم · 80–100%: لحد 25 · 100–200%: لحد 50 · 200–300%: لحد 70 · فوق 300%: لحد 90</div></div>`;
+      }
+      ssShowSheet(h);
+    }
+    // "How we calculate": the same steps as ssBase / ssPlan above
+    function ssHowHtml() {
+      const C = ssCost();
+      return `<h3 style="margin:0 0 4px">كيف بنحسب</h3><div class="how">
+        <h5>1) كم رح يضل لآخر الموسم؟</h5><p>رح يضل = الرصيد − (مبيع هالأسبوع × الأسابيع الباقية <b class="num">${SS.wl}</b>). إذا طلع صفر، الموديل بيخلص لحاله: إذا بدون سيل بيضل <b style="color:var(--full)">سعر كامل</b>، وإذا عليه سيل بيضل على نفس الخصم.</p>
+        <h5>2) قديش من الرصيد رح يضل ← المرحلة اللي بيحتاجها</h5><table><tr><td>أقل من 30%</td><td><b style="color:var(--p25)">25%</b></td></tr><tr><td>30–60%</td><td><b style="color:var(--p50)">50%</b></td></tr><tr><td>60–85%</td><td><b style="color:var(--p70)">70%</b></td></tr><tr><td>أكثر من 85%</td><td><b style="color:var(--p90)">90%</b></td></tr></table>
+        <h5>3) ${C ? 'البريك ايفين بيحدد أعلى مرحلة (المبيعات ÷ تكلفة الباكنج ليست)' : 'سقف المرحلة <span class="lockt">🔒 محسوب من أرقام مخفية عنك</span>'}</h5>
+        ${C ? `<table><tr><td>تحت 80% من التكلفة</td><td><b style="color:var(--act)">ولا خصم — أكشن بدون خصم</b> (إذا عليه سيل، بيضل عليه وما بنزيد)</td></tr><tr><td>80–100%</td><td>لحد 25%</td></tr><tr><td>100–200%</td><td>لحد 50%</td></tr><tr><td>200–300%</td><td>لحد 70%</td></tr><tr><td>300% وفوق</td><td>لحد 90%</td></tr><tr><td>ما إله تكلفة</td><td>لحد 25%</td></tr></table>`
+          : '<p>في موديلات بتوقف عند مرحلة أقل، أو بتنصح بأكشن بدون خصم (فترينة، حملة، ترانسفير).</p>'}
+        <h5>4) بالتدريج من الخصم الحالي</h5><p>الخصم الحالي من <b>ملف الخصومات</b> (إذا الصنف بأكثر من عرض: أعلى خصم). الاقتراح = الأقل بين (المرحلة اللي بيحتاجها، ${C ? 'سقف البريك ايفين' : 'السقف'}، <b>المرحلة اللي بعد الحالية</b>). يعني بدون سيل ← 25 ← 50 ← 70 ← 90، مرحلة وحدة كل مرة، وما بينزل عن خصمه الحالي.</p>
+        <h5>5) نسبة السيل من المتوفر</h5><p>بالجدول فوق، كل سكشن إله نسبة محسوبة من الاقتراحات. لما تغيّرها بـ ± 5%: إذا زدتها منضيف للموديلات المرحلة اللي بعد خصمها الحالي (أول اللي عليها أكشن، بعدين الأبطأ)، وإذا نقصتها منشيل الاقتراحات الجديدة اللي أقل كمية رح تضل منها (الموديلات اللي عليها سيل أصلاً ما بتنشال).</p></div>`;
+    }
+    function ssShowSheet(html) {
+      const sh = document.getElementById('ssSheet');
+      sh.innerHTML = '<button type="button" class="vl-sheet-x" aria-label="إغلاق" onclick="ssCloseSheet()">✕</button>' + html;
+      sh.scrollTop = 0;
+      if (!sh.classList.contains('on')) backPush(ssCloseSheet);
+      sh.classList.add('on'); document.getElementById('ssVeil').classList.add('on');
+    }
+    function ssCloseSheet(fromBack) {
+      const sh = document.getElementById('ssSheet');
+      if (!sh.classList.contains('on')) return;
+      sh.classList.remove('on'); document.getElementById('ssVeil').classList.remove('on');
+      if (fromBack !== true) backDrop(ssCloseSheet);
+    }
+    function ssBindOnce() {
+      if (SS.bound) return;
+      SS.bound = true;
+      const v = document.getElementById('ssView');
+      document.getElementById('ssVeil').onclick = () => ssCloseSheet();
+      v.addEventListener('click', e => {
+        const t = e.target.closest('button'); if (!t || !v.contains(t)) return;
+        const d = t.dataset;
+        if (d.ss === 'reload') ssLoad(true);
+        else if (d.ss === 'how') ssShowSheet(ssHowHtml());
+        else if (d.ss === 'xl') ssExport(t);
+        else if (d.sec) { SS.sec = d.sec; SS.shown = 30; ssRender(); }
+        else if (d.ph != null) { SS.ph = +d.ph; SS.shown = 30; ssRender(); }
+        else if (d.sort) { SS.sort = d.sort; ssRender(); }
+        else if (d.more) { SS.shown += 30; ssRender(); }
+        else if (d.wl) { SS.wl = Math.max(1, Math.min(30, SS.wl + +d.wl)); ssRender(); }
+        else if (d.open) { SS.open[d.open] = !SS.open[d.open]; ssRender(); }
+        else if (d.tg) { const [sec, st] = d.tg.split('|'); const cur = SS.tgt[sec] ?? Math.round(ssAgg(ssPlan().filter(x => x.sec === sec)).share); SS.tgt[sec] = Math.max(0, Math.min(100, Math.round((cur + +st) / 5) * 5)); ssRender(); }
+        else if (d.rst) { delete SS.tgt[d.rst]; ssRender(); }
+        else if (d.it) ssDetail(d.it);
+      });
+      v.addEventListener('change', e => { if (e.target.id === 'ssFam') { SS.fam = e.target.value; SS.shown = 30; ssRender(); } });
+      v.addEventListener('input', e => { if (e.target.id === 'ssQ') { SS.q = e.target.value; SS.shown = 30; const p = e.target.selectionStart; ssRender(); const q = document.getElementById('ssQ'); q.focus(); q.setSelectionRange(p, p); } });
+    }
+    // Excel: item code level with photos, suggested sale %, comment, current discount (BE columns for cost accounts only)
+    async function ssExport(btn) {
+      const C = ssCost(), lbl = btn.textContent; btn.disabled = true;
+      try {
+        btn.textContent = 'تحميل…'; await trLoadExcelJS();
+        const rows = ssPlan().filter(x => (SS.sec === 'all' || x.sec === SS.sec) && (!SS.fam || x.fam === SS.fam));
+        await xlLoadPhotos(rows.map(x => [x.item, '']), (a, b) => btn.textContent = `صور ${a}/${b}`);
+        btn.textContent = 'تجهيز…';
+        const wb = new ExcelJS.Workbook(), F = { name: 'Arial', size: 10 }, FB = { name: 'Arial', size: 10, bold: true };
+        const hdr = (ws, n, cols) => { const r = xlHeader(ws, n, cols); r.height = 30; r.eachCell(c => { c.font = FB; c.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true }; c.border = { bottom: { style: 'thin' } }; }); };
+        const sm = wb.addWorksheet('Summary');
+        sm.getCell('A1').value = `Sale suggestions — ${WR.d.weekNo} (${WR.d.week})`; sm.getCell('A1').font = { name: 'Arial', size: 14, bold: true };
+        sm.getCell('A2').value = `Season weeks left: ${SS.wl} · Steps 25 → 50 → 70 → 90, one step at a time from the current discount · ${Object.keys(SS.tgt).length ? 'Manual share: ' + Object.entries(SS.tgt).map(([k, v]) => k + ' ' + v + '%').join(', ') : 'Automatic share'}${discLoaded() ? '' : ' · Discount file not uploaded'}`;
+        sm.getCell('A2').font = { name: 'Arial', size: 9, color: { argb: 'FF7A7168' } };
+        hdr(sm, 4, ['Section', 'Family', 'Models', 'Available Pcs', 'Sale % of Available', 'Sale 25%', 'Sale 50%', 'Sale 70%', 'Sale 90%', 'Action (no discount)', 'Full Price', 'Left at Season End']);
+        let n = 5;
+        for (const sec of SS_SECS) {
+          const L = rows.filter(x => x.sec === sec); if (!L.length) continue;
+          const put = (fam, o, bold) => { const r = sm.getRow(n++); r.values = [sec, fam, o.n, o.oh, o.share / 100, o.ph[25], o.ph[50], o.ph[70], o.ph[90], o.ph[-1], o.ph[0], o.left]; r.eachCell(c => c.font = bold ? FB : F); r.getCell(5).numFmt = '0%'; if (bold) r.eachCell(c => c.fill = xlFill('FFF3EEE6')); };
+          put('ALL', ssAgg(L), true);
+          const fams = {}; L.forEach(x => (fams[x.fam] = fams[x.fam] || []).push(x));
+          Object.entries(fams).sort((a, b) => ssAgg(b[1]).oh - ssAgg(a[1]).oh).forEach(([fm, FL]) => put(fm, ssAgg(FL)));
+        }
+        sm.columns.forEach((c, i) => c.width = i === 1 ? 26 : 13); sm.views = [{ state: 'frozen', ySplit: 4 }];
+        const COLS = ['Photo', 'Item No.', 'Model #', 'Description', 'Family', 'Price', 'Received', 'Sold', 'On Hand', 'Sold This Week', 'Weeks of Cover', 'Left at Season End', 'Suggested Sale %', 'Price After Sale', 'Comment', 'Current Sale %', 'Offer No.', ...(C ? ['BE %', 'Max Step by BE'] : [])];
+        const ord = { 90: 0, 70: 1, 50: 2, 25: 3, '-1': 4, 0: 5 };
+        for (const sec of SS_SECS) {
+          const L = rows.filter(x => x.sec === sec).sort((a, b) => ord[a.phase] - ord[b.phase] || a.fam.localeCompare(b.fam) || b.left - a.left);
+          if (!L.length) continue;
+          const ws = wb.addWorksheet(sec, { views: [{ state: 'frozen', ySplit: 1, xSplit: 2 }] });
+          hdr(ws, 1, COLS);
+          L.forEach((x, i) => {
+            const r = ws.getRow(2 + i);
+            r.values = ['', x.item, x.art, x.desc, x.fam, x.price, x.rec, x.sold, x.oh, x.wk || 0, x.cover === Infinity ? 'No sales' : +x.cover.toFixed(1), x.left,
+              x.phase > 0 ? x.phase / 100 : x.phase < 0 ? 'Action, no discount' : 'Full price', x.phase > 0 ? +(x.price * (1 - x.phase / 100)).toFixed(2) : x.price,
+              ssMove(x) + ' · ' + ssComment(x) + (x.forced ? ' (من النسبة اليدوية)' : ''), x.cur / 100, x.offer || '', ...(C ? [x.p == null ? '' : x.p / 100, x.cap ? x.cap / 100 : 'None'] : [])];
+            r.height = 62; r.eachCell({ includeEmpty: true }, c => { c.font = F; c.alignment = { vertical: 'middle', wrapText: true }; });
+            const s = r.getCell(13); s.font = { name: 'Arial', size: 12, bold: true, color: { argb: 'FFFFFFFF' } }; s.fill = xlFill(SS_HEX[x.phase]); s.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+            if (x.phase > 0) s.numFmt = '0%';
+            r.getCell(16).numFmt = '0%';
+            if (C) { r.getCell(18).numFmt = '0%'; if (x.cap) r.getCell(19).numFmt = '0%'; }
+            xlPutPhoto(wb, ws, x.item, '', 0, 1 + i, 80, 76);
+          });
+          [12, 17, 18, 26, 18, 8, 9, 8, 9, 9, 9, 10, 13, 10, 60, 9, 11, 8, 10].slice(0, COLS.length).forEach((w, i) => ws.getColumn(i + 1).width = w);
+          ws.autoFilter = { from: { row: 1, column: 2 }, to: { row: 1 + L.length, column: COLS.length } };
+        }
+        btn.textContent = 'حفظ…';
+        await xlSave(wb, `Sale_Suggestions_${WR.d.week}${SS.sec !== 'all' ? '_' + SS.sec : ''}${SS.fam ? '_' + SS.fam.replace(/[^\w]+/g, '_') : ''}.xlsx`);
+      } catch (e) { showToast('ما قدرت أجهّز الإكسل: ' + e.message, true); }
+      finally { btn.disabled = false; btn.textContent = lbl; }
+    }
+
     async function openVelocity() {
       const allowed = velAllowed();
       if (!allowed.length) { showToast('تقرير سرعة البيع مش ضمن صلاحياتك', true); return; }
@@ -8145,7 +8569,8 @@
       document.getElementById('vlDTitle').textContent = r.item;
       document.getElementById('vlDSub').textContent = `${r.desc} · ${r.color}${lvl === 'bc' ? ' · قياس ' + r.size : ''}`;
       const sizes = lvl === 'color' && r.bcs.length ? r.bcs.slice().sort(velSizeSort) : null;
-      document.getElementById('vlDetailBody').innerHTML = velHeroHtml(r) + velKpiHtml(r, lvl) + velWeeksHtml(r) +
+      const db = discBadge(r.item);
+      document.getElementById('vlDetailBody').innerHTML = velHeroHtml(r) + (db ? `<div style="margin:-2px 4px 8px">${db}</div>` : '') + velKpiHtml(r, lvl) + velWeeksHtml(r) +
         (sizes ? `<div class="vl-sec vl-g"><h4>القياسات <small>${sizes.length} باركود</small></h4><table class="vl-mini"><tr><th>القياس</th><th class="n">مستلم</th><th class="n">مباع</th><th class="n">%</th><th class="n">أ${W}</th><th class="n">رصيد</th></tr>
           ${sizes.map(s => `<tr><td>${escHtml(s.size)}</td><td class="n num">${velFmt(s.rec)}</td><td class="n num">${velFmt(s.sold)}</td><td class="n num t-${s.recBad ? 'slow' : velTier(s.so)}">${s.recBad ? '؟' : s.rec ? Math.round(s.so * 100) + '%' : '—'}</td><td class="n num">${velFmt(s.lw)}</td><td class="n num">${velFmt(s.stock)}</td></tr>`).join('')}</table></div>` : '') +
         velStockHtml(r);
@@ -8436,7 +8861,7 @@
             const put = (rows, src) => rows.forEach((r, i) => AMT.forEach(k => { if (src[i] && src[i][k] != null) r[k] = src[i][k]; }));
             put(WR.d.cur, WR.cost.cur); put(WR.d.prev || [], WR.cost.prev); put(WR.d.items, WR.cost.items);
             cs.forEach(c => (c.history || []).forEach(h => { const w = WR.d.history.find(x => x.wk === h.wk); if (w) Object.assign(w, h); }));
-            wrRender();
+            wrRender(); ssRender();
           }
           else showToast('ملف التكاليف مش لنفس الأسبوع. حدّث التقرير.', true);
           return;
@@ -8606,7 +9031,7 @@
       const it = WR.d.items[i], c = it._st === 'new' ? 'normal' : it._st, ph = velPhoto(it.item, ''), cost = WR.cost && WR.cost.items[i];
       const sh = document.getElementById('wrSheet');
       sh.innerHTML = `<div class="wr-hero"><div class="vl-ph p360-host"${ph ? ` data-p360="${escHtml(ph)}" style="cursor:zoom-in"` : ''}>${ph ? `<img src="${escHtml(ph)}" alt="">${b360(ph)}` : ''}</div>
-        <div><b class="num" style="font-size:1rem">${escHtml(it.art || it.item)}</b><div class="vl-d" style="white-space:normal">${escHtml(it.desc)}<br><span class="num">${escHtml(it.item)}</span> · ${escHtml(it.fam || it.grp || '')} · ${escHtml(it.dept || WR_NAME[it.sec])}<br><span class="num">${it.price}</span> دينار${it.country ? `<br>البلد: <b>${escHtml(wrCountry(it.country))}</b>` : ''}${it.sup ? ` · المورّد: <b>${escHtml(it.sup)}</b>` : ''}${it.fab ? `<br>القماش: <b><bdi>${escHtml(it.fab)}</bdi></b>${it.fabSrc ? `<br><small style="opacity:.7"><bdi>${escHtml(it.fabSrc)}</bdi></small>` : ''}` : ''}${it.cut ? `<br>القَصّة: <b><bdi>${escHtml(it.cut)}</bdi></b>` : ''}</div><span class="wr-tag s-${c}">${WR_ST[it._st]}</span></div></div>
+        <div><b class="num" style="font-size:1rem">${escHtml(it.art || it.item)}</b><div class="vl-d" style="white-space:normal">${escHtml(it.desc)}<br><span class="num">${escHtml(it.item)}</span> · ${escHtml(it.fam || it.grp || '')} · ${escHtml(it.dept || WR_NAME[it.sec])}<br><span class="num">${it.price}</span> دينار${it.country ? `<br>البلد: <b>${escHtml(wrCountry(it.country))}</b>` : ''}${it.sup ? ` · المورّد: <b>${escHtml(it.sup)}</b>` : ''}${it.fab ? `<br>القماش: <b><bdi>${escHtml(it.fab)}</bdi></b>${it.fabSrc ? `<br><small style="opacity:.7"><bdi>${escHtml(it.fabSrc)}</bdi></small>` : ''}` : ''}${it.cut ? `<br>القَصّة: <b><bdi>${escHtml(it.cut)}</bdi></b>` : ''}</div>${discBadge(it.item, it.price)}<span class="wr-tag s-${c}">${WR_ST[it._st]}</span></div></div>
         <div class="vl-g3" style="margin-top:10px"><div><b class="num">${Math.round(it._so * 100)}%</b><span>Sell-out</span></div><div><b class="num">${velFmt(it.sold)}</b><span>مباع${it.wk ? ` (+${velFmt(it.wk)})` : ''}</span></div><div><b class="num">${velFmt(it.oh)}</b><span>بالمخزون</span></div></div>
         <div class="vl-g3" style="margin-top:6px"><div><b class="num">${velFmt(it.rec)}</b><span>مستلم</span></div><div><b class="num">${velFmt(it.bf)}</b><span>Black Friday</span></div>${WR.cost ? `<div><b class="num">${velFmt(it.amt)}</b><span>مبيعات دينار</span></div>` : `<div><b class="num">${velFmt(it.full)}</b><span>Full Price</span></div>`}</div>
         ${cost ? `<div class="vl-g3" style="margin-top:6px"><div><b class="num">${(cost.cost || 0).toFixed(2)}</b><span>تكلفة القطعة</span></div><div><b class="num">${velFmt(cost.costOh)}</b><span>تكلفة المخزون</span></div><div><b class="num">${velFmt(cost.costRec)}</b><span>تكلفة المستلم</span></div></div>` : ''}
@@ -8713,7 +9138,7 @@
         put({ sup: 'Total All', dept: '', ...gt }, { font: { bold: true, color: { argb: 'FFFFFFFF' } }, fill: xlFill('FF333F50') });
         scols.forEach((_, i) => ws.getColumn(i + 1).width = i < 2 ? 16 : 14);
         // --- Done-layout sheets
-        const dcols = [['Barcode', 'item'], ['Pic', '_pic'], ['ART NO..', 'art'], ['Description', 'desc'], ['Item Sub Family Name', 'grp'], ['Item Sub 2 Family Name', 'fam'], ['DEPT', 'dept'], ['Supplier', 'sup'], ['Country', 'country'], ...(WR.d.items.some(i => i.fab || i.cut) ? [['Fabric', 'fab'], ['Fabric (sheet)', 'fabSrc'], ['Cut', 'cut']] : []), ['Price', 'price'],
+        const dcols = [['Barcode', 'item'], ['Pic', '_pic'], ['ART NO..', 'art'], ['Description', 'desc'], ['Item Sub Family Name', 'grp'], ['Item Sub 2 Family Name', 'fam'], ['DEPT', 'dept'], ['Supplier', 'sup'], ['Country', 'country'], ...(WR.d.items.some(i => i.fab || i.cut) ? [['Fabric', 'fab'], ['Fabric (sheet)', 'fabSrc'], ['Cut', 'cut']] : []), ['Price', 'price'], ...(discLoaded() ? [['Current Sale %', '_disc'], ['Offer No.', '_off']] : []),
           ...(C ? [['Cost (JOD)', 'cost']] : []), ['Qty Packing list', 'pack'], ['QTY Received', 'rec'], ['Diff', '_diff'], ['Qty Sold - FULL', 'full'], ['Qty Sold - Black Friday', 'bf'], ['Qty Sold - SALE', 'sale'], ['Qty Sold All', 'sold'], ['Qty on hand', 'oh'],
           ...(C ? [['Amount - FULL', 'amtFull'], ['Amount - Black Friday', 'amtBf'], ['Amount - SALE', 'amtSale'], ['Total Sales Amount', 'amt']] : []),
           ...(C ? [['T. Cost PO (JOD)', 'costPo'], ['T. Cost Qty Received', 'costRec'], ['T.Cost On Hand ', 'costOh'], ['Orginal Amount Packing List', 'origPack'], ['Orginal Amount Qty Received', 'origRec']] : []),
@@ -8731,10 +9156,10 @@
             dcols.forEach(([, key], i) => {
               const c = r.getCell(i + 1);
               c.value = key === '_pic' ? '' : key === '_diff' ? { formula: `${DL('pack')}${rn}-${DL('rec')}${rn}` } : key === '_so' ? { formula: `IFERROR(${DL('sold')}${rn}/${DL('rec')}${rn},0)` }
-                : key === '_stl' ? WR_ST[it._st] : key in cst ? cst[key] : it[key] ?? '';
+                : key === '_stl' ? WR_ST[it._st] : key === '_disc' ? discOf(it.item)[0] / 100 : key === '_off' ? discOf(it.item)[1] : key in cst ? cst[key] : it[key] ?? '';
               c.border = XL_THIN; c.alignment = { ...CENTER, wrapText: key === 'desc' };
               if (/amt|cost|orig/i.test(key)) c.numFmt = '#,##0.00';
-              if (key === '_so') c.numFmt = '0%';
+              if (key === '_so' || key === '_disc') c.numFmt = '0%';
             });
             r.height = 60;
             xlPutPhoto(wb, sh, it.item, '', 1, rn - 1, 70, 74);
