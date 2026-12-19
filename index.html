@@ -3134,6 +3134,7 @@
     .ss .chip { font-size:.68rem; padding:1px 8px; border-radius:999px; background:var(--v2-bronze-t); }
     .ss .chip.w { background:var(--v2-warn-t); color:var(--v2-warn); }
     .ss .chip.cur { background:var(--v2-ink); color:var(--v2-bg); font-weight:700; }
+    .ss .chip.so { background:var(--v2-ok-t); color:var(--v2-ok); font-weight:700; }
     .ss .chip.man { background:var(--v2-bronze-t); color:var(--v2-bronze-d); }
     .ss .sug { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:12px; font-weight:800; font-size:.78rem; background:var(--t); color:var(--c); white-space:nowrap; }
     .ss .side { display:flex; flex-direction:column; align-items:flex-end; gap:5px; }
@@ -8069,7 +8070,7 @@
     function ssRowHtml(x, C) {
       const [c, t] = SS_PC[x.phase];
       return `<button type="button" class="row" data-it="${escHtml(x.item)}">${ssPhoto(x)}<div><h4>${escHtml(x.desc)}</h4><div class="sub"><span class="num">${escHtml(x.item)}</span> · ${escHtml(x.art)} · ${SS_N[x.sec]} · ${escHtml(x.fam)}</div>
-        <div class="chips">${ssCurChip(x)}<span class="chip">ضايل <b class="num">${ssF(x.oh)}</b></span><span class="chip">هالأسبوع <b class="num">${ssF(x.wk)}</b></span><span class="chip ${x.left ? 'w' : ''}">${ssCov(x)}</span>${x.left ? `<span class="chip w">رح يضل حوالي <b class="num">${ssF(x.left)}</b></span>` : ''}${x.forced ? '<span class="chip man">من النسبة اليدوية</span>' : ''}</div></div>
+        <div class="chips">${ssCurChip(x)}<span class="chip so">Sell-out <b class="num">${x.rec ? Math.round(x.sold / x.rec * 100) : 0}%</b></span><span class="chip">ضايل <b class="num">${ssF(x.oh)}</b></span><span class="chip">هالأسبوع <b class="num">${ssF(x.wk)}</b></span><span class="chip ${x.left ? 'w' : ''}">${ssCov(x)}</span>${x.left ? `<span class="chip w">رح يضل حوالي <b class="num">${ssF(x.left)}</b></span>` : ''}${x.forced ? '<span class="chip man">من النسبة اليدوية</span>' : ''}</div></div>
         <div class="side"><span class="sug" style="--c:${c};--t:${t}">${ssPL(x.phase)}</span><span class="sub">${ssMove(x)}</span>${x.phase > 0 ? ssLadder(x, C) : ''}${C ? ssBeMini(x) : ''}</div></button>`;
     }
 
@@ -8254,7 +8255,7 @@
           Object.entries(fams).sort((a, b) => ssAgg(b[1]).oh - ssAgg(a[1]).oh).forEach(([fm, FL]) => put(fm, ssAgg(FL)));
         }
         sm.columns.forEach((c, i) => c.width = i === 1 ? 26 : 13); sm.views = [{ state: 'frozen', ySplit: 4 }];
-        const COLS = ['Photo', 'Item No.', 'Model #', 'Description', 'Family', 'Price', 'Received', 'Sold', 'On Hand', 'Sold This Week', 'Weeks of Cover', 'Left at Season End', 'Suggested Sale %', 'Price After Sale', 'Comment', 'Current Sale %', 'Offer No.', ...(C ? ['BE %', 'Max Step by BE'] : [])];
+        const COLS = ['Photo', 'Item No.', 'Model #', 'Description', 'Family', 'Price', 'Received', 'Sold', 'On Hand', 'Sold This Week', 'Weeks of Cover', 'Left at Season End', 'Suggested Sale %', 'Price After Sale', 'Comment', 'Current Sale %', 'Offer No.', 'Sell Out %', 'Final Sale % (edit)', 'Price After Final Sale', ...(C ? ['BE %', 'Max Step by BE'] : [])];
         const ord = { 90: 0, 70: 1, 50: 2, 25: 3, '-1': 4, 0: 5 };
         for (const sec of SS_SECS) {
           const L = rows.filter(x => x.sec === sec).sort((a, b) => ord[a.phase] - ord[b.phase] || a.fam.localeCompare(b.fam) || b.left - a.left);
@@ -8265,15 +8266,21 @@
             const r = ws.getRow(2 + i);
             r.values = ['', x.item, x.art, x.desc, x.fam, x.price, x.rec, x.sold, x.oh, x.wk || 0, x.cover === Infinity ? 'No sales' : +x.cover.toFixed(1), x.left,
               x.phase > 0 ? x.phase / 100 : x.phase < 0 ? 'Action, no discount' : 'Full price', x.phase > 0 ? +(x.price * (1 - x.phase / 100)).toFixed(2) : x.price,
-              ssMove(x) + ' · ' + ssComment(x) + (x.forced ? ' (من النسبة اليدوية)' : ''), x.cur / 100, x.offer || '', ...(C ? [x.p == null ? '' : x.p / 100, x.cap ? x.cap / 100 : 'None'] : [])];
+              ssMove(x) + ' · ' + ssComment(x) + (x.forced ? ' (من النسبة اليدوية)' : ''), x.cur / 100, x.offer || '', x.rec ? x.sold / x.rec : 0,
+              x.phase > 0 ? x.phase / 100 : x.cur / 100, { formula: `ROUND(F${2 + i}*(1-S${2 + i}),2)` }, ...(C ? [x.p == null ? '' : x.p / 100, x.cap ? x.cap / 100 : 'None'] : [])];
             r.height = 62; r.eachCell({ includeEmpty: true }, c => { c.font = F; c.alignment = { vertical: 'middle', wrapText: true }; });
             const s = r.getCell(13); s.font = { name: 'Arial', size: 12, bold: true, color: { argb: 'FFFFFFFF' } }; s.fill = xlFill(SS_HEX[x.phase]); s.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
             if (x.phase > 0) s.numFmt = '0%';
-            r.getCell(16).numFmt = '0%';
-            if (C) { r.getCell(18).numFmt = '0%'; if (x.cap) r.getCell(19).numFmt = '0%'; }
+            r.getCell(16).numFmt = '0%'; r.getCell(18).numFmt = '0%'; r.getCell(20).numFmt = '0.00';
+            // Final sale %: starts as the suggestion; pick 0/25/50/70/90 from the list and the price after it updates
+            const fc = r.getCell(19);
+            fc.numFmt = '0%'; fc.font = { name: 'Arial', size: 12, bold: true }; fc.fill = xlFill('FFFFF2CC'); fc.alignment = { vertical: 'middle', horizontal: 'center' };
+            fc.border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
+            fc.dataValidation = { type: 'list', allowBlank: true, formulae: ['"0%,25%,50%,70%,90%"'], showErrorMessage: true, errorTitle: 'Sale %', error: 'Pick 0%, 25%, 50%, 70% or 90%' };
+            if (C) { r.getCell(21).numFmt = '0%'; if (x.cap) r.getCell(22).numFmt = '0%'; }
             xlPutPhoto(wb, ws, x.item, '', 0, 1 + i, 80, 76);
           });
-          [12, 17, 18, 26, 18, 8, 9, 8, 9, 9, 9, 10, 13, 10, 60, 9, 11, 8, 10].slice(0, COLS.length).forEach((w, i) => ws.getColumn(i + 1).width = w);
+          [12, 17, 18, 26, 18, 8, 9, 8, 9, 9, 9, 10, 13, 10, 60, 9, 11, 9, 13, 11, 8, 10].slice(0, COLS.length).forEach((w, i) => ws.getColumn(i + 1).width = w);
           ws.autoFilter = { from: { row: 1, column: 2 }, to: { row: 1 + L.length, column: COLS.length } };
         }
         btn.textContent = 'حفظ…';
