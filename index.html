@@ -3135,6 +3135,8 @@
     .ss .chip.w { background:var(--v2-warn-t); color:var(--v2-warn); }
     .ss .chip.cur { background:var(--v2-ink); color:var(--v2-bg); font-weight:700; }
     .ss .chip.so { background:var(--v2-ok-t); color:var(--v2-ok); font-weight:700; }
+    .ss .chip.cos { background:var(--actt); color:var(--act); font-weight:700; }
+    .ss .bk small b { display:inline; font-size:inherit; }
     .ss .chip.man { background:var(--v2-bronze-t); color:var(--v2-bronze-d); }
     .ss .sug { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:12px; font-weight:800; font-size:.78rem; background:var(--t); color:var(--c); white-space:nowrap; }
     .ss .side { display:flex; flex-direction:column; align-items:flex-end; gap:5px; }
@@ -8015,6 +8017,9 @@
     // Break-even step limit: under 80% of cost -> 0 (no discount), 80-100 -> 25, 100-200 -> 50, 200-300 -> 70, 300+ -> 90; no cost -> 25
     const ssCapOf = p => p == null ? 25 : p >= 300 ? 90 : p >= 200 ? 70 : p >= 100 ? 50 : p >= 80 ? 25 : 0;
     const ssNext = cur => SS_PH.find(p => p > cur) || 90;
+    // Change of season: an action item (break-even under 80%, no discount allowed) that sold under 20% of what came in
+    // and will keep 85%+ of its stock to season end -> hold it back and sell it next season.
+    const ssCos = x => x.phase === -1 && (x.rec ? x.sold / x.rec : 0) < .2 && x.ex >= .85;
     // The formula (the "how we calculate" sheet says the same, keep them together)
     function ssBase(it, i) {
       const cst = WR.cost && WR.cost.items[i];
@@ -8051,7 +8056,8 @@
     }
     function ssAgg(L) {
       const o = { oh: 0, n: L.length, ph: { 25: 0, 50: 0, 70: 0, 90: 0, '-1': 0, 0: 0 }, left: 0 };
-      L.forEach(x => { o.oh += x.oh; o.ph[x.phase] += x.oh; o.left += x.left; });
+      o.cos = 0;
+      L.forEach(x => { o.oh += x.oh; o.ph[x.phase] += x.oh; o.left += x.left; if (ssCos(x)) o.cos += x.oh; });
       o.sale = SS_PH.reduce((a, p) => a + o.ph[p], 0); o.share = o.oh ? o.sale / o.oh * 100 : 0;
       return o;
     }
@@ -8070,7 +8076,7 @@
     function ssRowHtml(x, C) {
       const [c, t] = SS_PC[x.phase];
       return `<button type="button" class="row" data-it="${escHtml(x.item)}">${ssPhoto(x)}<div><h4>${escHtml(x.desc)}</h4><div class="sub"><span class="num">${escHtml(x.item)}</span> · ${escHtml(x.art)} · ${SS_N[x.sec]} · ${escHtml(x.fam)}</div>
-        <div class="chips">${ssCurChip(x)}<span class="chip so">Sell-out <b class="num">${x.rec ? Math.round(x.sold / x.rec * 100) : 0}%</b></span><span class="chip">ضايل <b class="num">${ssF(x.oh)}</b></span><span class="chip">هالأسبوع <b class="num">${ssF(x.wk)}</b></span><span class="chip ${x.left ? 'w' : ''}">${ssCov(x)}</span>${x.left ? `<span class="chip w">رح يضل حوالي <b class="num">${ssF(x.left)}</b></span>` : ''}${x.forced ? '<span class="chip man">من النسبة اليدوية</span>' : ''}</div></div>
+        <div class="chips">${ssCurChip(x)}<span class="chip so">Sell-out <b class="num">${x.rec ? Math.round(x.sold / x.rec * 100) : 0}%</b></span><span class="chip">ضايل <b class="num">${ssF(x.oh)}</b></span><span class="chip">هالأسبوع <b class="num">${ssF(x.wk)}</b></span><span class="chip ${x.left ? 'w' : ''}">${ssCov(x)}</span>${x.left ? `<span class="chip w">رح يضل حوالي <b class="num">${ssF(x.left)}</b></span>` : ''}${x.forced ? '<span class="chip man">من النسبة اليدوية</span>' : ''}${ssCos(x) ? '<span class="chip cos">🔁 تشينج أوف سيزن</span>' : ''}</div></div>
         <div class="side"><span class="sug" style="--c:${c};--t:${t}">${ssPL(x.phase)}</span><span class="sub">${ssMove(x)}</span>${x.phase > 0 ? ssLadder(x, C) : ''}${C ? ssBeMini(x) : ''}</div></button>`;
     }
 
@@ -8137,7 +8143,7 @@
       h += `<h3 class="t">② الموديلات حسب المرحلة</h3><div class="flt"><div class="seg vl-g">${['all', ...SS_SECS.filter(s => secsOk.includes(s))].map(k => `<button type="button" data-sec="${k}" class="${SS.sec === k ? 'on' : ''}">${SS_N[k]}</button>`).join('')}</div>
         <select class="sel" id="ssFam"><option value="">كل الفاميليز</option>${famList.map(x => `<option ${SS.fam === x ? 'selected' : ''}>${escHtml(x)}</option>`).join('')}</select></div>`;
       const pool = rows.filter(x => (SS.sec === 'all' || x.sec === SS.sec) && (!SS.fam || x.fam === SS.fam));
-      h += `<div class="bk">${[...SS_PH, -1, 0].map(p => { const L = pool.filter(x => x.phase === p); return `<button type="button" style="--c:${SS_PC[p][0]};--t:${SS_PC[p][1]}" class="${SS.ph === p ? 'on' : ''}" data-ph="${p}"><span class="tt"><i>${p > 0 ? p + '%' : p < 0 ? '📣' : '✓'}</i>${ssPL(p)}</span><b class="num">${L.length}</b><small>موديل · <span class="num">${ssF(L.reduce((a, x) => a + x.oh, 0))}</span> قطعة</small></button>`; }).join('')}</div>`;
+      h += `<div class="bk">${[...SS_PH, -1, 0].map(p => { const L = pool.filter(x => x.phase === p); return `<button type="button" style="--c:${SS_PC[p][0]};--t:${SS_PC[p][1]}" class="${SS.ph === p ? 'on' : ''}" data-ph="${p}"><span class="tt"><i>${p > 0 ? p + '%' : p < 0 ? '📣' : '✓'}</i>${ssPL(p)}</span><b class="num">${L.length}</b><small>موديل · <span class="num">${ssF(L.reduce((a, x) => a + x.oh, 0))}</span> قطعة${p < 0 && L.some(ssCos) ? ` · <b style="color:var(--act)">🔁 ${L.filter(ssCos).length} تشينج أوف سيزن</b>` : ''}</small></button>`; }).join('')}</div>`;
       const q = SS.q.trim().toLowerCase();
       const list = pool.filter(x => x.phase === SS.ph && (!q || [x.item, x.art, x.desc, x.fam].join(' ').toLowerCase().includes(q)));
       const so = { left: (a, b) => b.left - a.left, oh: (a, b) => b.oh - a.oh, slow: (a, b) => b.cover - a.cover || b.oh - a.oh, be: (a, b) => (b.p ?? -1) - (a.p ?? -1) };
@@ -8161,9 +8167,10 @@
       if (x.phase > 0 && x.phase === x.cur) why.push(`خليه على <b>${x.cur}%</b> هالأسبوع${x.left ? '' : '، بيخلص فيها'}.`);
       if (x.phase < 0) why.push(C && x.p != null ? `🔒 المبيعات <b class="num">${Math.round(x.p)}%</b> بس من التكلفة: أي خصم هلأ بيعمّق الخسارة، فمنحرّكه بدون خصم.` : 'منحرّكه بدون خصم بالأول.');
       if (x.forced) why.push('<b>انحط هون بسبب النسبة اليدوية</b> اللي حطيتها للسكشن.');
+      if (ssCos(x)) why.push(`🔁 أداؤه ضعيف جداً: انباع <b class="num">${Math.round(x.sold / (x.rec || 1) * 100)}%</b> بس من المستلم، وحوالي <b class="num">${Math.round(x.ex * 100)}%</b> من الرصيد رح يضل، وما رجّع تكلفته. خصم هلأ بيخسّر، فالأحسن <b>تشينج أوف سيزن</b>: نشيله ونرجّعه بالسيزن الجديد.`);
       const todo = x.phase > 0 && x.phase !== x.cur ? [['🏷️', `نزّله <b>سيل ${x.phase}%</b> — السعر بعد الخصم <b class="num">${(x.price * (1 - x.phase / 100)).toFixed(2)}</b> دينار`], ['⏭️', x.phase < 90 ? `راجعه بعد أسبوعين: إذا ما تحرك، المرحلة الجاية ${ssNext(x.phase)}%` : 'آخر مرحلة'], ['📦', 'جمّع المقاسات المكسورة بأقوى محلين']]
         : x.phase > 0 ? [['🏷️', `خليه على <b>سيل ${x.phase}%</b> — <b class="num">${(x.price * (1 - x.phase / 100)).toFixed(2)}</b> دينار`], ['📦', 'جمّع المقاسات المكسورة بأقوى محلين']]
-        : x.phase < 0 ? [['👁️', 'فترينة أو مانيكان بأول المحل'], ['📣', 'حملة سوشال ميديا / ستوري'], ['📦', 'انقله للمحلات الأقوى'], ['🎁', 'عرض قطعتين أو بندل مع صنف ماشي']]
+        : x.phase < 0 ? [...(ssCos(x) ? [['🔁', '<b>تشينج أوف سيزن</b>: اسحبه من المحلات للمستودع وخزّنه، ونزّله بالسيزن الجديد كبضاعة جديدة بسعر كامل']] : []), ['👁️', 'فترينة أو مانيكان بأول المحل'], ['📣', 'حملة سوشال ميديا / ستوري'], ['📦', 'انقله للمحلات الأقوى'], ['🎁', 'عرض قطعتين أو بندل مع صنف ماشي']]
         : [['✅', 'خليه بالسعر الكامل وما تدخله بأي حملة'], ['📏', 'تأكد إن المقاسات متوفرة بالمحلات القوية']];
       const tot = (x.full + x.sale + x.bf) || 1;
       let h = `<div class="sh-top">${ssPhoto(x)}<div><h3 style="margin:0;font-size:1rem">${escHtml(x.desc)}</h3><div class="sub"><span class="num">${escHtml(x.item)}</span> · ${escHtml(x.art)} · ${escHtml(x.fam)}</div><div style="margin-top:4px;font-size:.8rem">السعر <b class="num">${x.price}</b> دينار</div></div></div>
@@ -8192,6 +8199,7 @@
         ${C ? `<table><tr><td>تحت 80% من التكلفة</td><td><b style="color:var(--act)">ولا خصم — أكشن بدون خصم</b> (إذا عليه سيل، بيضل عليه وما بنزيد)</td></tr><tr><td>80–100%</td><td>لحد 25%</td></tr><tr><td>100–200%</td><td>لحد 50%</td></tr><tr><td>200–300%</td><td>لحد 70%</td></tr><tr><td>300% وفوق</td><td>لحد 90%</td></tr><tr><td>ما إله تكلفة</td><td>لحد 25%</td></tr></table>`
           : '<p>في موديلات بتوقف عند مرحلة أقل، أو بتنصح بأكشن بدون خصم (فترينة، حملة، ترانسفير).</p>'}
         <h5>4) بالتدريج من الخصم الحالي</h5><p>الخصم الحالي من <b>ملف الخصومات</b> (إذا الصنف بأكثر من عرض: أعلى خصم). الاقتراح = الأقل بين (المرحلة اللي بيحتاجها، ${C ? 'سقف البريك ايفين' : 'السقف'}، <b>المرحلة اللي بعد الحالية</b>). يعني بدون سيل ← 25 ← 50 ← 70 ← 90، مرحلة وحدة كل مرة، وما بينزل عن خصمه الحالي.</p>
+        <h5>🔁 تشينج أوف سيزن</h5><p>من موديلات <b style="color:var(--act)">الأكشن</b> (ما رجّعت تكلفتها)، إذا انباع منها <b>أقل من 20%</b> من المستلم و<b>85% أو أكثر</b> من الرصيد رح يضل لآخر الموسم، أول اقتراح إلها: نسحبها ونخزّنها ونرجّعها بالسيزن الجديد، بدل ما نخصم عليها ونخسر.</p>
         <h5>5) نسبة السيل من المتوفر</h5><p>بالجدول فوق، كل سكشن إله نسبة محسوبة من الاقتراحات. لما تغيّرها بـ ± 5%: إذا زدتها منضيف للموديلات المرحلة اللي بعد خصمها الحالي (أول اللي عليها أكشن، بعدين الأبطأ)، وإذا نقصتها منشيل الاقتراحات الجديدة اللي أقل كمية رح تضل منها (الموديلات اللي عليها سيل أصلاً ما بتنشال).</p></div>`;
     }
     function ssShowSheet(html) {
@@ -8245,11 +8253,11 @@
         sm.getCell('A1').value = `Sale suggestions — ${WR.d.weekNo} (${WR.d.week})`; sm.getCell('A1').font = { name: 'Arial', size: 14, bold: true };
         sm.getCell('A2').value = `Season weeks left: ${SS.wl} · Steps 25 → 50 → 70 → 90, one step at a time from the current discount · ${Object.keys(SS.tgt).length ? 'Manual share: ' + Object.entries(SS.tgt).map(([k, v]) => k + ' ' + v + '%').join(', ') : 'Automatic share'}${discLoaded() ? '' : ' · Discount file not uploaded'}`;
         sm.getCell('A2').font = { name: 'Arial', size: 9, color: { argb: 'FF7A7168' } };
-        hdr(sm, 4, ['Section', 'Family', 'Models', 'Available Pcs', 'Sale % of Available', 'Sale 25%', 'Sale 50%', 'Sale 70%', 'Sale 90%', 'Action (no discount)', 'Full Price', 'Left at Season End']);
+        hdr(sm, 4, ['Section', 'Family', 'Models', 'Available Pcs', 'Sale % of Available', 'Sale 25%', 'Sale 50%', 'Sale 70%', 'Sale 90%', 'Action (no discount)', 'of which Change of Season', 'Full Price', 'Left at Season End']);
         let n = 5;
         for (const sec of SS_SECS) {
           const L = rows.filter(x => x.sec === sec); if (!L.length) continue;
-          const put = (fam, o, bold) => { const r = sm.getRow(n++); r.values = [sec, fam, o.n, o.oh, o.share / 100, o.ph[25], o.ph[50], o.ph[70], o.ph[90], o.ph[-1], o.ph[0], o.left]; r.eachCell(c => c.font = bold ? FB : F); r.getCell(5).numFmt = '0%'; if (bold) r.eachCell(c => c.fill = xlFill('FFF3EEE6')); };
+          const put = (fam, o, bold) => { const r = sm.getRow(n++); r.values = [sec, fam, o.n, o.oh, o.share / 100, o.ph[25], o.ph[50], o.ph[70], o.ph[90], o.ph[-1], o.cos, o.ph[0], o.left]; r.eachCell(c => c.font = bold ? FB : F); r.getCell(5).numFmt = '0%'; if (bold) r.eachCell(c => c.fill = xlFill('FFF3EEE6')); };
           put('ALL', ssAgg(L), true);
           const fams = {}; L.forEach(x => (fams[x.fam] = fams[x.fam] || []).push(x));
           Object.entries(fams).sort((a, b) => ssAgg(b[1]).oh - ssAgg(a[1]).oh).forEach(([fm, FL]) => put(fm, ssAgg(FL)));
@@ -8265,8 +8273,8 @@
           L.forEach((x, i) => {
             const r = ws.getRow(2 + i);
             r.values = ['', x.item, x.art, x.desc, x.fam, x.price, x.rec, x.sold, x.oh, x.wk || 0, x.cover === Infinity ? 'No sales' : +x.cover.toFixed(1), x.left,
-              x.phase > 0 ? x.phase / 100 : x.phase < 0 ? 'Action, no discount' : 'Full price', x.phase > 0 ? +(x.price * (1 - x.phase / 100)).toFixed(2) : x.price,
-              ssMove(x) + ' · ' + ssComment(x) + (x.forced ? ' (من النسبة اليدوية)' : ''), x.cur / 100, x.offer || '', x.rec ? x.sold / x.rec : 0,
+              x.phase > 0 ? x.phase / 100 : x.phase < 0 ? (ssCos(x) ? 'Change of season' : 'Action, no discount') : 'Full price', x.phase > 0 ? +(x.price * (1 - x.phase / 100)).toFixed(2) : x.price,
+              (ssCos(x) ? '🔁 تشينج أوف سيزن: نخزّنه للسيزن الجديد · ' : '') + ssMove(x) + ' · ' + ssComment(x) + (x.forced ? ' (من النسبة اليدوية)' : ''), x.cur / 100, x.offer || '', x.rec ? x.sold / x.rec : 0,
               x.phase > 0 ? x.phase / 100 : x.cur / 100, { formula: `ROUND(F${2 + i}*(1-S${2 + i}),2)` }, ...(C ? [x.p == null ? '' : x.p / 100, x.cap ? x.cap / 100 : 'None'] : [])];
             r.height = 62; r.eachCell({ includeEmpty: true }, c => { c.font = F; c.alignment = { vertical: 'middle', wrapText: true }; });
             const s = r.getCell(13); s.font = { name: 'Arial', size: 12, bold: true, color: { argb: 'FFFFFFFF' } }; s.fill = xlFill(SS_HEX[x.phase]); s.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
