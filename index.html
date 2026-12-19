@@ -2189,6 +2189,10 @@
     .vl-g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .vl-g3 div { text-align: center; padding: 8px 4px; border-radius: 12px; background: color-mix(in srgb, var(--v2-ink) 4%, transparent); }
     .vl-g3 b { display: block; font-size: 1rem; } .vl-g3 span { font-size: .66rem; color: var(--v2-muted); }
+    .vl-g3 .vl-tap { font: inherit; color: inherit; text-align: center; padding: 8px 4px; border-radius: 12px; cursor: pointer; border: 1px solid color-mix(in srgb, var(--v2-bronze-d) 35%, transparent); background: color-mix(in srgb, var(--v2-bronze-d) 9%, transparent); }
+    .vl-g3 .vl-tap:active { transform: scale(.97); }
+    .vl-g3 .vl-tap small { display: block; margin-top: 2px; font-size: .62rem; font-weight: 700; color: var(--v2-bronze-d); }
+    .vl-backchip { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 10px; padding: 8px 14px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--v2-bronze-d) 35%, transparent); background: color-mix(in srgb, var(--v2-bronze-d) 9%, transparent); color: var(--v2-bronze-d); font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; }
     .vl-note { font-size: .72rem; color: var(--v2-muted); line-height: 1.6; margin-top: 6px; }
     .vl-warn, .vl-ok { display: flex; gap: 8px; padding: 10px; border-radius: 14px; font-size: .76rem; line-height: 1.6; margin-top: 8px; }
     .vl-warn { background: var(--v2-bad-t); color: var(--v2-bad); } .vl-ok { background: var(--v2-ok-t); color: var(--v2-ok); }
@@ -7729,6 +7733,26 @@
       document.body.style.overflow = '';
       velCloseSheet();
     }
+    // Stores & warehouse tile: the same availability table as scanning the code, then back to the same report page
+    async function velOpenScan(code) {
+      const vv = document.getElementById('velView');
+      let open = true;
+      const back = fromBack => {
+        if (!open) return; open = false;
+        vv.hidden = false; document.body.style.overflow = 'hidden';
+        const chip = document.getElementById('velBackChip'); if (chip) chip.remove();
+        if (fromBack !== true) backDrop(back);
+      };
+      vv.hidden = true; document.body.style.overflow = '';
+      backPush(back);
+      switchView('scannerView');
+      scanInput.value = code;
+      await executeLookup(code, { silent: true });
+      if (!open) return;
+      const area = document.getElementById('scanResultsArea');
+      area.insertAdjacentHTML('afterbegin', `<button type="button" id="velBackChip" class="vl-backchip"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>رجوع لسرعة البيع</button>`);
+      document.getElementById('velBackChip').onclick = () => back();
+    }
     function velShowList() {
       VEL.page = null; VEL.depth = '';
       document.getElementById('vlList').classList.add('on');
@@ -7941,7 +7965,7 @@
     function velStockHtml(r) {
       const m = VEL.meta;
       return `<div class="vl-sec vl-g"><h4>المتبقي مقابل الرصيد الفعلي <small>الرصيد من بيانات ${escHtml(String(m.stock_at || '').slice(0, 10))}</small></h4>
-          <div class="vl-g3"><div><b class="num">${velFmt(r.left)}</b><span>حسب التقرير</span></div><div><b class="num">${velFmt(r.stock)}</b><span>بالمحلات والمستودع</span></div><div><b class="num ${r.gapFlag ? 't-slow' : ''}">${r.stock == null ? '—' : (r.gap > 0 ? '+' : '') + velFmt(r.gap)}</b><span>الفرق</span></div></div>
+          <div class="vl-g3"><div><b class="num">${velFmt(r.left)}</b><span>حسب التقرير</span></div>${r.stock == null ? `<div><b class="num">${velFmt(r.stock)}</b><span>بالمحلات والمستودع</span></div>` : `<button type="button" class="vl-tap" data-vscan="${escHtml(VEL.dLvl === 'bc' && r.bc ? r.bc : r.item)}"><b class="num">${velFmt(r.stock)}</b><span>بالمحلات والمستودع</span><small>عرض التوزيع ‹</small></button>`}<div><b class="num ${r.gapFlag ? 't-slow' : ''}">${r.stock == null ? '—' : (r.gap > 0 ? '+' : '') + velFmt(r.gap)}</b><span>الفرق</span></div></div>
           ${r.stock == null ? '<div class="vl-note">الصنف مش موجود ببيانات المخزون الحالية.</div>' : r.gapFlag ? `<div class="vl-warn">${VEL_ICON_WARN}<div>فرق واضح بين التقرير والرصيد. ممكن مرتجعات زباين، جرد، أو حركة ما انحسبت.</div></div>` : `<div class="vl-ok">${VEL_ICON_OK}<div>الرصيد قريب من المتوقع.</div></div>`}</div>`;
     }
     const velSizeSort = (a, b) => String(a.size).localeCompare(String(b.size), undefined, { numeric: true });
@@ -8037,6 +8061,7 @@
         if (t.closest('[data-vmore]')) { VEL.shown += 40; velRenderRows(); return; }
         const w = t.closest('[data-vwk]'); if (w) { velShowWeek(+w.dataset.vwk); return; }
         const o = t.closest('[data-vsort]'); if (o) { VEL.sort = o.dataset.vsort; VEL.shown = 40; velCloseSheet(); velRenderRows(); document.getElementById('vlListScroll').scrollTop = 0; return; }
+        const vs = t.closest('[data-vscan]'); if (vs) { velOpenScan(vs.dataset.vscan); return; }
         const p = t.closest('[data-vphoto]'); if (p) { openPhoto(p.dataset.vphoto, VEL.item ? VEL.item.item + ' · ' + VEL.item.color : ''); return; }
       });
       document.getElementById('vlVeil').onclick = velCloseSheet;
