@@ -2652,6 +2652,11 @@
             <span><b>التقرير الأسبوعي</b><small>ملخص FW26 بالأقسام والأسابيع والأصناف، من ملفات الأسبوع</small></span>
             <span class="rh-go">‹</span>
           </button>
+          <button type="button" class="rh-card" id="rhStores" onclick="openStoreReport()">
+            <span class="rh-ic"><svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M3 9h18v11H3zM9 20v-6h6v6"/></svg></span>
+            <span><b>تقرير المحلات الأسبوعي</b><small>Excel لكل قسم: المستلم والمباع والرصيد ونسبة البيع لكل موديل في كل محل</small></span>
+            <span class="rh-go">‹</span>
+          </button>
           <button type="button" class="rh-card" id="rhSale" onclick="openSaleSuggest()">
             <span class="rh-ic"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"/></svg></span>
             <span><b>اقتراحات السيل</b><small>نسبة السيل المقترحة لكل موديل بالتدريج 25 ← 50 ← 70 ← 90، بناءً على الخصم الحالي</small></span>
@@ -3347,6 +3352,7 @@
       document.getElementById('rhVelocity').style.display = hasVel ? 'flex' : 'none';
       document.getElementById('rhWeekly').style.display = hasWeekly ? 'flex' : 'none';
       document.getElementById('rhSale').style.display = hasSale ? 'flex' : 'none';
+      document.getElementById('rhStores').style.display = (p.weekly_women || p.weekly_men || p.weekly_kids) ? 'flex' : 'none';
       document.getElementById('rhTrWhSt').style.display = p.generate_reports ? 'flex' : 'none';
       document.getElementById('rhTrStSt').style.display = p.generate_reports ? 'flex' : 'none';
       document.getElementById('rhNone').hidden = hasReports;
@@ -9188,6 +9194,114 @@
       finally { btn.disabled = false; btn.innerHTML = lbl; }
     }
 
+    // ---- Weekly store report: Excel files in the same layout as the laptop "weekly shop report" Output files.
+    // Data: stores/<Sec>.json (REC = net of all non-sale entries, Sale = net sales, per item and store, from the
+    // store Item Ledger uploaded in the app); item details from the weekly report (Done files). No costs.
+    const SR_STORES = [['S0001', 'Avenue'], ['S0002', 'Khalda'], ['S0003', 'Tabrbour'], ['S0004', 'Marj'], ['S0010', 'Irbid'], ['S0011', 'Mecca'], ['S0012', 'Zarqa']];
+    const SR_FILES = [
+      { key: 'Women', sec: 'Women', ar: 'نسائي', name: "Women's FW26", sheet: 'All', lay: 'W' },
+      { key: 'Shoes', sec: 'Women', ar: 'أحذية وشنط وأحزمة نسائي', name: "Women's Shoes & Bags & Belt FW26", sheet: 'All', lay: 'S' },
+      { key: 'Men', sec: 'Men', ar: 'رجالي', name: 'Men FW26', sheet: 'Sheet1', lay: 'M' },
+      { key: 'Kids', sec: 'Kids', ar: 'أطفال', name: 'Kids FW26', sheet: 'Sheet1', lay: 'K' }];
+    const SRC = {};
+    const srFiles = () => SR_FILES.filter(f => (currentUser.permissions || {})['weekly_' + f.sec.toLowerCase()]);
+    // Shoes, bags and belts: family code 13 / 14 in the item number (I + 5 digits + family + serial)
+    const srIsShoes = item => ['13', '14'].includes(String(item).slice(6, 8));
+    function openStoreReport() {
+      const files = srFiles();
+      if (!files.length) { showToast('تقرير المحلات ليس ضمن صلاحياتك', true); return; }
+      const wrap = document.createElement('div');
+      wrap.className = 'modal-backdrop open';
+      wrap.style.zIndex = 3000;
+      wrap.innerHTML = `<div class="modal-card" style="max-width:400px">
+        <h3 style="font-weight:600;margin-bottom:4px">تقرير المحلات الأسبوعي</h3>
+        <p style="font-size:.84rem;color:var(--v2-muted);margin-bottom:12px;line-height:1.6">اختر القسم لتحميل ملف Excel بنفس شكل ملفات اللابتوب: المستلم والمباع والرصيد ونسبة البيع في كل محل، مع الصور.</p>
+        <div style="display:grid;gap:8px">${files.map(f => `<button type="button" class="btn btn-outline" data-sr="${f.key}" style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;white-space:normal;text-align:start;width:100%;min-width:0"><b style="font-weight:600">${escHtml(f.ar)}</b><small class="num" style="opacity:.6;font-size:.75rem">${escHtml(f.name)}</small></button>`).join('')}</div>
+        <div style="display:flex;justify-content:flex-end;margin-top:12px"><button type="button" class="btn btn-outline" data-sr="x">إغلاق</button></div></div>`;
+      document.body.appendChild(wrap);
+      wrap.addEventListener('click', e => {
+        const b = e.target.closest('[data-sr]'); if (!b && e.target !== wrap) return;
+        wrap.remove();
+        if (b && b.dataset.sr !== 'x') srExport(b.dataset.sr);
+      });
+    }
+    async function srExport(key) {
+      const F = SR_FILES.find(x => x.key === key);
+      if (!F) return;
+      try {
+        showToast('جارٍ تجهيز ملف ' + F.ar + '…');
+        await trLoadExcelJS();
+        let st = SRC[F.sec];
+        if (!st) {
+          try { st = await velGw('/stores/data?sec=' + F.sec); }
+          catch (e) { if (e.status === 404) { showToast('لم يُرفع ملف حركات المحلات (Item Ledger للمحلات) بعد. ارفعه من تحديث البيانات.', true); return; } throw e; }
+          if (!st) return;
+          SRC[F.sec] = st;
+        }
+        let info = [];
+        if (WR.d && (WR.d.secs || []).includes(F.sec)) info = WR.d.items.filter(i => i.sec === F.sec);
+        else { try { const r = await velGw('/weekly/report?sec=' + F.sec); info = (r && r.items) || []; } catch (_) { } }
+        const mv = new Map();   // item -> { S0001: [rec, sale], ... }
+        for (const [item, loc, rec, sale] of st.rows) {
+          if (srIsShoes(item) !== (F.lay === 'S') && F.sec === 'Women') continue;
+          const m = mv.get(item) || {}; m[loc] = [rec, sale]; mv.set(item, m);
+        }
+        const seen = new Set(), items = [];
+        for (const i of info) {
+          if (F.sec === 'Women' && srIsShoes(i.item) !== (F.lay === 'S')) continue;
+          if (seen.has(i.item)) continue;
+          seen.add(i.item); items.push(i);
+        }
+        [...mv.keys()].filter(k => !seen.has(k)).sort().forEach(k => items.push({ item: k }));
+        await xlLoadPhotos(items.map(i => [i.item, '']));
+        const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet(F.sheet);
+        const CENTER = { horizontal: 'center', vertical: 'middle', wrapText: true };
+        const stores = SR_STORES.map(([c, n]) => [c, F.lay === 'W' && c === 'S0003' ? 'Tabarbour' : n]);
+        const info0 = F.lay === 'W' ? [['Serial', 'item'], ['Drop', 'drop'], ['1st Receiving Date', 'rcv'], ['ART NO..', 'art'], ['Description', 'desc'], ['Item Sub Family Name', 'grp'], ['Item Sub 2 Family Name', 'fam'], ['Supplier', 'sup'], ['Country', 'country'], ['Brand', 'brand'], ['DEPT', 'dept'], ['Price', 'price'], ['Pic', '_pic']]
+          : F.lay === 'S' ? [['Serial', 'item'], ['Drop', 'drop'], ['Receiving Date', 'rcv'], ['ART NO..', 'art'], ['Description', 'desc'], ['Item Sub Family Name', 'grp'], ['Item Sub 2 Family Name', 'fam'], ['Supplier', 'sup'], ['Country', 'country'], ['Price', 'price'], ['Pic', '_pic']]
+          : [['Serial', 'item'], [F.lay === 'M' ? 'Serial2' : 'Item', '_code'], ['ART NO..', 'art'], ['Description', 'desc'], ['Item Sub Family Name', 'grp'], ['Item Sub 2 Family Name', 'fam'], ['Supplier', 'sup'], ['Country', 'country'], ['Brand', 'brand'], ['DEPT', 'dept'], ['Price', 'price'], ['Pic', '_pic']];
+        const sub = F.lay === 'W' ? ['REC', 'Sale', 'On Hand', 'Sell Out'] : F.lay === 'S' ? ['REC', 'Sale', 'Hand', 'Sell Out'] : null;
+        const hRow = F.lay === 'S' ? 3 : 2, c0 = info0.length + 1;
+        const head = ws.getRow(hRow);
+        const hcell = (c, v) => { c.value = v; c.font = { bold: true }; c.fill = xlFill('FFBDE3F5'); c.alignment = CENTER; c.border = XL_THIN; };
+        info0.forEach(([t], i) => hcell(head.getCell(i + 1), t));
+        stores.forEach(([, n], s) => {
+          const a = c0 + s * 4;
+          (sub || [`${n} PO`, `${n} Sold`, `${n} On Hand`, 'Sell Thru']).forEach((t, j) => hcell(head.getCell(a + j), t));
+          ws.mergeCells(1, a, hRow - 1, a + 3);
+          const c = ws.getCell(1, a); c.value = n; c.font = { bold: true, size: 14 }; c.alignment = CENTER; c.fill = xlFill('FFFFE699'); c.border = XL_THIN;
+        });
+        head.height = 36;
+        const L = n => ws.getColumn(n).letter;
+        items.forEach((it, k) => {
+          const rn = hRow + 1 + k, r = ws.getRow(rn), m = mv.get(it.item) || {};
+          info0.forEach(([, key], i) => {
+            const c = r.getCell(i + 1);
+            const dm = key === 'rcv' && String(it.rcv || '').match(/^(\d{2})-(\d{2})-(\d{4})/);
+            c.value = key === '_pic' ? '' : key === '_code' ? { formula: `RIGHT(A${rn},11)` } : key === 'price' ? (it.price === '' || it.price == null ? '' : +it.price)
+              : dm ? new Date(Date.UTC(+dm[3], dm[2] - 1, +dm[1])) : it[key] ?? '';
+            if (dm) c.numFmt = 'dd/mm/yyyy';
+            c.alignment = CENTER; c.border = XL_THIN;
+          });
+          stores.forEach(([code], s) => {
+            const a = c0 + s * 4, [rec, sale] = m[code] || [0, 0], R = L(a) + rn, S = L(a + 1) + rn;
+            [rec, sale, { formula: `${R}-${S}` }, { formula: `IFERROR(${S}/${R},0)` }].forEach((v, j) => {
+              const c = r.getCell(a + j); c.value = v; c.alignment = CENTER; c.border = XL_THIN;
+              if (j === 3) c.numFmt = '0%';
+            });
+          });
+          r.height = 62;
+          xlPutPhoto(wb, ws, it.item, '', info0.findIndex(x => x[1] === '_pic'), rn - 1, 76, 78);
+        });
+        info0.forEach(([, k], i) => ws.getColumn(i + 1).width = k === '_pic' ? 12 : k === 'desc' || k === 'fam' ? 28 : k === 'item' || k === 'art' || k === 'sup' ? 18 : 13);
+        for (let c = c0; c < c0 + stores.length * 4; c++) ws.getColumn(c).width = 11;
+        ws.views = [{ state: 'frozen', ySplit: hRow, xSplit: 0 }];
+        ws.autoFilter = { from: { row: hRow, column: 1 }, to: { row: hRow + items.length, column: c0 + stores.length * 4 - 1 } };
+        const end = String(st.range && st.range[1] || '').split('-').reverse().join('-');
+        await xlSave(wb, `${F.name} - Until ${end}.xlsx`);
+      } catch (e) { showToast('تعذّر تجهيز الإكسل: ' + e.message, true); }
+    }
+
     // ---- Weekly upload: sales file / item ledger. Read on this device; only codes, dates and
     // quantities go up (customer names and phone numbers never leave the phone). ----
     function velocityKindOf(name) {
@@ -9207,9 +9321,80 @@
     const velCode = v => typeof v === 'number' ? String(Math.round(v)) : String(v == null ? '' : v).trim();
     const velB64 = s => { const b = new TextEncoder().encode(s); let bin = ''; for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(bin); };
 
-    async function velReadFile(f, kind) {
-      const wb = XLSX.read(await f.arrayBuffer(), { type: 'array', dense: true });
-      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: '' });
+    // Big .xlsx (an Item Ledger of 500k+ rows has a sheet of 600 MB+, more than SheetJS can hold in one string):
+    // unzip the first sheet as a stream and keep only the wanted columns. Rows come back like
+    // sheet_to_json({header:1, raw:true}): row 0 = the wanted headers found, numbers as numbers.
+    async function xlsxStreamCols(file, wanted, onProg) {
+      if (typeof DecompressionStream === 'undefined') throw new Error('هذا المتصفح قديم ولا يقرأ الملفات الكبيرة. حدّث Chrome / WebView.');
+      const buf = new Uint8Array(await file.arrayBuffer()), dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+      let e = buf.length - 22;
+      while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+      if (e < 0) throw new Error(`${file.name}: ليس ملف Excel (.xlsx)`);
+      const ents = {}, td = new TextDecoder();
+      for (let i = 0, n = dv.getUint16(e + 10, true), p = dv.getUint32(e + 16, true); i < n; i++) {
+        const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
+        ents[td.decode(buf.subarray(p + 46, p + 46 + nl))] = { comp: dv.getUint16(p + 10, true), csize: dv.getUint32(p + 20, true), usize: dv.getUint32(p + 24, true), off: dv.getUint32(p + 42, true) };
+        p += 46 + nl + xl + cl;
+      }
+      const open = name => {
+        const en = ents[name], o = en.off, start = o + 30 + dv.getUint16(o + 26, true) + dv.getUint16(o + 28, true);
+        const raw = new Blob([buf.subarray(start, start + en.csize)]).stream();
+        return (en.comp ? raw.pipeThrough(new DecompressionStream('deflate-raw')) : raw).pipeThrough(new TextDecoderStream());
+      };
+      const unesc = s => s.indexOf('&') < 0 ? s : s.replace(/&(#x?[0-9a-f]+|amp|lt|gt|quot|apos);/gi, (m, c) => c[0] === '#' ? String.fromCodePoint(c[1] === 'x' || c[1] === 'X' ? parseInt(c.slice(2), 16) : +c.slice(1)) : ({ amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" })[c.toLowerCase()]);
+      const sst = [];
+      if (ents['xl/sharedStrings.xml']) {
+        let s = '';
+        for await (const ch of open('xl/sharedStrings.xml')) s += ch;
+        for (const m of s.matchAll(/<si>([\s\S]*?)<\/si>/g)) sst.push(unesc([...m[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map(x => x[1]).join('')));
+      }
+      const sheet = Object.keys(ents).filter(k => /^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort((a, b) => parseInt(a.slice(19)) - parseInt(b.slice(19)))[0];
+      if (!sheet) throw new Error(`${file.name}: لا توجد ورقة بيانات`);
+      const colNo = ref => { let n = 0; for (let i = 0; i < ref.length; i++) { const c = ref.charCodeAt(i); if (c < 65) break; n = n * 26 + c - 64; } return n - 1; };
+      const cellRe = /<c r="([A-Z]+)\d*"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
+      const val = (attrs, body) => {
+        if (body == null) return '';
+        const t = (attrs.match(/ t="(\w+)"/) || [])[1], v = (body.match(/<v>([\s\S]*?)<\/v>/) || [])[1];
+        if (t === 's') return sst[+v] ?? '';
+        if (t === 'inlineStr') return unesc([...body.matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map(x => x[1]).join(''));
+        if (t === 'str' || t === 'e') return unesc(v ?? '');
+        if (t === 'b') return v === '1';
+        return v == null ? '' : +v;
+      };
+      const rows = [];
+      let pick = null, rest = '', done = 0;
+      const total = ents[sheet].usize || 1;
+      for await (const ch of open(sheet)) {
+        done += ch.length;
+        let s = rest + ch, a = 0, b;
+        while ((b = s.indexOf('</row>', a)) >= 0) {
+          const row = s.slice(s.indexOf('<row', a), b);
+          a = b + 6;
+          if (!pick) {   // header row: find the wanted columns
+            const hdr = {};
+            for (const m of row.matchAll(cellRe)) hdr[String(val(m[2], m[3])).trim()] = colNo(m[1]);
+            const found = wanted.filter(h => h in hdr);
+            pick = new Map(found.map((h, i) => [hdr[h], i]));
+            rows.push(found);
+            continue;
+          }
+          const r = new Array(pick.size).fill('');
+          for (const m of row.matchAll(cellRe)) { const j = pick.get(colNo(m[1])); if (j !== undefined) r[j] = val(m[2], m[3]); }
+          rows.push(r);
+        }
+        rest = s.slice(a);
+        if (onProg) onProg(Math.min(99, Math.round(done / total * 100)));
+      }
+      return rows;
+    }
+
+    async function velReadFile(f, kind, onProg) {
+      let rows;
+      if (f.size > 12e6) rows = await xlsxStreamCols(f, kind === 'sales' ? ['Barcode No.', 'Store No.', 'Quantity', 'Date'] : ['Item No.', 'Variant Code', 'Quantity', 'Posting Date', 'Location Code', 'Entry Type'], onProg);
+      else {
+        const wb = XLSX.read(await f.arrayBuffer(), { type: 'array', dense: true });
+        rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: '' });
+      }
       const H = (rows[0] || []).map(x => String(x).trim());
       const need = kind === 'sales' ? ['Barcode No.', 'Store No.', 'Quantity', 'Date'] : ['Item No.', 'Variant Code', 'Quantity', 'Posting Date'];
       const ix = need.map(h => H.indexOf(h));
@@ -9239,10 +9424,40 @@
         });
       }
       const [ii, iv, iq, id] = ix, agg = new Map();
+      // Store ledger (Location Code S0001…): goes to the Weekly Store Report, split by section. Rows of
+      // other locations (W…) in the same file still feed the velocity "received" as before.
+      const il = H.indexOf('Location Code'), ie = H.indexOf('Entry Type');
+      const isStore = il >= 0 && rows.some((r, k) => k && /^S\d/i.test(String(r[il] || '').trim()));
+      if (isStore && ie < 0) throw new Error(`${f.name}: ينقص الملف عمود Entry Type`);
+      const out = [];
+      if (isStore) {
+        const secs = { Women: new Map(), Men: new Map(), Kids: new Map() }, locs = new Set();
+        let slo = Infinity, shi = -Infinity;
+        for (let k = 1; k < rows.length; k++) {
+          const r = rows[k], loc = String(r[il] || '').trim().toUpperCase(), item = velCode(r[ii]).toUpperCase();
+          if (!/^S\d/.test(loc) || !item) continue;
+          const sec = storeSecOf(item);
+          if (!sec) continue;
+          const d = velDay(r[id]); if (!isNaN(d)) { slo = Math.min(slo, d); shi = Math.max(shi, d); }
+          const q = +r[iq] || 0, key = item + '|' + loc, m = secs[sec];
+          const a = m.get(key) || [item, loc, 0, 0];
+          if (String(r[ie]).trim().toLowerCase() === 'sale') a[3] -= q; else a[2] += q;
+          m.set(key, a); locs.add(loc);
+        }
+        const range = isFinite(slo) ? [velIso(slo), velIso(shi)] : ['', ''];
+        for (const [sec, m] of Object.entries(secs)) {
+          if (!m.size) continue;
+          const rws = [...m.values()].map(a => [a[0], a[1], Math.round(a[2]), Math.round(a[3])]);
+          out.push({ path: `stores/${sec}.json`, kind: 'stores', sec, range, items: new Set(rws.map(a => a[0])).size,
+            body: { kind: 'stores', sec, file: f.name, range, stores: [...locs].sort(), uploaded_by: who, uploaded_at: at, rows: rws } });
+        }
+        if (!rows.some((r, k) => k && /^W/i.test(String(r[il] || '').trim()))) return out;
+      }
       let lo = Infinity, hi = -Infinity;
       for (let k = 1; k < rows.length; k++) {
         const r = rows[k], item = velCode(r[ii]);
         if (!item) continue;
+        if (isStore && !/^W/i.test(String(r[il] || '').trim())) continue;
         const v = r[iv], vv = v === '' || v == null ? '' : (typeof v === 'number' || /^\d+(\.0+)?$/.test(String(v).trim()) ? String(Math.round(+v)).padStart(4, '0') : String(v).trim());
         const q = +r[iq] || 0, d = velDay(r[id]);
         if (!isNaN(d)) { lo = Math.min(lo, d); hi = Math.max(hi, d); }
@@ -9253,8 +9468,15 @@
         agg.set(key, a);
       }
       const range = isFinite(lo) ? [velIso(lo), velIso(hi)] : ['', ''];
-      return [{ path: 'velocity/ledger.json', range, items: agg.size,
+      return [...out, { path: 'velocity/ledger.json', range, items: agg.size,
         body: { kind: 'ledger', file: f.name, range, uploaded_by: who, uploaded_at: at, rows: [...agg.values()] } }];
+    }
+    // Section of an FW item from its code: I + year(2) + "26" + division digit (1 Men, 2/8 Women, 3-6 Kids).
+    // YIWU (…9999) and other codes are not in the store report.
+    function storeSecOf(item) {
+      if (!/^I\d{11}$/.test(item)) return '';
+      const c = item[5];
+      return c === '1' ? 'Men' : c === '2' || c === '8' ? 'Women' : '3456'.includes(c) ? 'Kids' : '';
     }
 
     async function uploadVelocityFiles(files, statusEl) {
@@ -9271,20 +9493,23 @@
         for (const f of files) {
           statusEl.innerHTML = `<div class="cc-progress"><div class="cc-step now"><span></span>${ar ? 'قراءة' : 'Reading'} ${escHtml(f.name)}…</div></div>`;
           await new Promise(r => setTimeout(r, 30));
-          parts.push(...await velReadFile(f, velocityKindOf(f.name)));
+          parts.push(...await velReadFile(f, velocityKindOf(f.name), pc => { statusEl.innerHTML = `<div class="cc-progress"><div class="cc-step now"><span></span>${ar ? 'قراءة' : 'Reading'} ${escHtml(f.name)}… <span class="num">${pc}%</span></div></div>`; }));
         }
       } catch (e) { statusEl.style.color = 'var(--q-danger)'; statusEl.textContent = e.message; return false; }
       if (!parts.length) { statusEl.style.color = 'var(--q-danger)'; statusEl.textContent = 'الملف لا يحتوي تواريخ ضمن موسم FW26.'; return false; }
 
       let known = 0;
       try { const m = await gw('/velocity/meta'); known = m && m.meta ? m.meta.weeks.length : 0; } catch (_) { }
+      const STORE_SEC_AR = { Women: 'نسائي (مع الأحذية والشنط)', Men: 'رجالي', Kids: 'أطفال' };
       const lines = parts.map(p => p.body.kind === 'sales'
-        ? `• مبيعات أسبوع ${p.week} (${p.days[0]} → ${p.days[p.days.length - 1]}) · ${p.days.length} ${p.days.length === 1 ? 'يوم' : 'أيام'}${p.days.length < 7 ? ' (أسبوع ناقص)' : ''} · ${velFmt(p.sold)} قطعة · ${p.week <= known ? 'الأسبوع موجود، وسيتم استبدال أرقامه' : 'أسبوع جديد'}`
-        : `• Item Ledger من ${p.range[0]} لـ ${p.range[1]} · ${velFmt(p.items)} صنف/لون · يستبدل المستلم الحالي`);
+        ? `• سرعة البيع: مبيعات أسبوع ${p.week} (${p.days[0]} → ${p.days[p.days.length - 1]}) · ${p.days.length} ${p.days.length === 1 ? 'يوم' : 'أيام'}${p.days.length < 7 ? ' (أسبوع ناقص)' : ''} · ${velFmt(p.sold)} قطعة · ${p.week <= known ? 'الأسبوع موجود، وسيتم استبدال أرقامه' : 'أسبوع جديد'}`
+        : p.body.kind === 'stores'
+          ? `• تقرير المحلات (حركات المحلات): ${STORE_SEC_AR[p.sec]} من ${p.range[0]} إلى ${p.range[1]} · ${velFmt(p.items)} موديل · ${p.body.stores.length} محلات · يستبدل الملف السابق`
+          : `• سرعة البيع: المستلم (Item Ledger) من ${p.range[0]} إلى ${p.range[1]} · ${velFmt(p.items)} صنف/لون · يستبدل المستلم الحالي`);
       const early = parts.reduce((a, p) => Math.max(a, p.early || 0), 0);
-      if (!confirm(`تحديث تقرير سرعة البيع:\n\n${lines.join('\n')}${early ? `\n\n(${velFmt(early)} سطر قبل بداية الموسم لم تُحسب)` : ''}\n\nأسماء الزبائن وأرقام هواتفهم لا تُرفع. متابعة؟`)) { statusEl.textContent = ''; return false; }
+      if (!confirm(`تحديث البيانات:\n\n${lines.join('\n')}${early ? `\n\n(${velFmt(early)} سطر قبل بداية الموسم لم تُحسب)` : ''}\n\nأسماء الزبائن وأرقام هواتفهم لا تُرفع. متابعة؟`)) { statusEl.textContent = ''; return false; }
 
-      const label = parts.map(p => p.body.kind === 'sales' ? `Week ${p.week}` : 'Item Ledger').join(', ');
+      const label = parts.map(p => p.body.kind === 'sales' ? `Week ${p.week}` : p.body.kind === 'stores' ? `Stores ${p.sec}` : 'Item Ledger').join(', ');
       statusEl.innerHTML = cloudProgressHtml('upload', escHtml(label));
       try {
         const up = [];
@@ -9299,8 +9524,9 @@
           return false;
         }
         VEL.data = {}; VEL.meta = null;
+        for (const k in SRC) delete SRC[k];
         statusEl.style.color = 'var(--q-success)';
-        statusEl.innerHTML = `تم تحديث تقرير سرعة البيع: ${escHtml(label)}`;
+        statusEl.innerHTML = `تم تحديث البيانات: ${escHtml(label)}`;
         return true;
       } catch (e) {
         statusEl.style.color = 'var(--q-danger)';
