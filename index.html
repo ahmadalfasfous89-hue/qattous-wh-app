@@ -9257,9 +9257,9 @@
         const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet(F.sheet);
         const CENTER = { horizontal: 'center', vertical: 'middle', wrapText: true };
         const stores = SR_STORES.map(([c, n]) => [c, F.lay === 'W' && c === 'S0003' ? 'Tabarbour' : n]);
-        const info0 = F.lay === 'W' ? [['Serial', 'item'], ['Drop', 'drop'], ['1st Receiving Date', 'rcv'], ['ART NO..', 'art'], ['Description', 'desc'], ['Item Sub Family Name', 'grp'], ['Item Sub 2 Family Name', 'fam'], ['Supplier', 'sup'], ['Country', 'country'], ['Brand', 'brand'], ['DEPT', 'dept'], ['Price', 'price'], ['Pic', '_pic']]
-          : F.lay === 'S' ? [['Serial', 'item'], ['Drop', 'drop'], ['Receiving Date', 'rcv'], ['ART NO..', 'art'], ['Description', 'desc'], ['Item Sub Family Name', 'grp'], ['Item Sub 2 Family Name', 'fam'], ['Supplier', 'sup'], ['Country', 'country'], ['Price', 'price'], ['Pic', '_pic']]
-          : [['Serial', 'item'], [F.lay === 'M' ? 'Serial2' : 'Item', '_code'], ['ART NO..', 'art'], ['Description', 'desc'], ['Item Sub Family Name', 'grp'], ['Item Sub 2 Family Name', 'fam'], ['Supplier', 'sup'], ['Country', 'country'], ['Brand', 'brand'], ['DEPT', 'dept'], ['Price', 'price'], ['Pic', '_pic']];
+        const info0 = F.lay === 'W' ? [['Serial', 'item'], ['Drop', 'drop'], ['ART NO..', 'art'], ['Description', 'desc'], ['Item Sub Family Name', 'grp'], ['Item Sub 2 Family Name', 'fam'], ['Supplier', 'sup'], ['Country', 'country'], ['DEPT', 'dept'], ['Price', 'price'], ['Pic', '_pic']]
+          : F.lay === 'S' ? [['Serial', 'item'], ['Drop', 'drop'], ['ART NO..', 'art'], ['Description', 'desc'], ['Item Sub Family Name', 'grp'], ['Item Sub 2 Family Name', 'fam'], ['Supplier', 'sup'], ['Country', 'country'], ['Price', 'price'], ['Pic', '_pic']]
+          : [['Serial', 'item'], [F.lay === 'M' ? 'Serial2' : 'Item', '_code'], ['ART NO..', 'art'], ['Description', 'desc'], ['Item Sub Family Name', 'grp'], ['Item Sub 2 Family Name', 'fam'], ['Supplier', 'sup'], ['Country', 'country'], ['DEPT', 'dept'], ['Price', 'price'], ['Pic', '_pic']];
         const sub = F.lay === 'W' ? ['REC', 'Sale', 'On Hand', 'Sell Out'] : F.lay === 'S' ? ['REC', 'Sale', 'Hand', 'Sell Out'] : null;
         const hRow = F.lay === 'S' ? 3 : 2, c0 = info0.length + 1;
         const head = ws.getRow(hRow);
