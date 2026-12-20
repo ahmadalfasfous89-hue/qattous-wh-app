@@ -9287,6 +9287,8 @@
     // Shoes, bags and belts: family code 13 / 14 in the item number (I + 5 digits + family + serial)
     const srIsShoes = item => ['13', '14'].includes(String(item).slice(6, 8));
     // ---- Review screens: summary (KPIs, stores ranked by sell-thru, family x store heat), stores table, items, item sheet
+    // App screens list the stores in transfer priority order (the Excel keeps the laptop Output order)
+    const SR_PRIO = ['S0001', 'S0011', 'S0002', 'S0003', 'S0004', 'S0010', 'S0012'].map(c => [c]);
     const SRV = { d: null, tab: 'sum', sec: '', store: '', fam: '', stat: '', sort: 'sold', q: '', opp: false, shown: 40, loading: false, bound: false };
     const SR_STAT = { strong: ['قوي', 'var(--v2-ok)', 'var(--v2-ok-t)'], normal: ['عادي', '#0c5489', '#e8f3fb'], slow: ['بطيء', 'var(--v2-warn)', 'var(--v2-warn-t)'],
       dead: ['ميت', 'var(--v2-bad)', 'var(--v2-bad-t)'], near: ['قارب على النفاد', '#5b4b9a', '#ebe7f7'], out: ['لا يوجد رصيد', 'var(--v2-muted)', 'color-mix(in srgb, var(--v2-ink) 6%, transparent)'] };
@@ -9307,13 +9309,13 @@
     }
     function srTot(it) {
       const t = { rec: 0, sold: 0, wk: 0, oh: 0, tin: 0, tout: 0, adj: 0 };
-      for (const [L] of SR_STORES) { const c = srCell(it, L); if (c) for (const k in t) t[k] += c[k]; }
+      for (const [L] of SR_PRIO) { const c = srCell(it, L); if (c) for (const k in t) t[k] += c[k]; }
       t.thru = t.rec > 0 ? t.sold / t.rec : null; return t;
     }
     // Model-level hint: a store that sells well with little stock, and one with a lot of stock and a weak week
     function srMoves(it) {
       if (it._mv) return it._mv;
-      const cs = SR_STORES.map(([L]) => [L, srCell(it, L)]).filter(x => x[1]);
+      const cs = SR_PRIO.map(([L]) => [L, srCell(it, L)]).filter(x => x[1]);
       const rcv = cs.filter(([, c]) => c.wk >= 2 && c.oh <= Math.max(1, Math.floor(c.wk / 2))).sort((a, b) => b[1].wk - a[1].wk);
       const don = cs.filter(([, c]) => c.oh >= 6 && (c.wso || 0) < .03).sort((a, b) => b[1].oh - a[1].oh);
       const out = [];
@@ -9322,7 +9324,7 @@
     }
     function srStoreTot(items) {
       const r = {};
-      for (const [L] of SR_STORES) {
+      for (const [L] of SR_PRIO) {
         const t = { rec: 0, sold: 0, wk: 0, oh: 0, n: 0, cnt: { strong: 0, normal: 0, slow: 0, dead: 0, out: 0, near: 0 } };
         for (const it of items) { const c = srCell(it, L); if (!c) continue; t.rec += c.rec; t.sold += c.sold; t.wk += c.wk; t.oh += c.oh; t.n++; t.cnt[srStatus(c)]++; }
         t.thru = t.rec > 0 ? t.sold / t.rec : null; t.wso = (t.wk + t.oh) > 0 ? t.wk / (t.wk + t.oh) : null; r[L] = t;
@@ -9417,7 +9419,7 @@
         <div><span>الرصيد في المحلات</span><b class="num">${srF(T.oh)}</b><small>قطعة</small></div>
         <div><span>Sell Thru</span><b class="num">${srPct(T.rec ? T.sold / T.rec : null)}</b><small>المباع ÷ الوارد</small></div>
         <div><span>Sellout هذا الأسبوع</span><b class="num">${srPct(T.wk + T.oh ? T.wk / (T.wk + T.oh) : null)}</b><small>مباع الأسبوع ÷ (مباع الأسبوع + الرصيد)</small></div></div>`;
-      const ranked = SR_STORES.map(([L]) => L).sort((a, b) => (st[b].thru || 0) - (st[a].thru || 0));
+      const ranked = SR_PRIO.map(([L]) => L).sort((a, b) => (st[b].thru || 0) - (st[a].thru || 0));
       h += `<h3 class="sr-h">ترتيب المحلات حسب Sell Thru <small>اضغط على محل لعرض أصنافه</small></h3><div class="sr-stg">`;
       ranked.forEach((L, i) => {
         const t = st[L];
@@ -9432,15 +9434,15 @@
       const fams = {};
       for (const it of items) (fams[it.f2] = fams[it.f2] || []).push(it);
       const rows = Object.entries(fams).map(([f, arr]) => [f, arr, srStoreTot(arr)]).sort((a, b) => b[1].length - a[1].length);
-      h += `<h3 class="sr-h">Sell Thru حسب العائلة والمحل <small>اللون الأغمق = بيع أعلى</small></h3><div class="sr-tw"><table class="sr-heat"><tr><th>العائلة</th><th>موديلات</th>${SR_STORES.map(([L]) => `<th>${SR_SN[L]}</th>`).join('')}</tr>`;
-      for (const [f, arr, s] of rows) h += `<tr><td>${escHtml(f)}</td><td style="color:var(--v2-muted);font-weight:500">${arr.length}</td>${SR_STORES.map(([L]) => { const x = s[L].rec > 0 ? s[L].thru : null, [bg, fg] = srHeat(x); return `<td style="background:${bg};color:${fg}" title="${SR_SN[L]}: مباع ${srF(s[L].sold)} من ${srF(s[L].rec)}">${x == null ? '—' : srPct(x)}</td>`; }).join('')}</tr>`;
+      h += `<h3 class="sr-h">Sell Thru حسب العائلة والمحل <small>اللون الأغمق = بيع أعلى</small></h3><div class="sr-tw"><table class="sr-heat"><tr><th>العائلة</th><th>موديلات</th>${SR_PRIO.map(([L]) => `<th>${SR_SN[L]}</th>`).join('')}</tr>`;
+      for (const [f, arr, s] of rows) h += `<tr><td>${escHtml(f)}</td><td style="color:var(--v2-muted);font-weight:500">${arr.length}</td>${SR_PRIO.map(([L]) => { const x = s[L].rec > 0 ? s[L].thru : null, [bg, fg] = srHeat(x); return `<td style="background:${bg};color:${fg}" title="${SR_SN[L]}: مباع ${srF(s[L].sold)} من ${srF(s[L].rec)}">${x == null ? '—' : srPct(x)}</td>`; }).join('')}</tr>`;
       h += `</table></div><div class="sr-lgd"><span><i style="background:rgba(31,122,77,.15)"></i>منخفض</span><span><i style="background:rgba(31,122,77,.5)"></i>متوسط</span><span><i style="background:rgba(31,122,77,.85)"></i>مرتفع</span><span>— لم يصل للمحل</span></div>`;
       return h;
     }
     function srStoresHtml(items) {
       const st = srStoreTot(items), T = { rec: 0, sold: 0, wk: 0, oh: 0 }, K = ['strong', 'normal', 'slow', 'dead', 'near'];
       let h = `<div class="sr-tw"><table class="sr-tb"><tr><th>المحل</th><th>الوارد (صافي)</th><th>إجمالي المباع</th><th>منها هذا الأسبوع</th><th>الرصيد</th><th>Sell Thru</th><th>Sellout الأسبوع</th>${K.map(k => `<th>${SR_STAT[k][0]}</th>`).join('')}</tr>`;
-      for (const [L] of SR_STORES) {
+      for (const [L] of SR_PRIO) {
         const t = st[L]; for (const k in T) T[k] += t[k];
         h += `<tr><td><button type="button" class="sr-stb" data-sto="${L}">${SR_SN[L]}</button></td><td class="num">${srF(t.rec)}</td><td class="num">${srF(t.sold)}</td><td class="num">${srF(t.wk)}</td><td class="num">${srF(t.oh)}</td><td class="num"><b>${srPct(t.thru)}</b></td><td class="num">${srPct(t.wso)}</td>${K.map(k => `<td class="num">${t.cnt[k]}</td>`).join('')}</tr>`;
       }
@@ -9453,7 +9455,7 @@
       const SORTS = [['sold', 'الأكثر مبيعاً'], ['wk', 'الأكثر مبيعاً هذا الأسبوع'], ['thru', 'Sell Thru الأعلى'], ['low', 'Sell Thru الأقل'], ['oh', 'الرصيد الأكبر']];
       let h = `<div class="vl-tools"><div class="vl-search vl-g">${velSvg('M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5')}<input id="srQ" placeholder="سيريال، ART أو وصف" value="${escHtml(SRV.q)}" inputmode="search" autocomplete="off"></div></div>
         <div class="sr-flt">
-        <select class="sr-sel ${SRV.store ? 'on' : ''}" data-sf="store"><option value="">كل المحلات</option>${SR_STORES.map(([L]) => `<option value="${L}" ${SRV.store === L ? 'selected' : ''}>${SR_SN[L]}</option>`).join('')}</select>
+        <select class="sr-sel ${SRV.store ? 'on' : ''}" data-sf="store"><option value="">كل المحلات</option>${SR_PRIO.map(([L]) => `<option value="${L}" ${SRV.store === L ? 'selected' : ''}>${SR_SN[L]}</option>`).join('')}</select>
         <select class="sr-sel ${SRV.fam ? 'on' : ''}" data-sf="fam"><option value="">كل العائلات</option>${fams.map(f => `<option ${SRV.fam === f ? 'selected' : ''}>${escHtml(f)}</option>`).join('')}</select>
         <select class="sr-sel ${SRV.stat ? 'on' : ''}" data-sf="stat"><option value="">كل الحالات</option>${Object.keys(SR_STAT).map(k => `<option value="${k}" ${SRV.stat === k ? 'selected' : ''}>${SR_STAT[k][0]}</option>`).join('')}</select>
         <select class="sr-sel" data-sf="sort">${SORTS.map(([k, l]) => `<option value="${k}" ${SRV.sort === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
@@ -9461,7 +9463,7 @@
       const q = SRV.q.trim().toLowerCase(), S = SRV.store;
       const key = it => S ? srCell(it, S) : srTot(it);
       let items = all.filter(it => (!q || (it.id + ' ' + it.art + ' ' + it.d).toLowerCase().includes(q)) && (!SRV.fam || it.f2 === SRV.fam) && (!S || it.st[S]) && (!SRV.opp || srMoves(it).length)
-        && (!SRV.stat || (S ? srStatus(srCell(it, S)) === SRV.stat : SR_STORES.some(([L]) => srStatus(srCell(it, L)) === SRV.stat))));
+        && (!SRV.stat || (S ? srStatus(srCell(it, S)) === SRV.stat : SR_PRIO.some(([L]) => srStatus(srCell(it, L)) === SRV.stat))));
       const sk = { sold: c => -c.sold, wk: c => -c.wk, thru: c => -(c.thru || 0), low: c => (c.thru == null ? 9 : c.thru), oh: c => -c.oh }[SRV.sort];
       items.sort((a, b) => sk(key(a)) - sk(key(b)));
       h += `<p class="sr-note" style="margin:0 4px 8px"><b class="num">${srF(items.length)}</b> موديل${S ? ` · محل <b>${SR_SN[S]}</b>` : ''}${SRV.stat ? ` · الحالة ${S ? 'في هذا المحل' : 'في محل واحد على الأقل'}: <b>${SR_STAT[SRV.stat][0]}</b>` : ''}</p>`;
@@ -9469,7 +9471,7 @@
       h += items.slice(0, SRV.shown).map(it => {
         const t = srTot(it), c = S ? srCell(it, S) : null, ph = velPhoto(it.id, ''), x = c || t;
         const side = c ? `<div class="sr-one"><div><b class="num">${srF(c.rec)}</b><span>الوارد</span></div><div><b class="num">${srF(c.oh)}</b><span>الرصيد</span></div><div><b class="num">${srPct(c.thru)}</b><span>Sell Thru</span></div><span class="sr-badge" style="--c:${SR_STAT[srStatus(c)][1]};--t:${SR_STAT[srStatus(c)][2]}">${SR_STAT[srStatus(c)][0]}</span></div>`
-          : `<div class="sr-strip">${SR_STORES.map(([L]) => { const y = srCell(it, L), v = y && y.rec > 0 ? y.thru : null, [bg, fg] = srHeat(v); return `<i style="background:${bg};color:${fg}">${SR_SN[L].slice(0, 3)}<small>${v == null ? '—' : srPct(v)}</small></i>`; }).join('')}</div>`;
+          : `<div class="sr-strip">${SR_PRIO.map(([L]) => { const y = srCell(it, L), v = y && y.rec > 0 ? y.thru : null, [bg, fg] = srHeat(v); return `<i style="background:${bg};color:${fg}">${SR_SN[L].slice(0, 3)}<small>${v == null ? '—' : srPct(v)}</small></i>`; }).join('')}</div>`;
         return `<button type="button" class="vl-row vl-g wr-row" data-sit="${it.id}"><div class="vl-ph p360-host">${ph ? `<img loading="lazy" src="${escHtml(ph)}" alt="">${b360(ph)}` : 'بدون صورة'}</div>
           <div class="vl-ri"><div class="vl-l1"><span class="vl-code num">${escHtml(it.art || it.id)}</span><span class="vl-pct num">${srPct(x.thru)}</span></div>
           <div class="vl-d">${escHtml(it.d || it.id)} · ${escHtml(it.f2)}${it.p ? ` · <span class="num">${it.p}</span> د` : ''}</div>
@@ -9482,9 +9484,9 @@
     function srOpenItem(id) {
       const it = SRV.d.items.find(i => i.id === id); if (!it) return;
       const t = srTot(it), mv = srMoves(it), ph = velPhoto(it.id, '');
-      const best = SR_STORES.map(([L]) => [L, srCell(it, L)]).filter(x => x[1] && x[1].rec > 0).sort((a, b) => b[1].thru - a[1].thru)[0];
+      const best = SR_PRIO.map(([L]) => [L, srCell(it, L)]).filter(x => x[1] && x[1].rec > 0).sort((a, b) => b[1].thru - a[1].thru)[0];
       let neg = false, rows = '';
-      for (const [L] of SR_STORES) {
+      for (const [L] of SR_PRIO) {
         const c = srCell(it, L);
         if (!c) { rows += `<tr><td>${SR_SN[L]}</td><td colspan="6" style="color:var(--v2-muted)">لم يصل لهذا المحل</td></tr>`; continue; }
         const s = SR_STAT[srStatus(c)], hi = best && best[0] === L; if (c.oh < 0) neg = true;
@@ -9501,7 +9503,7 @@
         ${neg ? `<div class="sr-warn">الرصيد سالب في محل أو أكثر: المباع أكثر من الوارد لأن حركات Item Ledger تبدأ من <span class="num">${srDmy(SRV.d.range[0])}</span>، والبضاعة الموجودة قبل ذلك غير محسوبة.</div>` : ''}</div>
         ${mv.length ? `<div class="sr-sec"><h5>اقتراح تحريك الرصيد</h5>${mv.map(m => `<div class="sr-mv"><b>${SR_SN[m.from]}</b><small>رصيد ${srF(m.fc.oh)} · باع ${srF(m.fc.wk)} هذا الأسبوع</small><span class="ar">←</span><b>${SR_SN[m.to]}</b><small>رصيد ${srF(m.tc.oh)} · باع ${srF(m.tc.wk)} هذا الأسبوع</small><span class="sr-badge num" style="margin-inline-start:auto;--c:var(--v2-bronze-d);--t:var(--v2-bronze-t)">~${m.q} قطعة</span></div>`).join('')}
           <p class="sr-note">اقتراح تقريبي على مستوى الموديل. التوزيع حسب اللون والقياس يتم في تقرير ترانسفير المحلات.</p></div>` : ''}
-        <div class="sr-sec"><h5>تفصيل الوارد</h5><table class="sr-tb sm"><tr><th>المحل</th><th>تحويل داخل</th><th>تحويل خارج</th><th>تسويات</th><th>الوارد (صافي)</th></tr>${SR_STORES.map(([L]) => { const c = srCell(it, L); return c ? `<tr><td>${SR_SN[L]}</td><td class="num">${srF(c.tin)}</td><td class="num">${c.tout ? '−' + srF(c.tout) : '0'}</td><td class="num" style="${c.adj ? 'color:var(--v2-warn);font-weight:700' : ''}">${c.adj > 0 ? '+' : ''}${srF(c.adj)}</td><td class="num"><b>${srF(c.rec)}</b></td></tr>` : ''; }).join('')}</table><p class="sr-note">التسويات غالباً من الجرد.</p></div>`;
+        <div class="sr-sec"><h5>تفصيل الوارد</h5><table class="sr-tb sm"><tr><th>المحل</th><th>تحويل داخل</th><th>تحويل خارج</th><th>تسويات</th><th>الوارد (صافي)</th></tr>${SR_PRIO.map(([L]) => { const c = srCell(it, L); return c ? `<tr><td>${SR_SN[L]}</td><td class="num">${srF(c.tin)}</td><td class="num">${c.tout ? '−' + srF(c.tout) : '0'}</td><td class="num" style="${c.adj ? 'color:var(--v2-warn);font-weight:700' : ''}">${c.adj > 0 ? '+' : ''}${srF(c.adj)}</td><td class="num"><b>${srF(c.rec)}</b></td></tr>` : ''; }).join('')}</table><p class="sr-note">التسويات غالباً من الجرد.</p></div>`;
       if (!sh.classList.contains('on')) backPush(srCloseSheet);
       sh.classList.add('on'); document.getElementById('srVeil').classList.add('on'); sh.scrollTop = 0;
     }
