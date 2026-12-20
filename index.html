@@ -2191,6 +2191,62 @@
     .vl-g3 b { display: block; font-size: 1rem; } .vl-g3 span { font-size: .66rem; color: var(--v2-muted); }
     .vl-g3 .vl-tap { font: inherit; color: inherit; text-align: center; padding: 8px 4px; border-radius: 12px; cursor: pointer; border: 1px solid color-mix(in srgb, var(--v2-bronze-d) 35%, transparent); background: color-mix(in srgb, var(--v2-bronze-d) 9%, transparent); }
     .vl-g3 .vl-tap:active { transform: scale(.97); }
+    /* Weekly store report */
+    .sr .num { direction: ltr; unicode-bidi: isolate; }
+    .sr-kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .sr-kpis div { padding: 12px; border-radius: 16px; background: var(--v2-surface); border: 1px solid var(--v2-line); }
+    .sr-kpis div:first-child { grid-column: 1 / -1; }
+    .sr-kpis b { display: block; font-size: 1.3rem; } .sr-kpis span { font-size: .72rem; color: var(--v2-muted); }
+    .sr-kpis small { display: block; font-size: .7rem; color: var(--v2-muted); margin-top: 2px; } .sr-kpis small b { display: inline; font-size: inherit; }
+    .sr-h { font-size: .95rem; margin: 18px 4px 8px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+    .sr-h small { color: var(--v2-muted); font-weight: 500; font-size: .72rem; }
+    .sr-stg { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; }
+    .sr-stc { padding: 12px 14px; border: 1px solid var(--v2-line); border-radius: 16px; background: var(--v2-surface); text-align: start; width: 100%; font: inherit; color: inherit; cursor: pointer; }
+    .sr-stc .top { display: flex; align-items: center; gap: 8px; }
+    .sr-stc .rk { width: 24px; height: 24px; border-radius: 8px; background: var(--v2-bronze-t); color: var(--v2-bronze-d); display: grid; place-items: center; font-weight: 700; font-size: .75rem; }
+    .sr-stc h4 { margin: 0; font-size: .95rem; } .sr-stc .pc { margin-inline-start: auto; font-weight: 700; font-size: 1.1rem; }
+    .sr-stc .ln { font-size: .75rem; color: var(--v2-muted); margin-top: 6px; line-height: 1.7; } .sr-stc .ln b { color: var(--v2-ink); }
+    .sr-meter { height: 7px; border-radius: 9px; background: color-mix(in srgb, var(--v2-ink) 7%, transparent); overflow: hidden; margin-top: 8px; }
+    .sr-meter i { display: block; height: 100%; border-radius: 9px; background: var(--v2-bronze-d); }
+    .sr-mini { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 8px; }
+    .sr-badge, .sr-mini span { display: inline-block; font-size: .66rem; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--t); color: var(--c); white-space: nowrap; }
+    .sr-opp { display: flex; gap: 12px; align-items: center; padding: 12px 14px; margin: 12px 0; border-radius: 16px; background: var(--v2-surface); border: 1px solid var(--v2-line); width: 100%; text-align: start; font: inherit; color: inherit; cursor: pointer; }
+    .sr-opp .ic { width: 40px; height: 40px; border-radius: 12px; background: var(--v2-bronze-t); color: var(--v2-bronze-d); display: grid; place-items: center; flex: none; }
+    .sr-opp .ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .sr-opp b { display: block; font-size: .88rem; } .sr-opp small { color: var(--v2-muted); font-size: .72rem; }
+    .sr-tw { overflow-x: auto; padding: 4px; border-radius: 16px; background: var(--v2-surface); border: 1px solid var(--v2-line); }
+    .sr-heat { width: 100%; border-collapse: separate; border-spacing: 3px; font-size: .72rem; min-width: 600px; }
+    .sr-heat th { font-size: .66rem; color: var(--v2-muted); font-weight: 600; padding: 4px; white-space: nowrap; }
+    .sr-heat th:first-child, .sr-heat td:first-child { text-align: start; }
+    .sr-heat td { text-align: center; padding: 7px 4px; border-radius: 9px; font-weight: 700; direction: ltr; }
+    .sr-heat td:first-child { direction: rtl; font-weight: 600; white-space: nowrap; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+    .sr-lgd { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: .68rem; color: var(--v2-muted); margin: 6px 4px 0; }
+    .sr-lgd span { display: inline-flex; align-items: center; gap: 4px; } .sr-lgd i { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+    .sr-tb { width: 100%; border-collapse: collapse; font-size: .78rem; min-width: 640px; }
+    .sr-tb th { font-size: .68rem; color: var(--v2-muted); font-weight: 600; padding: 8px 6px; border-bottom: 1px solid var(--v2-line); text-align: center; white-space: nowrap; }
+    .sr-tb td { padding: 8px 6px; border-bottom: 1px solid var(--v2-line); text-align: center; white-space: nowrap; }
+    .sr-tb th:first-child, .sr-tb td:first-child { text-align: start; }
+    .sr-tb tr.tot td { font-weight: 700; border-top: 2px solid var(--v2-ink); border-bottom: 0; }
+    .sr-tb tr.hi td { background: color-mix(in srgb, var(--v2-bronze) 10%, transparent); }
+    .sr-tb.sm { min-width: 0; font-size: .74rem; } .sr-tb.sm td, .sr-tb.sm th { padding: 7px 4px; }
+    .sr-stb { border: 1px solid var(--v2-line); background: var(--v2-surface); color: var(--v2-bronze-d); border-radius: 999px; padding: 3px 10px; font: inherit; font-weight: 600; cursor: pointer; }
+    .sr-note { font-size: .72rem; color: var(--v2-muted); line-height: 1.7; margin: 8px 4px 0; }
+    .sr-flt { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 8px; }
+    .sr-sel { border: 1px solid var(--v2-line); background: var(--v2-surface); color: var(--v2-ink); border-radius: 999px; padding: 6px 10px; font: inherit; font-size: .76rem; font-weight: 600; max-width: 100%; }
+    .sr-sel.on { border-color: var(--v2-bronze-d); color: var(--v2-bronze-d); }
+    .sr-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin-top: 7px; }
+    .sr-strip i { height: 30px; border-radius: 8px; display: grid; place-items: center; font-style: normal; font-size: .6rem; font-weight: 700; line-height: 1.05; text-align: center; direction: ltr; }
+    .sr-strip i small { display: block; font-size: .55rem; font-weight: 600; opacity: .85; }
+    .sr-one { display: flex; gap: 12px; align-items: center; margin-top: 7px; flex-wrap: wrap; }
+    .sr-one div { text-align: center; } .sr-one b { display: block; font-size: .95rem; } .sr-one span { font-size: .64rem; color: var(--v2-muted); }
+    .sr-sec { background: var(--v2-surface); border: 1px solid var(--v2-line); border-radius: 16px; padding: 12px; margin-top: 10px; }
+    .sr-sec h5 { margin: 0 0 8px; font-size: .82rem; font-weight: 700; }
+    .sr-mv { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 9px 10px; border-radius: 12px; background: color-mix(in srgb, var(--v2-ink) 4%, transparent); font-size: .76rem; margin-top: 6px; }
+    .sr-mv .ar { color: var(--v2-bronze-d); font-weight: 700; } .sr-mv small { color: var(--v2-muted); }
+    .sr-warn { padding: 9px 11px; border-radius: 12px; background: var(--v2-warn-t); color: var(--v2-warn); font-size: .74rem; line-height: 1.6; margin-top: 8px; }
+    .sr-chip { display: inline-block; font-size: .66rem; padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--v2-ink) 6%, transparent); margin-inline-end: 4px; }
+    .sr-chip.w { background: var(--v2-warn-t); color: var(--v2-warn); }
+    @media (min-width: 760px) { .sr-kpis { grid-template-columns: repeat(5, 1fr); } .sr-kpis div:first-child { grid-column: auto; } }
     .vl-g3 .vl-tap small { display: block; margin-top: 2px; font-size: .62rem; font-weight: 700; color: var(--v2-bronze-d); }
     .vl-chiprow { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
     .vl-backchip.vl-trchip { background: var(--v2-bronze-d); color: #fff; border-color: var(--v2-bronze-d); }
@@ -2654,7 +2710,7 @@
           </button>
           <button type="button" class="rh-card" id="rhStores" onclick="openStoreReport()">
             <span class="rh-ic"><svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M3 9h18v11H3zM9 20v-6h6v6"/></svg></span>
-            <span><b>تقرير المحلات الأسبوعي</b><small>Excel لكل قسم: المستلم والمباع والرصيد ونسبة البيع لكل موديل في كل محل</small></span>
+            <span><b>تقرير المحلات الأسبوعي</b><small>كيف باع كل موديل في كل محل: الوارد والمباع والرصيد والـ Sell Thru، مع Excel</small></span>
             <span class="rh-go">‹</span>
           </button>
           <button type="button" class="rh-card" id="rhSale" onclick="openSaleSuggest()">
@@ -3080,6 +3136,29 @@
     </section>
     <div class="vl-veil" id="wrVeil"></div>
     <div class="vl-sheet vl-g" id="wrSheet"></div>
+  </div>
+
+  <!-- ===== Weekly store report (weekly_women / weekly_men / weekly_kids) ===== -->
+  <div class="vl sr" id="srView" hidden>
+    <section class="vl-pane on">
+      <div class="vl-scroll" id="srScroll">
+        <div class="vl-seg vl-g" id="srTabs">
+          <button type="button" data-st="sum" class="on">الملخص</button>
+          <button type="button" data-st="st">المحلات</button>
+          <button type="button" data-st="it">الأصناف</button>
+        </div>
+        <div class="vl-chips" id="srSecs"></div>
+        <div id="srBody"></div>
+      </div>
+      <header class="vl-top vl-g">
+        <button class="vl-ib" type="button" onclick="closeStoreView()" title="رجوع"><svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+        <div class="t"><b>تقرير المحلات الأسبوعي · FW26</b><small id="srSub"></small></div>
+        <button class="vl-ib" type="button" id="srReload" title="تحديث"><svg class="i" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+      </header>
+      <button class="vl-fab" type="button" id="srExportBtn" hidden><svg class="i" viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>Excel</button>
+    </section>
+    <div class="vl-veil" id="srVeil"></div>
+    <div class="vl-sheet vl-g" id="srSheet"></div>
   </div>
 
   <!-- ===== Sale suggestions (permission sale_suggest + weekly sections) ===== -->
@@ -9207,23 +9286,256 @@
     const srFiles = () => SR_FILES.filter(f => (currentUser.permissions || {})['weekly_' + f.sec.toLowerCase()]);
     // Shoes, bags and belts: family code 13 / 14 in the item number (I + 5 digits + family + serial)
     const srIsShoes = item => ['13', '14'].includes(String(item).slice(6, 8));
-    function openStoreReport() {
-      const files = srFiles();
-      if (!files.length) { showToast('تقرير المحلات ليس ضمن صلاحياتك', true); return; }
-      const wrap = document.createElement('div');
-      wrap.className = 'modal-backdrop open';
-      wrap.style.zIndex = 3000;
-      wrap.innerHTML = `<div class="modal-card" style="max-width:400px">
-        <h3 style="font-weight:600;margin-bottom:4px">تقرير المحلات الأسبوعي</h3>
-        <p style="font-size:.84rem;color:var(--v2-muted);margin-bottom:12px;line-height:1.6">اختر القسم لتحميل ملف Excel بنفس شكل ملفات اللابتوب: المستلم والمباع والرصيد ونسبة البيع في كل محل، مع الصور.</p>
-        <div style="display:grid;gap:8px">${files.map(f => `<button type="button" class="btn btn-outline" data-sr="${f.key}" style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;white-space:normal;text-align:start;width:100%;min-width:0"><b style="font-weight:600">${escHtml(f.ar)}</b><small class="num" style="opacity:.6;font-size:.75rem">${escHtml(f.name)}</small></button>`).join('')}</div>
-        <div style="display:flex;justify-content:flex-end;margin-top:12px"><button type="button" class="btn btn-outline" data-sr="x">إغلاق</button></div></div>`;
-      document.body.appendChild(wrap);
-      wrap.addEventListener('click', e => {
-        const b = e.target.closest('[data-sr]'); if (!b && e.target !== wrap) return;
-        wrap.remove();
-        if (b && b.dataset.sr !== 'x') srExport(b.dataset.sr);
+    // ---- Review screens: summary (KPIs, stores ranked by sell-thru, family x store heat), stores table, items, item sheet
+    const SRV = { d: null, tab: 'sum', sec: '', store: '', fam: '', stat: '', sort: 'sold', q: '', opp: false, shown: 40, loading: false, bound: false };
+    const SR_STAT = { strong: ['قوي', 'var(--v2-ok)', 'var(--v2-ok-t)'], normal: ['عادي', '#0c5489', '#e8f3fb'], slow: ['بطيء', 'var(--v2-warn)', 'var(--v2-warn-t)'],
+      dead: ['ميت', 'var(--v2-bad)', 'var(--v2-bad-t)'], near: ['قارب على النفاد', '#5b4b9a', '#ebe7f7'], out: ['لا يوجد رصيد', 'var(--v2-muted)', 'color-mix(in srgb, var(--v2-ink) 6%, transparent)'] };
+    const SR_SN = { S0001: 'Avenue', S0002: 'Khalda', S0003: 'Tabarbour', S0004: 'Marj', S0010: 'Irbid', S0011: 'Mecca', S0012: 'Zarqa' };
+    const srPct = x => x == null ? '—' : (x * 100).toFixed(x > 0 && x < .1 ? 1 : 0) + '%';
+    const srF = n => velFmt(Math.round(n));
+    const srDmy = iso => String(iso || '').split('-').reverse().join('-');
+    function srCell(it, L) {
+      const a = it.st[L]; if (!a) return null;
+      const [rec, sold, wk, tin, tout, adj] = a, oh = rec - sold;
+      return { rec, sold, wk, tin, tout, adj, oh, thru: rec > 0 ? sold / rec : null, wso: (wk + Math.max(oh, 0)) > 0 ? wk / (wk + Math.max(oh, 0)) : null };
+    }
+    function srStatus(c) {
+      if (!c) return null;
+      if (c.oh <= 0 && c.wk === 0) return 'out';
+      if (c.oh > 0 && c.thru != null && c.thru >= .85) return 'near';
+      const w = c.wso || 0; return w >= .10 ? 'strong' : w >= .05 ? 'normal' : w >= .02 ? 'slow' : 'dead';
+    }
+    function srTot(it) {
+      const t = { rec: 0, sold: 0, wk: 0, oh: 0, tin: 0, tout: 0, adj: 0 };
+      for (const [L] of SR_STORES) { const c = srCell(it, L); if (c) for (const k in t) t[k] += c[k]; }
+      t.thru = t.rec > 0 ? t.sold / t.rec : null; return t;
+    }
+    // Model-level hint: a store that sells well with little stock, and one with a lot of stock and a weak week
+    function srMoves(it) {
+      if (it._mv) return it._mv;
+      const cs = SR_STORES.map(([L]) => [L, srCell(it, L)]).filter(x => x[1]);
+      const rcv = cs.filter(([, c]) => c.wk >= 2 && c.oh <= Math.max(1, Math.floor(c.wk / 2))).sort((a, b) => b[1].wk - a[1].wk);
+      const don = cs.filter(([, c]) => c.oh >= 6 && (c.wso || 0) < .03).sort((a, b) => b[1].oh - a[1].oh);
+      const out = [];
+      for (const [r, rc] of rcv) { const d = don.find(x => !out.some(o => o.from === x[0])); if (!d) break; out.push({ from: d[0], to: r, q: Math.min(Math.max(rc.wk * 2 - rc.oh, 2), Math.floor(d[1].oh / 2)), fc: d[1], tc: rc }); }
+      return it._mv = out;
+    }
+    function srStoreTot(items) {
+      const r = {};
+      for (const [L] of SR_STORES) {
+        const t = { rec: 0, sold: 0, wk: 0, oh: 0, n: 0, cnt: { strong: 0, normal: 0, slow: 0, dead: 0, out: 0, near: 0 } };
+        for (const it of items) { const c = srCell(it, L); if (!c) continue; t.rec += c.rec; t.sold += c.sold; t.wk += c.wk; t.oh += c.oh; t.n++; t.cnt[srStatus(c)]++; }
+        t.thru = t.rec > 0 ? t.sold / t.rec : null; t.wso = (t.wk + t.oh) > 0 ? t.wk / (t.wk + t.oh) : null; r[L] = t;
+      }
+      return r;
+    }
+    function srHeat(x) {
+      if (x == null) return ['color-mix(in srgb, var(--v2-ink) 4%, transparent)', 'var(--v2-muted)'];
+      const v = Math.max(0, Math.min(1, x)); return [`rgba(31,122,77,${(.12 + v * .75).toFixed(2)})`, v > .45 ? '#fff' : '#1d4b33'];
+    }
+    async function openStoreReport() {
+      if (!srFiles().length) { showToast('تقرير المحلات ليس ضمن صلاحياتك', true); return; }
+      const view = document.getElementById('srView');
+      if (view.hidden) backPush(closeStoreView);
+      view.hidden = false; document.body.style.overflow = 'hidden';
+      srBindOnce();
+      loadImageIndex().then(() => { if (SRV.d && SRV.tab === 'it') srRender(); });
+      if (!SRV.d) await srLoad(); else srRender();
+    }
+    function closeStoreView(fromBack) {
+      const view = document.getElementById('srView');
+      if (view.hidden) return;
+      view.hidden = true; document.body.style.overflow = '';
+      if (fromBack !== true) backDrop(closeStoreView); else srCloseSheet(true);
+    }
+    async function srLoad() {
+      if (SRV.loading) return;
+      SRV.loading = true;
+      document.getElementById('srBody').innerHTML = '<div class="vl-skel"></div>'.repeat(5);
+      document.getElementById('srExportBtn').hidden = true;
+      try {
+        const secs = [...new Set(srFiles().map(f => f.sec))];
+        const got = await Promise.all(secs.map(async s => {
+          let st;
+          try { st = await velGw('/stores/data?sec=' + s); } catch (e) { if (e.status === 404) return null; throw e; }
+          if (!st) throw Object.assign(new Error('يجب تأكيد كلمة المرور لفتح التقرير.'), { pw: true });
+          SRC[s] = st;
+          let info = [];
+          try { const r = WR.d && (WR.d.secs || []).includes(s) ? { items: WR.d.items.filter(i => i.sec === s) } : await velGw('/weekly/report?sec=' + s); info = (r && r.items) || []; } catch (_) { }
+          return [s, st, info];
+        }));
+        const items = [], keys = new Set();
+        let range = null, week = null;
+        for (const g of got) {
+          if (!g) continue;
+          const [s, st, info] = g, inf = new Map(info.map(i => [i.item, i])), m = new Map();
+          range = st.range; week = st.week || week;
+          for (const [item, loc, ...v] of st.rows) {
+            if (!SR_SN[loc]) continue;
+            let it = m.get(item);
+            if (!it) {
+              const i = inf.get(item) || {};
+              it = { id: item, sec: s === 'Women' && srIsShoes(item) ? 'Shoes' : s, art: i.art || '', d: i.desc || '', f2: i.fam || i.grp || 'OTHER', f: i.grp || '', p: i.price || '', dr: i.drop || '', st: {} };
+              m.set(item, it);
+            }
+            it.st[loc] = [v[0] || 0, v[1] || 0, v[2] || 0, v[3] || 0, v[4] || 0, v[5] || 0];
+          }
+          for (const it of m.values()) { items.push(it); keys.add(it.sec); }
+        }
+        SRV.d = items.length ? { items, range, week, keys: SR_FILES.map(f => f.key).filter(k => keys.has(k)) } : { empty: true };
+        if (!SRV.d.empty && !SRV.d.keys.includes(SRV.sec)) SRV.sec = SRV.d.keys[0];
+        srRender();
+      } catch (e) {
+        SRV.d = null;
+        document.getElementById('srBody').innerHTML = `<div class="vl-empty vl-g" style="border-radius:20px">${escHtml(e.message)}<br><button type="button" class="wr-btn vl-g" data-sr="reload">حاول مرة أخرى</button></div>`;
+      } finally { SRV.loading = false; }
+    }
+    function srRender() {
+      const d = SRV.d; if (!d) return;
+      document.querySelectorAll('#srTabs button').forEach(b => b.classList.toggle('on', b.dataset.st === SRV.tab));
+      if (d.empty) {
+        document.getElementById('srSub').textContent = '';
+        document.getElementById('srSecs').innerHTML = '';
+        document.getElementById('srBody').innerHTML = `<div class="vl-empty vl-g" style="border-radius:20px">لم يُرفع ملف حركات المحلات بعد.<br>ارفع ملف <b>Item Ledger Entries</b> للمحلات من صفحة تحديث البيانات، وسيظهر التقرير هنا.</div>`;
+        return;
+      }
+      const wk = d.week && d.week[0] ? ` · هذا الأسبوع <span class="num">${srDmy(d.week[0]).slice(0, 5)} → ${srDmy(d.week[1]).slice(0, 5)}</span>` : '';
+      document.getElementById('srSub').innerHTML = `حتى <span class="num">${srDmy(d.range[1])}</span>${wk}`;
+      document.getElementById('srSecs').innerHTML = d.keys.length > 1 ? d.keys.map(k => { const f = SR_FILES.find(x => x.key === k); return `<button type="button" class="vl-chip wr-chip ${SRV.sec === k ? 'on' : ''}" data-ss="${k}">${escHtml(f.ar)}</button>`; }).join('') : '';
+      const items = d.items.filter(i => i.sec === SRV.sec);
+      document.getElementById('srBody').innerHTML = SRV.tab === 'sum' ? srSumHtml(items) : SRV.tab === 'st' ? srStoresHtml(items) : srItemsHtml(items);
+      document.getElementById('srExportBtn').hidden = false;
+      const q = document.getElementById('srQ');
+      if (q) q.oninput = e => { SRV.q = e.target.value; SRV.shown = 40; clearTimeout(srRender.t); srRender.t = setTimeout(() => { const p = q.selectionStart; srRender(); const n = document.getElementById('srQ'); n.focus(); n.setSelectionRange(p, p); }, 250); };
+    }
+    function srSumHtml(items) {
+      const st = srStoreTot(items), T = { rec: 0, sold: 0, wk: 0, oh: 0 };
+      for (const L in st) for (const k in T) T[k] += st[L][k];
+      let h = `<div class="sr-kpis">
+        <div><span>الوارد للمحلات (صافي)</span><b class="num">${srF(T.rec)}</b><small><b class="num">${srF(items.length)}</b> موديل</small></div>
+        <div><span>إجمالي المباع</span><b class="num">${srF(T.sold)}</b><small>منها <b class="num">${srF(T.wk)}</b> هذا الأسبوع</small></div>
+        <div><span>الرصيد في المحلات</span><b class="num">${srF(T.oh)}</b><small>قطعة</small></div>
+        <div><span>Sell Thru</span><b class="num">${srPct(T.rec ? T.sold / T.rec : null)}</b><small>المباع ÷ الوارد</small></div>
+        <div><span>Sellout هذا الأسبوع</span><b class="num">${srPct(T.wk + T.oh ? T.wk / (T.wk + T.oh) : null)}</b><small>مباع الأسبوع ÷ (مباع الأسبوع + الرصيد)</small></div></div>`;
+      const ranked = SR_STORES.map(([L]) => L).sort((a, b) => (st[b].thru || 0) - (st[a].thru || 0));
+      h += `<h3 class="sr-h">ترتيب المحلات حسب Sell Thru <small>اضغط على محل لعرض أصنافه</small></h3><div class="sr-stg">`;
+      ranked.forEach((L, i) => {
+        const t = st[L];
+        h += `<button type="button" class="sr-stc" data-sto="${L}"><div class="top"><span class="rk num">${i + 1}</span><h4>${SR_SN[L]}</h4><span class="pc num">${srPct(t.thru)}</span></div>
+          <div class="sr-meter"><i style="width:${Math.min(100, (t.thru || 0) * 100)}%"></i></div>
+          <div class="ln">إجمالي المباع <b class="num">${srF(t.sold)}</b> · منها <b class="num">${srF(t.wk)}</b> هذا الأسبوع<br>الوارد <b class="num">${srF(t.rec)}</b> · الرصيد <b class="num">${srF(t.oh)}</b> · Sellout الأسبوع <b class="num">${srPct(t.wso)}</b></div>
+          <div class="sr-mini">${['strong', 'normal', 'slow', 'dead', 'near'].map(k => `<span style="--c:${SR_STAT[k][1]};--t:${SR_STAT[k][2]}">${SR_STAT[k][0]} <span class="num">${t.cnt[k]}</span></span>`).join('')}</div></button>`;
       });
+      h += `</div>`;
+      const opp = items.filter(it => srMoves(it).length).length;
+      h += `<button type="button" class="sr-opp" data-sr="opp"><span class="ic">${velSvg('M4 8h13l-3-3M20 16H7l3 3')}</span><span><b><span class="num">${opp}</span> موديل يمكن تحريك رصيده بين المحلات</b><small>محل يبيع جيداً ورصيده قليل، ومحل آخر لديه رصيد كبير ومبيعه ضعيف هذا الأسبوع</small></span><span style="margin-inline-start:auto;color:var(--v2-bronze-d);font-weight:700">عرض ‹</span></button>`;
+      const fams = {};
+      for (const it of items) (fams[it.f2] = fams[it.f2] || []).push(it);
+      const rows = Object.entries(fams).map(([f, arr]) => [f, arr, srStoreTot(arr)]).sort((a, b) => b[1].length - a[1].length);
+      h += `<h3 class="sr-h">Sell Thru حسب العائلة والمحل <small>اللون الأغمق = بيع أعلى</small></h3><div class="sr-tw"><table class="sr-heat"><tr><th>العائلة</th><th>موديلات</th>${SR_STORES.map(([L]) => `<th>${SR_SN[L]}</th>`).join('')}</tr>`;
+      for (const [f, arr, s] of rows) h += `<tr><td>${escHtml(f)}</td><td style="color:var(--v2-muted);font-weight:500">${arr.length}</td>${SR_STORES.map(([L]) => { const x = s[L].rec > 0 ? s[L].thru : null, [bg, fg] = srHeat(x); return `<td style="background:${bg};color:${fg}" title="${SR_SN[L]}: مباع ${srF(s[L].sold)} من ${srF(s[L].rec)}">${x == null ? '—' : srPct(x)}</td>`; }).join('')}</tr>`;
+      h += `</table></div><div class="sr-lgd"><span><i style="background:rgba(31,122,77,.15)"></i>منخفض</span><span><i style="background:rgba(31,122,77,.5)"></i>متوسط</span><span><i style="background:rgba(31,122,77,.85)"></i>مرتفع</span><span>— لم يصل للمحل</span></div>`;
+      return h;
+    }
+    function srStoresHtml(items) {
+      const st = srStoreTot(items), T = { rec: 0, sold: 0, wk: 0, oh: 0 }, K = ['strong', 'normal', 'slow', 'dead', 'near'];
+      let h = `<div class="sr-tw"><table class="sr-tb"><tr><th>المحل</th><th>الوارد (صافي)</th><th>إجمالي المباع</th><th>منها هذا الأسبوع</th><th>الرصيد</th><th>Sell Thru</th><th>Sellout الأسبوع</th>${K.map(k => `<th>${SR_STAT[k][0]}</th>`).join('')}</tr>`;
+      for (const [L] of SR_STORES) {
+        const t = st[L]; for (const k in T) T[k] += t[k];
+        h += `<tr><td><button type="button" class="sr-stb" data-sto="${L}">${SR_SN[L]}</button></td><td class="num">${srF(t.rec)}</td><td class="num">${srF(t.sold)}</td><td class="num">${srF(t.wk)}</td><td class="num">${srF(t.oh)}</td><td class="num"><b>${srPct(t.thru)}</b></td><td class="num">${srPct(t.wso)}</td>${K.map(k => `<td class="num">${t.cnt[k]}</td>`).join('')}</tr>`;
+      }
+      h += `<tr class="tot"><td>المجموع</td><td class="num">${srF(T.rec)}</td><td class="num">${srF(T.sold)}</td><td class="num">${srF(T.wk)}</td><td class="num">${srF(T.oh)}</td><td class="num">${srPct(T.rec ? T.sold / T.rec : null)}</td><td class="num">${srPct(T.wk + T.oh ? T.wk / (T.wk + T.oh) : null)}</td><td colspan="5"></td></tr></table></div>
+        <p class="sr-note">الوارد (صافي) = التحويلات الداخلة − الخارجة ± تسويات الجرد، مثل ملفات Output على اللابتوب. الرصيد = الوارد − المباع. حالة كل موديل في كل محل حسب Sellout الأسبوع: قوي 10% فأكثر، عادي 5–10%، بطيء 2–5%، ميت أقل من 2%. و<b>قارب على النفاد</b> إذا باع 85% أو أكثر من الوارد ولا يزال لديه رصيد، حتى لو لم يبع هذا الأسبوع.</p>`;
+      return h;
+    }
+    function srItemsHtml(all) {
+      const fams = [...new Set(all.map(i => i.f2))].sort();
+      const SORTS = [['sold', 'الأكثر مبيعاً'], ['wk', 'الأكثر مبيعاً هذا الأسبوع'], ['thru', 'Sell Thru الأعلى'], ['low', 'Sell Thru الأقل'], ['oh', 'الرصيد الأكبر']];
+      let h = `<div class="vl-tools"><div class="vl-search vl-g">${velSvg('M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5')}<input id="srQ" placeholder="سيريال، ART أو وصف" value="${escHtml(SRV.q)}" inputmode="search" autocomplete="off"></div></div>
+        <div class="sr-flt">
+        <select class="sr-sel ${SRV.store ? 'on' : ''}" data-sf="store"><option value="">كل المحلات</option>${SR_STORES.map(([L]) => `<option value="${L}" ${SRV.store === L ? 'selected' : ''}>${SR_SN[L]}</option>`).join('')}</select>
+        <select class="sr-sel ${SRV.fam ? 'on' : ''}" data-sf="fam"><option value="">كل العائلات</option>${fams.map(f => `<option ${SRV.fam === f ? 'selected' : ''}>${escHtml(f)}</option>`).join('')}</select>
+        <select class="sr-sel ${SRV.stat ? 'on' : ''}" data-sf="stat"><option value="">كل الحالات</option>${Object.keys(SR_STAT).map(k => `<option value="${k}" ${SRV.stat === k ? 'selected' : ''}>${SR_STAT[k][0]}</option>`).join('')}</select>
+        <select class="sr-sel" data-sf="sort">${SORTS.map(([k, l]) => `<option value="${k}" ${SRV.sort === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        <button type="button" class="sr-sel ${SRV.opp ? 'on' : ''}" data-sr="oppf">قابل للتحريك</button></div>`;
+      const q = SRV.q.trim().toLowerCase(), S = SRV.store;
+      const key = it => S ? srCell(it, S) : srTot(it);
+      let items = all.filter(it => (!q || (it.id + ' ' + it.art + ' ' + it.d).toLowerCase().includes(q)) && (!SRV.fam || it.f2 === SRV.fam) && (!S || it.st[S]) && (!SRV.opp || srMoves(it).length)
+        && (!SRV.stat || (S ? srStatus(srCell(it, S)) === SRV.stat : SR_STORES.some(([L]) => srStatus(srCell(it, L)) === SRV.stat))));
+      const sk = { sold: c => -c.sold, wk: c => -c.wk, thru: c => -(c.thru || 0), low: c => (c.thru == null ? 9 : c.thru), oh: c => -c.oh }[SRV.sort];
+      items.sort((a, b) => sk(key(a)) - sk(key(b)));
+      h += `<p class="sr-note" style="margin:0 4px 8px"><b class="num">${srF(items.length)}</b> موديل${S ? ` · محل <b>${SR_SN[S]}</b>` : ''}${SRV.stat ? ` · الحالة ${S ? 'في هذا المحل' : 'في محل واحد على الأقل'}: <b>${SR_STAT[SRV.stat][0]}</b>` : ''}</p>`;
+      if (!items.length) return h + `<div class="vl-empty">لا توجد أصناف بهذا البحث أو الفلتر.</div>`;
+      h += items.slice(0, SRV.shown).map(it => {
+        const t = srTot(it), c = S ? srCell(it, S) : null, ph = velPhoto(it.id, ''), x = c || t;
+        const side = c ? `<div class="sr-one"><div><b class="num">${srF(c.rec)}</b><span>الوارد</span></div><div><b class="num">${srF(c.oh)}</b><span>الرصيد</span></div><div><b class="num">${srPct(c.thru)}</b><span>Sell Thru</span></div><span class="sr-badge" style="--c:${SR_STAT[srStatus(c)][1]};--t:${SR_STAT[srStatus(c)][2]}">${SR_STAT[srStatus(c)][0]}</span></div>`
+          : `<div class="sr-strip">${SR_STORES.map(([L]) => { const y = srCell(it, L), v = y && y.rec > 0 ? y.thru : null, [bg, fg] = srHeat(v); return `<i style="background:${bg};color:${fg}">${SR_SN[L].slice(0, 3)}<small>${v == null ? '—' : srPct(v)}</small></i>`; }).join('')}</div>`;
+        return `<button type="button" class="vl-row vl-g wr-row" data-sit="${it.id}"><div class="vl-ph p360-host">${ph ? `<img loading="lazy" src="${escHtml(ph)}" alt="">${b360(ph)}` : 'بدون صورة'}</div>
+          <div class="vl-ri"><div class="vl-l1"><span class="vl-code num">${escHtml(it.art || it.id)}</span><span class="vl-pct num">${srPct(x.thru)}</span></div>
+          <div class="vl-d">${escHtml(it.d || it.id)} · ${escHtml(it.f2)}${it.p ? ` · <span class="num">${it.p}</span> د` : ''}</div>
+          <div class="vl-l3"><span>${S ? SR_SN[S] + ': ' : ''}إجمالي المباع <b class="num">${srF(x.sold)}</b> · منها <b class="num">${srF(x.wk)}</b> هذا الأسبوع${c ? '' : ` · الرصيد <b class="num">${srF(t.oh)}</b>`}</span>${srMoves(it).length ? '<span class="sr-chip w">قابل للتحريك</span>' : ''}</div>
+          ${side}</div></button>`;
+      }).join('');
+      if (items.length > SRV.shown) h += `<button type="button" class="vl-more vl-g" data-sr="more">عرض المزيد (${srF(items.length - SRV.shown)})</button>`;
+      return h;
+    }
+    function srOpenItem(id) {
+      const it = SRV.d.items.find(i => i.id === id); if (!it) return;
+      const t = srTot(it), mv = srMoves(it), ph = velPhoto(it.id, '');
+      const best = SR_STORES.map(([L]) => [L, srCell(it, L)]).filter(x => x[1] && x[1].rec > 0).sort((a, b) => b[1].thru - a[1].thru)[0];
+      let neg = false, rows = '';
+      for (const [L] of SR_STORES) {
+        const c = srCell(it, L);
+        if (!c) { rows += `<tr><td>${SR_SN[L]}</td><td colspan="6" style="color:var(--v2-muted)">لم يصل لهذا المحل</td></tr>`; continue; }
+        const s = SR_STAT[srStatus(c)], hi = best && best[0] === L; if (c.oh < 0) neg = true;
+        rows += `<tr class="${hi ? 'hi' : ''}"><td>${SR_SN[L]}${hi ? ' ★' : ''}</td><td class="num">${srF(c.rec)}</td><td class="num">${srF(c.sold)}</td><td class="num">${srF(c.wk)}</td><td class="num" style="${c.oh < 0 ? 'color:var(--v2-bad);font-weight:700' : ''}">${srF(c.oh)}</td><td class="num"><b>${srPct(c.thru)}</b></td><td><span class="sr-badge" style="--c:${s[1]};--t:${s[2]}">${s[0]}</span></td></tr>`;
+      }
+      const sh = document.getElementById('srSheet');
+      sh.dataset.id = id;
+      sh.innerHTML = `<div class="wr-hero"><div class="vl-ph p360-host"${ph ? ` data-p360="${escHtml(ph)}" style="cursor:zoom-in"` : ''}>${ph ? `<img src="${escHtml(ph)}" alt="">${b360(ph)}` : ''}</div>
+        <div><b class="num" style="font-size:1rem">${escHtml(it.art || it.id)}</b><div class="vl-d" style="white-space:normal">${escHtml(it.d)}<br><span class="num">${escHtml(it.id)}</span> · ${escHtml(it.f2)}${it.p ? ` · <span class="num">${it.p}</span> دينار` : ''}${it.dr ? ' · ' + escHtml(it.dr) : ''}</div></div>
+        <button class="vl-ib" type="button" data-sr="close" style="margin-inline-start:auto;align-self:flex-start" title="إغلاق"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+        <div class="vl-g3" style="margin-top:10px;grid-template-columns:repeat(4,1fr)"><div><b class="num">${srF(t.rec)}</b><span>الوارد للمحلات</span></div><div><b class="num">${srF(t.sold)}</b><span>إجمالي المباع</span></div><div><b class="num">${srF(t.wk)}</b><span>منها هذا الأسبوع</span></div><div><b class="num">${srPct(t.thru)}</b><span>Sell Thru</span></div></div>
+        <div class="sr-sec"><h5>كل محل</h5><div style="overflow-x:auto"><table class="sr-tb sm"><tr><th>المحل</th><th>الوارد</th><th>المباع</th><th>منها الأسبوع</th><th>الرصيد</th><th>Sell Thru</th><th>الحالة</th></tr>${rows}
+        <tr class="tot"><td>المجموع</td><td class="num">${srF(t.rec)}</td><td class="num">${srF(t.sold)}</td><td class="num">${srF(t.wk)}</td><td class="num">${srF(t.oh)}</td><td class="num">${srPct(t.thru)}</td><td></td></tr></table></div>
+        ${neg ? `<div class="sr-warn">الرصيد سالب في محل أو أكثر: المباع أكثر من الوارد لأن حركات Item Ledger تبدأ من <span class="num">${srDmy(SRV.d.range[0])}</span>، والبضاعة الموجودة قبل ذلك غير محسوبة.</div>` : ''}</div>
+        ${mv.length ? `<div class="sr-sec"><h5>اقتراح تحريك الرصيد</h5>${mv.map(m => `<div class="sr-mv"><b>${SR_SN[m.from]}</b><small>رصيد ${srF(m.fc.oh)} · باع ${srF(m.fc.wk)} هذا الأسبوع</small><span class="ar">←</span><b>${SR_SN[m.to]}</b><small>رصيد ${srF(m.tc.oh)} · باع ${srF(m.tc.wk)} هذا الأسبوع</small><span class="sr-badge num" style="margin-inline-start:auto;--c:var(--v2-bronze-d);--t:var(--v2-bronze-t)">~${m.q} قطعة</span></div>`).join('')}
+          <p class="sr-note">اقتراح تقريبي على مستوى الموديل. التوزيع حسب اللون والقياس يتم في تقرير ترانسفير المحلات.</p></div>` : ''}
+        <div class="sr-sec"><h5>تفصيل الوارد</h5><table class="sr-tb sm"><tr><th>المحل</th><th>تحويل داخل</th><th>تحويل خارج</th><th>تسويات</th><th>الوارد (صافي)</th></tr>${SR_STORES.map(([L]) => { const c = srCell(it, L); return c ? `<tr><td>${SR_SN[L]}</td><td class="num">${srF(c.tin)}</td><td class="num">${c.tout ? '−' + srF(c.tout) : '0'}</td><td class="num" style="${c.adj ? 'color:var(--v2-warn);font-weight:700' : ''}">${c.adj > 0 ? '+' : ''}${srF(c.adj)}</td><td class="num"><b>${srF(c.rec)}</b></td></tr>` : ''; }).join('')}</table><p class="sr-note">التسويات غالباً من الجرد.</p></div>`;
+      if (!sh.classList.contains('on')) backPush(srCloseSheet);
+      sh.classList.add('on'); document.getElementById('srVeil').classList.add('on'); sh.scrollTop = 0;
+    }
+    function srCloseSheet(fromBack) {
+      const sh = document.getElementById('srSheet');
+      if (!sh.classList.contains('on')) return;
+      sh.classList.remove('on'); document.getElementById('srVeil').classList.remove('on');
+      if (fromBack !== true) backDrop(srCloseSheet);
+    }
+    function srBindOnce() {
+      if (SRV.bound) return;
+      SRV.bound = true;
+      const view = document.getElementById('srView'), top = () => document.getElementById('srScroll').scrollTo(0, 0);
+      view.addEventListener('click', e => {
+        const t = e.target.closest('button, [data-p360]'); if (!t || !view.contains(t)) return;
+        if (t.dataset.p360) { const it = SRV.d.items.find(i => i.id === document.getElementById('srSheet').dataset.id) || {}; return openPhoto(t.dataset.p360, (it.art || it.id || '') + ' · ' + (it.d || '')); }
+        if (t.dataset.st) { SRV.tab = t.dataset.st; SRV.shown = 40; srRender(); top(); }
+        else if (t.dataset.ss) { SRV.sec = t.dataset.ss; SRV.fam = ''; SRV.shown = 40; srRender(); }
+        else if (t.dataset.sto) { SRV.store = t.dataset.sto; SRV.tab = 'it'; SRV.shown = 40; srRender(); top(); }
+        else if (t.dataset.sit) srOpenItem(t.dataset.sit);
+        else if (t.dataset.sr === 'opp') { SRV.tab = 'it'; SRV.opp = true; SRV.store = ''; SRV.shown = 40; srRender(); top(); }
+        else if (t.dataset.sr === 'oppf') { SRV.opp = !SRV.opp; SRV.shown = 40; srRender(); }
+        else if (t.dataset.sr === 'more') { SRV.shown += 40; srRender(); }
+        else if (t.dataset.sr === 'close') srCloseSheet();
+        else if (t.dataset.sr === 'reload' || t.id === 'srReload') { SRV.d = null; for (const k in SRC) delete SRC[k]; srLoad(); }
+        else if (t.id === 'srExportBtn') srExportBtn();
+      });
+      view.addEventListener('change', e => { const k = e.target.dataset.sf; if (k) { SRV[k] = e.target.value; SRV.shown = 40; srRender(); } });
+      document.getElementById('srVeil').onclick = () => srCloseSheet();
+    }
+    async function srExportBtn() {
+      const btn = document.getElementById('srExportBtn'), lbl = btn.innerHTML;
+      btn.disabled = true; btn.textContent = 'تحميل…';
+      try { await srExport(SRV.sec); } finally { btn.disabled = false; btn.innerHTML = lbl; }
     }
     async function srExport(key) {
       const F = SR_FILES.find(x => x.key === key);
@@ -9431,25 +9743,36 @@
       if (isStore && ie < 0) throw new Error(`${f.name}: ينقص الملف عمود Entry Type`);
       const out = [];
       if (isStore) {
+        // Row per item and store: [item, store, REC (net of all non-sale entries), Sale (net), sold in the last 7 days,
+        // transfers in, transfers out, adjustments (net)]. "This week" = the 7 days ending on the file's last date.
         const secs = { Women: new Map(), Men: new Map(), Kids: new Map() }, locs = new Set();
         let slo = Infinity, shi = -Infinity;
+        for (let k = 1; k < rows.length; k++) {
+          const loc = String(rows[k][il] || '').trim();
+          if (!/^S\d/i.test(loc)) continue;
+          const d = velDay(rows[k][id]); if (!isNaN(d)) { slo = Math.min(slo, d); shi = Math.max(shi, d); }
+        }
+        const wk0 = shi - 6 * 864e5;
         for (let k = 1; k < rows.length; k++) {
           const r = rows[k], loc = String(r[il] || '').trim().toUpperCase(), item = velCode(r[ii]).toUpperCase();
           if (!/^S\d/.test(loc) || !item) continue;
           const sec = storeSecOf(item);
           if (!sec) continue;
-          const d = velDay(r[id]); if (!isNaN(d)) { slo = Math.min(slo, d); shi = Math.max(shi, d); }
-          const q = +r[iq] || 0, key = item + '|' + loc, m = secs[sec];
-          const a = m.get(key) || [item, loc, 0, 0];
-          if (String(r[ie]).trim().toLowerCase() === 'sale') a[3] -= q; else a[2] += q;
+          const q = +r[iq] || 0, key = item + '|' + loc, m = secs[sec], et = String(r[ie]).trim().toLowerCase();
+          const a = m.get(key) || [item, loc, 0, 0, 0, 0, 0, 0];
+          if (et === 'sale') { a[3] -= q; if (velDay(r[id]) >= wk0) a[4] -= q; }
+          else {
+            a[2] += q;
+            if (et === 'transfer') { if (q > 0) a[5] += q; else a[6] -= q; } else a[7] += q;
+          }
           m.set(key, a); locs.add(loc);
         }
         const range = isFinite(slo) ? [velIso(slo), velIso(shi)] : ['', ''];
         for (const [sec, m] of Object.entries(secs)) {
           if (!m.size) continue;
-          const rws = [...m.values()].map(a => [a[0], a[1], Math.round(a[2]), Math.round(a[3])]);
+          const rws = [...m.values()].map(a => a.map((v, i) => i < 2 ? v : Math.round(v)));
           out.push({ path: `stores/${sec}.json`, kind: 'stores', sec, range, items: new Set(rws.map(a => a[0])).size,
-            body: { kind: 'stores', sec, file: f.name, range, stores: [...locs].sort(), uploaded_by: who, uploaded_at: at, rows: rws } });
+            body: { kind: 'stores', sec, file: f.name, range, week: isFinite(shi) ? [velIso(wk0), velIso(shi)] : ['', ''], stores: [...locs].sort(), uploaded_by: who, uploaded_at: at, rows: rws } });
         }
         if (!rows.some((r, k) => k && /^W/i.test(String(r[il] || '').trim()))) return out;
       }
@@ -9525,6 +9848,7 @@
         }
         VEL.data = {}; VEL.meta = null;
         for (const k in SRC) delete SRC[k];
+        SRV.d = null;
         statusEl.style.color = 'var(--q-success)';
         statusEl.innerHTML = `تم تحديث البيانات: ${escHtml(label)}`;
         return true;
