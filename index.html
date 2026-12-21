@@ -2749,6 +2749,11 @@
             <span><b>تقرير المحلات الأسبوعي</b><small>كيف باع كل موديل في كل محل: الوارد والمباع والرصيد والـ Sell Thru، مع Excel</small></span>
             <span class="rh-go">‹</span>
           </button>
+          <button type="button" class="rh-card" id="rhSlow" onclick="openSlowMoving()">
+            <span class="rh-ic"><svg viewBox="0 0 24 24"><path d="M3 7l6 6 4-4 8 8M21 11v6h-6"/></svg></span>
+            <span><b>Slow Moving</b><small>البضاعة الراكدة والبطيئة بكل قسم، مع الأكشن المقترح لكل صنف</small></span>
+            <span class="rh-go">‹</span>
+          </button>
           <button type="button" class="rh-card" id="rhSale" onclick="openSaleSuggest()">
             <span class="rh-ic"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"/></svg></span>
             <span><b>اقتراحات السيل</b><small>نسبة السيل المقترحة لكل موديل بالتدريج 25 ← 50 ← 70 ← 90، بناءً على الخصم الحالي</small></span>
@@ -3227,6 +3232,71 @@
     <div class="vl-sheet vl-g" id="alSheet"></div>
   </div>
 
+  <!-- ===== Slow Moving (permission slow_moving; Dead / Slow items from the weekly report + Sales Velocity, no costs) ===== -->
+  <style>
+    .sm { --dead:var(--v2-bad); --deadt:var(--v2-bad-t); --slow:#b07a0c; --slowt:#fdf1d6; }
+    .sm .sm-hero { background:linear-gradient(135deg,#2a2622,#4a3a2a); color:#fff; border-radius:20px; padding:16px; margin-bottom:12px; position:relative; overflow:hidden; }
+    .sm .sm-hero:after { content:""; position:absolute; inset:auto -30px -50px auto; width:150px; height:150px; border-radius:50%; background:rgba(255,255,255,.06); }
+    .sm .sm-hero .lbl { font-size:.76rem; opacity:.75; }
+    .sm .sm-hero .big { font-size:2rem; font-weight:700; line-height:1.25; }
+    .sm .sm-hero .big small { font-size:.85rem; opacity:.8; font-family:inherit; font-weight:600; }
+    .sm .sm-hero .row { display:flex; gap:8px; margin-top:12px; position:relative; z-index:1; }
+    .sm .sm-hero .pill { flex:1; background:rgba(255,255,255,.1); border-radius:14px; padding:8px 10px; }
+    .sm .sm-hero .pill b { display:block; font-size:1.1rem; } .sm .sm-hero .pill span { font-size:.7rem; opacity:.85; }
+    .sm .sm-dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-inline-end:5px; vertical-align:middle; }
+    .sm .sm-how { display:flex; align-items:center; gap:6px; font-size:.76rem; color:var(--v2-bronze-d); background:var(--v2-bronze-t) !important; border:0 !important; border-radius:12px; padding:8px 12px; width:100%; margin-bottom:14px; font-weight:600; text-align:start; }
+    .sm h4.sm-h { font-size:.8rem; color:var(--v2-muted); margin:4px 4px 8px; font-weight:700; }
+    .sm .sm-sec { display:block; width:100%; text-align:start; border-radius:18px; padding:14px; margin-bottom:10px; border:1px solid var(--v2-line) !important; background:var(--v2-surface) !important; }
+    .sm .sm-sec .h { display:flex; align-items:center; gap:10px; } .sm .sm-sec .h b { font-size:.98rem; flex:1; }
+    .sm .sm-sec .ic { width:40px; height:40px; border-radius:13px; background:var(--v2-bronze-t); display:grid; place-items:center; font-size:1.15rem; }
+    .sm .sm-st { display:flex; gap:6px; margin-top:10px; } .sm .sm-st div { flex:1; border-radius:12px; padding:7px 9px; }
+    .sm .sm-st b { display:block; font-size:1.05rem; } .sm .sm-st span { font-size:.7rem; }
+    .sm .sm-st .d { background:var(--deadt); color:var(--dead); } .sm .sm-st .s { background:var(--slowt); color:var(--slow); } .sm .sm-st .p { background:color-mix(in srgb, var(--v2-ink) 5%, transparent); }
+    .sm .sm-bar { height:8px; border-radius:99px; background:color-mix(in srgb, var(--v2-ink) 7%, transparent); margin-top:10px; overflow:hidden; display:flex; } .sm .sm-bar i { display:block; height:100%; }
+    .sm .sm-foot { font-size:.72rem; color:var(--v2-muted); margin-top:6px; }
+    .sm .sm-blk { background:var(--v2-surface); border:1px solid var(--v2-line); border-radius:16px; padding:12px; margin-bottom:10px; }
+    .sm .sm-blk h5 { font-size:.8rem; margin:0 0 8px; display:flex; justify-content:space-between; gap:8px; } .sm .sm-blk h5 small { color:var(--v2-muted); font-weight:600; }
+    .sm .sm-loc { display:flex; align-items:center; gap:8px; font-size:.76rem; margin-bottom:6px; } .sm .sm-loc > span:first-child { width:92px; flex:none; }
+    .sm .sm-loc .lb { flex:1; height:9px; background:color-mix(in srgb, var(--v2-ink) 7%, transparent); border-radius:99px; overflow:hidden; }
+    .sm .sm-loc .lb i { display:block; height:100%; background:var(--v2-bronze); border-radius:99px; } .sm .sm-loc .lb i.wh { background:#5b6b7a; }
+    .sm .sm-loc b { width:40px; text-align:end; }
+    .sm .sm-sort { display:flex; justify-content:space-between; align-items:center; font-size:.76rem; color:var(--v2-muted); margin:2px 4px 10px; }
+    .sm .sm-sort select { font:inherit; font-weight:600; border:1px solid var(--v2-line); border-radius:10px; padding:4px 8px; background:var(--v2-surface); color:var(--v2-ink); }
+    .sm .sm-it { display:flex; gap:11px; width:100%; text-align:start; border-radius:16px; padding:10px; margin-bottom:8px; border:1px solid var(--v2-line) !important; background:var(--v2-surface) !important; }
+    .sm .sm-it .ph { width:66px; height:86px; border-radius:11px; background:#f6f1ea; flex:none; overflow:hidden; position:relative; }
+    .sm .sm-it .ph img { width:100%; height:100%; object-fit:cover; }
+    .sm .sm-it .m { flex:1; min-width:0; } .sm .sm-it .m > b { font-size:.85rem; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .sm .sm-it .c { font-size:.7rem; color:var(--v2-muted); }
+    .sm .sm-kv { display:flex; gap:10px; margin-top:5px; font-size:.72rem; align-items:center; flex-wrap:wrap; } .sm .sm-kv b { font-size:.82rem; }
+    .sm .sm-act { font-size:.72rem; color:var(--v2-bronze-d); margin-top:5px; font-weight:600; }
+    .sm .sm-tag { display:inline-block; font-size:.66rem; font-weight:700; border-radius:7px; padding:1px 7px; }
+    .sm .sm-tag.dead { background:var(--deadt); color:var(--dead); } .sm .sm-tag.slow { background:var(--slowt); color:var(--slow); }
+    .sm .sm-facts { display:grid; grid-template-columns:1fr 1fr; gap:6px; flex:1; } .sm .sm-facts div { background:color-mix(in srgb, var(--v2-ink) 4%, transparent); border-radius:11px; padding:6px 8px; }
+    .sm .sm-facts b { font-size:.95rem; display:block; } .sm .sm-facts span { font-size:.66rem; color:var(--v2-muted); }
+    .sm .sm-top { display:flex; gap:12px; margin:10px 0 12px; } .sm .sm-top .vl-ph { width:110px; height:146px; flex:none; border-radius:14px; }
+    .sm .sm-actbox { background:linear-gradient(135deg,#fff7e8,#fdf1d6); color:#4a3a10; border-radius:16px; padding:12px; margin-bottom:10px; font-size:.82rem; line-height:1.7; }
+    .sm .sm-actbox b { display:block; font-size:.74rem; color:var(--slow); }
+    .sm .sm-wk { display:flex; align-items:flex-end; gap:5px; height:72px; } .sm .sm-wk div { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; height:100%; justify-content:flex-end; }
+    .sm .sm-wk i { display:block; width:100%; border-radius:5px 5px 2px 2px; background:var(--v2-bronze); min-height:2px; } .sm .sm-wk i.z { background:var(--deadt); }
+    .sm .sm-wk span { font-size:.58rem; color:var(--v2-muted); } .sm .sm-wk em { font-size:.62rem; font-style:normal; }
+    .sm .sm-why { margin:0; padding:0; } .sm .sm-why li { font-size:.78rem; margin-bottom:4px; list-style:none; }
+    .sm .sm-rule { display:flex; gap:8px; margin-bottom:8px; background:var(--v2-surface); border:1px solid var(--v2-line); border-radius:12px; padding:8px 10px; font-size:.8rem; line-height:1.7; }
+    .sm .vl-chip { display:inline-flex; gap:6px; align-items:center; } .sm .sm-chipn { opacity:.75; }
+  </style>
+  <div class="vl sr sm" id="smView" hidden>
+    <section class="vl-pane on">
+      <div class="vl-scroll" id="smScroll"><div id="smBody"></div></div>
+      <header class="vl-top vl-g">
+        <button class="vl-ib" type="button" id="smBack" title="رجوع"><svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+        <div class="t"><b id="smTitle">Slow Moving</b><small id="smSub"></small></div>
+        <button class="vl-ib" type="button" id="smReload" title="تحديث"><svg class="i" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+      </header>
+      <button class="vl-fab" type="button" id="smExportBtn" hidden><svg class="i" viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>Excel</button>
+    </section>
+    <div class="vl-veil" id="smVeil"></div>
+    <div class="vl-sheet vl-g" id="smSheet"></div>
+  </div>
+
   <!-- ===== Sale suggestions (permission sale_suggest + weekly sections) ===== -->
   <style>
     .ss { --p25:#c58a12; --p25t:#fdf1d6; --p50:#d9622b; --p50t:#fde6da; --p70:#b3261e; --p70t:#fbe1df; --p90:#7d1a3a; --p90t:#f6dde6; --act:#5b4b9a; --actt:#ebe7f7; --full:#1f7a4d; --fullt:#e3f1e9; }
@@ -3391,6 +3461,7 @@
       weekly_yiwu: { ar: '🗓️ التقرير الأسبوعي: YIWU', en: '🗓️ Weekly Report: YIWU' },
       weekly_cost: { ar: '💰 التقرير الأسبوعي: التكاليف', en: '💰 Weekly Report: Costs' },
       sale_suggest: { ar: '💡 اقتراحات السيل', en: '💡 Sale Suggestions' },
+      slow_moving: { ar: '🐢 تقرير Slow Moving', en: '🐢 Slow Moving Report' },
       activity_log: { ar: '🕒 سجل الاستخدام (لصاحب التطبيق)', en: '🕒 Activity Log (owner)' }
     };
 
@@ -3493,11 +3564,12 @@
       const hasVel = !!(p.velocity_men || p.velocity_women || p.velocity_kids);
       const hasWeekly = !!(p.weekly_women || p.weekly_men || p.weekly_kids || p.weekly_yiwu);
       const hasSale = !!(p.sale_suggest && hasWeekly);
-      const hasReports = !!(p.generate_reports || hasVel || hasWeekly || p.activity_log);
+      const hasReports = !!(p.generate_reports || hasVel || hasWeekly || p.activity_log || p.slow_moving);
       document.getElementById('navReportTab').style.display = hasReports ? 'flex' : 'none';
       document.getElementById('rhVelocity').style.display = hasVel ? 'flex' : 'none';
       document.getElementById('rhWeekly').style.display = hasWeekly ? 'flex' : 'none';
       document.getElementById('rhSale').style.display = hasSale ? 'flex' : 'none';
+      document.getElementById('rhSlow').style.display = p.slow_moving ? 'flex' : 'none';
       document.getElementById('rhStores').style.display = (p.weekly_women || p.weekly_men || p.weekly_kids) ? 'flex' : 'none';
       document.getElementById('rhTrWhSt').style.display = p.generate_reports ? 'flex' : 'none';
       document.getElementById('rhTrStSt').style.display = p.generate_reports ? 'flex' : 'none';
@@ -10112,6 +10184,241 @@
       s4.views = [{ rightToLeft: true, state: 'frozen', ySplit: 4, xSplit: 1 }];
 
       await xlSave(wb, `سجل الاستخدام ${alDmy(a)} - ${alDmy(b)}.xlsx`);
+    }
+
+    // ---- Slow Moving report (approved 21-12-2026; permission slow_moving, e.g. marketing) ----
+    // The Worker serves slow.json: only the Dead / Slow items (rules in cloud_pipeline/slow_build.py), no costs.
+    // Stock per store comes from the app data (today); photos from the photo index.
+    const SM = { d: null, loading: false, view: 'home', sec: '', f: 'all', dept: 'all', sort: 'oh', bound: false };
+    const SM_LOC = [['S0001', 'أفنيو'], ['S0011', 'مكة مول'], ['S0002', 'خلدا'], ['S0003', 'طبربور'], ['S0004', 'مرج الحمام'], ['S0010', 'إربد'], ['S0012', 'بوابة المدينة'], ['W0001', 'المستودع']];
+    const SM_SEC = { Women: ['نسائي', '👗'], Men: ['رجالي', '👔'], Kids: ['أطفال', '🧸'] };
+    const SM_DEPT = { Boy: 'أولاد', Girl: 'بنات', 'Baby Boy': 'بيبي ولد', 'Baby Girl': 'بيبي بنت', Men: 'رجالي', Women: 'نسائي', Shoes: 'أحذية', Bags: 'شنط' };
+    const SM_ST = { dead: 'Dead', slow: 'Slow' };
+    const SM_WHY = {
+      wk_dead: 'Sellout أقل من 2% بالتقرير الأسبوعي', wk_slow: 'Sellout بين 2% و 5% بالتقرير الأسبوعي',
+      no4: 'ما انباع ولا قطعة آخر 4 أسابيع', cover: 'المخزون بيكفي أكثر من 40 أسبوع على سرعة البيع الحالية، والـ Sellout أقل من 10%'
+    };
+    const smF = n => Math.round(n || 0).toLocaleString('en-US'), smPct = x => Math.round((x || 0) * 100) + '%';
+    const smDept = d => SM_DEPT[d] || d || '';
+
+    // Stock today per location for one item (Online counted with Avenue)
+    function smStock(item) {
+      const out = {}, b = cloudBundle;
+      if (!b) return out;
+      for (const bc of (b.variants_by_item && b.variants_by_item[item]) || []) {
+        const m = b.inv_by_bc && b.inv_by_bc[bc]; if (!m) continue;
+        for (const [l0, q] of Object.entries(m)) {
+          const l = l0 === 'S0006' ? 'S0001' : l0;
+          if (q > 0 && SM_LOC.some(x => x[0] === l)) out[l] = (out[l] || 0) + q;
+        }
+      }
+      return out;
+    }
+    // Suggested action: the first rule that fits
+    function smAction(x) {
+      const L = x.loc, oh = Object.values(L).reduce((a, b) => a + b, 0) || 1, wh = L.W0001 || 0;
+      const low = ['S0003', 'S0004', 'S0010', 'S0012'].reduce((a, c) => a + (L[c] || 0), 0), top = ['S0001', 'S0011', 'S0002'].reduce((a, c) => a + (L[c] || 0), 0);
+      if (wh / oh >= .5) return ['وزّع من المستودع', 'معظم الكمية بالمستودع: وزّعها على المحلات قبل أي خصم.'];
+      if (x.wsl >= 4) return ['حملة أو خصم', `ما انباع من ${x.wsl} أسابيع: مرشّح لحملة أو خصم، وصوّره للسوشال ميديا.`];
+      if (low > top * 1.5) return ['انقل للمحلات الأقوى', 'معظم الكمية بمحلات أقل أولوية: انقل جزء لأفنيو ومكة وخلدا.'];
+      return ['حسّن العرض', 'حسّن عرضه بالمحل وادعمه بإعلان، وإذا ما تحرك خلال أسبوعين ادرس خصم.'];
+    }
+    function smPrep() {
+      SM.d.items.forEach((x, i) => { x._i = i; x.loc = smStock(x.item); x.act = smAction(x); x.bc = ((cloudBundle && cloudBundle.variants_by_item[x.item]) || [])[0] || ''; });
+    }
+    function smAgg(l) {
+      const d = l.filter(x => x.st === 'dead'), s = l.filter(x => x.st === 'slow'), sum = a => a.reduce((t, x) => t + x.oh, 0);
+      return { n: l.length, d: d.length, s: s.length, oh: sum(l), ohD: sum(d), ohS: sum(s) };
+    }
+
+    async function openSlowMoving() {
+      if (!(currentUser && currentUser.permissions && currentUser.permissions.slow_moving)) { showToast('تقرير Slow Moving ليس ضمن صلاحياتك', true); return; }
+      logAct('report', 'Slow Moving');
+      const view = document.getElementById('smView');
+      if (view.hidden) backPush(closeSlowMoving);
+      view.hidden = false; document.body.style.overflow = 'hidden';
+      smBindOnce();
+      if (!SM.d) await smLoad(); else smRender();
+    }
+    function closeSlowMoving(fromBack) {
+      const view = document.getElementById('smView');
+      if (view.hidden) return;
+      view.hidden = true; document.body.style.overflow = '';
+      if (fromBack !== true) backDrop(closeSlowMoving); else smCloseSheet(true);
+    }
+    async function smLoad() {
+      if (SM.loading) return;
+      SM.loading = true;
+      document.getElementById('smBody').innerHTML = '<div class="vl-skel" style="height:150px"></div>' + '<div class="vl-skel"></div>'.repeat(4);
+      document.getElementById('smExportBtn').hidden = true;
+      document.getElementById('smSub').textContent = 'جاري التحميل…';
+      try {
+        const [r] = await Promise.all([velGw('/slow/report'), loadImageIndex()]);
+        if (!r) { smError('يجب تأكيد كلمة المرور لفتح التقرير.'); return; }
+        SM.d = r; smPrep(); smRender();
+      } catch (e) { smError(e.message || 'تعذّر تحميل التقرير.'); }
+      finally { SM.loading = false; }
+    }
+    function smError(msg) {
+      document.getElementById('smSub').textContent = '';
+      document.getElementById('smBody').innerHTML = `<div class="vl-empty" style="padding:50px 20px"><div style="font-size:2.4rem">⚠️</div><b>تعذّر تحميل التقرير</b><br>${escHtml(msg)}<br><button type="button" class="vl-chip on" data-sm="reload" style="margin-top:12px">إعادة المحاولة</button></div>`;
+    }
+    function smRender() {
+      const D = SM.d; if (!D) return;
+      document.getElementById('smExportBtn').hidden = !D.items.length;
+      document.getElementById('smBack').title = SM.view === 'sec' ? 'رجوع للملخص' : 'رجوع';
+      if (SM.view === 'sec') return smSecView();
+      document.getElementById('smTitle').textContent = 'Slow Moving';
+      document.getElementById('smSub').textContent = `أسبوع ${D.meta.week || ''} · المخزون ${((cloudBundle && cloudBundle.updated_at) || '').slice(0, 10)}`;
+      if (!D.items.length) { document.getElementById('smBody').innerHTML = '<div class="vl-empty" style="padding:50px 20px"><div style="font-size:2.4rem">🎉</div><b>ما في بضاعة راكدة هالأسبوع</b><br>كل الأصناف ماشية بشكل طبيعي.</div>'; return; }
+      const a = smAgg(D.items), secOh = D.meta.secOh || {}, totOh = Object.values(secOh).reduce((x, y) => x + y, 0) || 1;
+      let h = `<div class="sm-hero"><div class="lbl">قطع عالقة تحتاج أكشن</div><div class="big num">${smF(a.oh)} <small>قطعة · ${smPct(a.oh / totOh)} من مخزون الموسم</small></div>
+        <div class="row"><div class="pill"><b class="num"><span class="sm-dot" style="background:#ff8a80"></span>${a.d}</b><span>صنف Dead · ${smF(a.ohD)} قطعة</span></div>
+        <div class="pill"><b class="num"><span class="sm-dot" style="background:#ffd36b"></span>${a.s}</b><span>صنف Slow · ${smF(a.ohS)} قطعة</span></div></div></div>
+        <button type="button" class="sm-how" data-sm="how">ⓘ كيف بنحدد Dead و Slow؟</button><h4 class="sm-h">حسب القسم</h4>`;
+      for (const sec of Object.keys(SM_SEC)) {
+        if (!(sec in secOh)) continue;
+        const g = smAgg(D.items.filter(x => x.sec === sec)), so = secOh[sec] || 1, t = so || 1;
+        h += `<button type="button" class="sm-sec" data-smsec="${sec}"><div class="h"><span class="ic">${SM_SEC[sec][1]}</span><b>${SM_SEC[sec][0]}</b><span style="color:var(--v2-muted)">‹</span></div>
+          <div class="sm-st"><div class="d"><b class="num">${g.d}</b><span>Dead</span></div><div class="s"><b class="num">${g.s}</b><span>Slow</span></div><div class="p"><b class="num">${smF(g.oh)}</b><span>قطعة عالقة</span></div></div>
+          <div class="sm-bar"><i style="width:${g.ohD / t * 100}%;background:var(--dead)"></i><i style="width:${g.ohS / t * 100}%;background:var(--slow)"></i></div>
+          <div class="sm-foot">${smPct(g.oh / so)} من مخزون القسم · <span class="num">${g.n}</span> من <span class="num">${(D.meta.secItems || {})[sec] || 0}</span> صنف</div></button>`;
+      }
+      const acts = {}; D.items.forEach(x => acts[x.act[0]] = (acts[x.act[0]] || 0) + 1);
+      h += `<h4 class="sm-h" style="margin-top:14px">الأكشن المقترح</h4><div class="sm-blk">${Object.entries(acts).sort((x, y) => y[1] - x[1]).map(([k, n]) =>
+        `<div class="sm-loc"><span style="width:130px">${k}</span><div class="lb"><i style="width:${n / D.items.length * 100}%"></i></div><b class="num">${n}</b></div>`).join('')}</div>`;
+      document.getElementById('smBody').innerHTML = h;
+    }
+    function smSecView() {
+      const all = SM.d.items.filter(x => x.sec === SM.sec), g = smAgg(all);
+      document.getElementById('smTitle').textContent = `${SM_SEC[SM.sec][0]} · Slow Moving`;
+      document.getElementById('smSub').textContent = `${g.n} صنف · ${smF(g.oh)} قطعة عالقة`;
+      const depts = [...new Set(all.map(x => x.dept).filter(Boolean))];
+      const l = all.filter(x => (SM.f === 'all' || x.st === SM.f) && (SM.dept === 'all' || x.dept === SM.dept));
+      const so = { oh: (a, b) => b.oh - a.oh, wsl: (a, b) => b.wsl - a.wsl || b.oh - a.oh, so: (a, b) => a.so - b.so };
+      l.sort(so[SM.sort]);
+      let h = `<div class="vl-chips">${[['all', 'الكل', g.n], ['dead', 'Dead', g.d], ['slow', 'Slow', g.s]].map(([k, t, n]) => `<button type="button" class="vl-chip ${SM.f === k ? 'on' : ''}" data-smf="${k}">${t}<span class="num sm-chipn">${n}</span></button>`).join('')}</div>`;
+      if (depts.length > 1) h += `<div class="vl-chips">${[['all', 'كل الفئات'], ...depts.map(d => [d, smDept(d)])].map(([k, t]) => `<button type="button" class="vl-chip ${SM.dept === k ? 'on' : ''}" data-smd="${escHtml(k)}">${escHtml(t)}</button>`).join('')}</div>`;
+      h += `<div class="sm-sort"><span><span class="num">${l.length}</span> صنف</span><select data-smsort><option value="oh">الأكثر قطع</option><option value="wsl">الأطول بدون بيع</option><option value="so">الأقل Sellout</option></select></div>`;
+      h += l.length ? l.map(smRow).join('') : '<div class="vl-empty">ما في أصناف بهاد الفلتر.</div>';
+      const body = document.getElementById('smBody'); body.innerHTML = h;
+      body.querySelector('[data-smsort]').value = SM.sort;
+    }
+    function smSpark(w) {
+      const m = Math.max(1, ...w), W = 56, H = 16, st = W / Math.max(1, w.length - 1);
+      return `<svg width="${W}" height="${H}" style="margin-inline-start:auto;flex:none"><polyline points="${w.map((v, i) => `${(W - i * st).toFixed(1)},${(H - 2 - v / m * (H - 4)).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--v2-bronze)" stroke-width="1.6"/></svg>`;
+    }
+    function smRow(x) {
+      const u = velPhoto(x.item, x.bc);
+      return `<button type="button" class="sm-it" data-smi="${x._i}"><span class="ph">${u ? `<img src="${escHtml(u)}" alt="" loading="lazy">${b360(u)}` : ''}</span>
+        <span class="m"><b>${escHtml(x.desc)}</b><span class="c num">${escHtml(x.item)} · ${escHtml(x.art)}</span>
+        <span class="sm-kv"><span class="sm-tag ${x.st}">${SM_ST[x.st]}</span><span><b class="num">${smF(x.oh)}</b> قطعة</span><span>Sellout <b class="num">${smPct(x.so)}</b></span></span>
+        <span class="sm-kv" style="color:var(--v2-muted)">${x.wsl ? `بدون بيع <b class="num" style="color:var(--v2-ink)">${x.wsl}</b> أسبوع` : `آخر 4 أسابيع <b class="num" style="color:var(--v2-ink)">${smF(x.l4)}</b> قطعة`}${smSpark(x.w8)}</span>
+        <span class="sm-act" style="display:block">➜ ${x.act[0]}</span></span></button>`;
+    }
+    function smOpenSheet(h) {
+      const sh = document.getElementById('smSheet');
+      sh.innerHTML = `<div style="display:flex;justify-content:flex-end"><button class="vl-ib" type="button" data-sm="close" title="إغلاق"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>` + h;
+      if (!sh.classList.contains('on')) backPush(smCloseSheet);
+      sh.classList.add('on'); document.getElementById('smVeil').classList.add('on'); sh.scrollTop = 0;
+    }
+    function smCloseSheet(fromBack) {
+      const sh = document.getElementById('smSheet');
+      if (!sh.classList.contains('on')) return;
+      sh.classList.remove('on'); document.getElementById('smVeil').classList.remove('on');
+      if (fromBack !== true) backDrop(smCloseSheet);
+    }
+    function smItem(x) {
+      const m = Math.max(1, ...x.w8), locMax = Math.max(1, ...Object.values(x.loc)), wks = (SM.d.meta.velWeeks || []).slice(-x.w8.length), u = velPhoto(x.item, x.bc);
+      const locTot = Object.values(x.loc).reduce((a, b) => a + b, 0);
+      smOpenSheet(`<b style="font-size:1rem">${escHtml(x.desc)}</b><div class="vl-d num" style="white-space:normal">${escHtml(x.item)} · ${escHtml(x.art)} · ${escHtml(smDept(x.dept))} · ${escHtml(x.fam)}</div>
+        <div class="sm-top"><div class="vl-ph p360-host"${u ? ` data-smph="${escHtml(u)}" style="cursor:zoom-in"` : ''}>${u ? `<img src="${escHtml(u)}" alt="">${b360(u)}` : ''}</div>
+        <div class="sm-facts"><div><b class="num">${smF(x.rec)}</b><span>مستلم</span></div><div><b class="num">${smF(x.sold)}</b><span>مباع</span></div>
+        <div><b class="num">${smF(x.oh)}</b><span>متبقي (التقرير الأسبوعي)</span></div><div><b class="num" style="color:var(--${x.st})">${smPct(x.so)}</b><span>Sellout · ${SM_ST[x.st]}</span></div>
+        <div><b class="num">${x.wsl || '—'}</b><span>أسابيع بدون بيع</span></div><div><b class="num">${x.cover ? smF(x.cover) : '∞'}</b><span>أسبوع يكفي المخزون</span></div></div></div>
+        <div class="sm-actbox"><b>الأكشن المقترح: ${x.act[0]}</b>${x.act[1]}</div>
+        <div class="sm-blk"><h5>مبيعات آخر ${x.w8.length} أسابيع <small class="num">${smF(x.l4)} قطعة آخر 4</small></h5><div class="sm-wk">${x.w8.map((v, i) =>
+          `<div><em class="num">${v}</em><i class="${v ? '' : 'z'}" style="height:${v / m * 46 + 2}px"></i><span class="num">${escHtml(String(wks[i] || '').split(' ')[0])}</span></div>`).join('')}</div></div>
+        <div class="sm-blk"><h5>وين المخزون؟ <small class="num">${smF(locTot)} قطعة اليوم</small></h5>${SM_LOC.filter(([c]) => x.loc[c]).map(([c, n]) =>
+          `<div class="sm-loc"><span>${n}</span><div class="lb"><i class="${c === 'W0001' ? 'wh' : ''}" style="width:${x.loc[c] / locMax * 100}%"></i></div><b class="num">${smF(x.loc[c])}</b></div>`).join('') || '<div class="vl-d">ما في مخزون اليوم.</div>'}</div>
+        <div class="sm-blk"><h5>ليش طلع بالتقرير؟</h5><ul class="sm-why">${x.why.map(w => `<li>• ${SM_WHY[w] || w}</li>`).join('')}</ul></div>`);
+    }
+    function smHow() {
+      smOpenSheet(`<b style="font-size:1rem">كيف بنحدد Dead و Slow؟</b><div class="vl-d" style="white-space:normal;margin:4px 0 12px">مبني على التقرير الأسبوعي وسرعة البيع. الأصناف اللي متبقي منها أقل من 10 قطع ما بتدخل.</div>
+        <div class="sm-rule"><span class="sm-tag dead">Dead</span><div>Sellout أقل من 2% بالتقرير الأسبوعي، <b>أو</b> ما انباع ولا قطعة آخر 4 أسابيع.</div></div>
+        <div class="sm-rule"><span class="sm-tag slow">Slow</span><div>Sellout بين 2% و 5% بالتقرير الأسبوعي، <b>أو</b> Sellout أقل من 10% والمخزون بيكفي أكثر من 40 أسبوع على بيع آخر 4 أسابيع.</div></div>
+        <div class="sm-rule"><span>ⓘ</span><div>Sellout = المباع ÷ (المباع + المتبقي)، نفس طريقة تقارير اللابتوب.</div></div>`);
+    }
+    function smBindOnce() {
+      if (SM.bound) return;
+      SM.bound = true;
+      const view = document.getElementById('smView'), top = () => document.getElementById('smScroll').scrollTo(0, 0);
+      view.addEventListener('click', e => {
+        const t = e.target.closest('button, [data-smph]'); if (!t || !view.contains(t)) return;
+        if (t.dataset.smph) { const x = SM.d.items[+document.getElementById('smSheet').dataset.i] || {}; return openPhoto(t.dataset.smph, (x.art || x.item || '') + ' · ' + (x.desc || '')); }
+        if (t.dataset.smsec) { SM.view = 'sec'; SM.sec = t.dataset.smsec; SM.f = 'all'; SM.dept = 'all'; smRender(); top(); }
+        else if (t.dataset.smf) { SM.f = t.dataset.smf; smRender(); }
+        else if (t.dataset.smd) { SM.dept = t.dataset.smd; smRender(); }
+        else if (t.dataset.smi) { const x = SM.d.items[+t.dataset.smi]; document.getElementById('smSheet').dataset.i = t.dataset.smi; smItem(x); }
+        else if (t.dataset.sm === 'how') smHow();
+        else if (t.dataset.sm === 'close') smCloseSheet();
+        else if (t.dataset.sm === 'reload' || t.id === 'smReload') { SM.d = null; smLoad(); }
+        else if (t.id === 'smBack') { if (SM.view === 'sec') { SM.view = 'home'; smRender(); top(); } else closeSlowMoving(); }
+        else if (t.id === 'smExportBtn') smExportBtn();
+      });
+      view.addEventListener('change', e => { if (e.target.dataset.smsort != null) { SM.sort = e.target.value; smRender(); } });
+      document.getElementById('smVeil').onclick = () => smCloseSheet();
+    }
+    async function smExportBtn() {
+      const btn = document.getElementById('smExportBtn'), lbl = btn.innerHTML;
+      btn.disabled = true; btn.textContent = 'تحميل…';
+      try { await smExport(); } catch (e) { showToast(e.message || 'تعذّر تجهيز الإكسل', true); }
+      finally { btn.disabled = false; btn.innerHTML = lbl; }
+    }
+    // Excel: Summary + one sheet per section (photos in cells), right-to-left like the screen
+    async function smExport() {
+      const D = SM.d; if (!D || !D.items.length) return;
+      await trLoadExcelJS();
+      await xlLoadPhotos(D.items.map(x => [x.item, x.bc]), (i, n) => { document.getElementById('smExportBtn').textContent = `الصور ${i}/${n}`; });
+      const wb = new ExcelJS.Workbook(), F = { name: 'Arial', size: 10 }, secOh = D.meta.secOh || {};
+      const sm = wb.addWorksheet('Summary', { views: [{ rightToLeft: true }] });
+      sm.getCell('A1').value = 'Slow Moving · FW26'; sm.getCell('A1').font = { name: 'Arial', size: 14, bold: true };
+      sm.getCell('A2').value = `Week ${D.meta.week || ''} · Stock ${((cloudBundle && cloudBundle.updated_at) || '').slice(0, 16)} · Dead = Sellout < 2% or no sale in 4 weeks · Slow = Sellout 2–5% or (Sellout < 10% and stock > 40 weeks) · items with < 10 pieces left out`;
+      sm.getCell('A2').font = { name: 'Arial', size: 9, color: { argb: 'FF7A7168' } };
+      xlHeader(sm, 4, ['Section', 'Department', 'Dead items', 'Slow items', 'Pieces Dead', 'Pieces Slow', 'Pieces total', '% of section stock']);
+      let r = 5;
+      for (const sec of Object.keys(SM_SEC)) {
+        const l = D.items.filter(x => x.sec === sec); if (!l.length) continue;
+        const depts = [...new Set(l.map(x => x.dept))];
+        for (const d of [...depts, null]) {
+          const g = smAgg(d == null ? l : l.filter(x => x.dept === d)), row = sm.getRow(r++);
+          row.values = [sec, d == null ? 'Total' : d, g.d, g.s, g.ohD, g.ohS, g.oh, secOh[sec] ? g.oh / secOh[sec] : 0];
+          row.getCell(8).numFmt = '0%';
+          row.eachCell(c => { c.font = { ...F, bold: d == null }; c.border = XL_THIN; if (d == null) c.fill = xlFill('FFF3EEE8'); });
+        }
+      }
+      const g = smAgg(D.items), tot = Object.values(secOh).reduce((a, b) => a + b, 0), row = sm.getRow(r);
+      row.values = ['All', '', g.d, g.s, g.ohD, g.ohS, g.oh, tot ? g.oh / tot : 0]; row.getCell(8).numFmt = '0%';
+      row.eachCell(c => { c.font = { ...F, bold: true }; c.border = XL_THIN; c.fill = xlFill('FFEFE6DA'); });
+      [12, 14, 11, 11, 12, 12, 12, 16].forEach((w, i) => sm.getColumn(i + 1).width = w);
+      const COLS = ['Photo', 'Item', 'ART', 'Description', 'Department', 'Family', 'Status', 'Why', 'Received', 'Sold', 'On hand', 'Sellout', 'Sold last 4 weeks', 'Weeks without sale', 'Stock lasts (weeks)', ...SM_LOC.map(x => x[0] === 'W0001' ? 'Warehouse' : TR_STORES.find(s => s[0] === x[0])[1]), 'Suggested action'];
+      const WHY_EN = { wk_dead: 'Sellout < 2%', wk_slow: 'Sellout 2–5%', no4: 'No sale in 4 weeks', cover: 'Stock > 40 weeks, Sellout < 10%' };
+      const ACT_EN = { 'وزّع من المستودع': 'Distribute from warehouse', 'حملة أو خصم': 'Campaign / discount', 'انقل للمحلات الأقوى': 'Move to top stores', 'حسّن العرض': 'Improve display' };
+      for (const sec of Object.keys(SM_SEC)) {
+        const l = D.items.filter(x => x.sec === sec).sort((a, b) => (a.st === b.st ? 0 : a.st === 'dead' ? -1 : 1) || b.oh - a.oh); if (!l.length) continue;
+        const ws = wb.addWorksheet(sec, { views: [{ rightToLeft: true, state: 'frozen', ySplit: 1 }] });
+        xlHeader(ws, 1, COLS);
+        l.forEach((x, i) => {
+          const row = ws.getRow(i + 2);
+          row.values = ['', x.item, x.art, x.desc, x.dept, x.fam, SM_ST[x.st], x.why.map(w => WHY_EN[w] || w).join(' · '), x.rec, x.sold, x.oh, x.so, x.l4, x.wsl, x.cover == null ? '∞' : Math.round(x.cover), ...SM_LOC.map(([c]) => x.loc[c] || 0), ACT_EN[x.act[0]] || x.act[0]];
+          row.height = 62; row.getCell(12).numFmt = '0%';
+          row.eachCell({ includeEmpty: true }, c => { c.font = F; c.border = XL_THIN; c.alignment = { vertical: 'middle', wrapText: true }; });
+          row.getCell(7).fill = xlFill(x.st === 'dead' ? 'FFFBE1DF' : 'FFFDF1D6'); row.getCell(7).font = { ...F, bold: true };
+          xlPutPhoto(wb, ws, x.item, x.bc, 0, i + 1, 56, 76);
+        });
+        [10, 14, 18, 26, 11, 18, 8, 22, 9, 8, 9, 8, 10, 10, 10, ...SM_LOC.map(() => 9), 22].forEach((w, i) => ws.getColumn(i + 1).width = w);
+      }
+      await xlSave(wb, `Slow Moving FW26 ${D.meta.week || ''}.xlsx`);
     }
 
     // ---- Weekly upload: sales file / item ledger. Read on this device; only codes, dates and
