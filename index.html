@@ -2244,6 +2244,41 @@
     .sr-mv { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 9px 10px; border-radius: 12px; background: color-mix(in srgb, var(--v2-ink) 4%, transparent); font-size: .76rem; margin-top: 6px; }
     .sr-mv .ar { color: var(--v2-bronze-d); font-weight: 700; } .sr-mv small { color: var(--v2-muted); }
     .sr-warn { padding: 9px 11px; border-radius: 12px; background: var(--v2-warn-t); color: var(--v2-warn); font-size: .74rem; line-height: 1.6; margin-top: 8px; }
+    /* ---- Activity log (owner only) ---- */
+    .al-own { display: inline-block; font-size: .6rem; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--v2-ink); color: var(--v2-surface); vertical-align: middle; margin-inline-start: 4px; }
+    .al-srch { display: flex; align-items: center; gap: 6px; border: 1px solid var(--v2-line); background: var(--v2-surface); border-radius: 14px; padding: 0 10px; margin-bottom: 8px; }
+    .al-srch input { border: 0; outline: 0; background: transparent; font: inherit; font-size: .82rem; padding: 9px 0; flex: 1; color: var(--v2-ink); min-width: 0; }
+    .al-srch svg { width: 16px; height: 16px; fill: none; stroke: var(--v2-muted); stroke-width: 2; flex: none; }
+    .al-day { font-size: .72rem; font-weight: 700; color: var(--v2-muted); margin: 14px 4px 6px; display: flex; justify-content: space-between; }
+    .al-ev { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; background: var(--v2-surface); border: 1px solid var(--v2-line); border-radius: 14px; margin-bottom: 6px; }
+    .al-ev.bad { border-color: color-mix(in srgb, var(--v2-bad) 35%, var(--v2-line)); background: color-mix(in srgb, var(--v2-bad) 4%, var(--v2-surface)); }
+    .al-av { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font-weight: 800; font-size: .8rem; flex: none; color: #fff; }
+    .al-av.sm { width: 24px; height: 24px; border-radius: 8px; font-size: .66rem; }
+    .al-ev .mid { flex: 1; min-width: 0; }
+    .al-ev .t1 { font-size: .8rem; line-height: 1.5; } .al-ev .t1 b { font-weight: 700; }
+    .al-ev .t2 { font-size: .7rem; color: var(--v2-muted); margin-top: 2px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; word-break: break-word; }
+    .al-ev .tm { font-size: .7rem; color: var(--v2-muted); direction: ltr; flex: none; margin-top: 2px; }
+    .al-bars { display: flex; align-items: flex-end; gap: 3px; height: 110px; padding-top: 8px; direction: ltr; }
+    .al-bars i { flex: 1; background: var(--v2-bronze-t); border-radius: 5px 5px 2px 2px; min-height: 2px; }
+    .al-bars i.pk { background: var(--v2-bronze-d); }
+    .al-bax { display: flex; justify-content: space-between; font-size: .62rem; color: var(--v2-muted); margin-top: 4px; direction: ltr; }
+    .al-brk { display: flex; flex-direction: column; gap: 8px; }
+    .al-brk .r { display: flex; align-items: center; gap: 8px; font-size: .78rem; }
+    .al-brk .r .nm { width: 120px; flex: none; display: flex; gap: 6px; align-items: center; overflow: hidden; white-space: nowrap; }
+    .al-brk .r .mt { flex: 1; height: 8px; border-radius: 9px; background: color-mix(in srgb, var(--v2-ink) 7%, transparent); overflow: hidden; }
+    .al-brk .r .mt i { display: block; height: 100%; border-radius: 9px; }
+    .al-brk .r b { width: 40px; text-align: left; font-size: .76rem; direction: ltr; }
+    .al-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; display: inline-block; }
+    .al-uc .top { display: flex; gap: 10px; align-items: center; }
+    .al-uc .ls { margin-inline-start: auto; text-align: left; font-size: .68rem; color: var(--v2-muted); }
+    .al-uc .ls b { display: block; font-size: .74rem; color: var(--v2-ink); }
+    .al-uc .rl { font-size: .68rem; color: var(--v2-muted); }
+    .al-uc.idle { opacity: .6; }
+    .al-live { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--v2-ok); margin-inline-end: 3px; }
+    .al-spark { display: flex; gap: 2px; align-items: flex-end; height: 28px; margin-top: 10px; direction: ltr; }
+    .al-spark i { flex: 1; background: var(--v2-bronze-t); border-radius: 3px; min-height: 2px; }
+    .al-spark i:last-child { background: var(--v2-bronze-d); }
+    .al-more { display: block; width: 100%; margin: 10px 0; border: 1px dashed var(--v2-line); background: transparent; border-radius: 12px; padding: 10px; font: inherit; font-size: .78rem; font-weight: 700; color: var(--v2-bronze-d); cursor: pointer; }
     .sr-chip { display: inline-block; font-size: .66rem; padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--v2-ink) 6%, transparent); margin-inline-end: 4px; }
     .sr-chip.w { background: var(--v2-warn-t); color: var(--v2-warn); }
     @media (min-width: 760px) { .sr-kpis { grid-template-columns: repeat(5, 1fr); } .sr-kpis div:first-child { grid-column: auto; } }
@@ -2729,6 +2764,13 @@
             <span class="rh-go">‹</span>
           </button>
         </div>
+        <div class="rh-grid" style="margin-top:8px">
+          <button type="button" class="rh-card" id="rhLog" onclick="openActivityLog()" style="display:none">
+            <span class="rh-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+            <span><b>سجل الاستخدام <span class="al-own">لك فقط</span></b><small>من دخل التطبيق ومتى، وماذا فتح: التقارير والتنزيلات والترانسفير والتكاليف</small></span>
+            <span class="rh-go">‹</span>
+          </button>
+        </div>
         <div class="rh-empty" id="rhNone" hidden>لا توجد تقارير ضمن صلاحيات حسابك.</div>
       </div>
     </section>
@@ -3161,6 +3203,29 @@
     <div class="vl-sheet vl-g" id="srSheet"></div>
   </div>
 
+  <!-- ===== Activity log (permission activity_log; data from the Worker's D1 log) ===== -->
+  <div class="vl sr al" id="alView" hidden>
+    <section class="vl-pane on">
+      <div class="vl-scroll" id="alScroll">
+        <div class="vl-seg vl-g" id="alTabs">
+          <button type="button" data-at="feed" class="on">النشاط</button>
+          <button type="button" data-at="sum">ملخص</button>
+          <button type="button" data-at="usr">المستخدمون</button>
+        </div>
+        <div class="vl-chips" id="alRng"></div>
+        <div id="alBody"></div>
+      </div>
+      <header class="vl-top vl-g">
+        <button class="vl-ib" type="button" onclick="closeActivityLog()" title="رجوع"><svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+        <div class="t"><b>سجل الاستخدام</b><small id="alSub">من استعمل التطبيق ومتى</small></div>
+        <button class="vl-ib" type="button" id="alReload" title="تحديث"><svg class="i" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+      </header>
+      <button class="vl-fab" type="button" id="alExportBtn" hidden><svg class="i" viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>Excel</button>
+    </section>
+    <div class="vl-veil" id="alVeil"></div>
+    <div class="vl-sheet vl-g" id="alSheet"></div>
+  </div>
+
   <!-- ===== Sale suggestions (permission sale_suggest + weekly sections) ===== -->
   <style>
     .ss { --p25:#c58a12; --p25t:#fdf1d6; --p50:#d9622b; --p50t:#fde6da; --p70:#b3261e; --p70t:#fbe1df; --p90:#7d1a3a; --p90t:#f6dde6; --act:#5b4b9a; --actt:#ebe7f7; --full:#1f7a4d; --fullt:#e3f1e9; }
@@ -3324,7 +3389,8 @@
       weekly_kids: { ar: '🗓️ التقرير الأسبوعي: أطفال', en: '🗓️ Weekly Report: Kids' },
       weekly_yiwu: { ar: '🗓️ التقرير الأسبوعي: YIWU', en: '🗓️ Weekly Report: YIWU' },
       weekly_cost: { ar: '💰 التقرير الأسبوعي: التكاليف', en: '💰 Weekly Report: Costs' },
-      sale_suggest: { ar: '💡 اقتراحات السيل', en: '💡 Sale Suggestions' }
+      sale_suggest: { ar: '💡 اقتراحات السيل', en: '💡 Sale Suggestions' },
+      activity_log: { ar: '🕒 سجل الاستخدام (لصاحب التطبيق)', en: '🕒 Activity Log (owner)' }
     };
 
     const ROLE_PRESETS = {
@@ -3426,7 +3492,7 @@
       const hasVel = !!(p.velocity_men || p.velocity_women || p.velocity_kids);
       const hasWeekly = !!(p.weekly_women || p.weekly_men || p.weekly_kids || p.weekly_yiwu);
       const hasSale = !!(p.sale_suggest && hasWeekly);
-      const hasReports = !!(p.generate_reports || hasVel || hasWeekly);
+      const hasReports = !!(p.generate_reports || hasVel || hasWeekly || p.activity_log);
       document.getElementById('navReportTab').style.display = hasReports ? 'flex' : 'none';
       document.getElementById('rhVelocity').style.display = hasVel ? 'flex' : 'none';
       document.getElementById('rhWeekly').style.display = hasWeekly ? 'flex' : 'none';
@@ -3434,6 +3500,7 @@
       document.getElementById('rhStores').style.display = (p.weekly_women || p.weekly_men || p.weekly_kids) ? 'flex' : 'none';
       document.getElementById('rhTrWhSt').style.display = p.generate_reports ? 'flex' : 'none';
       document.getElementById('rhTrStSt').style.display = p.generate_reports ? 'flex' : 'none';
+      document.getElementById('rhLog').style.display = p.activity_log ? 'flex' : 'none';
       document.getElementById('rhNone').hidden = hasReports;
       document.getElementById('navDataTab').style.display = p.manage_data ? 'flex' : 'none';
       document.getElementById('navUsersTab').style.display = p.manage_users ? 'flex' : 'none';
@@ -4156,6 +4223,7 @@
     }
 
     function logoutAccount() {
+      alFlush();
       ntStop();
       localStorage.removeItem('qattous_session_user');
       try { localStorage.removeItem('qattous_gw_session'); } catch (_) { }
@@ -4182,12 +4250,14 @@
         const res = await authenticateUser(u, p);
         if (res.ok) {
           currentUser = res.user;
+          logAct('login');
           gatewayPass = p; // memory only: lets updates and password changes skip a second prompt
           await saveSession(u, p);
           onSignedIn();
           primeGatewaySession();
         } else {
           if (errEl) errEl.textContent = res.error;
+          alSendFail(u);
         }
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = currentLang === 'ar' ? 'تسجيل الدخول' : 'Sign in'; }
@@ -4627,6 +4697,7 @@
       else if (data.scan_type === 'model') { kind = currentLang === 'ar' ? 'موديل' : 'Model'; label = `${data.model_items.length} ${currentLang === 'ar' ? 'صنف' : 'items'}`; }
       else { kind = data.scan_type === 'item_all_barcodes' ? (currentLang === 'ar' ? 'آيتم' : 'Item') : (currentLang === 'ar' ? 'باركود' : 'Barcode'); label = (data.allocation && data.allocation.description) || ''; }
       const list = getRecentScans().filter(r => r.code !== code);
+      logAct('scan', kind + ' ' + code);
       list.unshift({ code, label, kind, at: Date.now() });
       try { localStorage.setItem('qattous_recent_scans', JSON.stringify(list.slice(0, 8))); } catch (_) { }
     }
@@ -4813,6 +4884,7 @@
     // Every export goes through here: the file is built once, then the person picks Share or Save.
     function offerExport(b64, filename, mime) {
       pendingExport = { b64, filename, mime };
+      logAct('excel', filename);
       const ar = currentLang === 'ar';
       document.getElementById('exportFileName').textContent = filename;
       const shareBtn = document.getElementById('exShareBtn');
@@ -6354,6 +6426,7 @@
           if (!cloudBundle) await refreshRemoteCloudData(false);
           data = generateReportFromCloudBundle(scopeType, scopeValue, distMode);
         }
+        logAct('report', 'تقرير التوزيع' + (scopeValue ? ' · ' + scopeValue : ''));
         if (!data.ok) {
           area.innerHTML = `<div style="padding:20px; color:var(--q-danger);">❌ ${data.error}</div>`;
           return;
@@ -7362,6 +7435,7 @@
     async function openWhDist() {
       if (!cloudBundle) { try { await refreshRemoteCloudData(false); } catch (_) { } }
       if (!cloudBundle || !cloudBundle.inv_by_bc) { showToast('بيانات المخزون لم تُحمَّل بعد. حاول بعد قليل.', true); return; }
+      logAct('transfer', 'من المستودع للمحلات');
       document.getElementById('wdView').hidden = false;
       document.body.style.overflow = 'hidden';
       wdShowMain(); wdBindOnce(); wdRenderSetup();
@@ -7560,6 +7634,7 @@
     async function openTransfer() {
       if (!cloudBundle) { try { await refreshRemoteCloudData(false); } catch (_) { } }
       if (!cloudBundle || !cloudBundle.inv_by_bc) { showToast('بيانات المخزون لم تُحمَّل بعد. حاول بعد قليل.', true); return; }
+      logAct('transfer', 'من المحلات للمحلات');
       document.getElementById('trView').hidden = false;
       document.body.style.overflow = 'hidden';
       trShowMain(); trBindOnce(); trRenderSetup(); loadImageIndex();
@@ -8168,6 +8243,7 @@
     async function openSaleSuggest() {
       const p = currentUser.permissions || {};
       if (!p.sale_suggest || !wrAllowed().length) { showToast('اقتراحات السيل ليست ضمن صلاحياتك', true); return; }
+      logAct('report', 'اقتراحات السيل');
       const v = document.getElementById('ssView');
       if (v.hidden) backPush(closeSaleSuggest);
       v.hidden = false; document.body.style.overflow = 'hidden';
@@ -8386,6 +8462,7 @@
       const allowed = velAllowed();
       if (!allowed.length) { showToast('تقرير سرعة البيع ليس ضمن صلاحياتك', true); return; }
       if (!allowed.includes(VEL.sec)) VEL.sec = allowed[0];
+      logAct('report', 'سرعة البيع');
       document.getElementById('velView').hidden = false;
       document.body.style.overflow = 'hidden';
       velShowList();
@@ -8900,6 +8977,7 @@
 
     async function openWeekly() {
       if (!wrAllowed().length) { showToast('التقرير الأسبوعي ليس ضمن صلاحياتك', true); return; }
+      logAct('report', 'التقرير الأسبوعي');
       if (document.getElementById('wrView').hidden) backPush(closeWeekly);
       document.getElementById('wrView').hidden = false;
       document.body.style.overflow = 'hidden';
@@ -9337,6 +9415,7 @@
     }
     async function openStoreReport() {
       if (!srFiles().length) { showToast('تقرير المحلات ليس ضمن صلاحياتك', true); return; }
+      logAct('report', 'تقرير المحلات');
       const view = document.getElementById('srView');
       if (view.hidden) backPush(closeStoreView);
       view.hidden = false; document.body.style.overflow = 'hidden';
@@ -9614,6 +9693,344 @@
         const end = String(st.range && st.range[1] || '').split('-').reverse().join('-');
         await xlSave(wb, `${F.name} - Until ${end}.xlsx`);
       } catch (e) { showToast('تعذّر تجهيز الإكسل: ' + e.message, true); }
+    }
+
+    // ==================== ACTIVITY LOG ====================
+    // Every signed-in device sends small events (who / when / what) to the Worker, which keeps them 90 days in D1.
+    // No customer data and no sales figures. Cost views, uploads and account changes are logged by the Worker itself.
+    const AL_Q = [];
+    function logAct(a, d) {
+      if (!currentUser.username || !gatewayConfigured()) return;
+      AL_Q.push({ a, d: String(d || '').slice(0, 120), t: Date.now() });
+      clearTimeout(logAct.t); logAct.t = setTimeout(alFlush, 3000);
+    }
+    function alPost(user, events) {
+      try {
+        fetch(GATEWAY_URL + '/log', {
+          method: 'POST', keepalive: true, cache: 'no-store', body: JSON.stringify({ events }),
+          headers: { 'X-QSM-User': encodeURIComponent(user), 'Content-Type': 'application/json' }
+        }).catch(() => { });
+      } catch (_) { }
+    }
+    function alFlush() {
+      clearTimeout(logAct.t);
+      if (!AL_Q.length || !currentUser.username) return;
+      while (AL_Q.length) alPost(currentUser.username, AL_Q.splice(0, 40));
+    }
+    // A wrong password on the sign-in screen (the Worker keeps it only if that username exists)
+    function alSendFail(u) { if (u && gatewayConfigured()) alPost(String(u).trim().toLowerCase(), [{ a: 'loginfail', d: 'كلمة مرور غلط', t: Date.now() }]); }
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') alFlush(); });
+
+    // [sentence, short label, colour, 1 = sensitive / 2 = alert]
+    const AL_A = {
+      login: ['سجّل الدخول', 'دخول', '#0c5489'],
+      open: ['فتح التطبيق', 'فتح التطبيق', '#5b7fa6'],
+      loginfail: ['محاولة دخول فاشلة', 'دخول فاشل', '#b3261e', 2],
+      report: ['فتح تقريراً', 'تقارير', '#906f49'],
+      excel: ['نزّل ملفاً', 'تنزيل ملف', '#1f7a4d'],
+      transfer: ['فتح الترانسفير', 'ترانسفير', '#a86200'],
+      scan: ['بحث عن صنف', 'بحث', '#7a7168'],
+      upload: ['رفع بيانات', 'رفع بيانات', '#6b4fa0'],
+      cost: ['فتح التكاليف', 'التكاليف', '#b3261e', 1],
+      perm: ['عدّل الحسابات', 'الحسابات', '#2a2622', 1],
+      notify: ['أرسل إشعاراً', 'إشعارات', '#6b4fa0'],
+    };
+    const AL_PAL = ['#906f49', '#1f7a4d', '#6b4fa0', '#0c5489', '#a86200', '#b3261e', '#2a2622', '#5b7fa6', '#7a5c2e', '#2f6f6f'];
+    const AL_RNG = [['1', 'اليوم'], ['y', 'أمس'], ['7', 'آخر 7 أيام'], ['30', 'آخر 30 يوماً'], ['90', 'آخر 90 يوماً']];
+    const AL_DAYN = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    const AL = { d: null, rng: '7', tab: 'feed', usr: 'all', act: 'all', q: '', lim: 40, loading: false, bound: false };
+    const alMid = (k = 0) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - k); return d.getTime(); };
+    function alSpan(r = AL.rng) { return r === 'y' ? [alMid(1), alMid(0)] : [alMid(+r - 1), Infinity]; }
+    const alTm = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+    const alDmy = t => { const d = new Date(t); return String(d.getDate()).padStart(2, '0') + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + d.getFullYear(); };
+    const alDayKey = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+    function alDayName(t) {
+      const k = Math.round((alMid(0) - alDayKey(t)) / 864e5);
+      return k === 0 ? 'اليوم' : k === 1 ? 'أمس' : AL_DAYN[new Date(t).getDay()] + ' ' + alDmy(t).slice(0, 5);
+    }
+    function alAgo(t) {
+      if (!t) return 'لم يدخل';
+      const m = Math.round((Date.now() - t) / 6e4);
+      if (m < 2) return 'الآن'; if (m < 60) return 'قبل ' + m + ' دقيقة';
+      const h = Math.round(m / 60); if (h < 24) return 'قبل ' + h + ' ساعة';
+      const d = Math.round(h / 24); return d === 1 ? 'أمس' : 'قبل ' + d + ' يوماً';
+    }
+    function alUser(u) {
+      const x = AL.d && AL.d.um[u];
+      if (x) return x;
+      let h = 0; for (const c of String(u)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+      return { u, n: u, r: '', on: false, c: AL_PAL[h % AL_PAL.length] };
+    }
+    const alAv = (u, sm) => { const x = alUser(u); return `<span class="al-av${sm ? ' sm' : ''}" style="background:${x.c}">${escHtml((x.n || '?').trim().charAt(0).toUpperCase())}</span>`; };
+    const alRole = r => ({ admin: 'مدير', supervisor: 'مشرف', user: 'مستخدم' })[r] || '';
+
+    async function alGw(path) {
+      try { return await gw(path); }
+      catch (e) { if (e.status !== 401) throw e; }
+      const ok = await ensureGatewayAuth();
+      if (!ok) return null;
+      return gw(path);
+    }
+    async function openActivityLog() {
+      if (!(currentUser.permissions || {}).activity_log) { showToast('سجل الاستخدام ليس ضمن صلاحياتك', true); return; }
+      const view = document.getElementById('alView');
+      if (view.hidden) backPush(closeActivityLog);
+      view.hidden = false; document.body.style.overflow = 'hidden';
+      alBindOnce();
+      alFlush();
+      setTimeout(() => alLoad(), 400);   // let this device's own pending events arrive first
+    }
+    function closeActivityLog(fromBack) {
+      const view = document.getElementById('alView');
+      if (view.hidden) return;
+      alCloseSheet(true);
+      view.hidden = true; document.body.style.overflow = '';
+      if (fromBack !== true) backDrop(closeActivityLog);
+    }
+    async function alLoad() {
+      if (AL.loading) return;
+      AL.loading = true;
+      document.getElementById('alExportBtn').hidden = true;
+      document.getElementById('alBody').innerHTML = '<div class="sr-kpis">' + '<div class="vl-skel" style="height:74px;margin:0"></div>'.repeat(4) + '</div>' + '<div class="vl-skel" style="height:58px"></div>'.repeat(6);
+      alRngHtml();
+      try {
+        const from = Math.min(alSpan()[0], alMid(13));   // always at least 14 days, for the small daily bars
+        const r = await alGw('/log/list?from=' + from);
+        if (!r) throw new Error('يجب تأكيد كلمة المرور لفتح السجل.');
+        const um = {};
+        (r.users || []).forEach((x, i) => { um[x.u] = { ...x, c: AL_PAL[i % AL_PAL.length] }; });
+        AL.d = { rows: r.rows || [], last: r.last || {}, users: r.users || [], um, from: r.from || from, days: r.days || 90, at: Date.now() };
+        alRender();
+      } catch (e) {
+        AL.d = null;
+        document.getElementById('alBody').innerHTML = `<div class="vl-empty vl-g" style="border-radius:20px"><b style="display:block;color:var(--v2-ink)">تعذّر جلب السجل</b>${escHtml(e.message)}<br><button type="button" class="wr-btn vl-g" data-al="reload">حاول مرة أخرى</button></div>`;
+      } finally { AL.loading = false; }
+    }
+    function alRngHtml() {
+      document.getElementById('alRng').innerHTML = AL_RNG.map(([k, l]) => `<button type="button" class="vl-chip ${AL.rng === k ? 'on' : ''}" data-ar="${k}">${l}</button>`).join('');
+    }
+    // Rows of the chosen period (+ person, and action when asked)
+    function alRows(withAct) {
+      const [a, b] = alSpan();
+      return AL.d.rows.filter(r => r[0] >= a && r[0] < b && (AL.usr === 'all' || r[1] === AL.usr) && (!withAct || AL.act === 'all' || r[2] === AL.act));
+    }
+    function alEvHtml(r, noName) {
+      const A = AL_A[r[2]] || [r[2], r[2], '#7a7168'], x = alUser(r[1]);
+      const flag = A[3] === 2 ? '<span class="sr-badge" style="--c:var(--v2-bad);--t:var(--v2-bad-t)">تنبيه</span>' : A[3] === 1 ? '<span class="sr-badge" style="--c:var(--v2-warn);--t:var(--v2-warn-t)">حساس</span>' : '';
+      return `<div class="al-ev${A[3] === 2 ? ' bad' : ''}">${alAv(r[1])}<div class="mid"><div class="t1">${noName ? '' : `<b>${escHtml(x.n)}</b> `}${A[0]}</div>
+        <div class="t2">${r[3] ? `<span>${escHtml(r[3])}</span>` : ''}${r[4] ? `<span class="sr-badge" style="--c:var(--v2-muted);--t:color-mix(in srgb,var(--v2-ink) 7%,transparent)">${escHtml(r[4])}</span>` : ''}${flag}</div></div>
+        <div class="tm">${alTm(r[0])}</div></div>`;
+    }
+    function alRender() {
+      const d = AL.d; if (!d) return;
+      alRngHtml();
+      document.querySelectorAll('#alTabs button').forEach(b => b.classList.toggle('on', b.dataset.at === AL.tab));
+      document.getElementById('alSub').innerHTML = `آخر تحديث <span class="num">${alTm(d.at)}</span> · يُحفظ آخر <span class="num">${d.days}</span> يوماً`;
+      document.getElementById('alBody').innerHTML = AL.tab === 'sum' ? alSumHtml() : AL.tab === 'usr' ? alUsersHtml() : alFeedHtml();
+      document.getElementById('alExportBtn').hidden = false;
+      const q = document.getElementById('alQ');
+      if (q) q.oninput = e => { AL.q = e.target.value; AL.lim = 40; clearTimeout(alRender.t); alRender.t = setTimeout(() => { const p = q.selectionStart; alRender(); const n = document.getElementById('alQ'); n.focus(); n.setSelectionRange(p, p); }, 250); };
+    }
+    function alFeedHtml() {
+      const users = AL.d.users.filter(x => x.on || AL.d.last[x.u]);
+      const q = AL.q.trim().toLowerCase();
+      let ev = alRows(true);
+      if (q) ev = ev.filter(r => (alUser(r[1]).n + ' ' + r[1] + ' ' + (r[3] || '') + ' ' + (AL_A[r[2]] || [''])[0]).toLowerCase().includes(q));
+      const acts = [['all', 'الكل'], ['login', 'دخول'], ['report', 'تقارير'], ['excel', 'تنزيل'], ['transfer', 'ترانسفير'], ['scan', 'بحث'], ['cost', 'التكاليف'], ['upload', 'رفع'], ['perm', 'الحسابات'], ['loginfail', 'فاشل']];
+      let h = `<div class="al-srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="alQ" placeholder="ابحث باسم شخص أو تقرير أو صنف" value="${escHtml(AL.q)}"></div>
+        <div class="vl-chips"><select class="sr-sel ${AL.usr !== 'all' ? 'on' : ''}" data-af="usr"><option value="all">كل المستخدمين</option>${users.map(x => `<option value="${escHtml(x.u)}" ${AL.usr === x.u ? 'selected' : ''}>${escHtml(x.n)}</option>`).join('')}</select>
+        ${acts.map(([k, l]) => `<button type="button" class="vl-chip ${AL.act === k ? 'on' : ''}" data-aa="${k}">${l}</button>`).join('')}</div>`;
+      if (!ev.length) return h + `<div class="vl-empty vl-g" style="border-radius:20px"><b style="display:block;color:var(--v2-ink)">لا يوجد نشاط</b>لا يوجد نشاط يطابق هذه الفترة أو الفلاتر.${AL.usr !== 'all' || AL.act !== 'all' || q ? '<br><button type="button" class="wr-btn vl-g" data-al="clear">مسح الفلاتر</button>' : ''}</div>`;
+      const perDay = {}; ev.forEach(r => { const k = alDayKey(r[0]); perDay[k] = (perDay[k] || 0) + 1; });
+      let last = -1;
+      ev.slice(0, AL.lim).forEach(r => {
+        const k = alDayKey(r[0]);
+        if (k !== last) { h += `<div class="al-day"><span>${alDayName(r[0])}</span><span><span class="num">${perDay[k]}</span> عملية</span></div>`; last = k; }
+        h += alEvHtml(r);
+      });
+      if (ev.length > AL.lim) h += `<button type="button" class="al-more" data-al="more">عرض المزيد (<span class="num">${ev.length - AL.lim}</span> متبقية)</button>`;
+      return h;
+    }
+    function alSumHtml() {
+      const ev = alRows(false), cnt = k => ev.filter(r => r[2] === k).length;
+      if (!ev.length) return `<div class="vl-empty vl-g" style="border-radius:20px"><b style="display:block;color:var(--v2-ink)">لا يوجد نشاط في هذه الفترة</b>جرّب فترة أطول.</div>`;
+      const act = new Set(ev.map(r => r[1])).size, all = AL.d.users.filter(x => x.on).length;
+      const hrs = Array(24).fill(0); ev.forEach(r => hrs[new Date(r[0]).getHours()]++);
+      const show = hrs.slice(7, 24), mx = Math.max(...show, 1), pk = show.indexOf(Math.max(...show)) + 7;
+      const byU = {}; ev.forEach(r => byU[r[1]] = (byU[r[1]] || 0) + 1);
+      const tu = Object.entries(byU).sort((a, b) => b[1] - a[1]), mu = tu[0][1];
+      const byA = Object.keys(AL_A).map(k => [k, cnt(k)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]), ma = byA.length ? byA[0][1] : 1;
+      const xl = ev.filter(r => r[2] === 'excel'), topXl = Object.entries(xl.reduce((o, r) => (o[r[3]] = (o[r[3]] || 0) + 1, o), {})).sort((a, b) => b[1] - a[1])[0];
+      const sens = ev.filter(r => (AL_A[r[2]] || [])[3]);
+      return `<div class="sr-kpis">
+        <div><span>مستخدمون نشطون</span><b class="num">${act} / ${all}</b><small>استعملوا التطبيق في هذه الفترة</small></div>
+        <div><span>عدد العمليات</span><b class="num">${ev.length.toLocaleString('en')}</b><small>منها <b class="num">${cnt('login') + cnt('open')}</b> دخول</small></div>
+        <div><span>تنزيل ملفات</span><b class="num">${xl.length}</b><small>${topXl ? 'أكثرها ' + escHtml(String(topXl[0]).replace(/\.xlsx$/i, '').slice(0, 26)) : '—'}</small></div>
+        <div><span>فتح الترانسفير</span><b class="num">${cnt('transfer')}</b><small>من <b class="num">${new Set(ev.filter(r => r[2] === 'transfer').map(r => r[1])).size}</b> أشخاص</small></div></div>
+        <div class="sr-h">متى يستعملون التطبيق <small>أكثر ساعة: <span class="num">${pk}:00</span></small></div>
+        <div class="sr-sec" style="margin-top:0"><div class="al-bars">${show.map((v, i) => `<i class="${i + 7 === pk ? 'pk' : ''}" style="height:${v / mx * 100}%" title="${i + 7}:00 · ${v}"></i>`).join('')}</div><div class="al-bax"><span>7</span><span>11</span><span>15</span><span>19</span><span>23</span></div></div>
+        <div class="sr-h">أكثر المستخدمين نشاطاً</div>
+        <div class="sr-sec al-brk" style="margin-top:0">${tu.map(([u, n]) => `<div class="r"><span class="nm">${alAv(u, 1)} ${escHtml(alUser(u).n)}</span><span class="mt"><i style="width:${n / mu * 100}%;background:${alUser(u).c}"></i></span><b>${n}</b></div>`).join('')}</div>
+        <div class="sr-h">نوع العمليات</div>
+        <div class="sr-sec al-brk" style="margin-top:0">${byA.map(([k, n]) => `<div class="r"><span class="nm"><i class="al-dot" style="background:${AL_A[k][2]}"></i>${AL_A[k][1]}</span><span class="mt"><i style="width:${n / ma * 100}%;background:${AL_A[k][2]}"></i></span><b>${n}</b></div>`).join('')}</div>
+        <div class="sr-h">عمليات تستحق الانتباه <small>فتح التكاليف · تعديل الحسابات · دخول فاشل · <span class="num">${sens.length}</span></small></div>
+        ${sens.slice(0, 5).map(r => alEvHtml(r)).join('') || '<p class="sr-note">لا توجد عمليات حساسة في هذه الفترة.</p>'}
+        ${sens.length > 5 ? '<button type="button" class="al-more" data-al="sens">عرض الكل في صفحة النشاط</button>' : ''}
+        <p class="sr-note">السجل يحفظ آخر 90 يوماً ثم يُحذف تلقائياً. لا يحتوي على أسماء زبائن ولا أرقام مبيعات: فقط من، ومتى، وماذا.</p>`;
+    }
+    function alUsersHtml() {
+      const [a, b] = alSpan(), now = Date.now();
+      const list = AL.d.users.filter(x => x.on || AL.d.last[x.u]).map(x => {
+        const mine = AL.d.rows.filter(r => r[1] === x.u), inR = mine.filter(r => r[0] >= a && r[0] < b);
+        const top = Object.entries(inR.reduce((o, r) => (o[r[2]] = (o[r[2]] || 0) + 1, o), {})).sort((p, q) => q[1] - p[1])[0];
+        const sp = [...Array(14)].map((_, i) => { const s = alMid(13 - i); return mine.filter(r => r[0] >= s && r[0] < s + 864e5).length; });
+        return { x, n: inR.length, last: AL.d.last[x.u] || 0, top, sp };
+      }).sort((p, q) => q.n - p.n || q.last - p.last);
+      return `<div class="sr-stg">${list.map(({ x, n, last, top, sp }) => { const m = Math.max(...sp, 1); return `<button type="button" class="sr-stc al-uc${n ? '' : ' idle'}" data-au="${escHtml(x.u)}">
+        <div class="top">${alAv(x.u)}<div><h4>${escHtml(x.n)}</h4><div class="rl">${escHtml(x.u)}${alRole(x.r) ? ' · ' + alRole(x.r) : ''}${x.on ? '' : ' · موقوف'}</div></div>
+        <div class="ls"><b>${last && now - last < 15 * 6e4 ? '<span class="al-live"></span>' : ''}${alAgo(last)}</b>آخر نشاط</div></div>
+        <div class="al-spark">${sp.map(v => `<i style="height:${v / m * 100}%"></i>`).join('')}</div>
+        <div class="ln" style="display:flex;justify-content:space-between"><span>عمليات بالفترة: <b class="num">${n}</b></span><span>أكثر شيء: <b>${top ? (AL_A[top[0]] || [, top[0]])[1] : '—'}</b></span></div></button>`; }).join('')}</div>
+        <p class="sr-note">الأعمدة الصغيرة = نشاط آخر 14 يوماً. اضغط على أي شخص لترى كل ما عمله.</p>`;
+    }
+    function alOpenUser(u) {
+      const x = alUser(u), [a, b] = alSpan(), mine = AL.d.rows.filter(r => r[1] === u && r[0] >= a && r[0] < b);
+      let h = '', last = -1;
+      mine.slice(0, 60).forEach(r => { const k = alDayKey(r[0]); if (k !== last) { h += `<div class="al-day"><span>${alDayName(r[0])}</span></div>`; last = k; } h += alEvHtml(r, true); });
+      const sh = document.getElementById('alSheet');
+      sh.innerHTML = `<div style="display:flex;gap:10px;align-items:center">${alAv(u)}<div style="flex:1;min-width:0"><b style="font-size:.95rem">${escHtml(x.n)}</b><div style="font-size:.7rem;color:var(--v2-muted)">${escHtml(u)} · <span class="num">${mine.length}</span> عملية في هذه الفترة</div></div>
+        <button class="vl-ib" type="button" data-al="close" title="إغلاق"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+        ${h || '<div class="vl-empty">لم يستعمل التطبيق في هذه الفترة.</div>'}
+        <button type="button" class="wr-btn vl-g" style="width:100%;margin-top:10px" data-al="feedu" data-u="${escHtml(u)}">عرض في صفحة النشاط</button>`;
+      if (!sh.classList.contains('on')) backPush(alCloseSheet);
+      sh.classList.add('on'); document.getElementById('alVeil').classList.add('on'); sh.scrollTop = 0;
+    }
+    function alCloseSheet(fromBack) {
+      const sh = document.getElementById('alSheet');
+      if (!sh.classList.contains('on')) return;
+      sh.classList.remove('on'); document.getElementById('alVeil').classList.remove('on');
+      if (fromBack !== true) backDrop(alCloseSheet);
+    }
+    function alBindOnce() {
+      if (AL.bound) return;
+      AL.bound = true;
+      const view = document.getElementById('alView'), top = () => document.getElementById('alScroll').scrollTo(0, 0);
+      view.addEventListener('click', e => {
+        const t = e.target.closest('button'); if (!t || !view.contains(t)) return;
+        if (t.dataset.at) { AL.tab = t.dataset.at; AL.lim = 40; alRender(); top(); }
+        else if (t.dataset.ar) {
+          AL.rng = t.dataset.ar; AL.lim = 40;
+          if (AL.d && alSpan()[0] < AL.d.from) alLoad(); else alRender();
+        }
+        else if (t.dataset.aa) { AL.act = t.dataset.aa; AL.lim = 40; alRender(); }
+        else if (t.dataset.au) alOpenUser(t.dataset.au);
+        else if (t.dataset.al === 'more') { AL.lim += 40; alRender(); }
+        else if (t.dataset.al === 'clear') { AL.usr = 'all'; AL.act = 'all'; AL.q = ''; alRender(); }
+        else if (t.dataset.al === 'sens') { AL.tab = 'feed'; AL.act = 'cost'; alRender(); top(); }
+        else if (t.dataset.al === 'feedu') { AL.usr = t.dataset.u; AL.act = 'all'; AL.tab = 'feed'; alCloseSheet(); alRender(); top(); }
+        else if (t.dataset.al === 'close') alCloseSheet();
+        else if (t.dataset.al === 'reload' || t.id === 'alReload') alLoad();
+        else if (t.id === 'alExportBtn') alExportBtn();
+      });
+      view.addEventListener('change', e => { if (e.target.dataset.af === 'usr') { AL.usr = e.target.value; AL.lim = 40; alRender(); } });
+      document.getElementById('alVeil').onclick = () => alCloseSheet();
+    }
+    async function alExportBtn() {
+      const btn = document.getElementById('alExportBtn'), lbl = btn.innerHTML;
+      btn.disabled = true; btn.textContent = 'تحميل…';
+      try { await alExport(); } catch (e) { showToast('تعذّر تجهيز الإكسل: ' + e.message, true); } finally { btn.disabled = false; btn.innerHTML = lbl; }
+    }
+    // Excel like the approved sample: Summary · Activity · Sensitive · Daily (right-to-left)
+    async function alExport() {
+      if (!AL.d) return;
+      await trLoadExcelJS();
+      const ev = alRows(false), [a] = alSpan(), b = AL.rng === 'y' ? alMid(0) - 1 : Date.now();
+      const INK = 'FF2A2622', BRT = 'FFEFE6DA', BRD = 'FF745736', LN = 'FFE6E0D7';
+      const F = { name: 'Arial', size: 10 }, FB = { ...F, bold: true }, C = { horizontal: 'center', vertical: 'middle', wrapText: true };
+      const side = { style: 'thin', color: { argb: LN } }, box = { top: side, left: side, bottom: side, right: side };
+      const wb = new ExcelJS.Workbook();
+      const period = `الفترة: ${alDmy(a)} إلى ${alDmy(b)}   ·   تاريخ التنزيل: ${alDmy(Date.now())} ${alTm(Date.now())}   ·   نزّله: ${currentUser.display_name || currentUser.username}${AL.usr !== 'all' ? '   ·   المستخدم: ' + alUser(AL.usr).n : ''}`;
+      const sheet = (name, title, sub, span, widths) => {
+        const ws = wb.addWorksheet(name, { views: [{ rightToLeft: true }], pageSetup: { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
+        ws.mergeCells(1, 1, 1, span); ws.getCell(1, 1).value = title; ws.getCell(1, 1).font = { name: 'Arial', bold: true, size: 15, color: { argb: INK } }; ws.getRow(1).height = 26;
+        ws.mergeCells(2, 1, 2, span); ws.getCell(2, 1).value = sub; ws.getCell(2, 1).font = { name: 'Arial', size: 10, color: { argb: 'FF7A7168' } };
+        widths.forEach((w, i) => ws.getColumn(i + 1).width = w);
+        return ws;
+      };
+      const head = (ws, r, cols) => cols.forEach((t, i) => { const c = ws.getCell(r, i + 1); c.value = t; c.font = { ...FB, color: { argb: 'FFFFFFFF' } }; c.fill = xlFill(INK); c.alignment = C; c.border = box; });
+      const put = (ws, r, vals, font = F) => vals.forEach((v, i) => { const c = ws.getCell(r, i + 1); c.value = v; c.font = font; c.alignment = C; c.border = box; });
+      const label = k => (AL_A[k] || [k, k])[1];
+      const users = [...new Set(ev.map(r => r[1]))].map(u => ({ u, n: ev.filter(r => r[1] === u).length })).sort((p, q) => q.n - p.n);
+      const cnt = k => ev.filter(r => r[2] === k).length;
+
+      // 1. Summary
+      const s1 = sheet('ملخص', 'تقرير استخدام تطبيق Qattous SM', period, 10, [16, 14, 12, 10, 12, 12, 11, 12, 11, 16]);
+      [['مستخدمون نشطون', `${users.length} / ${AL.d.users.filter(x => x.on).length}`], ['عدد العمليات', ev.length], ['مرات الدخول', cnt('login') + cnt('open')], ['تنزيل ملفات', cnt('excel')], ['فتح الترانسفير', cnt('transfer')], ['عمليات حساسة', ev.filter(r => (AL_A[r[2]] || [])[3]).length]].forEach(([l, v], i) => {
+        const x = s1.getCell(4, i + 1); x.value = l; x.font = { name: 'Arial', size: 9, color: { argb: 'FF7A7168' } }; x.fill = xlFill(BRT); x.alignment = C; x.border = box;
+        const y = s1.getCell(5, i + 1); y.value = v; y.font = { name: 'Arial', bold: true, size: 16, color: { argb: BRD } }; y.alignment = C; y.border = box;
+      });
+      s1.getRow(5).height = 30;
+      const r0 = 8;
+      s1.getCell(r0 - 1, 1).value = 'حسب المستخدم'; s1.getCell(r0 - 1, 1).font = { ...FB, size: 12 };
+      head(s1, r0, ['المستخدم', 'الدور', 'كل العمليات', 'دخول', 'فتح تقارير', 'تنزيل ملفات', 'ترانسفير', 'فتح التكاليف', 'دخول فاشل', 'آخر نشاط']);
+      users.forEach(({ u, n }, i) => {
+        const m = ev.filter(x => x[1] === u), c = k => m.filter(x => x[2] === k).length, x = alUser(u), lt = AL.d.last[u];
+        put(s1, r0 + 1 + i, [x.n, alRole(x.r), n, c('login') + c('open'), c('report'), c('excel'), c('transfer'), c('cost'), c('loginfail'), lt ? alDmy(lt).slice(0, 5) + ' ' + alTm(lt) : '']);
+      });
+      const tr = r0 + 1 + users.length;
+      s1.getCell(tr, 1).value = 'المجموع';
+      for (let i = 3; i <= 9; i++) { const L = String.fromCharCode(64 + i); s1.getCell(tr, i).value = { formula: `SUM(${L}${r0 + 1}:${L}${tr - 1})` }; }
+      for (let i = 1; i <= 10; i++) { const c = s1.getCell(tr, i); c.font = FB; c.alignment = C; c.fill = xlFill(BRT); c.border = { top: { style: 'medium', color: { argb: INK } } }; }
+      const h0 = tr + 3;
+      s1.getCell(h0 - 1, 1).value = 'حسب الساعة'; s1.getCell(h0 - 1, 1).font = { ...FB, size: 12 };
+      head(s1, h0, ['الساعة', 'العمليات']);
+      const hrs = Array(24).fill(0); ev.forEach(x => hrs[new Date(x[0]).getHours()]++);
+      for (let hh = 7; hh <= 23; hh++) put(s1, h0 + hh - 6, [`${hh}:00`, hrs[hh]]);
+      s1.addConditionalFormatting({ ref: `B${h0 + 1}:B${h0 + 17}`, rules: [{ type: 'dataBar', cfvo: [{ type: 'min' }, { type: 'max' }], color: { argb: 'FF906F49' } }] });
+      const a0 = h0 + 20;
+      s1.getCell(a0 - 1, 1).value = 'حسب نوع العملية'; s1.getCell(a0 - 1, 1).font = { ...FB, size: 12 };
+      head(s1, a0, ['العملية', 'العدد', 'النسبة']);
+      Object.keys(AL_A).map(k => [k, cnt(k)]).filter(x => x[1]).sort((p, q) => q[1] - p[1]).forEach(([k, n], i) => { put(s1, a0 + 1 + i, [label(k), n, ev.length ? n / ev.length : 0]); s1.getCell(a0 + 1 + i, 3).numFmt = '0%'; });
+
+      // 2. Activity (full log, newest first)
+      const s2 = sheet('النشاط', 'سجل النشاط الكامل', period, 8, [12, 10, 8, 14, 12, 14, 36, 15]);
+      head(s2, 4, ['التاريخ', 'اليوم', 'الساعة', 'المستخدم', 'الدور', 'العملية', 'التفاصيل', 'الجهاز']);
+      ev.forEach((x, i) => {
+        const u = alUser(x[1]), A = AL_A[x[2]] || [];
+        put(s2, 5 + i, [alDmy(x[0]), AL_DAYN[new Date(x[0]).getDay()], alTm(x[0]), u.n, alRole(u.r), label(x[2]), x[3] || '', x[4] || '']);
+        s2.getCell(5 + i, 7).alignment = { horizontal: 'right', vertical: 'middle' };
+        if (A[3]) for (let c = 1; c <= 8; c++) { const z = s2.getCell(5 + i, c); z.fill = xlFill(A[3] === 2 ? 'FFFBE5E3' : 'FFFBEEDA'); if (A[3] === 2) z.font = { ...FB, color: { argb: 'FFB3261E' } }; }
+      });
+      s2.views = [{ rightToLeft: true, state: 'frozen', ySplit: 4 }];
+      if (ev.length) s2.autoFilter = { from: { row: 4, column: 1 }, to: { row: 4 + ev.length, column: 8 } };
+      s2.pageSetup.printTitlesRow = '4:4';
+
+      // 3. Sensitive
+      const sv = ev.filter(x => (AL_A[x[2]] || [])[3]);
+      const s3 = sheet('عمليات حساسة', 'عمليات تستحق الانتباه', 'فتح التكاليف · تعديل الحسابات · محاولات دخول فاشلة', 6, [12, 8, 14, 15, 34, 15]);
+      head(s3, 4, ['التاريخ', 'الساعة', 'المستخدم', 'العملية', 'التفاصيل', 'الجهاز']);
+      sv.forEach((x, i) => put(s3, 5 + i, [alDmy(x[0]), alTm(x[0]), alUser(x[1]).n, label(x[2]), x[3] || '', x[4] || ''], { ...F, color: { argb: x[2] === 'loginfail' ? 'FFB3261E' : INK } }));
+      s3.views = [{ rightToLeft: true, state: 'frozen', ySplit: 4 }];
+
+      // 4. Daily: person × day
+      const days = []; for (let t = alDayKey(a); t <= alDayKey(b); t = alDayKey(t + 30 * 36e5)) days.push(t);
+      const s4 = sheet('يومي', 'عدد العمليات لكل شخص في كل يوم', period, days.length + 2, [14, ...days.map(() => 10), 10]);
+      head(s4, 4, ['المستخدم', ...days.map(t => alDmy(t).slice(0, 5) + '\n' + AL_DAYN[new Date(t).getDay()]), 'المجموع']);
+      s4.getRow(4).height = 32;
+      users.forEach(({ u }, i) => {
+        const row = 5 + i, m = ev.filter(x => x[1] === u);
+        const c1 = s4.getCell(row, 1); c1.value = alUser(u).n; c1.font = FB; c1.border = box;
+        days.forEach((t, j) => {
+          const n = m.filter(x => alDayKey(x[0]) === t).length, c = s4.getCell(row, j + 2);
+          c.value = n || null; c.alignment = C; c.border = box;
+          if (n) { c.fill = xlFill(n >= 10 ? 'FF745736' : n >= 5 ? 'FFC9AE8C' : 'FFEFE6DA'); c.font = n >= 10 ? { ...FB, color: { argb: 'FFFFFFFF' } } : F; }
+        });
+        const L2 = s4.getColumn(days.length + 1).letter, ct = s4.getCell(row, days.length + 2);
+        ct.value = { formula: `SUM(B${row}:${L2}${row})` }; ct.font = FB; ct.alignment = C; ct.border = box;
+      });
+      s4.views = [{ rightToLeft: true, state: 'frozen', ySplit: 4, xSplit: 1 }];
+
+      await xlSave(wb, `سجل الاستخدام ${alDmy(a)} - ${alDmy(b)}.xlsx`);
     }
 
     // ---- Weekly upload: sales file / item ledger. Read on this device; only codes, dates and
@@ -10156,6 +10573,7 @@
           const res = await restoreSession(JSON.parse(savedRaw));
           if (res.ok) {
             currentUser = res.user;
+            logAct('open');
             onSignedIn();
             return;
           }
