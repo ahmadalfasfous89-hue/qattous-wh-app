@@ -7762,7 +7762,8 @@
           if (!present[r].has(b.item)) { n.skipped++; return; }
           n.gaps++;
           let src;
-          for (let j = TR_CODES.length - 1; j > ri; j--) { const d = TR_CODES[j], q = b.st[d]; if (q >= 1 && q <= 2 && q === b.before[d]) { src = d; break; } }
+          // Avenue, Mecca, Khalda (top 3) only receive, never give
+          for (let j = TR_CODES.length - 1; j > Math.max(ri, 2); j--) { const d = TR_CODES[j], q = b.st[d]; if (q >= 1 && q <= 2 && q === b.before[d]) { src = d; break; } }
           if (!src) { n.unfilled++; return; }
           const take = b.st[src];
           const before = b.st[src];
@@ -8110,7 +8111,7 @@
         // Summary
         const sm = wb.addWorksheet('Summary', { views: [{ rightToLeft: false }] });
         sm.getCell('A1').value = 'Store-to-Store Transfer — Before / After'; sm.getCell('A1').font = { name: 'Arial', size: 14, bold: true };
-        sm.getCell('A2').value = scope + ' · Priority: ' + TR_STORES.map(x => x[1]).join(' > ') + ' · Only barcodes with 0 in W0001 · source = lowest-priority store holding 1–2 pieces (all move)'; sm.getCell('A2').font = { name: 'Arial', size: 9, color: { argb: 'FF7A7168' } };
+        sm.getCell('A2').value = scope + ' · Priority: ' + TR_STORES.map(x => x[1]).join(' > ') + ' · Only barcodes with 0 in W0001 · top 3 only receive · source = lowest-priority store holding 1–2 pieces (all move)'; sm.getCell('A2').font = { name: 'Arial', size: 9, color: { argb: 'FF7A7168' } };
         sm.getCell('A3').value = `${r.lines.length} lines · ${pcs} pieces · gaps in scope ${r.n.gaps} · filled ${r.n.filled} · unfilled ${r.n.unfilled} · skipped (model not carried) ${r.n.skipped} · left to warehouse (W0001 has the barcode) ${r.n.wh}`; sm.getCell('A3').font = F;
         hdr(sm, 5, ['Store', 'Role', 'Pieces Before', 'Pieces After', 'Diff', 'Sizes Covered Before', 'Sizes Covered After', 'Diff', 'Barcodes (models carried)', 'Coverage Before', 'Coverage After', 'Received', 'Sent']);
         r.sum.forEach((o, i) => {
