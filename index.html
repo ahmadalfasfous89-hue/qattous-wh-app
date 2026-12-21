@@ -3622,6 +3622,18 @@
       return true;
     }
 
+    // Your own permissions just saved from the Users tab reach users_bundle.json only after the cloud build
+    // (about a minute). Until then keep the saved ones, so a refresh does not bring back the old ones.
+    const SELF_PERM_KEY = 'qsm_self_perms';
+    function selfPermFix(u) {
+      try {
+        const s = JSON.parse(localStorage.getItem(SELF_PERM_KEY) || 'null');
+        if (!s || !u || String(u.username || '').toLowerCase() !== s.u) return u;
+        if (Date.now() - s.t > 10 * 60 * 1000 || JSON.stringify(u.permissions || {}) === JSON.stringify(s.p)) { localStorage.removeItem(SELF_PERM_KEY); return u; }
+        return { ...u, permissions: s.p };
+      } catch (_) { return u; }
+    }
+
     // After a refresh: if the signed-in account was deleted or disabled, sign out; otherwise apply new permissions.
     function syncCurrentUserFromCloud() {
       if (!currentUser || !currentUser.username || !cloudUsers) return;
@@ -3638,7 +3650,7 @@
         logoutAccount();
         return;
       }
-      currentUser = { ...safeUser, _pw_hash: pw_hash || currentUser._pw_hash };
+      currentUser = selfPermFix({ ...safeUser, _pw_hash: pw_hash || currentUser._pw_hash });
       applyUserPermissionsUI();
     }
 
@@ -4249,7 +4261,7 @@
       try {
         const res = await authenticateUser(u, p);
         if (res.ok) {
-          currentUser = res.user;
+          currentUser = selfPermFix(res.user);
           logAct('login');
           gatewayPass = p; // memory only: lets updates and password changes skip a second prompt
           await saveSession(u, p);
@@ -10454,6 +10466,7 @@
           renderUsersTable(allUsersCache);
           if (currentUser.username === uname) {
             Object.assign(currentUser, { permissions, role, display_name: rec.display_name });
+            try { localStorage.setItem(SELF_PERM_KEY, JSON.stringify({ u: uname, p: permissions, t: Date.now() })); } catch (_) { }
             if (password) { gatewayPass = password; await saveSession(uname, password); }
             applyUserPermissionsUI();
           }
@@ -10572,7 +10585,7 @@
         try {
           const res = await restoreSession(JSON.parse(savedRaw));
           if (res.ok) {
-            currentUser = res.user;
+            currentUser = selfPermFix(res.user);
             logAct('open');
             onSignedIn();
             return;
