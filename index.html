@@ -1905,6 +1905,7 @@
     .v360-stage { position: relative; flex: 1; min-height: 0; width: 100%; max-width: 560px; margin: 0 auto; background: #fff; border-radius: 18px; overflow: hidden; touch-action: none; user-select: none; cursor: grab; }
     .v360-stage:active { cursor: grabbing; }
     .v360-stage canvas, .v360-stage > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+    .v360-stage { background: #f6efe6; }
     .v360-hint { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); background: rgba(42,38,34,.8); color: #fff; font-size: .74rem; border-radius: 99px; padding: 4px 12px; display: flex; gap: 6px; align-items: center; white-space: nowrap; pointer-events: none; transition: opacity .4s; }
     .v360-hint svg { width: 14px; height: 14px; }
     .v360-hint.off { opacity: 0; }
@@ -5816,7 +5817,7 @@
       return n.includes('-') ? '' : (Object.keys(img360).find(k => k.startsWith(n + '-')) || '');
     }
     const b360 = url => p360(url) ? `<span class="b360">${ICON360}360°</span>` : '';
-    // Viewer: turns only when dragged (or with the front / side / back buttons), never by itself
+    // Viewer: one slow turn when it opens, then only when dragged (or with the front / side / back buttons)
     // Phone back button: each open layer (report, sheet, photo, 360) adds a history step,
     // so Back closes the top layer instead of leaving the app (the APK calls webView.goBack()).
     const BACK = [];
@@ -5865,30 +5866,95 @@
         hint.style.display = ph ? 'none' : '';
         ctl.style.visibility = v.querySelector('.v360-dots').style.visibility = ph ? 'hidden' : '';
       });
+      // Look (approved 21-12-2026): warm backdrop that swallows the photo's white, soft floor shadow, lighter shadows,
+      // a light sheen while turning, a spin that coasts after release, and one slow turn when it opens.
+      const off = document.createElement('canvas'), og = off.getContext('2d');
+      off.width = FW; off.height = FH;
+      let lifted = null, box = { b: FH }, vel = 0, intro = null, lastMv = null;
+      const size = () => { const r = stage.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); cv.width = Math.max(1, Math.round(r.width * d)); cv.height = Math.max(1, Math.round(r.height * d)); dirty = true; };
+      const ro = new ResizeObserver(size); ro.observe(stage);
       const img = new Image();
-      img.onload = () => { strip = img; const l = v.querySelector('.v360-load'); if (l) l.remove(); dirty = true; };
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        strip = img;
+        try {   // lighter shadows (a curve that keeps white white) + where the item ends, for the floor shadow
+          const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+          const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+          const d = x.getImageData(0, 0, c.width, c.height), a = d.data, lut = new Uint8ClampedArray(256), W = c.width;
+          let b = 0;
+          for (let y = FH - 1; y > 0 && !b; y--) for (let i = 0; i < FW; i += 2) { const k = (y * W + i) * 4; if (Math.min(a[k], a[k + 1], a[k + 2]) < 238) { b = y; break; } }
+          if (b > FH / 3) box.b = b;
+          for (let i = 0; i < 256; i++) lut[i] = Math.round(255 * Math.pow(i / 255, .8));
+          for (let i = 0; i < a.length; i += 4) { a[i] = lut[a[i]]; a[i + 1] = lut[a[i + 1]]; a[i + 2] = lut[a[i + 2]]; }
+          x.putImageData(d, 0, 0); lifted = c;
+        } catch (_) { }
+        const l = v.querySelector('.v360-load'); if (l) l.remove();
+        intro = { t0: performance.now() }; dirty = true;
+      };
       img.onerror = () => { const l = v.querySelector('.v360-load'); if (l) l.innerHTML = 'تعذّر تحميل 360°. جرّب «الصورة».'; };
       img.src = `${IMG_BASE}360/${key}.webp`;
-      const frame = i => g.drawImage(strip, i * FW, 0, FW, FH, 0, 0, FW, FH);
-      (function tick() {
-        if (!alive) return;
-        if (target != null && !down) { const d = target - pos; if (Math.abs(d) < .01) { pos = target; target = null; } else pos += d * .18; dirty = true; }
+      const render = x => {
+        const src = lifted || strip, i = Math.floor(x), k = x - i;
+        og.globalCompositeOperation = 'source-over'; og.globalAlpha = 1;
+        og.drawImage(src, i * FW, 0, FW, FH, 0, 0, FW, FH);
+        if (k > .001) { og.globalAlpha = k; og.drawImage(src, ((i + 1) % n) * FW, 0, FW, FH, 0, 0, FW, FH); og.globalAlpha = 1; }
+        const p = ((x / n) * 2.4) % 1.6 - .3, sg = og.createLinearGradient(FW * (p - .35), 0, FW * (p + .35), FH * .5);
+        sg.addColorStop(0, 'rgba(255,250,240,0)'); sg.addColorStop(.5, 'rgba(255,248,236,.28)'); sg.addColorStop(1, 'rgba(255,250,240,0)');
+        og.globalCompositeOperation = 'screen'; og.fillStyle = sg; og.fillRect(0, 0, FW, FH); og.globalCompositeOperation = 'source-over';
+        const W = cv.width, H = cv.height;
+        const bg = g.createRadialGradient(W * .5, H * .38, 0, W * .5, H * .45, Math.max(W, H) * .75);
+        bg.addColorStop(0, '#fffdf9'); bg.addColorStop(.55, '#f6efe6'); bg.addColorStop(1, '#e8dccb');
+        g.globalCompositeOperation = 'source-over'; g.fillStyle = bg; g.fillRect(0, 0, W, H);
+        const sc = Math.min(W / FW, H / FH) * .92, pw = FW * sc, ph = FH * sc, px = (W - pw) / 2;
+        const py = Math.min((H - ph) / 2, H * .9 - box.b * sc), itemB = py + box.b * sc;
+        const fl = g.createLinearGradient(0, itemB - H * .05, 0, H);
+        fl.addColorStop(0, 'rgba(144,111,73,0)'); fl.addColorStop(1, 'rgba(144,111,73,.10)');
+        g.fillStyle = fl; g.fillRect(0, itemB - H * .05, W, H);
+        const rx = pw * .34;
+        g.save(); g.translate(W / 2, itemB + pw * .012); g.scale(1, .12);
+        const sh = g.createRadialGradient(0, 0, 0, 0, 0, rx);
+        sh.addColorStop(0, 'rgba(60,40,20,.30)'); sh.addColorStop(.5, 'rgba(60,40,20,.12)'); sh.addColorStop(1, 'rgba(60,40,20,0)');
+        g.fillStyle = sh; g.beginPath(); g.arc(0, 0, rx, 0, Math.PI * 2); g.fill(); g.restore();
+        g.globalCompositeOperation = 'multiply'; g.drawImage(off, px, py, pw, ph); g.globalCompositeOperation = 'source-over';
+      };
+      let last = performance.now();
+      (function tick(now) {
+        if (!alive) { ro.disconnect(); return; }
+        now = now || performance.now();
+        const dt = Math.min(50, now - last) / 16.7; last = now;
+        if (intro) {   // one slow turn when it opens; a touch stops it
+          const t = Math.min(1, (now - intro.t0) / 2600), e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+          pos = e * n; dirty = true;
+          if (t >= 1) { intro = null; pos = 0; }
+        } else if (!down && vel) {   // coasting after a quick swipe
+          pos += vel * dt; vel *= Math.pow(.93, dt); dirty = true;
+          if (Math.abs(vel) <= .02) { vel = 0; target = Math.round(pos); }
+        } else if (target != null && !down) { const d = target - pos; if (Math.abs(d) < .01) { pos = target; target = null; } else pos += d * .18; dirty = true; }
         if (strip && dirty) {
           dirty = false;
-          const x = ((pos % n) + n) % n, i = Math.floor(x), k = x - i;
-          g.globalAlpha = 1; frame(i);
-          if (k > .001) { g.globalAlpha = k; frame((i + 1) % n); g.globalAlpha = 1; }
+          const x = ((pos % n) + n) % n;
+          render(x);
           const on = Math.round(x) % n;
           if (on !== shown) { shown = on; dots.forEach((d, j) => d.classList.toggle('on', j === on)); }
         }
         requestAnimationFrame(tick);
       })();
-      stage.onpointerdown = e => { if (!strip) return; down = { x: e.clientX, p: pos }; target = null; hint.classList.add('off'); stage.setPointerCapture(e.pointerId); };
+      stage.onpointerdown = e => { if (!strip) return; intro = null; vel = 0; down = { x: e.clientX, p: pos }; target = null; lastMv = { t: performance.now(), v: 0 }; hint.classList.add('off'); stage.setPointerCapture(e.pointerId); };
       // one full turn = dragging across the image about 1.5 times
-      stage.onpointermove = e => { if (down) { pos = down.p - (e.clientX - down.x) / stage.clientWidth * n / 1.5; dirty = true; } };
-      stage.onpointerup = stage.onpointercancel = () => { if (down) { down = null; target = Math.round(pos); } };
+      stage.onpointermove = e => {
+        if (!down) return;
+        const np = down.p - (e.clientX - down.x) / stage.clientWidth * n / 1.5, t = performance.now();
+        lastMv.v = lastMv.v * .5 + (np - pos) / (Math.max(1, t - lastMv.t) / 16.7) * .5; lastMv.t = t;
+        pos = np; dirty = true;
+      };
+      stage.onpointerup = stage.onpointercancel = () => {
+        if (!down) return; down = null;
+        if (performance.now() - lastMv.t < 80 && Math.abs(lastMv.v) > .03) vel = Math.max(-.6, Math.min(.6, lastMv.v));
+        else target = Math.round(pos);
+      };
       v.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
         if (!strip) return;
+        intro = null; vel = 0;
         const want = Number(b.dataset.go), base = Math.round(pos / n) * n;
         // shortest way round to that angle
         target = [base + want - n, base + want, base + want + n].reduce((a, c) => Math.abs(c - pos) < Math.abs(a - pos) ? c : a);
