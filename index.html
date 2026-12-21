@@ -2761,7 +2761,7 @@
           </button>
           <button type="button" class="rh-card" id="rhTrStSt" onclick="openTransfer()">
             <span class="rh-ic"><svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></span>
-            <span><b>ترانسفير من المحلات للمحلات</b><small>تعبئة السايزات الناقصة حسب أولوية المحلات، من المستودع أولاً</small></span>
+            <span><b>ترانسفير من المحلات للمحلات</b><small>الحبة والحبتين من المحلات الأقل أولوية للأعلى، للسايزات اللي مش بالمستودع</small></span>
             <span class="rh-go">‹</span>
           </button>
         </div>
@@ -7751,19 +7751,20 @@
       bcs.sort((a, b) => a.item.localeCompare(b.item) || a.bc.localeCompare(b.bc));
       const present = {}; TR_CODES.forEach(c => present[c] = new Set());
       for (const b of bcs) for (const c of TR_CODES) if (b.before[c] > 0) present[c].add(b.item);
-      const lines = [], n = { gaps: 0, filled: 0, unfilled: 0, skipped: 0 };
+      // Rules (21-12-2026): a size the warehouse has is left to the warehouse→stores report;
+      // the rest moves from lower- to higher-priority stores: only from a store holding just 1–2 pieces of that barcode
+      // (its own stock, not pieces it received here), taking all of them, from the lowest-priority such store.
+      const lines = [], n = { gaps: 0, filled: 0, unfilled: 0, skipped: 0, wh: 0 };
       for (const b of bcs) {
+        if (b.before[TR_WH] > 0) { n.wh++; continue; }
         TR_CODES.forEach((r, ri) => {
           if (b.before[r] > 0 || b.st[r] > 0) return;   // only sizes the store really lacks (never refill a store that gave its last piece)
           if (!present[r].has(b.item)) { n.skipped++; return; }
           n.gaps++;
-          let src, take;
-          if (b.st[TR_WH] > 0) { src = TR_WH; take = Math.min(b.st[TR_WH], 2); }
-          else {
-            for (let j = ri + 1; j < TR_CODES.length; j++) { const d = TR_CODES[j]; if (b.st[d] > 0 && (!src || b.st[d] > b.st[src])) src = d; }
-            if (!src) { n.unfilled++; return; }
-            const q = b.st[src]; take = Math.min(q, Math.ceil((q + 1) / 2));
-          }
+          let src;
+          for (let j = TR_CODES.length - 1; j > ri; j--) { const d = TR_CODES[j], q = b.st[d]; if (q >= 1 && q <= 2 && q === b.before[d]) { src = d; break; } }
+          if (!src) { n.unfilled++; return; }
+          const take = b.st[src];
           const before = b.st[src];
           b.st[src] -= take; b.st[r] += take; n.filled++;
           lines.push({ src, to: r, b, qty: take, before, after: b.st[src] });
@@ -7816,7 +7817,7 @@
           <div class="vl-kpi vl-g"><b class="num">${velFmt(r.lines.length)}</b><span>سطر ترانسفير</span></div>
           <div class="vl-kpi vl-g"><b class="num">${velFmt(pcs)}</b><span>قطعة</span></div>
           <div class="vl-kpi vl-g"><b class="num">${velFmt(r.n.filled)}</b><span>سايز تمت تعبئته من ${velFmt(r.n.gaps)}</span></div>
-          <div class="vl-kpi vl-g"><b class="num">${velFmt(r.n.unfilled)}</b><span>لا يوجد مصدر</span></div>
+          <div class="vl-kpi vl-g"><b class="num">${velFmt(r.n.unfilled)}</b><span>لا يوجد محل أقل أولوية عنده حبة أو حبتين</span></div>
         </div>
         <div class="vl-note" style="margin:0 4px 10px">من المستودع <b class="num">${velFmt(whP)}</b> قطعة · من المحلات <b class="num">${velFmt(pcs - whP)}</b> قطعة · الأرصدة من شيت <b>Item Variant Inv. By Location</b> (عمود Inventory)${r.invFile ? ` · <span class="num">${escHtml(r.invFile)}</span>` : ''} · <span class="num">${escHtml(r.at)}</span></div>
         <div class="vl-sec vl-g"><h4>قبل وبعد الترانسفير <small>القطع والسايزات المغطاة</small></h4>
@@ -7833,7 +7834,8 @@
         <div class="${ok ? 'vl-ok' : 'vl-warn'}" style="margin:10px 2px">${ok ? VEL_ICON_OK : VEL_ICON_WARN}<div>
           الفحوصات: لم يُسحب من أي محل أكثر من رصيده (${ck.over}) · لا يوجد سطر لمحل لديه السايز (${ck.hadSize}) · كل سطر من محل: المستلم أكثر من الباقي عند المصدر (${ck.notMore}) · لا يوجد تكرار (${ck.dup}) · مجموع القطع قبل = بعد (${ck.total}).
           ${r.neg.length ? `<br>${velFmt(r.neg.length)} رصيد سالب في البيانات حُسب صفراً، والتفاصيل في ملف الإكسل.` : ''}
-          <br>سايزات تم تجاهلها لأن المحل لا يملك الموديل أصلاً: <span class="num">${velFmt(r.n.skipped)}</span></div></div>`;
+          <br>سايزات تم تجاهلها لأن المحل لا يملك الموديل أصلاً: <span class="num">${velFmt(r.n.skipped)}</span>
+          <br>باركودات موجودة بالمستودع (تُترك لترانسفير المستودع للمحلات): <span class="num">${velFmt(r.n.wh)}</span></div></div>`;
     }
 
     function trOpenSrc(code) {
@@ -8108,8 +8110,8 @@
         // Summary
         const sm = wb.addWorksheet('Summary', { views: [{ rightToLeft: false }] });
         sm.getCell('A1').value = 'Store-to-Store Transfer — Before / After'; sm.getCell('A1').font = { name: 'Arial', size: 14, bold: true };
-        sm.getCell('A2').value = scope + ' · Priority: ' + TR_STORES.map(x => x[1]).join(' > ') + ' · Warehouse first (max 2)'; sm.getCell('A2').font = { name: 'Arial', size: 9, color: { argb: 'FF7A7168' } };
-        sm.getCell('A3').value = `${r.lines.length} lines · ${pcs} pieces · gaps in scope ${r.n.gaps} · filled ${r.n.filled} · unfilled ${r.n.unfilled} · skipped (model not carried) ${r.n.skipped}`; sm.getCell('A3').font = F;
+        sm.getCell('A2').value = scope + ' · Priority: ' + TR_STORES.map(x => x[1]).join(' > ') + ' · Only barcodes with 0 in W0001 · source = lowest-priority store holding 1–2 pieces (all move)'; sm.getCell('A2').font = { name: 'Arial', size: 9, color: { argb: 'FF7A7168' } };
+        sm.getCell('A3').value = `${r.lines.length} lines · ${pcs} pieces · gaps in scope ${r.n.gaps} · filled ${r.n.filled} · unfilled ${r.n.unfilled} · skipped (model not carried) ${r.n.skipped} · left to warehouse (W0001 has the barcode) ${r.n.wh}`; sm.getCell('A3').font = F;
         hdr(sm, 5, ['Store', 'Role', 'Pieces Before', 'Pieces After', 'Diff', 'Sizes Covered Before', 'Sizes Covered After', 'Diff', 'Barcodes (models carried)', 'Coverage Before', 'Coverage After', 'Received', 'Sent']);
         r.sum.forEach((o, i) => {
           const n = 6 + i, row = sm.getRow(n);
