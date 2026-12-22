@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22 11:28:30",
+  "updated_at": "2026-12-22 11:37:15",
   "users": [
     {
       "username": "admin",
@@ -220,7 +220,7 @@
     },
     {
       "username": "amoudi",
-      "pw_hash": "s1:cd22a3aa4ad7162001233697cd9510543ff1dbbd8a37c8155a0b7df1a84484e8",
+      "pw_hash": "s1:c469a9977362846df91b1a8da1c97ad5c387ca9c934a57006950aa0feba0520a",
       "display_name": "Ahmad Alamoudi",
       "role": "user",
       "active": true,
@@ -244,8 +244,7 @@
         "sale_suggest": false,
         "slow_moving": true,
         "activity_log": false
-      },
-      "must_change": true
+      }
     },
     {
       "username": "dais",
