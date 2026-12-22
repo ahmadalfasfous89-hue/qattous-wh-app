@@ -2916,7 +2916,7 @@
             <span>👥</span>
             <span data-i18n="users_mgmt_title">إدارة الحسابات والصلاحيات (Admin / Supervisor / User)</span>
           </div>
-          <button class="btn btn-bronze" onclick="openUserEditorModal(null)">
+          <button class="btn btn-bronze" onclick="openUserEditorModal(null, this)">
             <span>➕</span> <span data-i18n="btn_add_user">يوزر جديد</span>
           </button>
         </div>
@@ -3005,7 +3005,7 @@
         </label>
         <div style="display:flex; gap:8px;">
           <button class="btn btn-outline" onclick="closeUserEditorModal()">إلغاء</button>
-          <button class="btn btn-bronze" onclick="saveUserFromModal()">💾 حفظ</button>
+          <button class="btn btn-bronze" id="saveUserBtn" onclick="saveUserFromModal()">💾 حفظ</button>
         </div>
       </div>
     </div>
@@ -7267,7 +7267,7 @@
           onStep('queued'); continue;
         }
         if (run.status !== 'completed') { onStep(run.status === 'queued' ? 'queued' : 'running'); continue; }
-        return run.conclusion === 'success' ? { ok: true, url: run.url } : { ok: false, url: run.url };
+        return run.conclusion === 'success' ? { ok: true, url: run.url } : { ok: false, url: run.url, cancelled: run.conclusion === 'cancelled' };
       }
       return { ok: false, timeout: true };
     }
@@ -10677,24 +10677,40 @@
       return true;
     }
 
+    let lastUsersCommit = null;
     function onCloudUsersCommitted(commitSha) {
+      lastUsersCommit = commitSha;
       // Publish in the background; the list updates right away
       const ar = currentLang === 'ar';
       showToast(ar ? 'تم الحفظ. التعديل يصل لكل الأجهزة خلال دقيقة أو دقيقتين.' : 'Saved. Every device gets the change within 1–2 minutes.');
       waitForCloudBuild(commitSha, () => { }).then(r => {
+        // A newer save replaced this one: only the newest reports its result
+        if (lastUsersCommit !== commitSha) return;
+        // Cancelled = another update took its place in the queue; the saved users go out with that one
+        if (r.cancelled) { showToast(ar ? 'التعديل محفوظ، وسيصل لكل الأجهزة مع التحديث التالي.' : 'Saved. It reaches every device with the next update.'); return; }
         if (r.ok) { refreshCloudUsers().then(syncCurrentUserFromCloud); showToast(ar ? 'تم نشر تعديل اليوزرات لكل الأجهزة' : 'User changes published to every device'); }
         else showToast(ar ? 'تعذر نشر تعديل اليوزرات. افتح تبويب اليوزرات وحاول مرة ثانية.' : 'Could not publish user changes. Open Users and try again.', true);
       });
     }
 
     // ==================== USERS & PERMISSIONS MANAGEMENT ====================
+    // Live list straight from the server: the published file is 1-2 minutes behind after a save
+    let usersSeq = 0;
+    async function fetchLiveUsers() {
+      return (await gw('/users')).users.map(u => ({ ...u, permissions: u.permissions || {} }));
+    }
+
     async function loadUsersList() {
+      const seq = ++usersSeq;
       const container = document.getElementById('usersListContainer');
       container.innerHTML = '<div style="padding:16px;">⏳ جاري تحميل قائمة الحسابات...</div>';
       try {
         let usersArr = null;
         const cloudOn = cloudPipelineOn();
-        // The list itself comes from the published users file (no password needed just to look)
+        // Live list when this device has an update session; otherwise the published file (no password needed just to look)
+        if (cloudOn && (gatewayPass || getGwSession())) {
+          try { usersArr = await fetchLiveUsers(); } catch (_) { }
+        }
         if (!usersArr && !cloudOn && !isStaticCloudHost) {
           try {
             const res = await fetch('/api/users');
@@ -10710,6 +10726,7 @@
           await refreshCloudUsers();
           usersArr = (cloudUsers || []).map(({ password, pw_hash, ...u }) => u);
         }
+        if (seq !== usersSeq) return; // a save or a newer load happened meanwhile
         allUsersCache = usersArr;
         renderUsersTable(usersArr);
       } catch (e) {
@@ -10749,7 +10766,7 @@
                     </td>
                     <td>
                       <div style="display:flex; gap:6px;">
-                        <button class="btn btn-outline btn-sm" onclick="openUserEditorModal('${u.username}')">✏️ تعديل</button>
+                        <button class="btn btn-outline btn-sm" onclick="openUserEditorModal('${u.username}', this)">✏️ تعديل</button>
                         ${u.username !== currentUser.username ? `<button class="btn btn-outline btn-sm" title="${currentLang === 'ar' ? 'نسي كلمة المرور؟ أنشئ له كلمة مؤقتة' : 'Forgot password? Create a temporary one'}" onclick="resetUserPassword('${u.username}')">🔑 ${currentLang === 'ar' ? 'كلمة مرور جديدة' : 'New password'}</button>` : ''}
                         ${u.username !== 'admin' ? `<button class="btn btn-outline btn-sm" style="color:var(--q-danger);" onclick="deleteUserAccount('${u.username}')">🗑️</button>` : ''}
                       </div>
@@ -10763,7 +10780,20 @@
       }
     }
 
-    function openUserEditorModal(username) {
+    async function openUserEditorModal(username, btn) {
+      // Always edit the current record: saving from an old copy would bring back old permissions
+      if (cloudPipelineOn()) {
+        if (btn) btn.disabled = true;
+        try {
+          if (!(await ensureGatewayAuth())) return;
+          const seq = ++usersSeq;
+          const live = await fetchLiveUsers();
+          if (seq === usersSeq) { allUsersCache = live; renderUsersTable(live); }
+        } catch (e) {
+          if (e.status !== 403) { alert(e.message); return; } // 403 = weak password: saving explains how to fix it
+        } finally { if (btn) btn.disabled = false; }
+        if (username && !allUsersCache.some(x => x.username === username)) { alert(currentLang === 'ar' ? 'هذا الحساب لم يعد موجوداً.' : 'This account no longer exists.'); return; }
+      }
       const modal = document.getElementById('userEditorModal');
       const u = username ? allUsersCache.find(x => x.username === username) : null;
       document.getElementById('editUserUsername').value = u ? u.username : '';
@@ -10821,6 +10851,10 @@
       }
       const uname = username.toLowerCase();
       const isNew = !allUsersCache.some(x => x.username.toLowerCase() === uname);
+      if (!isNew && !document.getElementById('editUserUsername').disabled) {
+        alert(currentLang === 'ar' ? 'اسم الدخول مستخدم. اختر اسماً آخر أو عدّل الحساب الموجود.' : 'This username is taken. Choose another, or edit the existing account.');
+        return;
+      }
       if (isNew && !password) {
         alert(currentLang === 'ar' ? 'اكتب كلمة مرور للحساب الجديد' : 'Enter a password for the new account');
         return;
@@ -10832,9 +10866,15 @@
       }
 
       if (cloudPipelineOn()) {
+        const saveBtn = document.getElementById('saveUserBtn');
+        if (saveBtn.disabled) return;
+        const saveTxt = saveBtn.textContent;
+        saveBtn.disabled = true;
+        saveBtn.textContent = currentLang === 'ar' ? 'جاري الحفظ…' : 'Saving…';
         try {
           const ok = await cloudUserWrite('/users/save', { username: uname, display_name: display_name || uname, role, active, permissions, password });
           if (!ok) return;
+          usersSeq++;
           const rec = { username: uname, display_name: display_name || uname, role, active, permissions };
           const i = allUsersCache.findIndex(x => x.username.toLowerCase() === uname);
           if (i >= 0) allUsersCache[i] = rec; else allUsersCache.push(rec);
@@ -10847,6 +10887,7 @@
             applyUserPermissionsUI();
           }
         } catch (e) { alert(e.message); }
+        finally { saveBtn.disabled = false; saveBtn.textContent = saveTxt; }
         return;
       }
 
@@ -10880,6 +10921,7 @@
         try {
           if (username.toLowerCase() === 'admin') throw new Error('لا يمكن حذف حساب الأدمن الرئيسي');
           if (!(await cloudUserWrite('/users/delete', { username }))) return;
+          usersSeq++;
           allUsersCache = allUsersCache.filter(x => x.username.toLowerCase() !== username.toLowerCase());
           renderUsersTable(allUsersCache);
         } catch (e) { alert(e.message); }
