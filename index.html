@@ -4304,13 +4304,34 @@
         if (res.ok) await saveSession(saved.username, saved.password);
         return res;
       }
-      if (!(await refreshCloudUsers())) return { ok: false, offline: true };
+      // The first request after opening (iPhone home screen above all) can fail while the network wakes up: try again
+      let got = await refreshCloudUsers().catch(() => false);
+      for (const wait of [600, 1500, 3000]) {
+        if (got) break;
+        await new Promise(r => setTimeout(r, wait));
+        got = await refreshCloudUsers().catch(() => false);
+      }
+      if (!got) return { ok: false, offline: true };
       const found = (cloudUsers || []).find(x => x.username.toLowerCase() === saved.username.toLowerCase());
       if (!found || !found.active) return { ok: false };
       const expected = found.pw_hash || await hashSecret(found.password || '');
       if (!saved.h || expected !== saved.h) return { ok: false };
       const { password, pw_hash, ...safeUser } = found;
       return { ok: true, user: safeUser };
+    }
+
+    function showSignInRetry() {
+      const el = document.getElementById('loginErrorMsg');
+      if (!el) return;
+      const ar = currentLang === 'ar';
+      el.textContent = (ar ? 'تعذر الاتصال. دخولك ما زال محفوظاً. ' : 'No connection. You are still signed in. ');
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn btn-outline btn-sm';
+      b.textContent = ar ? 'إعادة المحاولة' : 'Try again';
+      b.onclick = () => location.reload();
+      el.appendChild(b);
+      window.addEventListener('online', () => { if (!currentUser.username) location.reload(); }, { once: true });
     }
 
     async function authenticateUser(username, password) {
@@ -4631,6 +4652,16 @@
         return r.headers.get('etag') || r.headers.get('last-modified');
       } catch (_) { return null; }
     }
+    // The site stamps every file as new on every publish, also when only stock or users changed.
+    // Compare the page's own code and styles with what is running, so the app reloads only for a real new version.
+    async function qsmPageChanged() {
+      const r = await fetch(location.pathname + '?upd=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) return false;
+      const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+      const code = d => [...d.querySelectorAll('head style, body > style, head script:not([src]), body > script:not([src])')].map(e => e.textContent).join('\n');
+      const now = code(doc);
+      return now.length > 1000 && now !== code(document);
+    }
     function qsmBusy() {
       // an open dialog (not the sign-in screen), or text typed in a visible box, means the user is in the middle of something
       if ([...document.querySelectorAll('.modal-backdrop.open')].some(m => m.id !== 'loginModal')) return true;
@@ -4659,6 +4690,7 @@
       if (!v) return;
       if (!QSM_UPD.ver) { QSM_UPD.ver = v; return; }
       if (v === QSM_UPD.ver) return;
+      try { if (!(await qsmPageChanged())) { QSM_UPD.ver = v; return; } } catch (_) { return; }
       if (fromBackground && !qsmBusy()) qsmReloadNow(); else qsmShowUpdateBar();
     }
     document.addEventListener('visibilitychange', () => {
@@ -5931,14 +5963,28 @@
     const IMG_BASE = 'https://ahmadalfasfous89-hue.github.io/qattous-wh-images/';
     let imageIndex = null, imageIndexPromise = null, img360 = {};
 
+    // null = failed after the retries (so the caller can try again later), not "no photos"
+    async function fetchPhotoList(name) {
+      for (const wait of [0, 800, 2500]) {
+        if (wait) await new Promise(r => setTimeout(r, wait));
+        try {
+          const r = await fetch(IMG_BASE + name + '?t=' + Math.floor(Date.now() / 36e5), { cache: 'no-cache' });
+          if (r.ok) return await r.json();
+        } catch (_) { }
+      }
+      return null;
+    }
     function loadImageIndex() {
       if (imageIndex) return Promise.resolve(imageIndex);
       if (!imageIndexPromise) {
-        imageIndexPromise = fetch(IMG_BASE + 'index.json?t=' + Math.floor(Date.now() / 36e5), { cache: 'no-cache' })
-          .then(r => r.ok ? r.json() : {}).catch(() => ({}))
-          .then(j => (imageIndex = j || {}))
-          .then(j => fetch(IMG_BASE + '360/index.json?t=' + Math.floor(Date.now() / 36e5), { cache: 'no-cache' })
-            .then(r => r.ok ? r.json() : {}).catch(() => ({})).then(x => { img360 = x || {}; return j; }));
+        imageIndexPromise = (async () => {
+          const j = await fetchPhotoList('index.json');
+          if (!j) { imageIndexPromise = null; return {}; } // failed: the next screen that needs photos asks again
+          const x = await fetchPhotoList('360/index.json');
+          img360 = x || {};
+          imageIndex = j;
+          return j;
+        })();
       }
       return imageIndexPromise;
     }
@@ -11087,6 +11133,8 @@
             onSignedIn();
             return;
           }
+          // No connection is not a wrong password: keep the saved sign-in and offer to try again
+          if (res.offline) { openLoginModal(); showSignInRetry(); return; }
         } catch (e) { }
         localStorage.removeItem('qattous_session_user');
       }
