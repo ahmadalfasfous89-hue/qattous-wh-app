@@ -2646,7 +2646,7 @@
         <span>🔍</span> <span data-i18n="nav_scanner">الفحص</span>
       </button>
       <button class="nav-tab" id="navReportTab" data-view="reportsHub" onclick="switchView('reportsHub')">
-        <span>📊</span> <span data-i18n="nav_report">التقارير</span>
+        <span>📊</span> <span data-i18n="nav_report">التقارير</span> <i class="ap-n" id="navReportN" hidden></i>
       </button>
       <button class="nav-tab" id="navDataTab" data-view="dataView" onclick="switchView('dataView')">
         <span>🔄</span> <span data-i18n="nav_data">البيانات</span>
@@ -2780,6 +2780,11 @@
           <button type="button" class="rh-card" id="rhSlow" onclick="openSlowMoving()">
             <span class="rh-ic"><svg viewBox="0 0 24 24"><path d="M3 7l6 6 4-4 8 8M21 11v6h-6"/></svg></span>
             <span><b>Slow Moving</b><small>البضاعة الراكدة والبطيئة بكل قسم، مع الأكشن المقترح لكل صنف</small></span>
+            <span class="rh-go">‹</span>
+          </button>
+          <button type="button" class="rh-card" id="rhPhotos" onclick="openPhotos()" style="display:none">
+            <span class="rh-ic"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></svg></span>
+            <span><b>صور الموديلات <i class="ap-n" id="rhPhotosN" hidden></i></b><small></small></span>
             <span class="rh-go">‹</span>
           </button>
           <button type="button" class="rh-card" id="rhSale" onclick="openSaleSuggest()">
@@ -3063,7 +3068,7 @@
     <button class="active" data-view="scannerView" onclick="switchView('scannerView')"><span class="ic">🔍</span><span
         data-mi="nav_scan">فحص</span></button>
     <button id="bnReport" data-view="reportsHub" onclick="switchView('reportsHub')"><span class="ic">📊</span><span
-        data-mi="nav_rep">ريبورت</span></button>
+        data-mi="nav_rep">ريبورت</span><i class="ap-n" id="bnReportN" hidden></i></button>
     <button id="bnData" data-view="dataView" onclick="switchView('dataView')"><span class="ic">🔄</span><span
         data-mi="nav_data">تحديث</span></button>
     <button id="bnUsers" data-view="usersView" onclick="switchView('usersView')"><span class="ic">👥</span><span
@@ -3274,6 +3279,62 @@
     <div class="vl-veil" id="alVeil"></div>
     <div class="vl-sheet vl-g" id="alSheet"></div>
   </div>
+
+  <!-- ===== Item photos from the app (permission add_photo; the admin reviews). Weekly-report items without a photo only ===== -->
+  <style>
+    .v2-photo.ap-add { background: var(--v2-bronze-t); border: 1.5px dashed var(--v2-bronze) !important; box-shadow: none !important; color: var(--v2-bronze-d); cursor: pointer; }
+    .v2-photo.ap-add button { width: 100%; height: 100%; border: 0; background: none; color: inherit; font: inherit; font-size: .78rem; font-weight: 700; display: grid; place-content: center; justify-items: center; gap: 7px; cursor: pointer; }
+    .v2-photo.ap-add svg { width: 30px; height: 30px; }
+    .v2-photo.ap-wait, .v2-photo.ap-user { position: relative; }
+    .v2-photo.ap-wait img { opacity: .6; }
+    .v2-photo.ap-wait .st { position: absolute; inset-inline: 0; bottom: 0; padding: 5px 2px; font-size: .66rem; font-weight: 700; text-align: center; background: var(--v2-warn-t); color: var(--v2-warn); }
+    .ap-ub { position: absolute; top: 6px; inset-inline-start: 6px; z-index: 2; background: #1d5fa8; color: #fff !important; border-radius: 9px; font-size: .68rem !important; font-weight: 700; padding: 3px 7px !important; display: inline-flex; gap: 4px; align-items: center; pointer-events: none; }
+    .ap-ub svg { width: 12px; height: 12px; stroke-width: 2.4; }
+    .ap-src { font-size: .8rem; color: var(--v2-muted); margin: 10px 12px 2px; line-height: 1.6; } .ap-src b { color: var(--v2-ink); }
+    .ap-src.w, .ap-src.b { border-radius: 12px; padding: 9px 12px; } .ap-src.w { background: var(--v2-warn-t); color: var(--v2-warn); } .ap-src.b { background: var(--v2-bad-t); color: var(--v2-bad); } .ap-src.b b { color: inherit; }
+    .ap-n { background: var(--v2-bad); color: #fff; border-radius: 10px; font-size: .7rem; font-weight: 700; padding: 1px 7px; min-width: 20px; text-align: center; font-style: normal; } html.dark .ap-n { color: #1a0d0b; }
+    #bnReport { position: relative; } #bnReport .ap-n { position: absolute; top: 3px; inset-inline-start: calc(50% + 6px); }
+    .ap-i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+    .ap-card { background: var(--v2-surface); border: 1px solid var(--v2-line); border-radius: 20px; padding: 14px; margin-bottom: 12px; }
+    .ap-card .big { width: 100%; aspect-ratio: 3/4; max-height: 380px; object-fit: contain; background: #fff; border-radius: 14px; display: block; margin-bottom: 12px; }
+    .ap-card h4 { font-size: 1rem; margin: 0; } .ap-card .s { font-size: .82rem; color: var(--v2-muted); margin: 4px 0 12px; line-height: 1.7; } .ap-card .s b { color: var(--v2-ink); }
+    .ap-u { display: flex; gap: 12px; align-items: center; } .ap-u .p { width: 78px; height: 104px; border-radius: 12px; overflow: hidden; position: relative; flex: none; background: #fff; } .ap-u .p img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; }
+    .ap-u .m { flex: 1; min-width: 0; font-size: .82rem; color: var(--v2-muted); line-height: 1.7; } .ap-u .m b { color: var(--v2-ink); font-size: .92rem; }
+    .ap-li { display: flex; gap: 12px; align-items: center; width: 100%; text-align: start; background: var(--v2-surface) !important; border: 1px solid var(--v2-line) !important; border-radius: 16px; padding: 11px 12px; margin-bottom: 8px; }
+    .ap-li .cam { width: 42px; height: 42px; border-radius: 50%; background: var(--v2-bronze-t); color: var(--v2-bronze-d); display: grid; place-items: center; flex: none; } .ap-li .m { flex: 1; min-width: 0; }
+    .ap-li b { display: block; font-size: .9rem; } .ap-li small { color: var(--v2-muted); font-size: .77rem; display: block; margin-top: 2px; } .ap-li .q { text-align: center; font-weight: 700; } .ap-li .q small { font-weight: 400; }
+    .ap-b { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 50px; border-radius: 16px; font: inherit; font-weight: 700; font-size: .95rem; border: 1px solid var(--v2-line) !important; background: var(--v2-surface) !important; color: var(--v2-ink); cursor: pointer; }
+    .ap-b.p { background: linear-gradient(145deg, #a9845a, #745736) !important; border: 0 !important; color: #fff; } .ap-b.ok { background: var(--v2-ok) !important; border: 0 !important; color: #fff; } html.dark .ap-b.ok { color: #0d1f16; }
+    .ap-b.no { color: var(--v2-bad); border-color: currentColor !important; } .ap-b:active { transform: scale(.98); } .ap-b:disabled { opacity: .5; }
+    .ap-r { display: flex; gap: 10px; } .ap-r > * { flex: 1; } .ap-u .ap-b { width: auto; flex: none; min-height: 42px; padding: 0 14px; font-size: .84rem; }
+    .ap-lb { font-size: .84rem; color: var(--v2-muted); line-height: 1.7; } .ap-lb b { color: var(--v2-ink); }
+    .ap-chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 14px; } .ap-chips .vl-chip { font: inherit; font-size: .84rem; padding: 8px 14px; min-height: 38px; color: var(--v2-ink); cursor: pointer; } .ap-chips .vl-chip.on { color: #fff; font-weight: 700; } html.dark .ap-chips .vl-chip.on { color: #1a1208; }
+    #apSh { position: fixed; inset: 0; z-index: 1200; color: var(--v2-ink); visibility: hidden; transition: visibility 0s .28s; } #apSh.on { visibility: visible; transition: none; }
+    #apSh .veil { position: absolute; inset: 0; background: rgba(20, 14, 8, .5); opacity: 0; transition: opacity .22s; } #apSh.on .veil { opacity: 1; }
+    #apSh .box { position: absolute; inset-inline: 0; bottom: 0; max-width: 480px; margin: 0 auto; max-height: calc(100% - 10px - env(safe-area-inset-top, 0px)); overflow-y: auto; overscroll-behavior: contain; background: var(--v2-surface); border-radius: 26px 26px 0 0; padding: 14px 16px calc(20px + env(safe-area-inset-bottom)); transform: translateY(105%); transition: transform .28s cubic-bezier(.2, .8, .2, 1); }
+    #apSh.on .box { transform: none; }
+    #apSh .h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; } #apSh h3 { font-size: 1.05rem; margin: 0; }
+    #apSh .x, #apSh .rot { width: 44px; height: 44px; border-radius: 50%; background: var(--v2-bg); border: 0; color: inherit; display: grid; place-items: center; cursor: pointer; flex: none; }
+    #apSh ul { list-style: none; padding: 0; margin: 0 0 16px; font-size: .88rem; } #apSh li { display: flex; gap: 9px; padding: 6px 0; align-items: center; } #apSh li svg { color: var(--v2-ok); width: 19px; height: 19px; }
+    #apSh .crop, #apSh video { display: block; margin: 4px auto 10px; width: min(258px, 34vh); aspect-ratio: 3/4; border-radius: 16px; background: #fff; border: 1px solid var(--v2-line); } #apSh .crop { touch-action: none; cursor: grab; } #apSh video { width: min(320px, 46vh); object-fit: cover; background: #000; }
+    #apSh .zm { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; } #apSh .zm input { flex: 1; accent-color: var(--v2-bronze); height: 30px; }
+    #apSh .cen { text-align: center; padding: 14px 0 8px; } #apSh .cen img { width: 112px; height: 149px; object-fit: cover; border-radius: 16px; margin-bottom: 14px; } #apSh .cen h3 { font-size: 1.08rem; margin-bottom: 6px; } #apSh .cen p { font-size: .88rem; color: var(--v2-muted); line-height: 1.7; margin: 0 0 16px; }
+    #apSh .pg { height: 8px; border-radius: 8px; background: var(--v2-line); overflow: hidden; margin: 16px 0 8px; } #apSh .pg i { display: block; height: 100%; width: 40%; border-radius: 8px; background: var(--v2-bronze); animation: apPg 1.1s ease-in-out infinite alternate; }
+    @keyframes apPg { from { margin-inline-start: 0; } to { margin-inline-start: 60%; } }
+    @media (prefers-reduced-motion: reduce) { #apSh .box, #apSh .veil { transition: none; } }
+  </style>
+  <div class="vl sr" id="apView" hidden>
+    <section class="vl-pane on">
+      <div class="vl-scroll" id="apScroll"><div id="apBody"></div></div>
+      <header class="vl-top vl-g">
+        <button class="vl-ib" type="button" data-ap="back" title="رجوع"><svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+        <div class="t"><b>صور الموديلات</b><small>موديلات التقارير الأسبوعية فقط</small></div>
+        <button class="vl-ib" type="button" data-ap="reload" title="تحديث"><svg class="i" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+      </header>
+    </section>
+  </div>
+  <div id="apSh"><div class="veil" data-ap="close"></div><div class="box" role="dialog" aria-modal="true"></div></div>
+  <input type="file" accept="image/*" capture="environment" id="apCam" hidden><input type="file" accept="image/*" id="apGal" hidden>
 
   <!-- ===== Slow Moving (permission slow_moving; Dead / Slow items from the weekly report + Sales Velocity, no costs) ===== -->
   <style>
@@ -3522,6 +3583,8 @@
       weekly_cost: { ar: '💰 التقرير الأسبوعي: التكاليف', en: '💰 Weekly Report: Costs' },
       sale_suggest: { ar: '💡 اقتراحات السيل', en: '💡 Sale Suggestions' },
       slow_moving: { ar: '🐢 تقرير Slow Moving', en: '🐢 Slow Moving Report' },
+      add_photo: { ar: '📷 إضافة صور لموديلات التقارير الأسبوعية', en: '📷 Add Photos (weekly items)' },
+      photo_direct: { ar: '✅ نشر الصور مباشرة بدون موافقة', en: '✅ Publish Photos Without Review' },
       activity_log: { ar: '🕒 سجل الاستخدام (لصاحب التطبيق)', en: '🕒 Activity Log (owner)' }
     };
 
@@ -3634,13 +3697,14 @@
       const hasStores = ['Women', 'Men', 'Kids'].some(s => storeSecOk(p, s));
       const hasWeekly = !!(p.weekly_women || p.weekly_men || p.weekly_kids || p.weekly_yiwu);
       const hasSale = !!(p.sale_suggest && hasWeekly);
-      const hasReports = !!(p.generate_reports || hasVel || hasWeekly || hasStores || p.activity_log || p.slow_moving);
+      const hasReports = !!(p.generate_reports || hasVel || hasWeekly || hasStores || p.activity_log || p.slow_moving || p.add_photo || p.manage_users);
       document.getElementById('navReportTab').style.display = hasReports ? 'flex' : 'none';
       document.getElementById('rhVelocity').style.display = hasVel ? 'flex' : 'none';
       document.getElementById('rhWeekly').style.display = hasWeekly ? 'flex' : 'none';
       document.getElementById('rhSale').style.display = hasSale ? 'flex' : 'none';
       document.getElementById('rhSlow').style.display = p.slow_moving ? 'flex' : 'none';
       iiLoad();                                                              // ready before the first scan
+      apHub(); apLoad();
       document.getElementById('rhStores').style.display = hasStores ? 'flex' : 'none';
       document.querySelector('#rhStores b').textContent = p.store ? `تقرير محل ${userStoreName(p.store)}` : 'تقرير المحلات الأسبوعي';
       document.querySelector('#rhStores small').textContent = p.store ? 'مبيعات محلك ورصيده لكل موديل، مع Excel' : 'كيف باع كل موديل في كل محل: الوارد والمباع والرصيد والـ Sell Thru، مع Excel';
@@ -3720,6 +3784,7 @@
       if (viewId === 'reportView' && !currentReportData) loadDistributionReport();
       if (viewId === 'dataView') loadSheetsMetadata();
       if (viewId === 'usersView') loadUsersList();
+      if (viewId === 'reportsHub') { loadImageIndex().then(apHub); apLoad(); }
     }
 
     // ==================== 4G CLOUD BUNDLE ENGINE (STANDALONE GITHUB PAGES + LOCAL HYBRID) ====================
@@ -6060,7 +6125,7 @@
     // Best photo for a barcode: its colour's photo, else the item's main photo, else any colour of the item
     function photoUrl(item, barcode) {
       const cols = imageIndex && imageIndex[item];
-      if (!cols || !cols.length) return '';
+      if (!cols || !cols.length) return apImg(item);     // a photo added from the app, or ''
       const digits = String(item || '').slice(1);
       if (barcode && String(barcode).startsWith(digits) && String(barcode).length >= digits.length + 2) {
         const cc = String(barcode).slice(digits.length, digits.length + 2);
@@ -6246,13 +6311,15 @@
       const area = document.getElementById('scanResultsArea');
       const noPhoto = el => {
         // Big slot: say so plainly; table thumbnails just stay empty
-        if (el.classList.contains('v2-photo')) { el.classList.add('empty'); el.innerHTML = `<span>${currentLang === 'ar' ? 'بدون صورة' : 'No photo'}</span>`; }
+        if (el.classList.contains('v2-photo')) { el.classList.add('empty'); el.innerHTML = `<span>${currentLang === 'ar' ? 'بدون صورة' : 'No photo'}</span>`; apSlotEmpty(el, String(el.dataset.phItem || '').split(',')); }
         else el.classList.add('none');
       };
       area.querySelectorAll('[data-ph-item]').forEach(el => {
+        if (el.classList.contains('has')) return;            // runs again when the added-photos list or the item details arrive
+        if (el.matches('.empty, .none')) { el.classList.remove('empty', 'none', 'ap-add', 'ap-wait'); el.innerHTML = ''; if (el.classList.contains('v2-photo')) apLine(el); }
         // A model slot lists several items: use the first one that has a photo
         const cands = String(el.dataset.phItem || '').split(',');
-        const url = cands.map(i => photoUrl(i, el.dataset.phBc)).find(Boolean) || '';
+        const own = cands.find(i => photoUrl(i, el.dataset.phBc)), url = own ? photoUrl(own, el.dataset.phBc) : '';
         if (!url) { noPhoto(el); return; }
         const img = new Image();
         img.loading = 'lazy';
@@ -6263,6 +6330,7 @@
         img.onclick = e => { e.stopPropagation(); openPhoto(url, el.dataset.phCap || ''); };
         el.appendChild(img);
         el.classList.add('has');
+        if (el.classList.contains('v2-photo')) apSlotHas(el, own);
         if (p360(url)) { el.classList.add('p360-host'); el.insertAdjacentHTML('beforeend', b360(url)); }
         // Liquid Glass hero: the same photo, blurred, behind the numbers card
         const head = el.closest('.v2-item-head');
@@ -7380,7 +7448,7 @@
     // After sign-in: get the update session quietly, so uploads never ask for the password
     function primeGatewaySession() {
       const p = currentUser.permissions || {};
-      if (!gatewayConfigured() || !gatewayPass || !(p.manage_data || p.manage_users || p.velocity_men || p.velocity_women || p.velocity_kids || p.weekly_women || p.weekly_men || p.weekly_kids || p.weekly_yiwu)) return;
+      if (!gatewayConfigured() || !gatewayPass || !(p.manage_data || p.manage_users || p.velocity_men || p.velocity_women || p.velocity_kids || p.weekly_women || p.weekly_men || p.weekly_kids || p.weekly_yiwu || p.add_photo)) return;
       gw('/me').catch(() => { });
     }
 
@@ -8523,9 +8591,9 @@
       if (II_FOR !== currentUser.username) { II_MAP = null; II_FOR = currentUser.username; II_AT = 0; }
       if (II_BUSY || Date.now() - II_AT < 3600e3) return;
       const who = II_FOR;
-      II_BUSY = gw('/items/info').then(d => { if (who === II_FOR) { II_MAP = new Map([...Object.entries(d.prices || {}).map(([item, price]) => [item, { item, price }]), ...(d.items || []).map(i => [i.item, i])]); II_AT = Date.now(); } })
+      II_BUSY = gw('/items/info').then(d => { if (who === II_FOR) { II_MAP = new Map([...Object.entries(d.prices || {}).map(([item, price]) => [item, { item, price }]), ...(d.items || []).map(i => [i.item, { ...i, wk: 1 }])]); II_AT = Date.now(); } })
         .catch(() => { if (who === II_FOR) II_AT = Date.now() - 3570e3; })          // try again with the next scan after 30 s
-        .finally(() => { II_BUSY = null; iiFill(); });
+        .finally(() => { II_BUSY = null; iiFill(); apHub(); attachPhotos(); });
     }
     const iiList = items => (Array.isArray(items) ? items : [items]).filter(Boolean);
     const iiUniq = (list, k) => [...new Set(list.map(i => i[k]).filter(v => v || v === 0))];
@@ -8555,6 +8623,266 @@
     function iiFill() {
       document.querySelectorAll('[data-ii-g]').forEach(e => { e.innerHTML = iiGridHtml(e.dataset.iiG.split(',')); });
     }
+
+    // ==================== ITEM PHOTOS ADDED FROM THE APP ====================
+    // Weekly-report items without a photo: accounts with add_photo take one, the admin (manage_users) approves it, or
+    // photo_direct publishes at once. Stored by the Worker (branch "photos" of the private repo), apart from our own
+    // photos in qattous-wh-images, which always win. Who added a photo is sent to the admin only.
+    const AP = { for: '', at: 0, busy: null, on: false, pics: {}, list: [], waitImg: {}, seg: 'wait', sec: 'all', item: '', cc: '', img: null, v: null, out: '', stream: null, sending: false };
+    const AP_SVG = d => `<svg class="ap-i" viewBox="0 0 24 24" aria-hidden="true">${d.split('|').map(p => `<path d="${p}"/>`).join('')}</svg>`;
+    const AP_IC = { cam: AP_SVG('M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z|M12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z'), gal: AP_SVG('M4 4h16v16H4z|M4 16l5-5 4 4 3-3 4 4|M15.5 9h.01'), x: AP_SVG('M6 6l12 12M18 6 6 18'), ok: AP_SVG('M5 12.5l4.5 4.5L19 7.5'), rot: AP_SVG('M20 11a8 8 0 1 0-2.3 5.7|M20 5v6h-6'), us: AP_SVG('M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-9 16-9 16 0') };
+    const AP_WHY = ['الصورة غير واضحة', 'القطعة ليست كاملة في الصورة', 'صورة موديل أو لون آخر', 'يظهر أشخاص في الصورة'];
+    const apAdmin = () => !!(currentUser.permissions || {}).manage_users;
+    const apCan = () => AP.on && (apAdmin() || !!(currentUser.permissions || {}).add_photo);
+    const apDirect = () => apAdmin() || !!(currentUser.permissions || {}).photo_direct;
+    const apEntry = item => AP.list.find(e => e.i === item);
+    const apOurs = item => !!(imageIndex && imageIndex[item]);
+    const apNoPhoto = item => !!(imageIndex && II_MAP && (II_MAP.get(item) || {}).wk && !apOurs(item) && !AP.pics[item]);   // a weekly item nobody has a photo of
+    const apWaits = () => AP.list.filter(e => e.s === 'wait' && !apOurs(e.i)).sort((a, b) => a.at - b.at);
+    const apUsers = () => AP.list.filter(e => e.s === 'ok' && !e.adm && !apOurs(e.i)).sort((a, b) => b.at - a.at);
+    const apImg = item => AP.pics[item] ? `${GATEWAY_URL}/photos/img/${item}.jpg?v=${AP.pics[item][1]}` : '';
+    const apWhen = t => { const k = t >= alMid(0) ? 'اليوم' : t >= alMid(1) ? 'أمس' : new Date(t).toLocaleDateString('en-GB'); return `${k} <span class="num" dir="ltr">${alTm(t)}</span>`; };
+    const apBadge = () => `<span class="ap-ub">${AP_IC.us}يوزر</span>`;
+
+    function apSet(d) { AP.on = true; AP.pics = d.pics || {}; AP.list = d.list || []; AP.at = Date.now(); apHub(); }
+    function apLoad(force) {
+      const who = currentUser.username || '';
+      if (AP.for !== who) Object.assign(AP, { for: who, at: 0, busy: null, on: false, pics: {}, list: [], waitImg: {} });
+      if (!who || !gatewayConfigured()) { apHub(); return Promise.resolve(); }
+      if (AP.busy) return AP.busy;
+      if (!force && Date.now() - AP.at < (apAdmin() ? 60e3 : 600e3)) return Promise.resolve();
+      const p = gw('/photos/list').then(d => { if (AP.for === who) { apSet(d); attachPhotos(); } })
+        .catch(e => { if (AP.for === who) AP.at = Date.now() - 570e3; if (force) throw e; })
+        .finally(() => { if (AP.busy === p) AP.busy = null; });
+      return (AP.busy = p);
+    }
+    // Report card and the admin's counters
+    function apHub() {
+      const card = document.getElementById('rhPhotos'); if (!card) return;
+      const n = apAdmin() ? apWaits().length : 0, m = imageIndex && II_MAP && cloudBundle ? apMissing().length : -1;
+      card.style.display = apCan() ? 'flex' : 'none';
+      card.querySelector('small').innerHTML = (m < 0 ? 'إضافة صور لموديلات التقارير الأسبوعية' : m ? `ينقص <span class="num">${m}</span> موديل صورة` : 'كل الموديلات لها صور') + (n ? ` · <span class="num">${n}</span> بانتظار موافقتك` : '');
+      ['rhPhotosN', 'bnReportN', 'navReportN'].forEach(id => { const e = document.getElementById(id); e.hidden = !n; e.textContent = n; });
+    }
+
+    // Item facts from the stock data: description, model, colours (code -> name), pieces
+    function apInfo(item) {
+      const b = cloudBundle || {}, m = (b.items_meta || {})[item] || [], cols = new Map(), dg = item.slice(1);
+      let q = 0;
+      for (const bc of (b.variants_by_item || {})[item] || []) {
+        const nm = String(((b.reg_by_bc || {})[bc] || [])[1] || ''), cut = nm.lastIndexOf('/');
+        const cc = bc.startsWith(dg) ? bc.slice(dg.length, dg.length + 2) : '';
+        if (/^\d\d$/.test(cc) && !cols.has(cc)) cols.set(cc, (cut < 0 ? nm : nm.slice(0, cut)).trim() || cc);
+        for (const v of Object.values((b.inv_by_bc || {})[bc] || {})) q += Math.max(0, +v || 0);
+      }
+      const sec = m[2] ? repSec(m[2] === 'Teens' ? 'Kids' : m[2], item, m[0]) : '';
+      return { item, d: m[0] || item, art: [m[6], m[4]].find(x => x && x !== '0') || '', sec, q, cols: [...cols] };
+    }
+    function apMissing() {
+      const out = [];
+      if (II_MAP && imageIndex) for (const [i, x] of II_MAP) if (x.wk && apNoPhoto(i) && (apEntry(i) || {}).s !== 'wait') out.push(apInfo(i));
+      return out.sort((a, b) => b.q - a.q);
+    }
+    // Photos that wait are not public: they come through the Worker with the sign-in session
+    async function apWaitSrc(e) {
+      const k = e.i + e.v;
+      if (!AP.waitImg[k]) AP.waitImg[k] = 'data:image/jpeg;base64,' + (await gw('/photos/wait?i=' + e.i)).jpg;
+      return AP.waitImg[k];
+    }
+
+    // Scan result: the slot without a photo (button / waiting) and, for the admin, where the photo came from
+    function apLine(el, cls, html) {
+      const row = el.closest('.v2-head-row, .desk-photo-row'); if (!row) return;
+      const old = row.nextElementSibling; if (old && old.classList.contains('ap-src')) old.remove();
+      if (html) row.insertAdjacentHTML('afterend', `<div class="ap-src ${cls}">${html}</div>`);
+    }
+    function apSlotEmpty(el, items) {
+      if (!apCan()) return;
+      const w = items.map(apEntry).find(e => e && e.s === 'wait' && !apOurs(e.i));
+      if (w) {
+        el.classList.add('ap-wait'); el.innerHTML = '<span class="st">بانتظار الموافقة</span>';
+        apWaitSrc(w).then(src => { if (el.classList.contains('ap-wait') && !el.querySelector('img')) el.insertAdjacentHTML('afterbegin', `<img src="${src}" alt="">`); }).catch(() => { });
+        apLine(el, 'w', `أرسلها ${escHtml(w.by)} · ${apWhen(w.at)}. تظهر للجميع بعد الموافقة.`);
+        return;
+      }
+      const it = items.find(apNoPhoto); if (!it) return;
+      el.classList.add('ap-add'); el.innerHTML = `<button type="button">${AP_IC.cam}${currentLang === 'ar' ? 'أضف صورة' : 'Add photo'}</button>`;
+      el.querySelector('button').onclick = () => apPick(it);
+      const no = apEntry(it);
+      if (no && no.s === 'no') apLine(el, 'b', `<b>لم تُقبل الصورة السابقة:</b> ${escHtml(no.why)}. يمكنك إضافة صورة جديدة.`);
+    }
+    function apSlotHas(el, item) {
+      if (!apAdmin() || !AP.on) return;
+      const e = !apOurs(item) && apEntry(item);
+      if (e && !e.adm) { el.classList.add('ap-user'); el.insertAdjacentHTML('beforeend', apBadge()); }
+      apLine(el, '', `مصدر الصورة: ${e && !e.adm ? `<b>${escHtml(e.by)}</b> · ${apWhen(e.at)}` : '<b>الإدارة</b>'}`);
+    }
+
+    // ---- Screen: to approve / without a photo / added by users ----
+    async function openPhotos(seg) {
+      const view = document.getElementById('apView');
+      AP.seg = seg || (apAdmin() ? 'wait' : 'miss'); AP.sec = 'all';
+      if (view.hidden) backPush(closePhotos);
+      view.hidden = false; document.body.style.overflow = 'hidden';
+      document.getElementById('apBody').innerHTML = '<div class="vl-skel"></div>'.repeat(4);
+      try { iiLoad(); await Promise.all([apLoad(true), loadImageIndex(), II_BUSY]); apRender(); }
+      catch (e) { document.getElementById('apBody').innerHTML = `<div class="vl-empty"><b>تعذّر تحميل الصور</b><br>${escHtml(e.message)}<br><button type="button" class="vl-chip on" data-ap="reload" style="margin-top:12px">إعادة المحاولة</button></div>`; }
+    }
+    function closePhotos(fromBack) {
+      const view = document.getElementById('apView'); if (view.hidden) return;
+      view.hidden = true; document.body.style.overflow = '';
+      if (fromBack !== true) backDrop(closePhotos);
+    }
+    function apRender() {
+      apHub();
+      const box = document.getElementById('apBody'); if (document.getElementById('apView').hidden) return;
+      const ad = apAdmin(), seg = ad ? AP.seg : 'miss', W = ad ? apWaits() : [], Z = ad ? apUsers() : [], M = apMissing();
+      const n = v => `<span class="num">${v}</span>`, tab = (k, t, v) => `<button type="button" data-apseg="${k}" class="${seg === k ? 'on' : ''}">${t} ${n(v)}</button>`;
+      let h = ad ? `<div class="vl-seg vl-g">${tab('wait', 'للموافقة', W.length)}${tab('miss', 'بدون صورة', M.length)}${tab('usr', 'من اليوزرات', Z.length)}</div>` : '';
+      const col = e => e.col ? `اللون: <b>${escHtml(e.col)}</b>` : '';
+      if (seg === 'wait') h += W.map(e => { const x = apInfo(e.i); return `<div class="ap-card"><img class="big" data-apw="${e.i}" alt="${escHtml(x.d)}"><h4>${escHtml(x.d)}</h4><div class="s"><span class="num" dir="ltr">${e.i}${x.art ? ' · ' + escHtml(x.art) : ''}</span><br>${[col(e), 'أرسلها ' + escHtml(e.by), apWhen(e.at)].filter(Boolean).join(' · ')}</div>
+        <div class="ap-r"><button type="button" class="ap-b ok" data-apok="${e.i}" disabled>${AP_IC.ok}قبول ونشر</button><button type="button" class="ap-b no" data-apno="${e.i}">رفض</button></div></div>`; }).join('') || '<div class="vl-empty"><b>لا توجد صور بانتظارك</b><br>أي صورة جديدة من اليوزرات تظهر هنا.</div>';
+      else if (seg === 'usr') h += '<div class="ap-lb" style="margin:2px 4px 12px">صور منشورة أضافها اليوزرات. العلامة الزرقاء تظهر لك فقط.</div>' + (Z.map(e => { const x = apInfo(e.i); return `<div class="ap-card ap-u"><div class="p"><img src="${apImg(e.i)}" alt="" loading="lazy" data-apzoom="${escHtml(x.d)}">${apBadge()}</div><div class="m"><b>${escHtml(x.d)}</b><br><span class="num" dir="ltr">${e.i}</span>${e.col ? `<br>اللون: ${escHtml(e.col)}` : ''}<br>${escHtml(e.by)} · ${apWhen(e.at)}</div><button type="button" class="ap-b no" data-apdel="${e.i}">حذف</button></div>`; }).join('') || '<div class="vl-empty"><b>لا توجد صور من اليوزرات</b></div>');
+      else {
+        const secs = SS_SECS.filter(s => M.some(x => x.sec === s)); if (AP.sec !== 'all' && !secs.includes(AP.sec)) AP.sec = 'all';
+        if (M.length) h += `<div class="ap-chips">${['all', ...secs].map(k => `<button type="button" class="vl-chip ${AP.sec === k ? 'on' : ''}" data-apsec="${k}">${SS_N[k]} ${n(k === 'all' ? M.length : M.filter(x => x.sec === k).length)}</button>`).join('')}</div>`;
+        h += M.filter(x => AP.sec === 'all' || x.sec === AP.sec).map(x => `<button type="button" class="ap-li" data-apit="${x.item}"><span class="cam">${AP_IC.cam}</span><span class="m"><b>${escHtml(x.d)}</b><small><span class="num" dir="ltr">${x.item}${x.art ? ' · ' + escHtml(x.art) : ''}</span></small></span><span class="q num">${ssF(x.q)}<small>قطعة</small></span></button>`).join('') || '<div class="vl-empty"><b>كل الموديلات لها صور</b></div>';
+      }
+      box.innerHTML = h;
+      if (seg === 'wait') apWaitFill();
+    }
+    // Approve opens only once the photo is on screen
+    async function apWaitFill(asked) {
+      for (const im of document.querySelectorAll('#apBody img[data-apw]')) {
+        const e = apEntry(im.dataset.apw); if (!e || im.src) continue;
+        try { im.src = await apWaitSrc(e); im.parentElement.querySelector('.ok').disabled = false; }
+        catch (x) {
+          if (x.status === 401 && !asked) { if (await apAuth()) return apWaitFill(true); return; }
+          im.alt = 'تعذّر تحميل الصورة: ' + x.message;
+        }
+      }
+    }
+    async function apAuth() {
+      try { return apAdmin() ? await ntAuth() : !!(await ensureGatewayAuth()); }
+      catch (e) { showToast(e.message, true); return false; }
+    }
+    // Everything on screen that shows a photo or a counter
+    function apRefresh() { apRender(); if (lastScanResponse) renderScanResponse(lastScanResponse); }
+    async function apPost(path, json, btn, done) {
+      btn.disabled = true;
+      try { if (!(await apAuth())) return; apSet(await gw(path, { method: 'POST', json })); apClose(); apRefresh(); showToast(done); }
+      catch (e) { showToast(e.message, true); if (e.status === 409) { apClose(); apLoad(true).then(apRefresh, () => { }); } }
+      finally { btn.disabled = false; }
+    }
+
+    // ---- Sheet: colour, camera / gallery, crop, send ----
+    const apBox = () => document.querySelector('#apSh .box');
+    function apOpen(h) {
+      const sh = document.getElementById('apSh'); apCamStop();
+      apBox().innerHTML = h; apBox().scrollTop = 0;
+      if (!sh.classList.contains('on')) { sh.classList.add('on'); backPush(apClose); }
+    }
+    function apClose(fromBack) {
+      const sh = document.getElementById('apSh'); if (!sh.classList.contains('on')) return;
+      apCamStop(); sh.classList.remove('on');
+      if (fromBack !== true) backDrop(apClose);
+    }
+    const apTop = t => `<div class="h"><h3>${t}</h3><button type="button" class="x" data-ap="close" aria-label="إغلاق">${AP_IC.x}</button></div>`;
+    function apPick(item) {
+      if (AP.sending) { showToast('انتظر حتى يكتمل إرسال الصورة السابقة.', true); return; }
+      const x = apInfo(item);
+      if (AP.item !== item) { AP.item = item; AP.cc = ''; AP.out = ''; }
+      if (!x.cols.some(c => c[0] === AP.cc)) AP.cc = x.cols.length ? x.cols[0][0] : '';
+      const cur = x.cols.find(c => c[0] === AP.cc);
+      apOpen(apTop('إضافة صورة') + `<div class="ap-lb"><b>${escHtml(x.d)}</b> · <span class="num" dir="ltr">${item}</span></div>
+        ${x.cols.length > 1 ? `<div class="ap-lb" style="margin-top:12px">الصورة لأي لون؟</div><div class="ap-chips">${x.cols.map(c => `<button type="button" class="vl-chip ${c[0] === AP.cc ? 'on' : ''}" data-apcc="${c[0]}">${escHtml(c[1])}</button>`).join('')}</div>` : cur ? `<div class="ap-lb" style="margin:4px 0 10px">اللون: <b>${escHtml(cur[1])}</b></div>` : ''}
+        <ul><li>${AP_IC.ok}القطعة كاملة داخل الصورة</li><li>${AP_IC.ok}خلفية فاتحة وإضاءة واضحة</li><li>${AP_IC.ok}بدون أشخاص أو زبائن في الصورة</li></ul>
+        <button type="button" class="ap-b p" data-ap="cam">${AP_IC.cam}افتح الكاميرا</button><button type="button" class="ap-b" data-ap="gal" style="margin-top:10px">${AP_IC.gal}من الصور</button>`);
+    }
+    // The Android app's file chooser cannot open the camera, so there it opens inside the sheet
+    async function apCam() {
+      if (!/; wv\)/.test(navigator.userAgent) || !navigator.mediaDevices) { document.getElementById('apCam').click(); return; }
+      apOpen(apTop('التقط الصورة') + `<video autoplay playsinline muted></video><button type="button" class="ap-b p" data-ap="snap" disabled>${AP_IC.cam}التقاط</button>`);
+      const vid = apBox().querySelector('video');
+      try {
+        const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+        if (!vid.isConnected || !document.getElementById('apSh').classList.contains('on')) { st.getTracks().forEach(t => t.stop()); return; }
+        AP.stream = st; vid.srcObject = st; await vid.play(); apBox().querySelector('[data-ap=snap]').disabled = false;
+      } catch (_) { if (vid.isConnected) { apPick(AP.item); showToast('تعذّر فتح الكاميرا. اسمح بها من إعدادات التطبيق أو اختر "من الصور".', true); } }
+    }
+    function apCamStop() { if (AP.stream) { AP.stream.getTracks().forEach(t => t.stop()); AP.stream = null; } }
+    function apSnap() {
+      const v = apBox().querySelector('video'), c = document.createElement('canvas'); if (!v || !v.videoWidth) return;
+      c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
+      AP.img = c; AP.v = { z: 1, x: 0, y: 0, r: 0 }; apCrop();
+    }
+    function apFile(f) {
+      const u = URL.createObjectURL(f), m = new Image();
+      m.onload = () => { URL.revokeObjectURL(u); AP.img = m; AP.v = { z: 1, x: 0, y: 0, r: 0 }; apCrop(); };
+      m.onerror = () => { URL.revokeObjectURL(u); showToast('تعذّر فتح الصورة. جرّب صورة أخرى.', true); };
+      m.src = u;
+    }
+    function apPaint() {
+      const c = document.getElementById('apCv'); if (!c) return;
+      const g = c.getContext('2d'), V = AP.v, im = AP.img, w = im.naturalWidth || im.width, h = im.naturalHeight || im.height, sw = V.r % 2, W = c.width, H = c.height;
+      const iw = sw ? h : w, ih = sw ? w : h, s = Math.max(W / iw, H / ih) * V.z, mx = Math.max(0, (iw * s - W) / 2), my = Math.max(0, (ih * s - H) / 2);
+      V.x = Math.max(-mx, Math.min(mx, V.x)); V.y = Math.max(-my, Math.min(my, V.y));
+      g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.save(); g.translate(W / 2 + V.x, H / 2 + V.y); g.rotate(V.r * Math.PI / 2); g.imageSmoothingQuality = 'high';
+      g.drawImage(im, -w * s / 2, -h * s / 2, w * s, h * s); g.restore();
+    }
+    function apCrop() {
+      apOpen(apTop('اضبط الصورة') + `<canvas class="crop" id="apCv" width="600" height="800" aria-label="معاينة الصورة"></canvas><div class="ap-lb" style="text-align:center;margin-bottom:6px">حرّك الصورة بإصبعك، وكبّرها من الشريط</div>
+        <div class="zm"><input type="range" min="1" max="3" step=".02" value="1" aria-label="تكبير"><button type="button" class="rot" data-ap="rot" aria-label="تدوير">${AP_IC.rot}</button></div>
+        <div class="ap-r"><button type="button" class="ap-b" data-ap="again">صورة أخرى</button><button type="button" class="ap-b p" data-ap="send">${apDirect() ? 'نشر الصورة' : 'إرسال للموافقة'}</button></div>`);
+      const c = document.getElementById('apCv'); let d = null; apPaint();
+      apBox().querySelector('input').oninput = e => { AP.v.z = +e.target.value; apPaint(); };
+      c.onpointerdown = e => { d = [e.clientX, e.clientY]; c.setPointerCapture(e.pointerId); };
+      c.onpointermove = e => { if (!d) return; const k = 600 / c.clientWidth; AP.v.x += (e.clientX - d[0]) * k; AP.v.y += (e.clientY - d[1]) * k; d = [e.clientX, e.clientY]; apPaint(); };
+      c.onpointerup = c.onpointercancel = () => { d = null; };
+    }
+    async function apSend() {
+      const cv = document.getElementById('apCv'); if (cv) AP.out = cv.toDataURL('image/jpeg', .85);
+      if (!AP.out || AP.sending) return;
+      const item = AP.item, cc = AP.cc, out = AP.out, col = (apInfo(item).cols.find(c => c[0] === cc) || [])[1] || '';
+      if (!(await apAuth())) return;
+      AP.sending = true;
+      const pic = `<div class="cen"><img src="${out}" alt="">`, shown = () => document.getElementById('apSh').classList.contains('on');
+      apOpen(pic + '<h3>جارٍ إرسال الصورة</h3><div class="pg"><i></i></div><p>لا تغلق التطبيق حتى يكتمل الإرسال.</p></div>');
+      try {
+        const d = await gw('/photos/add', { method: 'POST', json: { item, cc, col, jpg: out.split(',')[1] } });
+        AP.sending = false; AP.out = ''; apSet(d);
+        const e = apEntry(item), live = !!AP.pics[item];
+        if (e && e.s === 'wait') AP.waitImg[item + e.v] = out;
+        apRefresh();
+        const t = live ? 'نُشرت الصورة' : 'وصلت الصورة للمسؤول';
+        if (!shown()) { showToast(t); return; }
+        apOpen(pic + `<h3 style="color:var(--v2-ok)">${t}</h3><p>${live ? 'تظهر لكل اليوزرات في الفحص والتقارير.' : 'تظهر لكل اليوزرات بعد الموافقة عليها.'}</p><button type="button" class="ap-b p" data-ap="close">تم</button><button type="button" class="ap-b" data-ap="next" style="margin-top:10px">صورة لموديل آخر</button></div>`);
+      } catch (e) {
+        AP.sending = false;
+        const again = !e.status || e.status >= 500 || e.status === 401;
+        if (!again) { AP.out = ''; apLoad(true).then(apRefresh, () => { }); }
+        if (!shown()) { showToast('لم تُرسل الصورة: ' + e.message, true); return; }
+        apOpen(pic + `<h3 style="color:var(--v2-bad)">لم تُرسل الصورة</h3><p>${escHtml(e.message)}${again ? '<br>الصورة محفوظة هنا، حاول مرة أخرى.' : ''}</p><button type="button" class="ap-b p" data-ap="${again ? 'send' : 'close'}">${again ? 'إعادة المحاولة' : 'تم'}</button></div>`);
+      }
+    }
+    document.addEventListener('click', e => {
+      const t = e.target.closest('#apView button, #apView [data-apzoom], #apSh button, #apSh .veil'); if (!t) return;
+      const d = t.dataset, a = d.ap;
+      if (a === 'close') apClose(); else if (a === 'back') closePhotos(); else if (a === 'reload') openPhotos(AP.seg);
+      else if (d.apseg) { AP.seg = d.apseg; apRender(); document.getElementById('apScroll').scrollTo(0, 0); }
+      else if (d.apsec) { AP.sec = d.apsec; apRender(); }
+      else if (d.apit) apPick(d.apit); else if (d.apcc) { AP.cc = d.apcc; apPick(AP.item); }
+      else if (d.apzoom != null) openPhoto(t.src, d.apzoom);
+      else if (d.apok) apPost('/photos/review', { item: d.apok, v: (apEntry(d.apok) || {}).v, yes: true }, t, 'نُشرت الصورة، وتظهر للجميع.');
+      else if (d.apno) apOpen(apTop('سبب الرفض') + '<div class="ap-lb" style="margin-bottom:12px">يظهر السبب لمن يضيف الصور ليعيد التصوير.</div>' + AP_WHY.map((r, k) => `<button type="button" class="ap-b" style="margin-bottom:9px" data-apwhy="${k}" data-id="${d.apno}">${r}</button>`).join(''));
+      else if (d.apwhy) apPost('/photos/review', { item: d.id, v: (apEntry(d.id) || {}).v, why: AP_WHY[d.apwhy] }, t, 'رُفضت الصورة، ورجع الموديل لقائمة "بدون صورة".');
+      else if (d.apdel) apOpen(apTop('حذف الصورة؟') + `<div class="ap-lb" style="margin-bottom:14px">تختفي الصورة عند كل اليوزرات، ويرجع الموديل <span class="num" dir="ltr">${d.apdel}</span> لقائمة "بدون صورة".</div><div class="ap-r"><button type="button" class="ap-b" data-ap="close">إلغاء</button><button type="button" class="ap-b no" data-apdely="${d.apdel}">حذف الصورة</button></div>`);
+      else if (d.apdely) apPost('/photos/delete', { item: d.apdely }, t, 'حُذفت الصورة.');
+      else if (a === 'cam') apCam(); else if (a === 'gal') document.getElementById('apGal').click(); else if (a === 'snap') apSnap();
+      else if (a === 'rot') { AP.v.r = (AP.v.r + 1) % 4; apPaint(); } else if (a === 'again') apPick(AP.item); else if (a === 'send') apSend();
+      else if (a === 'next') { apClose(); openPhotos('miss'); }
+    });
+    ['apCam', 'apGal'].forEach(id => { document.getElementById(id).onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) apFile(f); }; });
 
     // ==================== SALE SUGGESTIONS ====================
     // Built on the weekly report (same data and permissions) + the current discount. Steps 25 -> 50 -> 70 -> 90 only.
@@ -10154,6 +10482,7 @@
       upload: ['رفع بيانات', 'رفع بيانات', '#6b4fa0'],
       cost: ['فتح التكاليف', 'التكاليف', '#b3261e', 1],
       perm: ['عدّل الحسابات', 'الحسابات', '#2a2622', 1],
+      photo: ['صور الموديلات', 'صور', '#0c7a7a'],
       notify: ['أرسل إشعاراً', 'إشعارات', '#6b4fa0'],
     };
     const AL_PAL = ['#906f49', '#1f7a4d', '#6b4fa0', '#0c5489', '#a86200', '#b3261e', '#2a2622', '#5b7fa6', '#7a5c2e', '#2f6f6f'];
@@ -11113,6 +11442,10 @@
           <span>${PERMISSION_LABELS[pk][currentLang]}</span>
         </label>
       `).join('');
+      // Publishing without review means nothing without "add photos"
+      const add = box.querySelector('[value=add_photo]'), dir = box.querySelector('[value=photo_direct]');
+      dir.onchange = () => { if (dir.checked) add.checked = true; };
+      add.onchange = () => { if (!add.checked) dir.checked = false; };
     }
 
     async function saveUserFromModal() {

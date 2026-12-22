@@ -89,6 +89,7 @@ The PC **no longer publishes**: the flag file `CLOUD_PIPELINE_ON` makes `cloud_s
   - Velocity report: `/velocity/meta`, `/velocity/section`, `/velocity/commit`
   - Weekly report: `/weekly/report?sec=`, `/weekly/cost?sec=` (see 4.5)
   - Notifications: `/notify/list`, `/notify/read`, `/notify/send`, `/notify/delete` (see 4.6)
+  - Item photos: `/photos/list`, `/photos/wait`, `/photos/add`, `/photos/review`, `/photos/delete`, public `/photos/img/<item>.jpg` (see 4.9)
 - **Username-only reads:** `/velocity/meta`, `/velocity/section`, `/weekly/report`, `/notify/list` (GET) and `/notify/read` (POST) need only `X-QSM-User`; section permissions still apply. Everything else needs the password or a valid session.
 - **Deploy:** the Worker is not deployed by git. After changing `cloud_pipeline/worker.js`, paste the whole file into the Cloudflare editor (Workers → `qattous-sm` → Edit code) and press Deploy.
 - **Secret:** `GITHUB_TOKEN`. It's the same fine-grained PAT as `PUBLIC_REPO_TOKEN` and covers both repos (Contents RW, Actions Read).
@@ -218,6 +219,14 @@ The "التقارير" tab in the bottom bar opens three reports: Sales Velocity
 - Source: turnaround sheets made by Antigravity (built-in image tool, free quota of about 5–8 a window) in `design/3d/sheets/<item>-<cc>_sheet.png` (4×3 = 12 angles, 4×2 = 8), queue and progress in `design/3d/queue_2620.csv` (ranked by sales). Prompt: `design/3d/ANTIGRAVITY_360_PROMPT.md`.
 - `build_360.py` (run by `Update_Photos.bat`) cuts each sheet into one strip `images_web/360/<item>-<cc>.webp` (480×640 per angle, same scale for all angles, ~50 KB) and writes `images_web/360/index.json` `{key: angles}`.
 - App: `p360(url)` finds the 360° for a photo (same item + colour, or for a main photo the item's first 360° colour). A "360°" badge (`b360`) shows on photos in scan/availability, velocity and the weekly report. `openPhoto` opens the viewer `open360` instead of the plain photo: it turns only when dragged (no auto-spin, user decision), front / side / back buttons, angle dots, and a "الصورة" switch back to the original photo.
+
+### 4.9 Item photos added from the app (added 2026-12-22)
+- **Scope:** only items of the weekly reports (`info.json` items, `II_MAP` entries with `wk`) that have no photo in `qattous-wh-images`. The Worker checks both again.
+- **Permissions:** `add_photo` (button on the scan result, list of items without a photo) and `photo_direct` (published without review). `manage_users` reviews, refuses with a reason and deletes; its own photos publish at once.
+- **Storage:** private repo, branch `photos` (never `main`, so no cloud build): `photos.json` (one entry per item: state, colour, user, time, version), `ok/<item>.jpg` (published), `wait/<item>.jpg` (not public). Each change is one commit, retried on a conflict.
+- **App:** block "ITEM PHOTOS ADDED FROM THE APP" (`AP`, `ap*`). `photoUrl` falls back to these photos, so reports and Excel exports show them; our own photo wins as soon as it exists. Who added a photo (blue "يوزر" badge, source line, list "من اليوزرات") reaches the admin only.
+- The Android app's file chooser cannot open the camera, so there the camera opens inside the sheet (`apCam`).
+- The laptop Excel reports use the laptop photo folders and do not contain these photos.
 
 ## 5. Daily operations
 
