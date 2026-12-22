@@ -3439,6 +3439,20 @@
     .disc-b { display:inline-flex; align-items:center; gap:6px; margin-top:6px; padding:4px 11px; border-radius:11px; background:#b3261e; color:#fff; font-weight:700; font-size:.8rem; }
     .disc-b small { opacity:.8; font-weight:500; }
     .disc-b.no { background:var(--v2-bronze-t); color:var(--v2-muted); }
+    /* item details on the scan result (every signed-in account) */
+    .ii-g { display:flex; flex-wrap:wrap; gap:3px 18px; padding:6px 14px 12px; }
+    .ii-g:empty { display:none; }
+    .ii-g .ii-p { flex:1 0 100%; display:flex; flex-wrap:wrap; align-items:center; gap:4px 9px; margin-bottom:3px; }
+    .ii-p .now { font-size:1.5rem; font-weight:800; line-height:1.15; white-space:nowrap; color:var(--v2-ink); } .ii-p .now small { font-size:.78rem; font-weight:700; margin-inline-start:4px; }
+    .ii-p .now.sale { color:var(--v2-bad); } .ii-p .was { color:var(--v2-ink); opacity:.7; text-decoration:line-through; font-size:.95rem; font-weight:600; }
+    .ii-p .disc-b { margin-top:0; } .ii-p .none { font-size:.82rem; font-weight:600; color:var(--v2-ink); }
+    .ii-l { font-size:.92rem; line-height:1.55; color:var(--v2-ink); font-weight:700; min-width:0; overflow-wrap:anywhere; } .ii-l span { font-weight:500; opacity:.8; }
+    @media (max-width:760px) { .ii-l { flex:1 0 100%; } .v2-head-row:has(.ii-p) { flex-wrap:wrap; } .v2-head-row:has(.ii-p) > .btn { flex:0 0 calc(100% - 12px); margin:0 0 12px; margin-inline-start:12px; order:9; } }
+    .ii-desk .ii-g { padding:6px 0 0; }
+    /* the photo behind the head stays a light tint, so the text is readable on dark products too */
+    .v2-item-head.hero:has(.ii-p)::after { background:linear-gradient(180deg, rgba(255,251,246,.86), rgba(250,245,238,.9)); }
+    html.dark .v2-item-head.hero:has(.ii-p)::after { background:linear-gradient(180deg, rgba(24,19,16,.82), rgba(24,19,16,.9)); }
+    .v2-item-head:has(.ii-p) .s { color:var(--v2-ink); opacity:.78; }
   </style>
   <div class="vl ss" id="ssView" hidden>
     <section class="vl-pane on">
@@ -3625,6 +3639,7 @@
       document.getElementById('rhWeekly').style.display = hasWeekly ? 'flex' : 'none';
       document.getElementById('rhSale').style.display = hasSale ? 'flex' : 'none';
       document.getElementById('rhSlow').style.display = p.slow_moving ? 'flex' : 'none';
+      iiLoad();                                                              // ready before the first scan
       document.getElementById('rhStores').style.display = hasStores ? 'flex' : 'none';
       document.querySelector('#rhStores b').textContent = p.store ? `تقرير محل ${userStoreName(p.store)}` : 'تقرير المحلات الأسبوعي';
       document.querySelector('#rhStores small').textContent = p.store ? 'مبيعات محلك ورصيده لكل موديل، مع Excel' : 'كيف باع كل موديل في كل محل: الوارد والمباع والرصيد والـ Sell Thru، مع Excel';
@@ -5768,7 +5783,7 @@
         <div class="v2-box v2-item-head">
           <div class="v2-head-row">
             <div class="v2-photo" data-ph-item="${escHtml(r.serial)}" data-ph-bc="${escHtml(r.barcode)}" data-ph-cap="${escHtml(r.description || '')}"></div>
-            <div class="d" style="flex:1">${escHtml(r.description || r.serial)}</div>
+            <div style="min-width:0;flex:1"><div class="d">${escHtml(r.description || r.serial)}</div>${iiGrid(r.serial)}</div>
           </div>
           <div class="m">
             <span class="v2-chip num">${escHtml(r.barcode)}</span>
@@ -5881,7 +5896,7 @@
         <div class="v2-box v2-item-head">
           <div class="v2-head-row">
             ${rows[0] && rows[0].serial ? `<div class="v2-photo" data-ph-item="${escHtml(rows[0].serial)}" data-ph-bc="" data-ph-cap="${escHtml(title)}"></div>` : ''}
-            <div style="min-width:0;flex:1"><div class="d">${escHtml(title)}</div><div class="s">${escHtml(subtitle)}</div></div>
+            <div style="min-width:0;flex:1"><div class="d">${escHtml(title)}</div><div class="s">${escHtml(subtitle)}</div>${rows[0] && rows[0].serial ? iiGrid(rows[0].serial) : ''}</div>
             <button type="button" class="btn btn-outline btn-sm" style="flex-shrink:0;" onclick="exportTableToExcel(this, 'Qattous_SM_Scan')">${mt('exp')}</button>
           </div>
           ${v2Totals(cells)}
@@ -6347,7 +6362,7 @@
         <div class="v2-box v2-item-head">
           <div class="v2-head-row">
             ${showHeadPhoto ? `<div class="v2-photo" data-ph-item="${escHtml(headItems)}" data-ph-bc="${data.scan_type === 'barcode' ? escHtml(r0.bc) : ''}" data-ph-cap="${escHtml(title)}"></div>` : ''}
-            <div style="min-width:0;flex:1"><div class="d">${escHtml(title)}</div><div class="s">${escHtml(sub)}</div>${showHeadPhoto ? discBadge(data.scan_type === 'model' ? data.model_items : [r0.ino]) : ''}</div>
+            <div style="min-width:0;flex:1"><div class="d">${escHtml(title)}</div><div class="s">${escHtml(sub)}</div>${showHeadPhoto && !iiAllowed() ? discBadge(data.scan_type === 'model' ? data.model_items : [r0.ino]) : ''}${showHeadPhoto ? iiGrid(data.scan_type === 'model' ? data.model_items : r0.ino) : ''}</div>
           </div>
           ${v2Totals(cells)}
         </div>
@@ -6365,6 +6380,7 @@
     }
 
     function renderScanResponse(data) {
+      iiLoad();
       const area = document.getElementById('scanResultsArea');
       const p = currentUser.permissions || {};
       const showWH = (currentCheckMode === 'wh_only' || currentCheckMode === 'wh_stores') && (p.mode_wh_only || p.mode_wh_stores);
@@ -6386,7 +6402,7 @@
         const desk = area.querySelector('.d-only');
         if (ino && desk && !desk.querySelector('[data-ph-item]')) {
           const cap = (data.allocation && data.allocation.description) || ino;
-          desk.insertAdjacentHTML('afterbegin', `<div class="desk-photo-row"><div class="v2-photo" data-ph-item="${escHtml(ino)}" data-ph-bc="${data.scan_type === 'barcode' ? escHtml(data.target_barcode || '') : ''}" data-ph-cap="${escHtml(cap)}"></div><div><b>${escHtml(cap)}</b><br><span class="num">${escHtml(ino)}</span></div></div>`);
+          desk.insertAdjacentHTML('afterbegin', `<div class="desk-photo-row"><div class="v2-photo" data-ph-item="${escHtml(ino)}" data-ph-bc="${data.scan_type === 'barcode' ? escHtml(data.target_barcode || '') : ''}" data-ph-cap="${escHtml(cap)}"></div><div class="ii-desk"><b>${escHtml(cap)}</b><br><span class="num">${escHtml(ino)}</span>${iiGrid(ino)}</div></div>`);
         }
         attachPhotos();
         if (!cloudBundle || area.querySelector('.w-bar')) return;
@@ -8474,6 +8490,50 @@
       (Array.isArray(items) ? items : [items]).filter(Boolean).forEach(it => { const [p, o] = discOf(it); if (p) seen.set(p + '|' + o, [p, o]); });
       if (!seen.size) return '<span class="disc-b no">بدون سيل حالياً</span>';
       return [...seen.values()].sort((a, b) => b[0] - a[0]).map(([p, o]) => `<span class="disc-b">🏷️ سيل ${p}%${price ? ` · <span class="num">${(price * (1 - p / 100)).toFixed(2)}</span> دينار` : ''} <small class="num">${escHtml(o)}</small></span>`).join(' ');
+    }
+
+    // ==================== ITEM DETAILS ON SCAN (every signed-in account) ====================
+    // Price, shipment, drop, fabric and cut per item from the weekly report, last sold price for the older
+    // items (Worker /items/info -> info.json made by publish_weekly.py; no costs, no quantities).
+    // Loaded once per sign-in and again after an hour; the sale comes from the public discount list (discOf).
+    let II_MAP = null, II_FOR = '', II_AT = 0, II_BUSY = null;
+    const iiAllowed = () => !!(currentUser && currentUser.username);
+    function iiLoad() {
+      if (!iiAllowed()) return;
+      if (II_FOR !== currentUser.username) { II_MAP = null; II_FOR = currentUser.username; II_AT = 0; }
+      if (II_BUSY || Date.now() - II_AT < 3600e3) return;
+      const who = II_FOR;
+      II_BUSY = gw('/items/info').then(d => { if (who === II_FOR) { II_MAP = new Map([...Object.entries(d.prices || {}).map(([item, price]) => [item, { item, price }]), ...(d.items || []).map(i => [i.item, i])]); II_AT = Date.now(); } })
+        .catch(() => { if (who === II_FOR) II_AT = Date.now() - 3570e3; })          // try again with the next scan after 30 s
+        .finally(() => { II_BUSY = null; iiFill(); });
+    }
+    const iiList = items => (Array.isArray(items) ? items : [items]).filter(Boolean);
+    const iiUniq = (list, k) => [...new Set(list.map(i => i[k]).filter(v => v || v === 0))];
+    function iiPriceHtml(items) {
+      items = iiList(items);
+      const ar = currentLang === 'ar', cur = ar ? 'دينار' : 'JOD';
+      if (!II_MAP) return II_BUSY ? `<div class="skel" style="height:22px;width:120px"></div>` : `${discBadge(items)} <span class="none">${ar ? 'تعذر تحميل السعر' : 'Price could not be loaded'}</span>`;
+      const prices = iiUniq(items.map(i => II_MAP.get(i)).filter(Boolean), 'price').filter(p => p > 0).sort((a, b) => a - b);
+      if (!prices.length) return `${discBadge(items)} <span class="none">${ar ? 'السعر غير متوفر لهذا الموديل' : 'No price for this item'}</span>`;
+      const f = v => Number(v).toFixed(2), rng = v => v.length > 1 ? `${f(v[0])} – ${f(v[v.length - 1])}` : f(v[0]);
+      const pct = [...new Set(items.map(i => discOf(i)[0]))];
+      const now = v => `<span class="now sale"><span class="num" dir="ltr">${v}</span><small>${cur}</small></span>`;
+      // one discount for all the items: show the price after it; different discounts: price only, the badges tell the rest
+      if (pct.length === 1 && pct[0] > 0 && pct[0] < 100) return `${now(rng(prices.map(p => p * (1 - pct[0] / 100))))}<span class="was num" dir="ltr">${rng(prices)}</span>${discBadge(items)}`;
+      return `<span class="now"><span class="num" dir="ltr">${rng(prices)}</span><small>${cur}</small></span>${discBadge(items)}`;
+    }
+    function iiGridHtml(items) {
+      if (!iiAllowed()) return '';
+      const price = `<div class="ii-p">${iiPriceHtml(items)}</div>`;
+      if (!II_MAP) return price;
+      const list = iiList(items).map(i => II_MAP.get(i)).filter(Boolean), ar = currentLang === 'ar';
+      if (!list.length) return price;
+      const row = (l, k) => { const v = iiUniq(list, k); return v.length ? `<div class="ii-l"><span>${l}:</span> <bdi>${escHtml(v.join(' · '))}</bdi></div>` : ''; };
+      return price + row(ar ? 'الشحنة' : 'Shipment', 'sup') + row(ar ? 'الدروب' : 'Drop', 'drop') + row(ar ? 'القماش' : 'Fabric', 'fab') + row(ar ? 'القَصّة' : 'Cut', 'cut');
+    }
+    const iiGrid = items => `<div class="ii-g" data-ii-g="${escHtml(iiList(items).join(','))}">${iiGridHtml(items)}</div>`;
+    function iiFill() {
+      document.querySelectorAll('[data-ii-g]').forEach(e => { e.innerHTML = iiGridHtml(e.dataset.iiG.split(',')); });
     }
 
     // ==================== SALE SUGGESTIONS ====================
