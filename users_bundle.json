@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22 10:36:46",
+  "updated_at": "2026-12-22 10:42:33",
   "users": [
     {
       "username": "admin",
@@ -192,7 +192,7 @@
     },
     {
       "username": "alaaattal",
-      "pw_hash": "s1:40f1c506f8b9468bf6d70a31d383e160af36079acd9075163a239abf5c1e4dd1",
+      "pw_hash": "s1:da18f6349133a64fa6fad6880d873b232ae8cbb76c7248ceb5392dc570bcc483",
       "display_name": "Alaa Attal",
       "role": "user",
       "active": true,
@@ -216,8 +216,7 @@
         "sale_suggest": false,
         "slow_moving": false,
         "activity_log": false
-      },
-      "must_change": true
+      }
     }
   ]
 }
