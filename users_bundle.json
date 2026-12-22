@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22 15:06:23",
+  "updated_at": "2026-12-22 15:07:38",
   "users": [
     {
       "username": "admin",
@@ -186,7 +186,7 @@
         "weekly_women": false,
         "weekly_men": false,
         "weekly_kids": false,
-        "weekly_yiwu": true,
+        "weekly_yiwu": false,
         "stores_women": true,
         "stores_men": true,
         "stores_kids": true,
