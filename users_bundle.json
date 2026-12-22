@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22 17:32:17",
+  "updated_at": "2026-12-22 17:32:57",
   "users": [
     {
       "username": "admin",
@@ -419,7 +419,7 @@
     },
     {
       "username": "qusaitb",
-      "pw_hash": "s1:cd22a3aa4ad7162001233697cd9510543ff1dbbd8a37c8155a0b7df1a84484e8",
+      "pw_hash": "s1:2718e8b108a93fd5e33741d082ad15562ac7e82d42474bae04cba0ae32d56879",
       "display_name": "قصي",
       "role": "user",
       "active": true,
@@ -447,8 +447,7 @@
         "slow_moving": true,
         "activity_log": false,
         "store": "S0003"
-      },
-      "must_change": true
+      }
     },
     {
       "username": "aya",
