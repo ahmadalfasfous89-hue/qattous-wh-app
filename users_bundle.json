@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22 23:31:05",
+  "updated_at": "2026-12-22 23:31:47",
   "users": [
     {
       "username": "admin",
@@ -455,6 +455,8 @@
         "weekly_cost": false,
         "sale_suggest": false,
         "slow_moving": true,
+        "add_photo": true,
+        "photo_direct": false,
         "activity_log": false,
         "store": "S0003"
       }
