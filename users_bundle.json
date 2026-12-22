@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22 14:24:14",
+  "updated_at": "2026-12-22 14:25:08",
   "users": [
     {
       "username": "admin",
@@ -272,9 +272,9 @@
         "generate_reports": true,
         "manage_data": false,
         "manage_users": false,
-        "velocity_men": false,
-        "velocity_women": false,
-        "velocity_kids": false,
+        "velocity_men": true,
+        "velocity_women": true,
+        "velocity_kids": true,
         "weekly_women": false,
         "weekly_men": true,
         "weekly_kids": false,
