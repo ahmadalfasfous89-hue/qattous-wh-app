@@ -11063,47 +11063,96 @@
     }
 
     // ==================== CAMERA BARCODE SCANNER ====================
+    // iPhone (and any browser without BarcodeDetector) reads barcodes with a small library kept in ./scan,
+    // downloaded only when the camera is first opened. Frames are read on the device and never uploaded.
+    const SCAN_FORMATS = ['code_128', 'ean_13', 'ean_8', 'upc_a', 'code_39', 'itf', 'qr_code'];
+    let scanLibPromise = null, scanRun = 0;
+    function loadScanLib() {
+      if (!scanLibPromise) {
+        scanLibPromise = new Promise((ok, bad) => {
+          const el = document.createElement('script');
+          el.src = './scan/barcode-detector.js';
+          el.onload = ok;
+          el.onerror = () => { el.remove(); bad(new Error('scan library')); };
+          document.head.appendChild(el);
+        }).then(() => window.BarcodeDetectionAPI.prepareZXingModule({
+          overrides: { locateFile: (path, prefix) => path.endsWith('.wasm') ? new URL('./scan/' + path, document.baseURI).href : prefix + path },
+          fireImmediately: true
+        })).catch(e => { scanLibPromise = null; throw e; });
+      }
+      return scanLibPromise;
+    }
+    async function makeBarcodeDetector() {
+      if ('BarcodeDetector' in window) return new BarcodeDetector();
+      await loadScanLib();
+      return new window.BarcodeDetectionAPI.BarcodeDetector({ formats: SCAN_FORMATS });
+    }
+
     async function toggleCameraScanner() {
       const box = document.getElementById('cameraBox');
-      if (box.classList.contains('open')) {
+      if (cameraStream || box.classList.contains('open')) {
         stopCameraScanner();
         return;
       }
+      const run = ++scanRun, ar = currentLang === 'ar';
+      const hint = box.querySelector('[data-i18n="camera_hint"]');
+      const hintTxt = hint.textContent;
       try {
-        cameraStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: 'environment' }
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }
         });
+        if (run !== scanRun) { stream.getTracks().forEach(t => t.stop()); return; } // closed while asking for the camera
+        cameraStream = stream;
         const video = document.getElementById('cameraVideo');
-        video.srcObject = cameraStream;
+        video.srcObject = stream;
+        box.classList.add('open'); // iPhone plays a video only when it is visible
         await video.play();
-        box.classList.add('open');
-
-        if ('BarcodeDetector' in window) {
-          const detector = new BarcodeDetector();
-          cameraInterval = setInterval(async () => {
-            try {
-              const barcodes = await detector.detect(video);
-              if (barcodes.length > 0) {
-                const raw = barcodes[0].rawValue;
-                stopCameraScanner();
-                executeLookup(raw);
-              }
-            } catch (err) { }
-          }, 300);
-        }
+        box.scrollIntoView({ block: 'center', behavior: 'smooth' });
       } catch (e) {
+        if (run !== scanRun) return;
+        stopCameraScanner();
         alert('تعذر فتح الكاميرا على هذا الجهاز (تأكد من إعطاء صلاحية الكاميرا أو استخدم الإدخال اليدوي / ليزر الـ PDA): ' + e.message);
+        return;
       }
+      let detector;
+      try {
+        if (!('BarcodeDetector' in window) && !scanLibPromise) hint.textContent = ar ? 'جاري تجهيز القارئ…' : 'Preparing the reader…';
+        detector = await makeBarcodeDetector();
+      } catch (e) {
+        if (run === scanRun) {
+          stopCameraScanner();
+          alert(ar ? 'تعذر تحميل قارئ الباركود. تأكد من الإنترنت وحاول مرة ثانية.' : 'Could not load the barcode reader. Check your connection and try again.');
+        }
+        return;
+      } finally { hint.textContent = hintTxt; }
+      const video = document.getElementById('cameraVideo');
+      const tick = async () => {
+        if (run !== scanRun) return;
+        try {
+          const found = video.readyState >= 2 ? await detector.detect(video) : [];
+          if (run !== scanRun) return;
+          if (found.length && found[0].rawValue) {
+            stopCameraScanner();
+            executeLookup(found[0].rawValue);
+            return;
+          }
+        } catch (_) { }
+        cameraInterval = setTimeout(tick, 200); // the next read starts only after this one ends
+      };
+      tick();
     }
 
     function stopCameraScanner() {
+      scanRun++;
       const box = document.getElementById('cameraBox');
       box.classList.remove('open');
-      if (cameraInterval) clearInterval(cameraInterval);
+      if (cameraInterval) clearTimeout(cameraInterval);
+      cameraInterval = null;
       if (cameraStream) {
         cameraStream.getTracks().forEach(t => t.stop());
         cameraStream = null;
       }
+      document.getElementById('cameraVideo').srcObject = null;
     }
 
     // Initialize on load (Production Mode: Require real login & no sample auto-load)
