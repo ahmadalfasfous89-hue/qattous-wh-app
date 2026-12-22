@@ -868,6 +868,22 @@
     }
 
     /* Permission Switches */
+    .st-pick { display: flex; flex-wrap: wrap; gap: 8px; }
+    .st-pick button { min-height: 44px; padding: 8px 14px; border-radius: 12px; border: 1px solid var(--v2-line); background: var(--v2-surface); color: var(--v2-ink); font: inherit; font-size: .84rem; font-weight: 600; cursor: pointer; }
+    .st-pick button[aria-checked="true"] { background: var(--v2-bronze-d); border-color: var(--v2-bronze-d); color: #fff; }
+    .st-pick button:focus-visible { outline: 2px solid var(--v2-bronze-d); outline-offset: 2px; }
+    .st-lbl { font-weight: 800; font-size: .86rem; display: block; margin: 14px 0 8px; color: var(--q-bronze-dark); }
+    .st-note { font-size: .78rem; line-height: 1.7; color: var(--v2-muted); margin: 8px 0 0; }
+    .st-filter { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .tag.st-tag { background: var(--v2-bronze-d); color: #fff; }
+    .sr-fam { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--v2-line); border-radius: 16px; background: var(--v2-surface); }
+    .sr-fam > div { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; font-size: .8rem; }
+    .sr-fam small { color: var(--v2-muted); } .sr-fam .sr-meter { grid-column: 1 / -1; margin-top: 2px; }
+    .sr-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+    .sr-stats button { min-height: 60px; padding: 10px; border-radius: 14px; border: 0 !important; background: var(--t) !important; color: var(--c) !important; font: inherit; font-size: .74rem; font-weight: 700; cursor: pointer; }
+    .sr-stats b { display: block; font-size: 1.2rem; }
+    #srView.one #srSheet .sr-tb th:first-child, #srView.one #srSheet .sr-tb td:first-child { display: none; }
+
     .perm-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
@@ -3003,6 +3019,10 @@
         </div>
       </div>
 
+      <span class="st-lbl" id="stPickLbl">محل الموظف (لتقرير المحلات الأسبوعي فقط):</span>
+      <div class="st-pick" id="editUserStore" role="radiogroup" aria-labelledby="stPickLbl"></div>
+      <p class="st-note" id="stPickNote"></p>
+
       <div style="margin:12px 0;">
         <label
           style="font-weight:800; font-size:0.86rem; display:block; margin-bottom:8px; color:var(--q-bronze-dark);">
@@ -3481,11 +3501,23 @@
       weekly_men: { ar: '🗓️ التقرير الأسبوعي: رجالي', en: '🗓️ Weekly Report: Men' },
       weekly_kids: { ar: '🗓️ التقرير الأسبوعي: أطفال', en: '🗓️ Weekly Report: Kids' },
       weekly_yiwu: { ar: '🗓️ التقرير الأسبوعي: YIWU', en: '🗓️ Weekly Report: YIWU' },
+      stores_women: { ar: '🏬 تقرير المحلات الأسبوعي: نسائي', en: '🏬 Weekly Store Report: Women' },
+      stores_men: { ar: '🏬 تقرير المحلات الأسبوعي: رجالي', en: '🏬 Weekly Store Report: Men' },
+      stores_kids: { ar: '🏬 تقرير المحلات الأسبوعي: أطفال', en: '🏬 Weekly Store Report: Kids' },
       weekly_cost: { ar: '💰 التقرير الأسبوعي: التكاليف', en: '💰 Weekly Report: Costs' },
       sale_suggest: { ar: '💡 اقتراحات السيل', en: '💡 Sale Suggestions' },
       slow_moving: { ar: '🐢 تقرير Slow Moving', en: '🐢 Slow Moving Report' },
       activity_log: { ar: '🕒 سجل الاستخدام (لصاحب التطبيق)', en: '🕒 Activity Log (owner)' }
     };
+
+    // permissions.store = 'S0001'… (kept inside permissions so every layer passes it on): the weekly store report shows
+    // this store only, and the Worker sends nothing else. It limits no other screen. No store = management, all stores.
+    const USER_STORES = [['S0001', 'Avenue'], ['S0011', 'Mecca'], ['S0002', 'Khalda'], ['S0003', 'Tabarbour'], ['S0004', 'Marj'], ['S0010', 'Irbid'], ['S0012', 'Zarqa']];
+    const userStoreName = c => (USER_STORES.find(x => x[0] === c) || [])[1] || '';
+    const myStore = () => (currentUser.permissions || {}).store || '';
+    // The store report has its own permissions; accounts saved before them keep what the weekly report gave them
+    const storeSecOk = (p, sec) => { const k = sec.toLowerCase(); return !!(('stores_' + k) in p ? p['stores_' + k] : p['weekly_' + k]); };
+    const withStorePerms = p => ({ ...p, stores_women: storeSecOk(p, 'Women'), stores_men: storeSecOk(p, 'Men'), stores_kids: storeSecOk(p, 'Kids') });
 
     const ROLE_PRESETS = {
       admin: { mode_wh_only: true, mode_stores_only: true, mode_wh_stores: true, scan_bin: true, view_eligible_store: true, generate_reports: true, manage_data: true, manage_users: true, velocity_men: true, velocity_women: true, velocity_kids: true, weekly_women: true, weekly_men: true, weekly_kids: true, weekly_yiwu: true, weekly_cost: true, sale_suggest: true },
@@ -3577,22 +3609,25 @@
     // ==================== PERMISSIONS & NAVIGATION ====================
     function applyUserPermissionsUI() {
       const p = currentUser.permissions || {};
-      document.getElementById('currentUserDisplay').textContent = currentUser.display_name;
+      document.getElementById('currentUserDisplay').textContent = currentUser.display_name + (p.store ? ' · ' + userStoreName(p.store) : '');
       const badge = document.getElementById('currentUserRoleBadge');
       badge.textContent = currentUser.role.toUpperCase();
       badge.className = 'role-badge ' + currentUser.role;
 
       // Top nav visibility
       const hasVel = !!(p.velocity_men || p.velocity_women || p.velocity_kids);
+      const hasStores = ['Women', 'Men', 'Kids'].some(s => storeSecOk(p, s));
       const hasWeekly = !!(p.weekly_women || p.weekly_men || p.weekly_kids || p.weekly_yiwu);
       const hasSale = !!(p.sale_suggest && hasWeekly);
-      const hasReports = !!(p.generate_reports || hasVel || hasWeekly || p.activity_log || p.slow_moving);
+      const hasReports = !!(p.generate_reports || hasVel || hasWeekly || hasStores || p.activity_log || p.slow_moving);
       document.getElementById('navReportTab').style.display = hasReports ? 'flex' : 'none';
       document.getElementById('rhVelocity').style.display = hasVel ? 'flex' : 'none';
       document.getElementById('rhWeekly').style.display = hasWeekly ? 'flex' : 'none';
       document.getElementById('rhSale').style.display = hasSale ? 'flex' : 'none';
       document.getElementById('rhSlow').style.display = p.slow_moving ? 'flex' : 'none';
-      document.getElementById('rhStores').style.display = (p.weekly_women || p.weekly_men || p.weekly_kids) ? 'flex' : 'none';
+      document.getElementById('rhStores').style.display = hasStores ? 'flex' : 'none';
+      document.querySelector('#rhStores b').textContent = p.store ? `تقرير محل ${userStoreName(p.store)}` : 'تقرير المحلات الأسبوعي';
+      document.querySelector('#rhStores small').textContent = p.store ? 'مبيعات محلك ورصيده لكل موديل، مع Excel' : 'كيف باع كل موديل في كل محل: الوارد والمباع والرصيد والـ Sell Thru، مع Excel';
       document.getElementById('rhTrWhSt').style.display = p.generate_reports ? 'flex' : 'none';
       document.getElementById('rhTrStSt').style.display = p.generate_reports ? 'flex' : 'none';
       document.getElementById('rhLog').style.display = p.activity_log ? 'flex' : 'none';
@@ -9639,12 +9674,13 @@
       { key: 'Men', sec: 'Men', ar: 'رجالي', name: 'Men FW26', sheet: 'Sheet1', lay: 'M' },
       { key: 'Kids', sec: 'Kids', ar: 'أطفال', name: 'Kids FW26', sheet: 'Sheet1', lay: 'K' }];
     const SRC = {};
-    const srFiles = () => SR_FILES.filter(f => (currentUser.permissions || {})['weekly_' + f.sec.toLowerCase()]);
+    const srFiles = () => SR_FILES.filter(f => storeSecOk(currentUser.permissions || {}, f.sec));
     // Shoes, bags and belts: family code 13 / 14 in the item number (I + 5 digits + family + serial)
     const srIsShoes = item => ['13', '14'].includes(String(item).slice(6, 8));
     // ---- Review screens: summary (KPIs, stores ranked by sell-thru, family x store heat), stores table, items, item sheet
     // App screens list the stores in transfer priority order (the Excel keeps the laptop Output order)
-    const SR_PRIO = ['S0001', 'S0011', 'S0002', 'S0003', 'S0004', 'S0010', 'S0012'].map(c => [c]);
+    const SR_ALL = ['S0001', 'S0011', 'S0002', 'S0003', 'S0004', 'S0010', 'S0012'].map(c => [c]);
+    let SR_PRIO = SR_ALL;   // a store account: only its own store
     const SRV = { d: null, tab: 'sum', sec: '', store: '', fam: '', stat: '', sort: 'sold', q: '', opp: false, shown: 40, loading: false, bound: false };
     const SR_STAT = { strong: ['قوي', 'var(--v2-ok)', 'var(--v2-ok-t)'], normal: ['عادي', '#0c5489', '#e8f3fb'], slow: ['بطيء', 'var(--v2-warn)', 'var(--v2-warn-t)'],
       dead: ['ميت', 'var(--v2-bad)', 'var(--v2-bad-t)'], near: ['قارب على النفاد', '#5b4b9a', '#ebe7f7'], out: ['لا يوجد رصيد', 'var(--v2-muted)', 'color-mix(in srgb, var(--v2-ink) 6%, transparent)'] };
@@ -9694,7 +9730,12 @@
     async function openStoreReport() {
       if (!srFiles().length) { showToast('تقرير المحلات ليس ضمن صلاحياتك', true); return; }
       logAct('report', 'تقرير المحلات');
-      const view = document.getElementById('srView');
+      const view = document.getElementById('srView'), mine = myStore(), who = currentUser.username + '|' + mine;
+      if (SRV.who !== who) { Object.assign(SRV, { who, d: null, tab: 'sum', store: mine, fam: '', stat: '', q: '', opp: false }); for (const k in SRC) delete SRC[k]; }
+      SR_PRIO = mine ? [[mine]] : SR_ALL;
+      document.querySelector('#srTabs [data-st="st"]').style.display = mine ? 'none' : '';
+      view.classList.toggle('one', !!mine);
+      view.querySelector('.vl-top .t b').textContent = mine ? `تقرير محل ${userStoreName(mine)} · FW26` : 'تقرير المحلات الأسبوعي · FW26';
       if (view.hidden) backPush(closeStoreView);
       view.hidden = false; document.body.style.overflow = 'hidden';
       srBindOnce();
@@ -9720,7 +9761,8 @@
           if (!st) throw Object.assign(new Error('يجب تأكيد كلمة المرور لفتح التقرير.'), { pw: true });
           SRC[s] = st;
           let info = [];
-          try { const r = WR.d && (WR.d.secs || []).includes(s) ? { items: WR.d.items.filter(i => i.sec === s) } : await velGw('/weekly/report?sec=' + s); info = (r && r.items) || []; } catch (_) { }
+          if (st.info) info = st.info;   // item details sent with the rows (one-store account, or no weekly report permission)
+          else try { const r = WR.d && (WR.d.secs || []).includes(s) ? { items: WR.d.items.filter(i => i.sec === s) } : await velGw('/weekly/report?sec=' + s); info = (r && r.items) || []; } catch (_) { }
           return [s, st, info];
         }));
         const items = [], keys = new Set();
@@ -9771,11 +9813,12 @@
       const st = srStoreTot(items), T = { rec: 0, sold: 0, wk: 0, oh: 0 };
       for (const L in st) for (const k in T) T[k] += st[L][k];
       let h = `<div class="sr-kpis">
-        <div><span>الوارد للمحلات (صافي)</span><b class="num">${srF(T.rec)}</b><small><b class="num">${srF(items.length)}</b> موديل</small></div>
+        <div><span>${myStore() ? 'الوارد للمحل (صافي)' : 'الوارد للمحلات (صافي)'}</span><b class="num">${srF(T.rec)}</b><small><b class="num">${srF(items.length)}</b> موديل</small></div>
         <div><span>إجمالي المباع</span><b class="num">${srF(T.sold)}</b><small>منها <b class="num">${srF(T.wk)}</b> هذا الأسبوع</small></div>
-        <div><span>الرصيد في المحلات</span><b class="num">${srF(T.oh)}</b><small>قطعة</small></div>
+        <div><span>${myStore() ? 'الرصيد في المحل' : 'الرصيد في المحلات'}</span><b class="num">${srF(T.oh)}</b><small>قطعة</small></div>
         <div><span>Sell Thru</span><b class="num">${srPct(T.rec ? T.sold / T.rec : null)}</b><small>المباع ÷ الوارد</small></div>
         <div><span>Sellout هذا الأسبوع</span><b class="num">${srPct(T.wk + T.oh ? T.wk / (T.wk + T.oh) : null)}</b><small>مباع الأسبوع ÷ (مباع الأسبوع + الرصيد)</small></div></div>`;
+      if (myStore()) return h + srMineHtml(items, st[myStore()]);
       const ranked = SR_PRIO.map(([L]) => L).sort((a, b) => (st[b].thru || 0) - (st[a].thru || 0));
       h += `<h3 class="sr-h">ترتيب المحلات حسب Sell Thru <small>اضغط على محل لعرض أصنافه</small></h3><div class="sr-stg">`;
       ranked.forEach((L, i) => {
@@ -9796,6 +9839,16 @@
       h += `</table></div><div class="sr-lgd"><span><i style="background:rgba(31,122,77,.15)"></i>منخفض</span><span><i style="background:rgba(31,122,77,.5)"></i>متوسط</span><span><i style="background:rgba(31,122,77,.85)"></i>مرتفع</span><span>— لم يصل للمحل</span></div>`;
       return h;
     }
+    // Summary of a store account: item status, best sellers this week and sell-thru by family, own store only
+    function srMineHtml(items, t) {
+      const L = myStore(), C = it => srCell(it, L), fams = {};
+      let h = `<h3 class="sr-h">حالة الأصناف في محلك <small>اضغط على الحالة لعرض أصنافها</small></h3><div class="sr-stats">${['strong', 'normal', 'slow', 'dead', 'near', 'out'].map(k => `<button type="button" data-sstat="${k}" style="--c:${SR_STAT[k][1]};--t:${SR_STAT[k][2]}"><b class="num">${srF(t.cnt[k])}</b>${SR_STAT[k][0]}</button>`).join('')}</div>`;
+      const top = items.filter(it => C(it) && C(it).wk > 0).sort((a, b) => C(b).wk - C(a).wk).slice(0, 5);
+      h += `<h3 class="sr-h">الأكثر مبيعاً هذا الأسبوع</h3>` + (top.length ? top.map(srRowHtml).join('') : '<div class="vl-empty">لا توجد مبيعات هذا الأسبوع في هذا القسم.</div>');
+      for (const it of items) { const c = C(it); if (!c) continue; const f = fams[it.f2] = fams[it.f2] || { n: 0, rec: 0, sold: 0, oh: 0 }; f.n++; f.rec += c.rec; f.sold += c.sold; f.oh += c.oh; }
+      h += `<h3 class="sr-h">Sell Thru حسب العائلة</h3><div class="sr-fam">${Object.entries(fams).sort((a, b) => b[1].sold - a[1].sold).map(([f, x]) => { const v = x.rec > 0 ? x.sold / x.rec : null; return `<div><span>${escHtml(f)}</span><b class="num">${srPct(v)}</b><small>مباع <b class="num">${srF(x.sold)}</b> · الرصيد <b class="num">${srF(x.oh)}</b></small><small><span class="num">${x.n}</span> موديل</small><div class="sr-meter"><i style="width:${Math.max(0, Math.min(100, (v || 0) * 100))}%"></i></div></div>`; }).join('')}</div>`;
+      return h;
+    }
     function srStoresHtml(items) {
       const st = srStoreTot(items), T = { rec: 0, sold: 0, wk: 0, oh: 0 }, K = ['strong', 'normal', 'slow', 'dead', 'near'];
       let h = `<div class="sr-tw"><table class="sr-tb"><tr><th>المحل</th><th>الوارد (صافي)</th><th>إجمالي المباع</th><th>منها هذا الأسبوع</th><th>الرصيد</th><th>Sell Thru</th><th>Sellout الأسبوع</th>${K.map(k => `<th>${SR_STAT[k][0]}</th>`).join('')}</tr>`;
@@ -9807,16 +9860,27 @@
         <p class="sr-note">الوارد (صافي) = التحويلات الداخلة − الخارجة ± تسويات الجرد، مثل ملفات Output على اللابتوب. الرصيد = الوارد − المباع. حالة كل موديل في كل محل حسب Sellout الأسبوع: قوي 10% فأكثر، عادي 5–10%، بطيء 2–5%، ميت أقل من 2%. و<b>قارب على النفاد</b> إذا باع 85% أو أكثر من الوارد ولا يزال لديه رصيد، حتى لو لم يبع هذا الأسبوع.</p>`;
       return h;
     }
+    function srRowHtml(it) {
+      const S = myStore() || SRV.store;
+        const t = srTot(it), c = S ? srCell(it, S) : null, ph = velPhoto(it.id, ''), x = c || t;
+        const side = c ? `<div class="sr-one"><div><b class="num">${srF(c.rec)}</b><span>الوارد</span></div><div><b class="num">${srF(c.oh)}</b><span>الرصيد</span></div><div><b class="num">${srPct(c.thru)}</b><span>Sell Thru</span></div><span class="sr-badge" style="--c:${SR_STAT[srStatus(c)][1]};--t:${SR_STAT[srStatus(c)][2]}">${SR_STAT[srStatus(c)][0]}</span></div>`
+          : `<div class="sr-strip">${SR_PRIO.map(([L]) => { const y = srCell(it, L), v = y && y.rec > 0 ? y.thru : null, [bg, fg] = srHeat(v); return `<i style="background:${bg};color:${fg}">${SR_SN[L].slice(0, 3)}<small>${v == null ? '—' : srPct(v)}</small></i>`; }).join('')}</div>`;
+        return `<button type="button" class="vl-row vl-g wr-row" data-sit="${it.id}"><div class="vl-ph p360-host">${ph ? `<img loading="lazy" src="${escHtml(ph)}" alt="">${b360(ph)}` : 'بدون صورة'}</div>
+          <div class="vl-ri"><div class="vl-l1"><span class="vl-code num">${escHtml(it.art || it.id)}</span><span class="vl-pct num">${srPct(x.thru)}</span></div>
+          <div class="vl-d">${escHtml(it.d || it.id)} · ${escHtml(it.f2)}${it.p ? ` · <span class="num">${it.p}</span> د` : ''}</div>
+          <div class="vl-l3"><span>${S && !myStore() ? SR_SN[S] + ': ' : ''}إجمالي المباع <b class="num">${srF(x.sold)}</b> · منها <b class="num">${srF(x.wk)}</b> هذا الأسبوع${c ? '' : ` · الرصيد <b class="num">${srF(t.oh)}</b>`}</span>${srMoves(it).length ? '<span class="sr-chip w">قابل للتحريك</span>' : ''}</div>
+          ${side}</div></button>`;
+    }
     function srItemsHtml(all) {
       const fams = [...new Set(all.map(i => i.f2))].sort();
       const SORTS = [['sold', 'الأكثر مبيعاً'], ['wk', 'الأكثر مبيعاً هذا الأسبوع'], ['thru', 'Sell Thru الأعلى'], ['low', 'Sell Thru الأقل'], ['oh', 'الرصيد الأكبر']];
       let h = `<div class="vl-tools"><div class="vl-search vl-g">${velSvg('M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5')}<input id="srQ" placeholder="سيريال، ART أو وصف" value="${escHtml(SRV.q)}" inputmode="search" autocomplete="off"></div></div>
         <div class="sr-flt">
-        <select class="sr-sel ${SRV.store ? 'on' : ''}" data-sf="store"><option value="">كل المحلات</option>${SR_PRIO.map(([L]) => `<option value="${L}" ${SRV.store === L ? 'selected' : ''}>${SR_SN[L]}</option>`).join('')}</select>
+        ${myStore() ? '' : `<select class="sr-sel ${SRV.store ? 'on' : ''}" data-sf="store"><option value="">كل المحلات</option>${SR_PRIO.map(([L]) => `<option value="${L}" ${SRV.store === L ? 'selected' : ''}>${SR_SN[L]}</option>`).join('')}</select>`}
         <select class="sr-sel ${SRV.fam ? 'on' : ''}" data-sf="fam"><option value="">كل العائلات</option>${fams.map(f => `<option ${SRV.fam === f ? 'selected' : ''}>${escHtml(f)}</option>`).join('')}</select>
         <select class="sr-sel ${SRV.stat ? 'on' : ''}" data-sf="stat"><option value="">كل الحالات</option>${Object.keys(SR_STAT).map(k => `<option value="${k}" ${SRV.stat === k ? 'selected' : ''}>${SR_STAT[k][0]}</option>`).join('')}</select>
         <select class="sr-sel" data-sf="sort">${SORTS.map(([k, l]) => `<option value="${k}" ${SRV.sort === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
-        <button type="button" class="sr-sel ${SRV.opp ? 'on' : ''}" data-sr="oppf">قابل للتحريك</button></div>`;
+        <button type="button" class="sr-sel ${SRV.opp ? 'on' : ''}" data-sr="oppf" ${myStore() ? 'hidden' : ''}>قابل للتحريك</button></div>`;
       const q = SRV.q.trim().toLowerCase(), S = SRV.store;
       const key = it => S ? srCell(it, S) : srTot(it);
       let items = all.filter(it => (!q || (it.id + ' ' + it.art + ' ' + it.d).toLowerCase().includes(q)) && (!SRV.fam || it.f2 === SRV.fam) && (!S || it.st[S]) && (!SRV.opp || srMoves(it).length)
@@ -9825,16 +9889,7 @@
       items.sort((a, b) => sk(key(a)) - sk(key(b)));
       h += `<p class="sr-note" style="margin:0 4px 8px"><b class="num">${srF(items.length)}</b> موديل${S ? ` · محل <b>${SR_SN[S]}</b>` : ''}${SRV.stat ? ` · الحالة ${S ? 'في هذا المحل' : 'في محل واحد على الأقل'}: <b>${SR_STAT[SRV.stat][0]}</b>` : ''}</p>`;
       if (!items.length) return h + `<div class="vl-empty">لا توجد أصناف بهذا البحث أو الفلتر.</div>`;
-      h += items.slice(0, SRV.shown).map(it => {
-        const t = srTot(it), c = S ? srCell(it, S) : null, ph = velPhoto(it.id, ''), x = c || t;
-        const side = c ? `<div class="sr-one"><div><b class="num">${srF(c.rec)}</b><span>الوارد</span></div><div><b class="num">${srF(c.oh)}</b><span>الرصيد</span></div><div><b class="num">${srPct(c.thru)}</b><span>Sell Thru</span></div><span class="sr-badge" style="--c:${SR_STAT[srStatus(c)][1]};--t:${SR_STAT[srStatus(c)][2]}">${SR_STAT[srStatus(c)][0]}</span></div>`
-          : `<div class="sr-strip">${SR_PRIO.map(([L]) => { const y = srCell(it, L), v = y && y.rec > 0 ? y.thru : null, [bg, fg] = srHeat(v); return `<i style="background:${bg};color:${fg}">${SR_SN[L].slice(0, 3)}<small>${v == null ? '—' : srPct(v)}</small></i>`; }).join('')}</div>`;
-        return `<button type="button" class="vl-row vl-g wr-row" data-sit="${it.id}"><div class="vl-ph p360-host">${ph ? `<img loading="lazy" src="${escHtml(ph)}" alt="">${b360(ph)}` : 'بدون صورة'}</div>
-          <div class="vl-ri"><div class="vl-l1"><span class="vl-code num">${escHtml(it.art || it.id)}</span><span class="vl-pct num">${srPct(x.thru)}</span></div>
-          <div class="vl-d">${escHtml(it.d || it.id)} · ${escHtml(it.f2)}${it.p ? ` · <span class="num">${it.p}</span> د` : ''}</div>
-          <div class="vl-l3"><span>${S ? SR_SN[S] + ': ' : ''}إجمالي المباع <b class="num">${srF(x.sold)}</b> · منها <b class="num">${srF(x.wk)}</b> هذا الأسبوع${c ? '' : ` · الرصيد <b class="num">${srF(t.oh)}</b>`}</span>${srMoves(it).length ? '<span class="sr-chip w">قابل للتحريك</span>' : ''}</div>
-          ${side}</div></button>`;
-      }).join('');
+      h += items.slice(0, SRV.shown).map(srRowHtml).join('');
       if (items.length > SRV.shown) h += `<button type="button" class="vl-more vl-g" data-sr="more">عرض المزيد (${srF(items.length - SRV.shown)})</button>`;
       return h;
     }
@@ -9846,7 +9901,7 @@
       for (const [L] of SR_PRIO) {
         const c = srCell(it, L);
         if (!c) { rows += `<tr><td>${SR_SN[L]}</td><td colspan="6" style="color:var(--v2-muted)">لم يصل لهذا المحل</td></tr>`; continue; }
-        const s = SR_STAT[srStatus(c)], hi = best && best[0] === L; if (c.oh < 0) neg = true;
+        const s = SR_STAT[srStatus(c)], hi = !myStore() && best && best[0] === L; if (c.oh < 0) neg = true;
         rows += `<tr class="${hi ? 'hi' : ''}"><td>${SR_SN[L]}${hi ? ' ★' : ''}</td><td class="num">${srF(c.rec)}</td><td class="num">${srF(c.sold)}</td><td class="num">${srF(c.wk)}</td><td class="num" style="${c.oh < 0 ? 'color:var(--v2-bad);font-weight:700' : ''}">${srF(c.oh)}</td><td class="num"><b>${srPct(c.thru)}</b></td><td><span class="sr-badge" style="--c:${s[1]};--t:${s[2]}">${s[0]}</span></td></tr>`;
       }
       const sh = document.getElementById('srSheet');
@@ -9854,10 +9909,10 @@
       sh.innerHTML = `<div class="wr-hero"><div class="vl-ph p360-host"${ph ? ` data-p360="${escHtml(ph)}" style="cursor:zoom-in"` : ''}>${ph ? `<img src="${escHtml(ph)}" alt="">${b360(ph)}` : ''}</div>
         <div><b class="num" style="font-size:1rem">${escHtml(it.art || it.id)}</b><div class="vl-d" style="white-space:normal">${escHtml(it.d)}<br><span class="num">${escHtml(it.id)}</span> · ${escHtml(it.f2)}${it.p ? ` · <span class="num">${it.p}</span> دينار` : ''}${it.dr ? ' · ' + escHtml(it.dr) : ''}</div></div>
         <button class="vl-ib" type="button" data-sr="close" style="margin-inline-start:auto;align-self:flex-start" title="إغلاق"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-        <div class="vl-g3" style="margin-top:10px;grid-template-columns:repeat(4,1fr)"><div><b class="num">${srF(t.rec)}</b><span>الوارد للمحلات</span></div><div><b class="num">${srF(t.sold)}</b><span>إجمالي المباع</span></div><div><b class="num">${srF(t.wk)}</b><span>منها هذا الأسبوع</span></div><div><b class="num">${srPct(t.thru)}</b><span>Sell Thru</span></div></div>
-        <div class="sr-sec"><h5>كل محل</h5><div style="overflow-x:auto"><table class="sr-tb sm"><tr><th>المحل</th><th>الوارد</th><th>المباع</th><th>منها الأسبوع</th><th>الرصيد</th><th>Sell Thru</th><th>الحالة</th></tr>${rows}
-        <tr class="tot"><td>المجموع</td><td class="num">${srF(t.rec)}</td><td class="num">${srF(t.sold)}</td><td class="num">${srF(t.wk)}</td><td class="num">${srF(t.oh)}</td><td class="num">${srPct(t.thru)}</td><td></td></tr></table></div>
-        ${neg ? `<div class="sr-warn">الرصيد سالب في محل أو أكثر: المباع أكثر من الوارد لأن حركات Item Ledger تبدأ من <span class="num">${srDmy(SRV.d.range[0])}</span>، والبضاعة الموجودة قبل ذلك غير محسوبة.</div>` : ''}</div>
+        <div class="vl-g3" style="margin-top:10px;grid-template-columns:repeat(4,1fr)"><div><b class="num">${srF(t.rec)}</b><span>${myStore() ? 'الوارد للمحل' : 'الوارد للمحلات'}</span></div><div><b class="num">${srF(t.sold)}</b><span>إجمالي المباع</span></div><div><b class="num">${srF(t.wk)}</b><span>منها هذا الأسبوع</span></div><div><b class="num">${srPct(t.thru)}</b><span>Sell Thru</span></div></div>
+        <div class="sr-sec"><h5>${myStore() ? 'في محلك' : 'كل محل'}</h5><div style="overflow-x:auto"><table class="sr-tb sm"><tr><th>المحل</th><th>الوارد</th><th>المباع</th><th>منها الأسبوع</th><th>الرصيد</th><th>Sell Thru</th><th>الحالة</th></tr>${rows}
+        ${myStore() ? '' : `<tr class="tot"><td>المجموع</td><td class="num">${srF(t.rec)}</td><td class="num">${srF(t.sold)}</td><td class="num">${srF(t.wk)}</td><td class="num">${srF(t.oh)}</td><td class="num">${srPct(t.thru)}</td><td></td></tr>`}</table></div>
+        ${neg ? `<div class="sr-warn">${myStore() ? 'الرصيد سالب:' : 'الرصيد سالب في محل أو أكثر:'} المباع أكثر من الوارد لأن حركات Item Ledger تبدأ من <span class="num">${srDmy(SRV.d.range[0])}</span>، والبضاعة الموجودة قبل ذلك غير محسوبة.</div>` : ''}</div>
         ${mv.length ? `<div class="sr-sec"><h5>اقتراح تحريك الرصيد</h5>${mv.map(m => `<div class="sr-mv"><b>${SR_SN[m.from]}</b><small>رصيد ${srF(m.fc.oh)} · باع ${srF(m.fc.wk)} هذا الأسبوع</small><span class="ar">←</span><b>${SR_SN[m.to]}</b><small>رصيد ${srF(m.tc.oh)} · باع ${srF(m.tc.wk)} هذا الأسبوع</small><span class="sr-badge num" style="margin-inline-start:auto;--c:var(--v2-bronze-d);--t:var(--v2-bronze-t)">~${m.q} قطعة</span></div>`).join('')}
           <p class="sr-note">اقتراح تقريبي على مستوى الموديل. التوزيع حسب اللون والقياس يتم في تقرير ترانسفير المحلات.</p></div>` : ''}
         <div class="sr-sec"><h5>تفصيل الوارد</h5><table class="sr-tb sm"><tr><th>المحل</th><th>تحويل داخل</th><th>تحويل خارج</th><th>تسويات</th><th>الوارد (صافي)</th></tr>${SR_PRIO.map(([L]) => { const c = srCell(it, L); return c ? `<tr><td>${SR_SN[L]}</td><td class="num">${srF(c.tin)}</td><td class="num">${c.tout ? '−' + srF(c.tout) : '0'}</td><td class="num" style="${c.adj ? 'color:var(--v2-warn);font-weight:700' : ''}">${c.adj > 0 ? '+' : ''}${srF(c.adj)}</td><td class="num"><b>${srF(c.rec)}</b></td></tr>` : ''; }).join('')}</table><p class="sr-note">التسويات غالباً من الجرد.</p></div>`;
@@ -9879,6 +9934,7 @@
         if (t.dataset.p360) { const it = SRV.d.items.find(i => i.id === document.getElementById('srSheet').dataset.id) || {}; return openPhoto(t.dataset.p360, (it.art || it.id || '') + ' · ' + (it.d || '')); }
         if (t.dataset.st) { SRV.tab = t.dataset.st; SRV.shown = 40; srRender(); top(); }
         else if (t.dataset.ss) { SRV.sec = t.dataset.ss; SRV.fam = ''; SRV.shown = 40; srRender(); }
+        else if (t.dataset.sstat) { SRV.stat = t.dataset.sstat; SRV.tab = 'it'; SRV.shown = 40; srRender(); top(); }
         else if (t.dataset.sto) { SRV.store = t.dataset.sto; SRV.tab = 'it'; SRV.shown = 40; srRender(); top(); }
         else if (t.dataset.sit) srOpenItem(t.dataset.sit);
         else if (t.dataset.sr === 'opp') { SRV.tab = 'it'; SRV.opp = true; SRV.store = ''; SRV.shown = 40; srRender(); top(); }
@@ -9910,7 +9966,9 @@
           SRC[F.sec] = st;
         }
         let info = [];
-        if (WR.d && (WR.d.secs || []).includes(F.sec)) info = WR.d.items.filter(i => i.sec === F.sec);
+        const mine = myStore();
+        if (st.info) info = st.info;
+        else if (WR.d && (WR.d.secs || []).includes(F.sec)) info = WR.d.items.filter(i => i.sec === F.sec);
         else { try { const r = await velGw('/weekly/report?sec=' + F.sec); info = (r && r.items) || []; } catch (_) { } }
         const mv = new Map();   // item -> { S0001: [rec, sale], ... }
         for (const [item, loc, rec, sale] of st.rows) {
@@ -9927,7 +9985,7 @@
         await xlLoadPhotos(items.map(i => [i.item, '']));
         const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet(F.sheet);
         const CENTER = { horizontal: 'center', vertical: 'middle', wrapText: true };
-        const stores = SR_STORES.map(([c, n]) => [c, F.lay === 'W' && c === 'S0003' ? 'Tabarbour' : n]);
+        const stores = SR_STORES.filter(([c]) => !mine || c === mine).map(([c, n]) => [c, F.lay === 'W' && c === 'S0003' ? 'Tabarbour' : n]);
         const info0 = F.lay === 'W' ? [['Serial', 'item'], ['Drop', 'drop'], ['ART NO..', 'art'], ['Description', 'desc'], ['Item Sub Family Name', 'grp'], ['Item Sub 2 Family Name', 'fam'], ['Supplier', 'sup'], ['Country', 'country'], ['DEPT', 'dept'], ['Price', 'price'], ['Pic', '_pic']]
           : F.lay === 'S' ? [['Serial', 'item'], ['Drop', 'drop'], ['ART NO..', 'art'], ['Description', 'desc'], ['Item Sub Family Name', 'grp'], ['Item Sub 2 Family Name', 'fam'], ['Supplier', 'sup'], ['Country', 'country'], ['Price', 'price'], ['Pic', '_pic']]
           : [['Serial', 'item'], [F.lay === 'M' ? 'Serial2' : 'Item', '_code'], ['ART NO..', 'art'], ['Description', 'desc'], ['Item Sub Family Name', 'grp'], ['Item Sub 2 Family Name', 'fam'], ['Supplier', 'sup'], ['Country', 'country'], ['DEPT', 'dept'], ['Price', 'price'], ['Pic', '_pic']];
@@ -9969,7 +10027,7 @@
         ws.views = [{ state: 'frozen', ySplit: hRow, xSplit: 0 }];
         ws.autoFilter = { from: { row: hRow, column: 1 }, to: { row: hRow + items.length, column: c0 + stores.length * 4 - 1 } };
         const end = String(st.range && st.range[1] || '').split('-').reverse().join('-');
-        await xlSave(wb, `${F.name} - Until ${end}.xlsx`);
+        await xlSave(wb, `${F.name}${mine ? ' - ' + userStoreName(mine) : ''} - Until ${end}.xlsx`);
       } catch (e) { showToast('تعذّر تجهيز الإكسل: ' + e.message, true); }
     }
 
@@ -10859,12 +10917,18 @@
       }
     }
 
+    let usersStoreFilter = '*';
     function renderUsersTable(usersArr) {
       const container = document.getElementById('usersListContainer');
       const canEdit = cloudPipelineOn();
+      const stOf = u => (u.permissions || {}).store || '';
+      const all = usersArr, groups = [['*', 'الكل'], ['', 'الإدارة'], ...USER_STORES].map(([c, n]) => [c, n, all.filter(u => c === '*' || stOf(u) === c).length]);
+      if (!groups.some(g => g[0] === usersStoreFilter && g[2])) usersStoreFilter = '*';
+      usersArr = all.filter(u => usersStoreFilter === '*' || stOf(u) === usersStoreFilter);
       {
         container.innerHTML = `
           ${cloudConnectHtml()}
+          <div class="st-filter">${groups.filter(g => g[2]).map(([c, n, k]) => `<button type="button" class="vl-chip ${c === usersStoreFilter ? 'on' : ''}" onclick="usersStoreFilter='${c}'; renderUsersTable(allUsersCache)">${n} <span class="num">${k}</span></button>`).join('')}</div>
           <div class="table-wrap${canEdit ? '' : ' users-readonly'}">
             <table>
               <thead>
@@ -10881,12 +10945,12 @@
                 ${usersArr.map(u => `
                   <tr>
                     <td style="font-family:Roboto; font-weight:800;">${escHtml(u.username)}</td>
-                    <td><strong>${escHtml(u.display_name)}</strong></td>
+                    <td><strong>${escHtml(u.display_name)}</strong>${stOf(u) ? ` <span class="tag st-tag">${escHtml(userStoreName(stOf(u)))}</span>` : ''}</td>
                     <td><span class="role-badge ${u.role}">${u.role.toUpperCase()}</span></td>
                     <td>${u.active ? '<span class="tag tag-green">فعّال</span>' : '<span class="tag tag-red">موقوف</span>'}</td>
                     <td>
                       <div style="display:flex; gap:4px; flex-wrap:wrap;">
-                        ${Object.keys(PERMISSION_LABELS).map(pk => u.permissions[pk] ? `<span class="tag tag-bronze">${PERMISSION_LABELS[pk][currentLang]}</span>` : '').join('')}
+                        ${Object.keys(PERMISSION_LABELS).map(pk => withStorePerms(u.permissions)[pk] ? `<span class="tag tag-bronze">${PERMISSION_LABELS[pk][currentLang]}</span>` : '').join('')}
                       </div>
                     </td>
                     <td>
@@ -10932,6 +10996,7 @@
       document.getElementById('editUserActive').checked = u ? u.active : true;
 
       const perms = u ? u.permissions : ROLE_PRESETS.user;
+      pickEditorStore(perms.store || '');
       renderModalPermissionCheckboxes(perms);
       modal.classList.add('open');
     }
@@ -10945,8 +11010,18 @@
       renderModalPermissionCheckboxes(ROLE_PRESETS[role] || ROLE_PRESETS.user);
     }
 
+    let editorStore = '';
+    function pickEditorStore(code) {
+      editorStore = code;
+      document.getElementById('editUserStore').innerHTML = [['', 'الإدارة (كل المحلات)'], ...USER_STORES].map(([c, n]) => `<button type="button" role="radio" aria-checked="${c === code}" onclick="pickEditorStore('${c}')">${n}</button>`).join('');
+      document.getElementById('stPickNote').textContent = code
+        ? `تقرير المحلات الأسبوعي يعرض له محل ${userStoreName(code)} فقط. باقي الشاشات حسب الصلاحيات أدناه.`
+        : 'تقرير المحلات الأسبوعي يعرض له كل المحلات. باقي الشاشات حسب الصلاحيات أدناه.';
+    }
+
     function renderModalPermissionCheckboxes(perms) {
       const box = document.getElementById('modalPermCheckboxes');
+      perms = withStorePerms(perms);
       box.innerHTML = Object.keys(PERMISSION_LABELS).map(pk => `
         <label class="perm-label">
           <input type="checkbox" class="modal-perm-cb" value="${pk}" ${perms[pk] ? 'checked' : ''} />
@@ -10970,6 +11045,7 @@
       document.querySelectorAll('.modal-perm-cb').forEach(cb => {
         permissions[cb.value] = cb.checked;
       });
+      if (editorStore) permissions.store = editorStore;
       if (!cloudPipelineOn()) {
         alert(currentLang === 'ar' ? 'اربط هذا الجهاز بالتحديث السحابي أولاً (أعلى تبويب اليوزرات).' : 'Connect this device to cloud updating first (top of the Users tab).');
         return;
