@@ -186,6 +186,8 @@ The "التقارير" tab in the bottom bar opens three reports: Sales Velocity
 - Also styled: series report (`exportReportExcelStyled`), scan wide table (`exportWideExcel`), any table (`exportTableStyled`). Each falls back to the old plain export on error.
 
 ### 4.5 Weekly FW26 report (added 2026-12-16)
+
+- **Women's shoes, bags & belts are their own section in every report (2026-12-22).** App key `Shoes`, permission and data file stay `Women`. Rule: `isShoesItem()` in index.html (12-character codes: family 13 / 14; longer codes: the description). Same rule in `slow_build.py` (`report_sec`) and, by department, in `publish_weekly.py` (`app_section`).
 - **Screen:** Reports, then "التقرير الأسبوعي" (`openWeekly`, overlay `#wrView`). Tabs: Summary / Weeks / Items, with filters for section, country and supplier.
 - **Where the numbers come from:** the laptop builds the report (`Weekly Report\<date>\WeeklyFW.py`), then `Weekly Report\Publish_Weekly_To_App.bat` runs `cloud_pipeline/publish_weekly.py`. It reads the Final summary and the Done files and force-pushes per-section JSON to the private branch `weekly-out` (a temp repo; `main` is never touched). `--dry` writes the same files to `cloud_pipeline/out/weekly/` (gitignored) without sending.
 - **Files per section** (`Women`, `Men`, `Kids`, `YIWU`):
