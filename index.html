@@ -1668,6 +1668,18 @@
     .top-header { border-bottom: 1px solid var(--v2-line); box-shadow: none; }
     .brand-titles h1 { font-weight: 600; color: var(--v2-ink); }
     .sync-line { display: flex; align-items: center; gap: 6px; font-size: .74rem !important; color: var(--v2-muted) !important; font-weight: 400 !important; letter-spacing: 0 !important; }
+    #syncLine { cursor: pointer; padding: 3px 0; }
+    #syncLine:focus-visible { outline: 2px solid var(--v2-bronze); outline-offset: 2px; border-radius: 6px; }
+    #syncLine b { font-weight: 600; color: var(--v2-ink); }
+    @media (max-width: 640px) { .sync-lag { display: none; } } /* the banner says it */
+    .sync-more { width: 12px; height: 12px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; }
+    #stockSheet { max-width: 480px; margin-inline: auto; }
+    .st-note { font-size: .8rem; color: var(--v2-muted); line-height: 1.6; margin: 4px 0 8px; }
+    #stRows .row small { display: block; font-size: .72rem; color: var(--v2-muted); font-weight: 400; }
+    #stRows .row b { white-space: nowrap; font-size: .86rem; font-weight: 600; color: var(--v2-ok); }
+    #stRows .row b.old { color: var(--v2-warn); }
+    .st-pub { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--v2-bg); font-size: .8rem; line-height: 1.6; color: var(--v2-muted); }
+    .st-close { width: 100%; margin-top: 12px; }
     .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--v2-muted); flex: none; }
     .sync-dot.ok { background: var(--v2-ok); }
     .sync-dot.stale { background: var(--v2-warn); }
@@ -2587,7 +2599,7 @@
         <div class="brand-divider"></div>
         <div class="brand-titles">
           <h1>Qattous SM</h1>
-          <p class="sync-line"><span class="sync-dot" id="syncDot"></span><span id="lastSyncBadge">جاري تحميل البيانات...</span></p>
+          <p class="sync-line" id="syncLine" role="button" tabindex="0" onclick="openStockSheet()" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openStockSheet(); }"><span class="sync-dot" id="syncDot"></span><span id="lastSyncBadge">جاري تحميل البيانات...</span><svg class="sync-more" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></p>
         </div>
       </div>
 
@@ -3038,12 +3050,22 @@
     <button onclick="openSheet()"><span class="ic">☰</span><span data-mi="nav_more">المزيد</span></button>
   </nav>
 
+  <!-- ===== When each sheet was exported from Business Central ===== -->
+  <div class="sheet-backdrop" id="stockBackdrop" onclick="closeStockSheet()"></div>
+  <div class="sheet" id="stockSheet" role="dialog" aria-modal="true" aria-labelledby="stTitle">
+    <h3 id="stTitle"></h3>
+    <p class="st-note" id="stNote"></p>
+    <div id="stRows"></div>
+    <div class="st-pub" id="stPub"></div>
+    <button type="button" class="btn btn-outline st-close" id="stClose" onclick="closeStockSheet()"></button>
+  </div>
+
   <!-- ===== Mobile account / settings sheet ===== -->
   <div class="sheet-backdrop" id="sheetBackdrop" onclick="closeSheet()"></div>
   <div class="sheet" id="accountSheet">
     <h3 id="sheetUserLine">—</h3>
     <div class="row">
-      <span data-mi="sh_sync">آخر تحديث للبيانات</span>
+      <span data-mi="sh_sync">الأون هاند من</span>
       <b id="sheetSync" style="font-family:Roboto; font-size:.82rem; color:#16794b;">—</b>
     </div>
     <div class="row" style="cursor:pointer;" onclick="refreshRemoteCloudData(true); closeSheet();">
@@ -3727,41 +3749,97 @@
       applyUserPermissionsUI();
     }
 
+    // When a sheet was exported from Business Central ('YYYY-MM-DD HH:MM:SS'), not when the app was last published:
+    // every publish (a user edit too) rebuilds the bundle, so updated_at says nothing about the stock.
+    function sheetTime(key) {
+      const m = ((cloudBundle && cloudBundle.sheets_meta) || []).find(x => x.sheet_key === key);
+      return m ? ((m.exported_at !== undefined ? m.exported_at : m.last_updated) || '') : '';
+    }
+    const stDate = s => new Date(s.replace(' ', 'T'));
+    const stAgeH = s => (Date.now() - stDate(s).getTime()) / 36e5;
+    const stDays = s => { const d = stDate(s), n = new Date(); return Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); };
+    function stWhen(s) {
+      const ar = currentLang === 'ar';
+      if (!s) return ar ? 'غير معروف' : 'unknown';
+      const d = stDays(s), hm = s.slice(11, 16);
+      return d === 0 ? (ar ? `اليوم ${hm}` : `today ${hm}`) : d === 1 ? (ar ? `أمس ${hm}` : `yesterday ${hm}`) : `${s.slice(8, 10)}-${s.slice(5, 7)} ${hm}`;
+    }
+    const STOCK_SHEETS = [
+      ['inv', 'الأون هاند', 'كميات المستودع والمحلات', 'On hand', 'Warehouse and store quantities'],
+      ['bin', 'الرفوف', 'أماكن البضاعة في المستودع', 'Bins', 'Where the goods are in the warehouse'],
+      ['tr', 'الترانزيت', 'البضاعة المحوّلة في الطريق', 'In transit', 'Transfers on the way']
+    ];
+    // Old = over 24 hours, or over 12 hours behind the on-hand file
+    const stOld = (key, t) => { const inv = sheetTime('inv'); return !t || stAgeH(t) > 24 || (key !== 'inv' && !!inv && stDate(inv) - stDate(t) > 12 * 36e5); };
+
     function updateSyncStatus() {
       const badge = document.getElementById('lastSyncBadge');
       const dot = document.getElementById('syncDot');
       const shSync = document.getElementById('sheetSync');
       const banner = document.getElementById('dataBanner');
       const ar = currentLang === 'ar';
-      let state = 'ok', txt = '', bannerTxt = '';
+      let state = 'ok', html = '', bannerTxt = '';
       if (!cloudBundle || !cloudBundle.updated_at) {
         state = 'off';
-        txt = ar ? 'البيانات غير محمّلة' : 'Data not loaded';
+        html = ar ? 'البيانات غير محمّلة' : 'Data not loaded';
         bannerTxt = ar ? 'تعذر تحميل البيانات. تأكد من الإنترنت واضغط زر التحديث.' : 'Could not load data. Check your connection and tap refresh.';
       } else {
-        const upd = new Date(cloudBundle.updated_at.replace(' ', 'T'));
-        const ageH = (Date.now() - upd.getTime()) / 36e5;
-        const hhmm = cloudBundle.updated_at.slice(11, 16);
-        const isToday = upd.toDateString() === new Date().toDateString();
-        const when = isToday ? (ar ? `اليوم ${hhmm}` : `today ${hhmm}`) : cloudBundle.updated_at.slice(0, 16);
-        txt = (ar ? 'آخر تحديث للبيانات: ' : 'Data updated ') + when;
-        if (ageH > 24) {
+        const inv = sheetTime('inv');
+        const d = inv ? stDays(inv) : 0;
+        const when = d >= 2 ? (ar ? `قبل ${d === 2 ? 'يومين' : d <= 10 ? d + ' أيام' : d + ' يوماً'}` : `${d} days ago`) : stWhen(inv);
+        html = (ar ? 'الأون هاند: ' : 'On hand: ') + `<b>${escHtml(when)}</b>` + (d >= 2 ? ` (${inv.slice(8, 10)}-${inv.slice(5, 7)})` : '');
+        if (!inv || stAgeH(inv) > 24) {
           state = 'stale';
-          const days = Math.max(1, Math.round(ageH / 24));
-          bannerTxt = ar ? `آخر تحديث للبيانات قبل ${days} يوم. الكميات ممكن تكون غير دقيقة.` : `Data was last updated ${days} day(s) ago. Quantities may be out of date.`;
+          bannerTxt = !inv ? (ar ? 'وقت ملف الأون هاند غير معروف. الكميات قد تكون غير دقيقة.' : 'The on-hand file time is unknown. Quantities may be out of date.')
+            : ar ? `الأون هاند من ${stWhen(inv)}. الكميات قد تكون غير دقيقة.` : `On hand is from ${stWhen(inv)}. Quantities may be out of date.`;
+        } else {
+          const lag = STOCK_SHEETS.slice(1).filter(([k]) => stOld(k, sheetTime(k)));
+          if (lag.length) {
+            state = 'stale';
+            const names = lag.map(x => ar ? x[1] : x[3].toLowerCase()).join(ar ? ' و' : ' and ');
+            html += `<span class="sync-lag"> · ${escHtml(ar ? names + ' أقدم' : names + ' older')}</span>`;
+            const list = lag.map(x => `${ar ? x[1] : x[3]}: ${stWhen(sheetTime(x[0]))}`).join(ar ? '، ' : ', ');
+            bannerTxt = ar ? `الأون هاند من ${stWhen(inv)}، لكن هذه الملفات أقدم منه: ${list}.` : `On hand is from ${stWhen(inv)}, but these files are older: ${list}.`;
+          }
         }
         if (!navigator.onLine) {
           state = 'off';
           bannerTxt = ar ? 'أنت بدون إنترنت. البحث يعمل على آخر بيانات محمّلة.' : 'You are offline. Search uses the last loaded data.';
         }
       }
-      if (badge) badge.textContent = txt;
+      if (badge) badge.innerHTML = html;
       if (dot) dot.className = 'sync-dot ' + state;
-      if (shSync) shSync.textContent = cloudBundle && cloudBundle.updated_at ? cloudBundle.updated_at : '—';
+      if (shSync) shSync.textContent = cloudBundle ? stWhen(sheetTime('inv')) : '—';
       if (banner) {
         banner.textContent = bannerTxt;
         banner.className = 'data-banner' + (bannerTxt ? ' show ' + state : '');
       }
+    }
+
+    function openStockSheet() {
+      if (!cloudBundle) return;
+      const ar = currentLang === 'ar', $ = id => document.getElementById(id);
+      $('stTitle').textContent = ar ? 'متى تحدّثت البيانات' : 'When the data was updated';
+      $('stNote').textContent = ar ? 'الوقت هو وقت سحب الملف من Business Central. أي حركة بعده غير ظاهرة في الأرقام.' : 'The time each file was exported from Business Central. Anything after it is not in the numbers.';
+      $('stRows').innerHTML = STOCK_SHEETS.map(x => { const t = sheetTime(x[0]); return `<div class="row"><span>${ar ? x[1] : x[3]}<small>${ar ? x[2] : x[4]}</small></span><b class="${stOld(x[0], t) ? 'old' : ''}">${escHtml(stWhen(t))}</b></div>`; }).join('');
+      const p = cloudBundle.publish || {}, ch = p.changed;
+      let what = '';
+      if (Array.isArray(ch)) {
+        const names = STOCK_SHEETS.filter(x => ch.includes(x[0])).map(x => ar ? x[1] : x[3].toLowerCase());
+        if (names.length) what = ar ? `يشمل: ${names.join('، ')}.` : `Includes: ${names.join(', ')}.`;
+        else {
+          const k = p.kind === 'users' ? (ar ? 'تعديل يوزرات' : 'User changes') : p.kind === 'sales' ? (ar ? 'بيانات المبيعات' : 'Sales data') : ch.length ? (ar ? 'ملفات الأصناف أو الخصومات' : 'Item or discount files') : (ar ? 'تحديث عام' : 'General update');
+          what = ar ? `${k}، ولم تتغير الكميات.` : `${k}; quantities did not change.`;
+        }
+      }
+      $('stPub').textContent = `${ar ? 'آخر نشر' : 'Last publish'}: ${stWhen(cloudBundle.updated_at)}. ${what}`;
+      $('stClose').textContent = ar ? 'إغلاق' : 'Close';
+      $('stockBackdrop').classList.add('open');
+      $('stockSheet').classList.add('open');
+    }
+    function closeStockSheet() {
+      document.getElementById('stockBackdrop').classList.remove('open');
+      document.getElementById('stockSheet').classList.remove('open');
     }
 
     // One download at a time: a scan or tap during a running refresh waits for it instead of starting another 6 MB fetch.
@@ -3788,7 +3866,7 @@
           await executeLookup(lastScanResponse.queried_code, { silent: true });
         }
         if (showAlert) {
-          if (bundle) showToast(currentLang === 'ar' ? `تم تحديث البيانات · ${bundle.updated_at || ''}` : `Data refreshed · ${bundle.updated_at || ''}`);
+          if (bundle) showToast(currentLang === 'ar' ? `تم تحديث البيانات · الأون هاند ${stWhen(sheetTime('inv'))}` : `Data refreshed · on hand ${stWhen(sheetTime('inv'))}`);
           else showToast(currentLang === 'ar' ? 'تعذر تحديث البيانات. تأكد من الإنترنت وحاول مرة ثانية.' : 'Could not refresh data. Check your connection and try again.', true);
         }
         return !!bundle;
@@ -5489,8 +5567,8 @@
     const MI18N = {
       ar: {
         seg_wh: 'مستودع', seg_st: 'محلات', seg_both: 'الاثنان', nav_scan: 'فحص', nav_rep: 'التقارير', nav_data: 'تحديث', nav_users: 'اليوزرات', nav_more: 'المزيد',
-        sh_sync: 'آخر تحديث للبيانات', sh_refresh: 'تحديث الداتا الآن', sh_lang: 'اللغة: عربي / English', sh_login: 'تسجيل دخول بحساب آخر', sh_quick: 'تبديل سريع للحساب (للتجربة)', sh_close: 'إغلاق',
-        sh_sync: 'آخر تحديث للبيانات', sh_refresh: 'تحديث الداتا الآن', sh_update: 'فحص تحديث التطبيق', sh_lang: 'اللغة: عربي / English', sh_login: 'تسجيل دخول بحساب آخر', sh_quick: 'تبديل سريع للحساب (للتجربة)', sh_close: 'إغلاق',
+        sh_sync: 'الأون هاند من', sh_refresh: 'تحديث الداتا الآن', sh_lang: 'اللغة: عربي / English', sh_login: 'تسجيل دخول بحساب آخر', sh_quick: 'تبديل سريع للحساب (للتجربة)', sh_close: 'إغلاق',
+        sh_sync: 'الأون هاند من', sh_refresh: 'تحديث الداتا الآن', sh_update: 'فحص تحديث التطبيق', sh_lang: 'اللغة: عربي / English', sh_login: 'تسجيل دخول بحساب آخر', sh_quick: 'تبديل سريع للحساب (للتجربة)', sh_close: 'إغلاق',
         wh: 'المستودع', transit: 'بالطريق', stores: 'المحلات', bins: 'الأرفف (Bin)', nobin: 'غير موجود بأي رف', send: 'أرسل إلى', hold: 'يبقى بالمستودع', none: 'لا إجراء',
         barcodes: 'باركود', total: 'الإجمالي', inwh: 'في المستودع', instores: 'في المحلات', pcs: 'قطعة', moreitems: 'كل باركودات الآيتم', exp: 'تصدير إكسل', items: 'أصناف', skus: 'باركود', to: 'أمر نقل',
         sh_solid: 'تقليل الشفافية', sh_solid_sub: 'أسرع على أجهزة الـ PDA القديمة', sh_dark: 'الوضع الليلي', sh_dark_sub: 'مريح للعين في المستودع',
@@ -5499,8 +5577,8 @@
       },
       en: {
         seg_wh: 'Warehouse', seg_st: 'Stores', seg_both: 'Both', nav_scan: 'Scan', nav_rep: 'Reports', nav_data: 'Update', nav_users: 'Users', nav_more: 'More',
-        sh_sync: 'Data last updated', sh_refresh: 'Refresh data now', sh_lang: 'Language: English / عربي', sh_login: 'Sign in as another user', sh_quick: 'Quick account switch (testing)', sh_close: 'Close',
-        sh_sync: 'Data last updated', sh_refresh: 'Refresh data now', sh_update: 'Check App Update', sh_lang: 'Language: English / عربي', sh_login: 'Sign in as another user', sh_quick: 'Quick account switch (testing)', sh_close: 'Close',
+        sh_sync: 'On hand from', sh_refresh: 'Refresh data now', sh_lang: 'Language: English / عربي', sh_login: 'Sign in as another user', sh_quick: 'Quick account switch (testing)', sh_close: 'Close',
+        sh_sync: 'On hand from', sh_refresh: 'Refresh data now', sh_update: 'Check App Update', sh_lang: 'Language: English / عربي', sh_login: 'Sign in as another user', sh_quick: 'Quick account switch (testing)', sh_close: 'Close',
         wh: 'Warehouse', transit: 'In transit', stores: 'Stores', bins: 'Bins', nobin: 'Not in any bin', send: 'Send to', hold: 'Keep in warehouse', none: 'No action',
         barcodes: 'barcodes', total: 'Total', inwh: 'In warehouse', instores: 'In stores', pcs: 'pcs', moreitems: 'All barcodes of this item', exp: 'Export Excel', items: 'items', skus: 'barcodes', to: 'Transfer order',
         sh_solid: 'Reduce transparency', sh_solid_sub: 'Faster on older PDAs', sh_dark: 'Dark mode', sh_dark_sub: 'Easier on the eyes in the warehouse',
@@ -5517,7 +5595,7 @@
     function openSheet() {
       const u = currentUser || {};
       document.getElementById('sheetUserLine').textContent = `${u.display_name || ''}  •  ${String(u.role || '').toUpperCase()}`;
-      document.getElementById('sheetSync').textContent = (cloudBundle && cloudBundle.updated_at) ? cloudBundle.updated_at : '—';
+      document.getElementById('sheetSync').textContent = cloudBundle ? stWhen(sheetTime('inv')) : '—';
       const vEl = document.getElementById('sheetAppVer');
       if (vEl) vEl.textContent = '(v' + INSTALLED_APK_VER + ')';
       document.querySelectorAll('#accountSheet .acc button').forEach(b => b.classList.toggle('active', b.getAttribute('data-u') === u.username));
@@ -6892,7 +6970,7 @@
               freq: info.freq,
               disk_file: m.file_name || null,
               row_count: m.row_count || 0,
-              last_updated: m.last_updated || (cloudBundle ? cloudBundle.updated_at : '-')
+              last_updated: sheetTime(k) || '-'
             };
           });
         }
@@ -6906,7 +6984,7 @@
                 <th>دورية التحديث</th>
                 <th>أحدث ملف محمل</th>
                 <th>عدد الأسطر المفهرسة</th>
-                <th>تاريخ آخر تحديث في التطبيق</th>
+                <th>وقت سحب الملف</th>
               </tr>
             </thead>
             <tbody id="sheetsTbody">
@@ -7081,8 +7159,9 @@
           // Update metadata display
           if (key && cloudBundle.sheets_meta) {
             const m = cloudBundle.sheets_meta.find(x => x.sheet_key === key);
-            const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 19);
+            const nowStr = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().replace('T', ' ').slice(0, 19);
             if (m) {
+              m.exported_at = nowStr;
               m.file_name = f.name;
               m.row_count = rows.length;
               m.last_updated = nowStr;
@@ -7578,7 +7657,7 @@
       });
       const rows = V.slice().sort((a, b) => wdCmp(a.item, b.item) || wdCmp(a.bc, b.bc));
       const im = (cloudBundle.sheets_meta || []).find(x => x.sheet_key === 'inv') || {};
-      return { season, rows, V, tr, plan, skipped, lowColors: new Set(V.filter((v, i) => whLow[i]).map(v => v.ck)).size, at: im.last_updated || cloudBundle.updated_at || '', invFile: im.file_name || '' };
+      return { season, rows, V, tr, plan, skipped, lowColors: new Set(V.filter((v, i) => whLow[i]).map(v => v.ck)).size, at: sheetTime('inv'), invFile: im.file_name || '' };
     }
 
     // ---- screen
@@ -7866,7 +7945,7 @@
         return { code: c, lines: ls, pcs: ls.reduce((a, l) => a + l.qty, 0), by };
       }).filter(x => x.lines.length);
       const im = (cloudBundle.sheets_meta || []).find(x => x.sheet_key === 'inv') || {};
-      return { sec, seasons: [...seasons], bcs, lines, n, sum, neg, checks, srcs, at: im.last_updated || cloudBundle.updated_at || '', invFile: im.file_name || '' };
+      return { sec, seasons: [...seasons], bcs, lines, n, sum, neg, checks, srcs, at: sheetTime('inv'), invFile: im.file_name || '' };
     }
 
     function trRun() {
@@ -8067,7 +8146,7 @@
         return { code: c, lines: ls, pcs: ls.reduce((a, l) => a + l.qty, 0), by };
       }).filter(x => x.lines.length);
       const ims = (cloudBundle.sheets_meta || []).find(x => x.sheet_key === 'inv') || {};
-      return { item: itemNo, desc: im[0] || '', sec: im[2] || '', bcs, lines, srcs, tops, moving, at: ims.last_updated || cloudBundle.updated_at || '' };
+      return { item: itemNo, desc: im[0] || '', sec: im[2] || '', bcs, lines, srcs, tops, moving, at: sheetTime('inv') };
     }
 
     async function trTop3Export(itemNo, btn) {
@@ -10269,7 +10348,7 @@
       document.getElementById('smBack').title = SM.view === 'sec' ? 'رجوع للملخص' : 'رجوع';
       if (SM.view === 'sec') return smSecView();
       document.getElementById('smTitle').textContent = 'Slow Moving';
-      document.getElementById('smSub').textContent = `أسبوع ${D.meta.week || ''} · المخزون ${((cloudBundle && cloudBundle.updated_at) || '').slice(0, 10)}`;
+      document.getElementById('smSub').textContent = `أسبوع ${D.meta.week || ''} · المخزون ${sheetTime('inv').slice(0, 10)}`;
       if (!D.items.length) { document.getElementById('smBody').innerHTML = '<div class="vl-empty" style="padding:50px 20px"><div style="font-size:2.4rem">🎉</div><b>ما في بضاعة راكدة هالأسبوع</b><br>كل الأصناف ماشية بشكل طبيعي.</div>'; return; }
       const a = smAgg(D.items), secOh = D.meta.secOh || {}, totOh = Object.values(secOh).reduce((x, y) => x + y, 0) || 1;
       let h = `<div class="sm-hero"><div class="lbl">قطع عالقة تحتاج أكشن</div><div class="big num">${smF(a.oh)} <small>قطعة · ${smPct(a.oh / totOh)} من مخزون الموسم</small></div>
@@ -10383,7 +10462,7 @@
       const wb = new ExcelJS.Workbook(), F = { name: 'Arial', size: 10 }, secOh = D.meta.secOh || {};
       const sm = wb.addWorksheet('Summary', { views: [{ rightToLeft: true }] });
       sm.getCell('A1').value = 'Slow Moving · FW26'; sm.getCell('A1').font = { name: 'Arial', size: 14, bold: true };
-      sm.getCell('A2').value = `Week ${D.meta.week || ''} · Stock ${((cloudBundle && cloudBundle.updated_at) || '').slice(0, 16)} · Dead = Sellout < 2% or no sale in 4 weeks · Slow = Sellout 2–5% or (Sellout < 10% and stock > 40 weeks) · items with < 10 pieces left out`;
+      sm.getCell('A2').value = `Week ${D.meta.week || ''} · Stock ${sheetTime('inv').slice(0, 16)} · Dead = Sellout < 2% or no sale in 4 weeks · Slow = Sellout 2–5% or (Sellout < 10% and stock > 40 weeks) · items with < 10 pieces left out`;
       sm.getCell('A2').font = { name: 'Arial', size: 9, color: { argb: 'FF7A7168' } };
       xlHeader(sm, 4, ['Section', 'Department', 'Dead items', 'Slow items', 'Pieces Dead', 'Pieces Slow', 'Pieces total', '% of section stock']);
       let r = 5;
