@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22 12:55:05",
+  "updated_at": "2026-12-22 12:55:42",
   "users": [
     {
       "username": "admin",
@@ -177,7 +177,7 @@
         "mode_wh_stores": true,
         "scan_bin": true,
         "view_eligible_store": false,
-        "generate_reports": false,
+        "generate_reports": true,
         "manage_data": false,
         "manage_users": false,
         "velocity_men": false,
