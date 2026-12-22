@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22 14:25:08",
+  "updated_at": "2026-12-22 14:25:51",
   "users": [
     {
       "username": "admin",
@@ -180,9 +180,9 @@
         "generate_reports": true,
         "manage_data": false,
         "manage_users": false,
-        "velocity_men": false,
-        "velocity_women": false,
-        "velocity_kids": false,
+        "velocity_men": true,
+        "velocity_women": true,
+        "velocity_kids": true,
         "weekly_women": false,
         "weekly_men": false,
         "weekly_kids": false,
@@ -192,7 +192,7 @@
         "stores_kids": true,
         "weekly_cost": false,
         "sale_suggest": false,
-        "slow_moving": false,
+        "slow_moving": true,
         "activity_log": false,
         "store": "S0001"
       }
@@ -240,9 +240,9 @@
         "generate_reports": true,
         "manage_data": false,
         "manage_users": false,
-        "velocity_men": false,
-        "velocity_women": false,
-        "velocity_kids": false,
+        "velocity_men": true,
+        "velocity_women": true,
+        "velocity_kids": true,
         "weekly_women": false,
         "weekly_men": false,
         "weekly_kids": false,
