@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22 11:37:15",
+  "updated_at": "2026-12-22 11:40:58",
   "users": [
     {
       "username": "admin",
@@ -248,7 +248,7 @@
     },
     {
       "username": "dais",
-      "pw_hash": "s1:cd22a3aa4ad7162001233697cd9510543ff1dbbd8a37c8155a0b7df1a84484e8",
+      "pw_hash": "s1:27f26b4c06591dea6e6d031430720526d91dace8a0c1029a3c95fc9f771e43b6",
       "display_name": "Zaid Dais",
       "role": "user",
       "active": true,
@@ -272,8 +272,7 @@
         "sale_suggest": false,
         "slow_moving": true,
         "activity_log": false
-      },
-      "must_change": true
+      }
     }
   ]
 }
