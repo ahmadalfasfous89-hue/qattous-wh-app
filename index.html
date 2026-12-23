@@ -3426,6 +3426,7 @@
     .cnc-gap { display:flex; align-items:center; gap:11px; padding:10px 0; border-top:1px solid var(--v2-line); } .cnc-gap > b { direction:ltr; white-space:nowrap; min-width:92px; text-align:center; border-radius:11px; padding:6px 8px; font-size:.9rem; } .cnc-gap > b.bad { background:var(--v2-bad-t); color:var(--v2-bad); } .cnc-gap > b.warn { background:var(--v2-warn-t); color:var(--v2-warn); } .cnc-gap p { margin:0; font-size:.8rem; color:var(--v2-muted); line-height:1.75; } .cnc-gap bdi { color:var(--v2-ink); font-weight:600; white-space:nowrap; }
     .cnc-sub { font-size:.84rem; font-weight:600; margin:12px 0 4px; } .cnc-box details { margin-top:10px; } .cnc-box summary { cursor:pointer; font-weight:600; font-size:.86rem; } .cnc-box ul { padding-inline-start:18px; margin:6px 0 0; font-size:.8rem; }
     .cnc-mu { padding:11px 0; border-top:1px solid var(--v2-line); } .cnc-mu .r { display:flex; justify-content:space-between; gap:10px; align-items:center; } .cnc-mu .r span { font-size:.75rem; color:var(--v2-muted); } .cnc-us { display:flex; gap:2px; height:8px; border-radius:9px; overflow:hidden; margin:7px 0 5px; } .cnc-us i { background:var(--v2-bronze); } .cnc-us i + i { background:var(--v2-bad); } .cnc-un { font-size:.8rem; display:flex; gap:4px 16px; flex-wrap:wrap; }
+    .cnc-ut table { width:100%; border-collapse:collapse; font-size:.8rem; margin-top:6px; } .cnc-ut th { font-weight:600; font-size:.72rem; color:var(--v2-muted); text-align:start; padding:5px 3px; background:none; } .cnc-ut td { padding:7px 3px; border-top:1px solid var(--v2-line); white-space:nowrap; text-align:start; }
     .cnc-err { background:var(--v2-bad-t); color:var(--v2-bad); border-radius:14px; padding:10px 12px; margin-bottom:12px; font-size:.84rem; line-height:1.7; }
   </style>
   <div class="vl sr cnc" id="cncView" hidden>
@@ -11094,16 +11095,17 @@
     // Dropped in the same box as the other sheets, checked on this device per store (Location Code). The Worker keeps the
     // last sheet of each store in the private branch "counts". Only manage_users, never a store account (the Worker checks too).
     const CNC_SPLIT = 150, CNC_OPEN = 15 / 1440;                       // a jump over 150 numbers into another thousand = another series; 15 min = still being counted
+    const cncDay = (d, t, u, q) => { const k = Math.floor(t + 1e-9), x = d[k] = d[k] || {}, y = x[u] = x[u] || [0, 0, t, t]; y[0]++; y[1] += q; if (t < y[2]) y[2] = t; if (t > y[3]) y[3] = t; };
     const cncAggregate = rows => {
       const h = rows[0].map(x => String(x || '').trim()), c = n => h.indexOf(n), I = { s: c('Phys. Inv. Session'), u: c('User ID'), t: c('Scanned Date/Time'), l: c('Location Code'), q: c('Quantity'), d: c('Deleted Date/Time') };
       for (const [k, n] of [['s', 'Phys. Inv. Session'], ['u', 'User ID'], ['t', 'Scanned Date/Time'], ['l', 'Location Code']]) if (I[k] < 0) throw new Error('العمود ' + n + ' غير موجود بالشيت');
       const out = {};
       for (let i = 1; i < rows.length; i++) {
         const r = rows[i]; if (!r || !r[I.l]) continue; if (I.d >= 0 && r[I.d]) continue;
-        const o = out[r[I.l]] = out[r[I.l]] || { loc: r[I.l], rows: 0, units: 0, last: 0, noSess: 0, sess: {} }, name = String(r[I.s] || '').trim(), t = +r[I.t] || 0, q = +r[I.q] || 0, u = String(r[I.u] || '').trim();
-        o.rows++; o.units += q; if (t > o.last) o.last = t; if (!/\d$/.test(name)) { o.noSess++; continue; }
-        const s = o.sess[name] = o.sess[name] || { name, n: +name.match(/\d+$/)[0], u: {}, rows: 0, units: 0, a: t, b: t };
-        s.u[u] = (s.u[u] || 0) + 1; s.rows++; s.units += q; if (t < s.a) s.a = t; if (t > s.b) s.b = t;
+        const o = out[r[I.l]] = out[r[I.l]] || { loc: r[I.l], rows: 0, units: 0, last: 0, noSess: 0, nd: {}, sess: {} }, name = String(r[I.s] || '').trim(), t = +r[I.t] || 0, q = +r[I.q] || 0, u = String(r[I.u] || '').trim();
+        o.rows++; o.units += q; if (t > o.last) o.last = t; if (!/\d$/.test(name)) { o.noSess++; cncDay(o.nd, t, u, q); continue; }
+        const s = o.sess[name] = o.sess[name] || { name, n: +name.match(/\d+$/)[0], u: {}, d: {}, rows: 0, units: 0, a: t, b: t };
+        s.u[u] = (s.u[u] || 0) + 1; cncDay(s.d, t, u, q); s.rows++; s.units += q; if (t < s.a) s.a = t; if (t > s.b) s.b = t;
       }
       return Object.values(out).map(o => ({ ...o, sess: Object.values(o.sess) }));
     };
@@ -11130,6 +11132,25 @@
       const all = [...by.values()].sort((a, b) => a.n - b.n), order = { st: 0, wh: 1, q: 2 };
       return { loc: o.loc, rows: o.rows, units: o.units, last: o.last, noSess: o.noSess, sessions: all.length, users: new Set(all.flatMap(x => Object.keys(x.u))).size, series: S.sort((a, b) => order[a.type] - order[b.type]), odd: odd.map(n => by.get(n)), multi: all.filter(x => Object.keys(x.u).length > 1), dup: all.filter(x => x.names.length > 1), miss: S.reduce((t, s) => t + s.miss, 0), open: S.reduce((t, s) => t + s.open, 0), all };
     };
+    // What each user counted per calendar day (a session that passes midnight counts in both days). null = sheet saved before this was added
+    const cncDays = (o, r) => {
+      if (!o.sess.every(s => s.d)) return null;
+      const ty = new Map(), D = {}; r.series.forEach(s => s.nums.forEach(n => ty.set(n, s.type)));
+      const add = (d, n) => { for (const k in d) for (const u in d[k]) {
+        const v = d[k][u], day = D[k] = D[k] || { day: +k, rows: 0, units: 0, sess: new Set(), users: {} }, x = day.users[u] = day.users[u] || { u, rows: 0, units: 0, a: v[2], b: v[3], sess: new Set(), st: 0, wh: 0, q: 0 };
+        for (const y of [day, x]) { y.rows += v[0]; y.units += v[1]; if (n != null) y.sess.add(n); }
+        x.a = Math.min(x.a, v[2]); x.b = Math.max(x.b, v[3]); if (ty.has(n)) x[ty.get(n)] += v[1];
+      } };
+      o.sess.forEach(s => add(s.d, s.n)); add(o.nd || {}, null);
+      return Object.values(D).sort((a, b) => a.day - b.day).map(d => ({ ...d, users: Object.values(d.users).sort((a, b) => b.units - a.units) }));
+    };
+    // The serial of one place cut into runs: counted / missing / not arrived yet
+    const cncRuns = s => {
+      const out = []; let n = s.from;
+      for (const g of [...s.gaps, null]) { const e = g ? g.a - 1 : s.to; if (e >= n) out.push({ a: n, b: e, st: 'Counted' }); if (g) { out.push({ a: g.a, b: g.b, st: g.open ? 'Not arrived yet' : 'Missing', g }); n = g.b + 1; } }
+      return out;
+    };
+    const cncDt = k => new Date(Math.round((k - 25569) * 864e5)), cncDay2 = k => cncDt(k).toISOString().slice(0, 10).split('-').reverse().join('-');
     const canCount = () => { const p = currentUser.permissions || {}; return !!p.manage_users && !p.store; };
     const CNC = { who: '', ix: null, d: {}, ed: {}, cur: '', unsaved: {}, bound: false, timer: 0 };
     const CNC_TY = { st: 'المحل', wh: 'المستودع', q: 'الكيو' }, CNC_EN = { st: 'Store', wh: 'Warehouse', q: 'Queue' };
@@ -11226,6 +11247,10 @@
     function cncGap(g) {
       return `<div class="cnc-gap"><b class="${g.open ? 'warn' : 'bad'}">${g.a === g.b ? g.a : g.a + ' - ' + g.b}</b><p>${g.count > 2 ? `${g.count} ${g.count <= 10 ? 'أرقام' : 'رقم'}. ` : g.count === 2 ? 'رقمان. ' : ''}${g.before ? `قبله ${g.before.n} مع <bdi>${cncUs(g.before)}</bdi> وانتهى ${cncT(g.before.b)}. ` : 'من بداية السيريال. '}${g.after ? `بعده ${g.after.n} مع <bdi>${cncUs(g.after)}</bdi> وبدأ ${cncT(g.after.a)}.` : 'لا يوجد سيشين بعده.'}</p></div>`;
     }
+    function cncDaysHtml(o, r) {
+      const D = cncDays(o, r); if (!D) return '<div class="none">هذا الشيت محفوظ قبل إضافة الجرد اليومي. ارفعه مرة ثانية ليظهر هنا وفي الإكسل.</div>';
+      return D.map((d, i) => `<details ${i === D.length - 1 ? 'open' : ''}><summary><bdi dir="ltr">${cncDay2(d.day)}</bdi>، ${cncN(d.units)} قطعة، ${d.users.length} يوزر</summary><div class="cnc-ut"><table><thead><tr><th>اليوزر</th><th>سيشين</th><th>سكان</th><th>قطعة</th><th>من - إلى</th></tr></thead><tbody>${d.users.map(x => `<tr><td><bdi>${escHtml(x.u || '-')}</bdi></td><td>${x.sess.size}</td><td>${cncN(x.rows)}</td><td><b>${cncN(x.units)}</b></td><td><bdi dir="ltr">${cncTm(x.a).slice(6)} - ${cncTm(x.b).slice(6)}</bdi></td></tr>`).join('')}</tbody></table></div></details>`).join('');
+    }
     function cncRender() {
       const o = CNC.d[CNC.cur]; if (!o) return;
       const r = cncAnalyze(o, CNC.ed[CNC.cur]), first = Math.min(...r.all.map(x => x.a)), bad = r.multi.length + r.dup.length + r.odd.length, sec = (id, t, h) => `<section class="cnc-box" id="${id}"><h4>${t}</h4>${h}</section>`;
@@ -11238,6 +11263,7 @@
           <div class="cnc-r"><label>من <input inputmode="numeric" data-cncr="from" data-k="${s.key}" value="${s.from}"></label><label>إلى <input inputmode="numeric" data-cncr="to" data-k="${s.key}" value="${s.to}"></label></div>
           <canvas class="cnc-map" data-cncmap="${s.key}" role="img" aria-label="أماكن الأرقام الناقصة"></canvas><div class="cnc-leg"><span>${s.from}</span><span>${s.to}</span></div>
           ${M.length ? `<div class="cnc-sub">مفقود</div>${M.map(cncGap).join('')}` : ''}${O.length ? `<details><summary>لسا ما وصل (${s.open})</summary><p class="none">اليوزر الذي قبل هذه الأرقام كان يسكن في آخر 15 دقيقة من الشيت. ارفع شيت أحدث للتأكد.</p>${O.map(cncGap).join('')}</details>` : ''}</section>`; }).join('')}</div>
+        ${sec('cncUd', 'جرد كل يوزر باليوم', cncDaysHtml(o, r))}
         ${sec('cncMu', 'سيشينات عليها أكثر من يوزر', r.multi.length ? r.multi.map(x => { const e = Object.entries(x.u).sort((a, b) => b[1] - a[1]); return `<div class="cnc-mu"><div class="r"><b>${x.n}</b><span>${cncT(x.a)} إلى ${cncT(x.b)}</span></div><div class="cnc-us">${e.map(([, n]) => `<i style="flex:${n}"></i>`).join('')}</div><div class="cnc-un">${e.map(([u, n]) => `<span><bdi>${escHtml(u)}</bdi>: ${n} سكان</span>`).join('')}</div></div>`; }).join('') : '<div class="good">كل سيشين مجرود من يوزر واحد</div>')}
         ${sec('cncDup', 'أرقام مكررة', r.dup.length ? r.dup.map(x => `<div class="cnc-mu"><div class="r"><b>${x.n}</b><span>نفس الرقم بأكثر من اسم</span></div><div class="cnc-un">${x.names.map(s => `<span><bdi dir="ltr">${escHtml(s.name)}</bdi>: ${s.rows} سكان، <bdi>${cncUs(s)}</bdi></span>`).join('')}</div></div>`).join('') : '<div class="good">لا يوجد رقم مكرر</div>')}
         ${r.odd.length ? sec('cncOdd', 'أرقام غريبة', `<p>بعيدة عن كل الأنواع، وغالباً خطأ كتابة.</p>${r.odd.map(x => `<div class="cnc-mu"><div class="r"><b dir="ltr">${escHtml(x.names[0].name)}</b><span>${x.rows} سكان، ${cncUs(x)}</span></div></div>`).join('')}`) : ''}
@@ -11269,8 +11295,24 @@
       const r = cncAnalyze(CNC.d[CNC.cur], CNC.ed[CNC.cur]); await trLoadExcelJS();
       const wb = new ExcelJS.Workbook(), us = x => x ? Object.keys(x.u).join(' + ') : '';
       const add = (name, cols, rows, w, bad) => { const ws = wb.addWorksheet(name, { views: [{ state: 'frozen', ySplit: 1 }] }); xlHeader(ws, 1, cols); rows.forEach((a, i) => { const row = ws.getRow(i + 2); row.values = a; row.eachCell({ includeEmpty: true }, c => { c.border = XL_THIN; }); if (bad && bad(a)) row.eachCell(c => { c.fill = xlFill('FFFBE1DF'); }); }); w.forEach((x, i) => ws.getColumn(i + 1).width = x); return ws; };
-      add('Summary', ['Store', 'Code', 'Type', 'From', 'To', 'Found', 'Missing', 'Not arrived yet', 'Scans', 'Pieces', 'Last scan'], r.series.map(s => [cncName(r.loc), r.loc, CNC_EN[s.type], s.from, s.to, s.found, s.miss, s.open, s.rows, s.units, cncTm(r.last)]), [12, 9, 12, 9, 9, 9, 9, 15, 10, 10, 14], a => a[6]);
-      add('Missing', ['Type', 'Session No.', 'Status', 'User before', 'Before ended', 'User after', 'After started'], r.series.flatMap(s => [...s.gaps].sort((a, b) => a.open - b.open).flatMap(g => Array.from({ length: g.count }, (_, i) => [CNC_EN[s.type], g.a + i, g.open ? 'Not arrived yet' : 'Missing', us(g.before), g.before ? cncTm(g.before.b) : '', us(g.after), g.after ? cncTm(g.after.a) : '']))), [12, 12, 16, 14, 14, 14, 14], a => a[2] === 'Missing');
+      const D = cncDays(CNC.d[CNC.cur], r), rng = g => g.a === g.b ? String(g.a) : `${g.a} - ${g.b}`, store = cncName(r.loc);
+      const fill = (ws, i, c, b) => ws.getRow(i).eachCell({ includeEmpty: true }, x => { if (c) x.fill = xlFill(c); if (b) x.font = { bold: true }; });
+      const s1 = add('Serial Summary', ['Store', 'Place', 'From', 'To', 'Should be', 'Counted', 'Missing', 'Missing numbers', 'Not arrived yet', 'Not arrived numbers', 'Scans', 'Pieces'],
+        r.series.map(s => [`${store} (${r.loc})`, CNC_EN[s.type], s.from, s.to, s.to - s.from + 1, s.found, s.miss, s.gaps.filter(g => !g.open).map(rng).join(', ') || 'None', s.open, s.gaps.filter(g => g.open).map(rng).join(', ') || 'None', s.rows, s.units]), [18, 12, 9, 9, 11, 10, 10, 42, 15, 42, 10, 10]);
+      r.series.forEach((s, i) => { const w = s1.getRow(i + 2); w.eachCell(c => { c.alignment = { vertical: 'top', wrapText: true }; }); if (s.miss) [7, 8].forEach(k => { w.getCell(k).fill = xlFill('FFFBE1DF'); w.getCell(k).font = { bold: true }; }); if (s.open) [9, 10].forEach(k => { w.getCell(k).fill = xlFill('FFFDF1D6'); }); });
+      const R = r.series.flatMap(s => cncRuns(s).map(x => [CNC_EN[s.type], x.a, x.b, x.b - x.a + 1, x.st, us(x.g && x.g.before), us(x.g && x.g.after)]));
+      const s2 = add('Serial From-To', ['Place', 'From', 'To', 'Sessions', 'Status', 'User before', 'User after'], R, [12, 10, 10, 11, 17, 16, 16]);
+      R.forEach((x, i) => { if (x[4] !== 'Counted') fill(s2, i + 2, x[4] === 'Missing' ? 'FFFBE1DF' : 'FFFDF1D6', x[4] === 'Missing'); });
+      add('Missing', ['Place', 'Session No.', 'Status', 'User before', 'Before ended', 'User after', 'After started'], r.series.flatMap(s => [...s.gaps].sort((a, b) => a.open - b.open).flatMap(g => Array.from({ length: g.count }, (_, i) => [CNC_EN[s.type], g.a + i, g.open ? 'Not arrived yet' : 'Missing', us(g.before), g.before ? cncTm(g.before.b) : '', us(g.after), g.after ? cncTm(g.after.a) : '']))), [12, 12, 16, 14, 14, 14, 14], a => a[2] === 'Missing');
+      if (D) {
+        const rows = D.flatMap(d => [...d.users.map(x => [cncDt(d.day), x.u, x.sess.size, x.rows, x.units, x.st, x.wh, x.q, cncTm(x.a).slice(6), cncTm(x.b).slice(6)]), [cncDt(d.day), 'Total', d.sess.size, d.rows, d.units, ...['st', 'wh', 'q'].map(k => d.users.reduce((t, x) => t + x[k], 0)), '', '']]);
+        const s3 = add('Users by Day', ['Date', 'User', 'Sessions', 'Scans', 'Pieces', 'Store pieces', 'Warehouse pieces', 'Queue pieces', 'First scan', 'Last scan'], rows, [12, 14, 10, 10, 10, 13, 17, 13, 11, 11]);
+        rows.forEach((x, i) => { s3.getRow(i + 2).getCell(1).numFmt = 'dd-mm-yyyy'; if (x[1] === 'Total') fill(s3, i + 2, 'FFEFE7DC', true); });
+        const U = {}; D.forEach((d, i) => d.users.forEach(x => { const y = U[x.u] = U[x.u] || { p: D.map(() => 0), rows: 0, sess: new Set() }; y.p[i] = x.units; y.rows += x.rows; x.sess.forEach(n => y.sess.add(n)); }));
+        const T = Object.entries(U).map(([u, y]) => [u, ...y.p, y.p.reduce((a, b) => a + b, 0), y.rows, y.sess.size]).sort((a, b) => b[D.length + 1] - a[D.length + 1]);
+        T.push(['Total', ...D.map(d => d.units), r.units, r.rows, r.sessions]);
+        const s4 = add('Users Total', ['User', ...D.map(d => cncDay2(d.day)), 'Total pieces', 'Total scans', 'Total sessions'], T, [14, ...D.map(() => 13), 13, 12, 14]); fill(s4, T.length + 1, 'FFEFE7DC', true);
+      }
       add('More than one user', ['Session No.', 'User', 'Scans', 'First scan', 'Last scan'], r.multi.flatMap(x => Object.entries(x.u).map(([u, n]) => [x.n, u, n, cncTm(x.a), cncTm(x.b)])), [13, 12, 9, 14, 14]);
       add('Duplicates', ['Session No.', 'Session name', 'Scans', 'User'], r.dup.flatMap(x => x.names.map(s => [x.n, s.name, s.rows, us(s)])), [13, 26, 9, 16]);
       add('All sessions', ['Session No.', 'Session name', 'User', 'Scans', 'Pieces', 'First scan', 'Last scan'], r.all.map(x => [x.n, x.names.map(s => s.name).join(' / '), us(x), x.rows, x.units, cncTm(x.a), cncTm(x.b)]), [13, 26, 14, 9, 9, 14, 14]);

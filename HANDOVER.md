@@ -241,6 +241,8 @@ The "التقارير" tab in the bottom bar opens three reports: Sales Velocity
 - **Input:** the "Kapyöd Scans" export, dropped in the normal upload box. `cncTake` recognises it (file name, or a `Phys. Inv. Session` column), reads it on the device and never sends it as a stock sheet. The store comes from `Location Code`; several stores in one sheet are checked separately.
 - **Checks (`cncAggregate`, `cncAnalyze`):** the session serial is the last number of the session name. Series (store / warehouse / queue) are detected from the numbers in the sheet, because the ranges change with every count. Missing numbers, sessions with more than one user, duplicate numbers, stray numbers. A gap whose previous session was still being scanned in the last 15 minutes of the sheet is "not arrived yet", not missing.
 - **Type guess:** WH in the name = warehouse; 3000s = queue; without WH, the series that started first = warehouse. Type and from / to can be changed on the screen and are saved.
+- **User by day (`cncDays`):** sessions, scans and pieces per user per calendar date, from the scan time; a session that passes midnight counts in both dates. Sheets saved before this was added need to be uploaded again.
+- **Excel:** Serial Summary (from / to / missing per place), Serial From-To (runs in order), Missing, Users by Day, Users Total, More than one user, Duplicates, All sessions.
 - **Storage:** private repo, branch `counts` (never `main`): `index.json` (summary per store) and `<store>.json` (last sheet). An older sheet never replaces a newer one.
 
 ---
