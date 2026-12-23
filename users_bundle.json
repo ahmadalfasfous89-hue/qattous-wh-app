@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23 14:48:12",
+  "updated_at": "2026-12-23 14:49:41",
   "users": [
     {
       "username": "admin",
@@ -745,7 +745,7 @@
     },
     {
       "username": "omarav",
-      "pw_hash": "s1:cd22a3aa4ad7162001233697cd9510543ff1dbbd8a37c8155a0b7df1a84484e8",
+      "pw_hash": "s1:33a1badebdd7f6190a0f584eb87d4821023a5e199e9b4e9a505054c513fe0584",
       "display_name": "Omar Adel",
       "role": "user",
       "active": true,
@@ -775,8 +775,7 @@
         "photo_direct": false,
         "activity_log": false,
         "store": "S0001"
-      },
-      "must_change": true
+      }
     }
   ]
 }
