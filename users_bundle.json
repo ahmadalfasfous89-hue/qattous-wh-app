@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23 14:49:41",
+  "updated_at": "2026-12-23 14:53:21",
   "users": [
     {
       "username": "admin",
@@ -676,7 +676,7 @@
     },
     {
       "username": "faouri",
-      "pw_hash": "s1:cd22a3aa4ad7162001233697cd9510543ff1dbbd8a37c8155a0b7df1a84484e8",
+      "pw_hash": "s1:91ceaef4a00780a5c18d5c2f0c3b68961088437ed5ad4b93be6c2b60935cd514",
       "display_name": "Nour Faouri",
       "role": "user",
       "active": true,
@@ -706,8 +706,7 @@
         "photo_direct": false,
         "activity_log": false,
         "store": "S0002"
-      },
-      "must_change": true
+      }
     },
     {
       "username": "hussein",
