@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23 14:53:21",
+  "updated_at": "2026-12-23 15:03:41",
   "users": [
     {
       "username": "admin",
@@ -606,7 +606,7 @@
     },
     {
       "username": "khazaaleh",
-      "pw_hash": "s1:cd22a3aa4ad7162001233697cd9510543ff1dbbd8a37c8155a0b7df1a84484e8",
+      "pw_hash": "s1:7bd247be07c3d273a825d0020196474a5ac9602a34d5aa62f3ace93fcf0e8e72",
       "display_name": "Shadi Khazaaleh",
       "role": "user",
       "active": true,
@@ -636,8 +636,7 @@
         "photo_direct": false,
         "activity_log": false,
         "store": "S0010"
-      },
-      "must_change": true
+      }
     },
     {
       "username": "abbadi",
