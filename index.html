@@ -2945,6 +2945,7 @@
             style="margin-top: 10px; font-weight: 800; font-size: 0.88rem; color: var(--q-success);"></div>
         </div>
 
+        <div id="cncCard" class="cnc cnc-box" hidden></div>
         <div id="sheetsListContainer" class="table-wrap"></div>
       </div>
     </section>
@@ -3409,6 +3410,35 @@
     <div class="vl-sheet vl-g" id="smSheet"></div>
   </div>
 
+  <!-- ===== Physical count sessions check (manage_users only, never a store account) ===== -->
+  <style>
+    .cnc { --open:#e9b872; }
+    .cnc-box { background:var(--v2-surface); border:1px solid var(--v2-line); border-radius:18px; padding:14px; margin-bottom:12px; color:var(--v2-ink); text-align:start; }
+    .cnc-box h4 { margin:0; font-size:.98rem; font-weight:600; } .cnc-box h4 + p { margin:0 0 8px; font-size:.78rem; color:var(--v2-muted); }
+    .cnc-box .none { font-size:.82rem; color:var(--v2-muted); margin:6px 0; line-height:1.7; } .cnc-box .good { color:var(--v2-ok); font-weight:600; font-size:.86rem; margin-top:8px; }
+    .cnc-tag { font-size:.74rem; font-weight:600; border-radius:9px; padding:3px 9px; white-space:nowrap; } .cnc-tag.ok { background:var(--v2-ok-t); color:var(--v2-ok); } .cnc-tag.bad { background:var(--v2-bad-t); color:var(--v2-bad); } .cnc-tag.warn { background:var(--v2-warn-t); color:var(--v2-warn); }
+    .cnc-store { display:flex; align-items:center; gap:10px; width:100%; text-align:start; background:none; border:0; border-top:1px solid var(--v2-line); padding:11px 2px; font:inherit; color:inherit; cursor:pointer; } .cnc-store b { font-weight:600; } .cnc-store small { display:block; color:var(--v2-muted); font-size:.75rem; line-height:1.6; } .cnc-store .cnc-tag { margin-inline-start:auto; }
+    .cnc-hero { background:linear-gradient(135deg,#2a2622,#4a3a2a); color:#fff; border-radius:20px; padding:16px; margin-bottom:12px; } .cnc-hero h3 { margin:0; font-size:1.2rem; font-weight:600; line-height:1.5; } .cnc-hero p { margin:2px 0 0; font-size:.8rem; color:#e2d6c7; }
+    .cnc-t { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-top:12px; } .cnc-t button { background:rgba(255,255,255,.09) !important; border:0; border-radius:13px; padding:9px 10px; color:inherit; text-align:start; font:inherit; } .cnc-t b { display:block; font-size:1.35rem; line-height:1.3; } .cnc-t span { font-size:.72rem; color:#e2d6c7; } .cnc-t .bad b { color:#ff9d92; } .cnc-t .warn b { color:#f0bd6c; } .cnc-t .ok b { color:#86d8ab; }
+    .cnc-sh { display:flex; align-items:center; gap:8px; flex-wrap:wrap; } .cnc-sh select, .cnc-r input { border:1px solid var(--v2-line); background:var(--v2-bg); color:var(--v2-ink); border-radius:11px; padding:6px 10px; font:inherit; font-weight:600; } .cnc-sh .n { flex-basis:100%; font-size:.78rem; color:var(--v2-muted); }
+    .cnc-r { display:flex; gap:10px; align-items:center; font-size:.8rem; color:var(--v2-muted); margin:9px 0; } .cnc-r input { width:88px; direction:ltr; text-align:center; font-size:16px; }
+    .cnc-map { display:block; width:100%; height:24px; border-radius:8px; } .cnc-leg { display:flex; justify-content:space-between; direction:ltr; font-size:.72rem; color:var(--v2-muted); margin-top:4px; }
+    .cnc-gap { display:flex; align-items:center; gap:11px; padding:10px 0; border-top:1px solid var(--v2-line); } .cnc-gap > b { direction:ltr; white-space:nowrap; min-width:92px; text-align:center; border-radius:11px; padding:6px 8px; font-size:.9rem; } .cnc-gap > b.bad { background:var(--v2-bad-t); color:var(--v2-bad); } .cnc-gap > b.warn { background:var(--v2-warn-t); color:var(--v2-warn); } .cnc-gap p { margin:0; font-size:.8rem; color:var(--v2-muted); line-height:1.75; } .cnc-gap bdi { color:var(--v2-ink); font-weight:600; white-space:nowrap; }
+    .cnc-sub { font-size:.84rem; font-weight:600; margin:12px 0 4px; } .cnc-box details { margin-top:10px; } .cnc-box summary { cursor:pointer; font-weight:600; font-size:.86rem; } .cnc-box ul { padding-inline-start:18px; margin:6px 0 0; font-size:.8rem; }
+    .cnc-mu { padding:11px 0; border-top:1px solid var(--v2-line); } .cnc-mu .r { display:flex; justify-content:space-between; gap:10px; align-items:center; } .cnc-mu .r span { font-size:.75rem; color:var(--v2-muted); } .cnc-us { display:flex; gap:2px; height:8px; border-radius:9px; overflow:hidden; margin:7px 0 5px; } .cnc-us i { background:var(--v2-bronze); } .cnc-us i + i { background:var(--v2-bad); } .cnc-un { font-size:.8rem; display:flex; gap:4px 16px; flex-wrap:wrap; }
+    .cnc-err { background:var(--v2-bad-t); color:var(--v2-bad); border-radius:14px; padding:10px 12px; margin-bottom:12px; font-size:.84rem; line-height:1.7; }
+  </style>
+  <div class="vl sr cnc" id="cncView" hidden>
+    <section class="vl-pane on">
+      <div class="vl-scroll" id="cncScroll"><div id="cncBody"></div></div>
+      <header class="vl-top vl-g">
+        <button class="vl-ib" type="button" id="cncBack" title="رجوع"><svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+        <div class="t"><b id="cncTitle">فحص الجرد</b><small id="cncSub"></small></div>
+      </header>
+      <button class="vl-fab" type="button" id="cncXl"><svg class="i" viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>Excel</button>
+    </section>
+  </div>
+
   <!-- ===== Sale suggestions (permission sale_suggest + weekly sections) ===== -->
   <style>
     .ss { --p25:#c58a12; --p25t:#fdf1d6; --p50:#d9622b; --p50t:#fde6da; --p70:#b3261e; --p70t:#fbe1df; --p90:#7d1a3a; --p90t:#f6dde6; --act:#5b4b9a; --actt:#ebe7f7; --full:#1f7a4d; --fullt:#e3f1e9; }
@@ -3744,6 +3774,7 @@
         if (!document.getElementById('trView').hidden) closeTransfer();
         if (!document.getElementById('wdView').hidden) closeWhDist();
       }
+      if (!canCount()) { closeCount(); document.getElementById('cncCard').hidden = true; }
       document.getElementById('rhLog').style.display = p.activity_log ? 'flex' : 'none';
       document.getElementById('rhNone').hidden = hasReports;
       document.getElementById('navDataTab').style.display = p.manage_data ? 'flex' : 'none';
@@ -7157,6 +7188,7 @@
     async function loadSheetsMetadata() {
       const container = document.getElementById('sheetsListContainer');
       container.innerHTML = '<div style="padding:16px;">⏳ جاري قراءة حالة الشيتات...</div>';
+      cncCard();
       const cloudOn = cloudPipelineOn();
       // PC-only buttons (local re-index / PC push) are hidden when updates go through the cloud
       // Publishing goes through the cloud on every device (the PC no longer publishes), so the old PC buttons are gone
@@ -7243,6 +7275,7 @@
 
     function detectSheetKeyFromFile(fileName, firstRowHeaders = []) {
       const n = fileName.toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (isCountName(fileName) || firstRowHeaders.includes('Phys. Inv. Session')) return '';   // it has a Bin Code column too
       if (n.includes('bincontents') || firstRowHeaders.includes('Bin Code')) return 'bin';
       if (n.includes('itemvariantinv') || (firstRowHeaders.includes('Location') && firstRowHeaders.includes('Inventory'))) return 'inv';
       if (n.includes('transferline') || firstRowHeaders.includes('Transfer-from Code')) return 'tr';
@@ -7664,7 +7697,8 @@
     async function uploadSheetsToCloud(fileList) {
       const statusEl = document.getElementById('dropUploadStatus');
       const ar = currentLang === 'ar';
-      let files = Array.from(fileList);
+      let files = await cncTake(Array.from(fileList), statusEl);   // physical count sheets are checked here and never sent as stock sheets
+      if (!files || !files.length) return;
       // Sales Velocity files (weekly sales, item ledger) go their own way; the rest are stock sheets
       const vel = files.filter(f => velocityKindOf(f.name));
       if (vel.length) {
@@ -11054,6 +11088,193 @@
         [10, 14, 18, 26, 11, 18, 8, 22, 9, 8, 9, 8, 10, 10, 10, ...SM_LOC.map(() => 9), 22].forEach((w, i) => ws.getColumn(i + 1).width = w);
       }
       await xlSave(wb, `Slow Moving FW26 ${D.meta.week || ''}.xlsx`);
+    }
+
+    // ==================== PHYSICAL COUNT CHECK (Kapyöd Scans sheet) ====================
+    // Dropped in the same box as the other sheets, checked on this device per store (Location Code). The Worker keeps the
+    // last sheet of each store in the private branch "counts". Only manage_users, never a store account (the Worker checks too).
+    const CNC_SPLIT = 150, CNC_OPEN = 15 / 1440;                       // a jump over 150 numbers into another thousand = another series; 15 min = still being counted
+    const cncAggregate = rows => {
+      const h = rows[0].map(x => String(x || '').trim()), c = n => h.indexOf(n), I = { s: c('Phys. Inv. Session'), u: c('User ID'), t: c('Scanned Date/Time'), l: c('Location Code'), q: c('Quantity'), d: c('Deleted Date/Time') };
+      for (const [k, n] of [['s', 'Phys. Inv. Session'], ['u', 'User ID'], ['t', 'Scanned Date/Time'], ['l', 'Location Code']]) if (I[k] < 0) throw new Error('العمود ' + n + ' غير موجود بالشيت');
+      const out = {};
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i]; if (!r || !r[I.l]) continue; if (I.d >= 0 && r[I.d]) continue;
+        const o = out[r[I.l]] = out[r[I.l]] || { loc: r[I.l], rows: 0, units: 0, last: 0, noSess: 0, sess: {} }, name = String(r[I.s] || '').trim(), t = +r[I.t] || 0, q = +r[I.q] || 0, u = String(r[I.u] || '').trim();
+        o.rows++; o.units += q; if (t > o.last) o.last = t; if (!/\d$/.test(name)) { o.noSess++; continue; }
+        const s = o.sess[name] = o.sess[name] || { name, n: +name.match(/\d+$/)[0], u: {}, rows: 0, units: 0, a: t, b: t };
+        s.u[u] = (s.u[u] || 0) + 1; s.rows++; s.units += q; if (t < s.a) s.a = t; if (t > s.b) s.b = t;
+      }
+      return Object.values(out).map(o => ({ ...o, sess: Object.values(o.sess) }));
+    };
+    const cncShape = n => n.replace(/^\d{8}/, '').replace(/\d+$/, '');
+    const cncAnalyze = (o, edits = {}) => {
+      const by = new Map();
+      for (const s of o.sess) { const x = by.get(s.n) || { n: s.n, names: [], u: {}, rows: 0, units: 0, a: s.a, b: s.b }; x.names.push(s); for (const k in s.u) x.u[k] = (x.u[k] || 0) + s.u[k]; x.rows += s.rows; x.units += s.units; x.a = Math.min(x.a, s.a); x.b = Math.max(x.b, s.b); by.set(s.n, x); }
+      const ns = [...by.keys()].sort((a, b) => a - b), G = [];
+      for (const n of ns) { const l = G[G.length - 1], p = l && l[l.length - 1]; if (!l || (n - p > CNC_SPLIT && Math.floor(n / 1000) !== Math.floor(p / 1000))) G.push([n]); else l.push(n); }
+      const big = Math.max(...G.map(x => x.length)), odd = G.filter(x => x.length <= 2 && big > 20).flat(), ser = G.filter(x => !(x.length <= 2 && big > 20));
+      const S = ser.map(a => { const f = a[0], base = Math.floor(f / 1000) * 1000, st = f % 1000 === 0 ? f : f - base <= CNC_SPLIT ? base + 1 : f, nm = a.flatMap(n => by.get(n).names);
+        return { key: String(base), nums: a, auto: [st, a[a.length - 1]], wh: nm.filter(s => /wh/i.test(cncShape(s.name))).length > nm.length / 2, first: Math.min(...nm.map(s => s.a)), names: nm }; });
+      // Type guess: WH in the name = warehouse; the 3000s = queue; else the series that started first is the warehouse, the rest the store
+      const left = S.filter(s => { s.type = s.wh ? 'wh' : /^3\d{3}$/.test(String(s.nums[0])) ? 'q' : ''; return !s.type; }).sort((a, b) => a.first - b.first);
+      left.forEach((s, i) => s.type = i === 0 && left.length > 1 && !S.some(x => x.type === 'wh') ? 'wh' : 'st');
+      for (const s of S) {
+        const e = edits[s.key] || {}; s.type = e.type || s.type; s.from = e.from ?? s.auto[0]; s.to = e.to ?? s.auto[1]; s.gaps = [];
+        const has = new Set(s.nums); let prev = null;
+        for (let n = s.from; n <= s.to; n++) { if (has.has(n)) { prev = n; continue; } let m = n; while (m < s.to && !has.has(m + 1)) m++; const B = by.get(prev), A = has.has(m + 1) ? by.get(m + 1) : null; s.gaps.push({ a: n, b: m, count: m - n + 1, open: !!B && o.last - B.b <= CNC_OPEN, before: B, after: A }); n = m; }
+        s.found = s.nums.filter(n => n >= s.from && n <= s.to).length; s.miss = s.gaps.filter(x => !x.open).reduce((t, x) => t + x.count, 0); s.open = s.gaps.filter(x => x.open).reduce((t, x) => t + x.count, 0);
+        s.rows = s.names.reduce((t, x) => t + x.rows, 0); s.units = s.names.reduce((t, x) => t + x.units, 0);
+        const c = {}; s.names.forEach(x => c[cncShape(x.name)] = (c[cncShape(x.name)] || 0) + 1); s.shapes = Object.entries(c).sort((a, b) => b[1] - a[1]);
+      }
+      const all = [...by.values()].sort((a, b) => a.n - b.n), order = { st: 0, wh: 1, q: 2 };
+      return { loc: o.loc, rows: o.rows, units: o.units, last: o.last, noSess: o.noSess, sessions: all.length, users: new Set(all.flatMap(x => Object.keys(x.u))).size, series: S.sort((a, b) => order[a.type] - order[b.type]), odd: odd.map(n => by.get(n)), multi: all.filter(x => Object.keys(x.u).length > 1), dup: all.filter(x => x.names.length > 1), miss: S.reduce((t, s) => t + s.miss, 0), open: S.reduce((t, s) => t + s.open, 0), all };
+    };
+    const canCount = () => { const p = currentUser.permissions || {}; return !!p.manage_users && !p.store; };
+    const CNC = { who: '', ix: null, d: {}, ed: {}, cur: '', unsaved: {}, bound: false, timer: 0 };
+    const CNC_TY = { st: 'المحل', wh: 'المستودع', q: 'الكيو' }, CNC_EN = { st: 'Store', wh: 'Warehouse', q: 'Queue' };
+    const cncName = l => userStoreName(l) || l, cncUs = x => Object.keys(x.u).map(escHtml).join(' + '), cncN = n => n.toLocaleString('en-US');
+    const cncTm = v => { const x = new Date(Math.round((v - 25569) * 864e5)), p = n => String(n).padStart(2, '0'); return `${p(x.getUTCDate())}-${p(x.getUTCMonth() + 1)} ${p(x.getUTCHours())}:${p(x.getUTCMinutes())}`; };
+    const cncT = v => `<bdi dir="ltr">${cncTm(v)}</bdi>`;
+    const isCountName = n => /kapy?.*scans/.test(String(n || '').toLowerCase().replace(/[^a-z0-9]/g, ''));
+    function cncTag(m) {
+      const l = [m.miss && m.miss + ' مفقود', m.multi && m.multi + ' بأكثر من يوزر', m.dup && m.dup + ' مكرر', m.odd && m.odd + ' رقم غريب'].filter(Boolean);
+      return l.length ? `<span class="cnc-tag bad">${l.slice(0, 2).join('، ')}</span>` : m.open ? '<span class="cnc-tag warn">الجرد لسا شغال</span>' : '<span class="cnc-tag ok">سليم</span>';
+    }
+    const cncSum = r => ({ last: r.last, sessions: r.sessions, miss: r.miss, open: r.open, multi: r.multi.length, dup: r.dup.length, odd: r.odd.length });
+    function cncReset() { if (CNC.who !== currentUser.username) Object.assign(CNC, { who: currentUser.username, ix: null, d: {}, ed: {}, cur: '', unsaved: {} }); }
+
+    // Card under the upload box
+    async function cncCard(ask) {
+      const el = document.getElementById('cncCard'); if (!el) return;
+      if (!canCount()) { el.hidden = true; el.innerHTML = ''; return; }
+      cncReset(); el.hidden = false;
+      const draw = (l, note) => { el.innerHTML = `<h4>فحص سيشينات الجرد</h4><p>ارفع شيت Kapyöd Scans من المربع فوق، والمحل ينعرف من الكود الموجود فيها. تظهر للإدارة فقط.</p>${l.map(([k, m]) => `<button type="button" class="cnc-store" data-cnc="${escHtml(k)}"><span><b>${escHtml(cncName(k))}</b><small>${escHtml(k)}، آخر سكان ${cncT(m.last)}، ${cncN(m.sessions)} سيشين${CNC.unsaved[k] ? '، غير محفوظ' : ''}</small></span>${cncTag(m)}</button>`).join('')}${note || ''}`; };
+      const list = () => { const m = { ...(CNC.ix || {}) }; for (const k in CNC.d) m[k] = cncSum(cncAnalyze(CNC.d[k], CNC.ed[k])); return Object.entries(m).sort((a, b) => b[1].last - a[1].last); };
+      el.onclick = e => { const b = e.target.closest('[data-cnc]'); if (b) openCount(b.dataset.cnc); else if (e.target.closest('[data-cncload]')) cncCard(true); };
+      const show = '<button type="button" class="btn btn-outline" data-cncload>عرض النتائج المحفوظة</button>';
+      if (!CNC.ix && !ask && !gatewayPass && !getGwSession()) return draw(list(), show);
+      if (!CNC.ix) {
+        draw(list(), '<div class="none">جاري تحميل النتائج...</div>');
+        try { if (ask && !(await ensureGatewayAuth())) return draw(list(), show); CNC.ix = (await gw('/counts/list')).stores || {}; }
+        catch (e) { return draw(list(), `<div class="none">${escHtml(e.message)}</div>${show}`); }
+      }
+      const l = list(); draw(l, l.length ? '' : '<div class="none">لا يوجد شيت جرد مرفوع بعد.</div>');
+    }
+
+    // Files from the upload box. Returns the files that are not count sheets.
+    async function cncTake(files, statusEl) {
+      const rest = [], mine = [];
+      for (const f of files) {
+        let is = isCountName(f.name);
+        if (!is && /\.xlsx?$/i.test(f.name) && !velocityKindOf(f.name) && !detectSheetKeyFromFile(f.name) && f.size < 40e6 && typeof XLSX !== 'undefined') {
+          try { const wb = XLSX.read(await f.arrayBuffer(), { sheetRows: 2 }); is = (XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 })[0] || []).includes('Phys. Inv. Session'); } catch (_) { }
+        }
+        (is ? mine : rest).push(f);
+      }
+      if (!mine.length) return rest;
+      const say = (t, c) => { statusEl.style.color = `var(--q-${c})`; statusEl.textContent = t; };
+      if (!canCount()) { say('لم نتعرّف على نوع الملف: ' + mine[0].name, 'danger'); return null; }
+      cncReset(); let open = '';
+      for (const f of mine) {
+        if (f.size > 40e6) { say('شيت الجرد أكبر من 40MB. نزّل الشيت لجرد واحد فقط: ' + f.name, 'danger'); return null; }
+        say('جاري قراءة شيت الجرد وفحصه...', 'bronze-dark'); await new Promise(r => setTimeout(r, 50));
+        let list;
+        try { const wb = XLSX.read(await f.arrayBuffer(), { dense: true }); list = cncAggregate(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 })).filter(o => o.sess.length); if (!list.length) throw new Error('لا توجد سيشينات جرد في الشيت'); }
+        catch (e) { say(e.message, 'danger'); return null; }
+        try { if (!CNC.ix && await ensureGatewayAuth()) CNC.ix = (await gw('/counts/list')).stores || {}; } catch (_) { }
+        for (const o of list) {
+          const old = CNC.ix && CNC.ix[o.loc], first = Math.min(...o.sess.map(s => s.a)), same = old && first - old.last < 3; let ed = {};
+          if (same) { try { ed = (await cncLoad(o.loc)).ed; } catch (_) { } }
+          for (const s of cncAnalyze(o).series) if (ed[s.key] && ed[s.key].to < s.auto[1]) ed = { ...ed, [s.key]: { ...ed[s.key], to: undefined } };
+          CNC.d[o.loc] = o; CNC.ed[o.loc] = ed; open = open || o.loc;
+          try { await cncSave(o.loc); } catch (e) { CNC.unsaved[o.loc] = e.message; }
+        }
+        logAct('report', 'فحص الجرد: ' + list.map(o => cncName(o.loc)).join('، '));
+        const bad = list.filter(o => CNC.unsaved[o.loc]);
+        if (bad.length) say('تم فحص الشيت لكنه لم يُحفظ: ' + CNC.unsaved[bad[0].loc], 'danger'); else say('تم فحص الشيت وحفظه: ' + list.map(o => cncName(o.loc)).join('، '), 'success');
+        if (list.length > 1) open = '-';
+      }
+      cncCard(); if (open !== '-' && !rest.length) openCount(open);
+      return rest;
+    }
+    async function cncLoad(loc) {
+      if (!CNC.d[loc]) { const r = await gw('/counts/get?loc=' + encodeURIComponent(loc)); CNC.d[loc] = r.data; CNC.ed[loc] = r.ed || {}; }
+      return { d: CNC.d[loc], ed: CNC.ed[loc] || {} };
+    }
+    async function cncSave(loc) {
+      const r = await gw('/counts/save', { method: 'POST', json: { data: CNC.d[loc], ed: CNC.ed[loc], sum: cncSum(cncAnalyze(CNC.d[loc], CNC.ed[loc])) } });
+      CNC.ix = r.stores; delete CNC.unsaved[loc];
+    }
+
+    async function openCount(loc) {
+      if (!canCount()) return;
+      const v = document.getElementById('cncView'); CNC.cur = loc;
+      if (v.hidden) backPush(closeCount);
+      v.hidden = false; document.body.style.overflow = 'hidden'; cncBind();
+      document.getElementById('cncTitle').textContent = 'جرد ' + cncName(loc); document.getElementById('cncSub').textContent = loc;
+      document.getElementById('cncXl').hidden = true; document.getElementById('cncBody').innerHTML = '<div class="vl-skel" style="height:150px"></div>' + '<div class="vl-skel"></div>'.repeat(3);
+      try { if (!CNC.d[loc] && !(await ensureGatewayAuth())) return closeCount(); await cncLoad(loc); if (CNC.cur === loc) { cncRender(); document.getElementById('cncScroll').scrollTo(0, 0); } }
+      catch (e) { document.getElementById('cncBody').innerHTML = `<div class="cnc-err">${escHtml(e.message)}</div>`; }
+    }
+    function closeCount(fromBack) {
+      const v = document.getElementById('cncView'); if (v.hidden) return;
+      v.hidden = true; document.body.style.overflow = ''; CNC.cur = '';
+      if (fromBack !== true) backDrop(closeCount);
+      cncCard();
+    }
+    function cncGap(g) {
+      return `<div class="cnc-gap"><b class="${g.open ? 'warn' : 'bad'}">${g.a === g.b ? g.a : g.a + ' - ' + g.b}</b><p>${g.count > 2 ? `${g.count} ${g.count <= 10 ? 'أرقام' : 'رقم'}. ` : g.count === 2 ? 'رقمان. ' : ''}${g.before ? `قبله ${g.before.n} مع <bdi>${cncUs(g.before)}</bdi> وانتهى ${cncT(g.before.b)}. ` : 'من بداية السيريال. '}${g.after ? `بعده ${g.after.n} مع <bdi>${cncUs(g.after)}</bdi> وبدأ ${cncT(g.after.a)}.` : 'لا يوجد سيشين بعده.'}</p></div>`;
+    }
+    function cncRender() {
+      const o = CNC.d[CNC.cur]; if (!o) return;
+      const r = cncAnalyze(o, CNC.ed[CNC.cur]), first = Math.min(...r.all.map(x => x.a)), bad = r.multi.length + r.dup.length + r.odd.length, sec = (id, t, h) => `<section class="cnc-box" id="${id}"><h4>${t}</h4>${h}</section>`;
+      document.getElementById('cncSub').innerHTML = `${escHtml(r.loc)}، آخر سكان ${cncT(r.last)}`; document.getElementById('cncXl').hidden = false;
+      const head = r.miss ? (r.miss === 1 ? 'سيشين واحد مفقود' : r.miss === 2 ? 'سيشينان مفقودان' : r.miss <= 10 ? r.miss + ' سيشينات مفقودة' : r.miss + ' سيشين مفقود') : bad ? 'التسلسل كامل، وتوجد ملاحظات' : r.open ? 'لا يوجد مفقود، والجرد لسا شغال' : 'كل السيشينات موجودة وسليمة';
+      const kpi = (id, n, t, w) => `<button type="button" data-cncgo="${id}" class="${n ? 'bad' : w ? 'warn' : 'ok'}"><b>${n}</b><span>${t}</span></button>`;
+      document.getElementById('cncBody').innerHTML = `${CNC.unsaved[r.loc] ? `<div class="cnc-err">هذه النتيجة غير محفوظة وتظهر على هذا الجهاز فقط. ${escHtml(CNC.unsaved[r.loc])}</div>` : ''}${r.last - first > 10 ? `<div class="cnc-err">الشيت فيه سكانات من ${cncT(first)} إلى ${cncT(r.last)}، وقد يحتوي أكثر من جرد. نزّل الشيت لجرد واحد فقط.</div>` : ''}
+        <section class="cnc-hero"><h3>${head}</h3><p>${cncN(r.sessions)} سيشين، ${cncN(r.rows)} سكان، ${cncN(r.units)} قطعة، ${r.users} يوزر</p><div class="cnc-t">${kpi('cncSer', r.miss, 'سيشين مفقود', r.open)}${kpi('cncMu', r.multi.length, 'عليه أكثر من يوزر')}${kpi('cncDup', r.dup.length, 'رقم مكرر')}</div></section>
+        <div id="cncSer">${r.series.map(s => { const M = s.gaps.filter(g => !g.open), O = s.gaps.filter(g => g.open); return `<section class="cnc-box"><div class="cnc-sh"><select data-cncty="${s.key}" aria-label="نوع السيشينات">${Object.entries(CNC_TY).map(([k, t]) => `<option value="${k}" ${k === s.type ? 'selected' : ''}>${t}</option>`).join('')}</select>${s.miss ? `<span class="cnc-tag bad">${s.miss} مفقود</span>` : '<span class="cnc-tag ok">لا يوجد مفقود</span>'}${s.open ? `<span class="cnc-tag warn">${s.open} لسا ما وصل</span>` : ''}<span class="n">${cncN(s.found)} سيشين، ${cncN(s.rows)} سكان، ${cncN(s.units)} قطعة</span></div>
+          <div class="cnc-r"><label>من <input inputmode="numeric" data-cncr="from" data-k="${s.key}" value="${s.from}"></label><label>إلى <input inputmode="numeric" data-cncr="to" data-k="${s.key}" value="${s.to}"></label></div>
+          <canvas class="cnc-map" data-cncmap="${s.key}" role="img" aria-label="أماكن الأرقام الناقصة"></canvas><div class="cnc-leg"><span>${s.from}</span><span>${s.to}</span></div>
+          ${M.length ? `<div class="cnc-sub">مفقود</div>${M.map(cncGap).join('')}` : ''}${O.length ? `<details><summary>لسا ما وصل (${s.open})</summary><p class="none">اليوزر الذي قبل هذه الأرقام كان يسكن في آخر 15 دقيقة من الشيت. ارفع شيت أحدث للتأكد.</p>${O.map(cncGap).join('')}</details>` : ''}</section>`; }).join('')}</div>
+        ${sec('cncMu', 'سيشينات عليها أكثر من يوزر', r.multi.length ? r.multi.map(x => { const e = Object.entries(x.u).sort((a, b) => b[1] - a[1]); return `<div class="cnc-mu"><div class="r"><b>${x.n}</b><span>${cncT(x.a)} إلى ${cncT(x.b)}</span></div><div class="cnc-us">${e.map(([, n]) => `<i style="flex:${n}"></i>`).join('')}</div><div class="cnc-un">${e.map(([u, n]) => `<span><bdi>${escHtml(u)}</bdi>: ${n} سكان</span>`).join('')}</div></div>`; }).join('') : '<div class="good">كل سيشين مجرود من يوزر واحد</div>')}
+        ${sec('cncDup', 'أرقام مكررة', r.dup.length ? r.dup.map(x => `<div class="cnc-mu"><div class="r"><b>${x.n}</b><span>نفس الرقم بأكثر من اسم</span></div><div class="cnc-un">${x.names.map(s => `<span><bdi dir="ltr">${escHtml(s.name)}</bdi>: ${s.rows} سكان، <bdi>${cncUs(s)}</bdi></span>`).join('')}</div></div>`).join('') : '<div class="good">لا يوجد رقم مكرر</div>')}
+        ${r.odd.length ? sec('cncOdd', 'أرقام غريبة', `<p>بعيدة عن كل الأنواع، وغالباً خطأ كتابة.</p>${r.odd.map(x => `<div class="cnc-mu"><div class="r"><b dir="ltr">${escHtml(x.names[0].name)}</b><span>${x.rows} سكان، ${cncUs(x)}</span></div></div>`).join('')}`) : ''}
+        ${r.noSess ? `<div class="cnc-err">${cncN(r.noSess)} سكان بدون رقم سيشين في الشيت.</div>` : ''}
+        ${r.series.some(s => s.shapes.length > 1) ? `<section class="cnc-box"><details style="margin:0"><summary>أسماء مكتوبة بأكثر من شكل</summary><p class="none">لا تؤثر على الفحص، لأنه يعتمد على الرقم.</p><ul>${r.series.filter(s => s.shapes.length > 1).map(s => s.shapes.map(([k, n]) => `<li><bdi dir="ltr">${escHtml(k)}…</bdi> في ${n} سيشين (${CNC_TY[s.type]})</li>`).join('')).join('')}</ul></details></section>` : ''}`;
+      const cs = getComputedStyle(document.getElementById('cncView')), css = v => cs.getPropertyValue(v).trim();
+      for (const s of r.series) {
+        const c = document.querySelector(`[data-cncmap="${s.key}"]`), d = devicePixelRatio || 1, w = c.clientWidth, n = s.to - s.from + 1, x = c.getContext('2d');
+        c.width = w * d; c.height = 24 * d; x.scale(d, d); x.fillStyle = css('--v2-bronze'); x.fillRect(0, 0, w, 24);
+        for (const g of [...s.gaps].sort((a, b) => b.open - a.open)) { const W = Math.max(g.open ? 2 : 4, g.count / n * w); x.fillStyle = css(g.open ? '--v2-warn-t' : '--v2-bad'); x.fillRect(Math.min(w - W, (g.a - s.from) / n * w), 0, W, 24); }
+      }
+    }
+    function cncBind() {
+      if (CNC.bound) return; CNC.bound = true;
+      const v = document.getElementById('cncView');
+      document.getElementById('cncBack').onclick = () => closeCount();
+      document.getElementById('cncXl').onclick = async e => { const b = e.currentTarget, h = b.innerHTML; b.disabled = true; try { await cncExport(); } catch (x) { showToast(x.message || 'تعذّر تجهيز الإكسل', true); } finally { b.disabled = false; b.innerHTML = h; } };
+      v.addEventListener('click', e => { const t = e.target.closest('[data-cncgo]'); if (t) document.getElementById(t.dataset.cncgo).scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+      v.addEventListener('change', e => {
+        const t = e.target, loc = CNC.cur, E = CNC.ed[loc] = CNC.ed[loc] || {}, k = t.dataset.cncty || t.dataset.k; if (!k) return;
+        const s = cncAnalyze(CNC.d[loc], E).series.find(x => x.key === k); E[k] = E[k] || {};
+        if (t.dataset.cncty) E[k].type = t.value;
+        else { const n = parseInt(t.value, 10), a = t.dataset.cncr === 'from' ? n : s.from, b = t.dataset.cncr === 'to' ? n : s.to; if (n > 0 && a <= b && b - a < 10000) E[k][t.dataset.cncr] = n; else showToast('الرقم غير صحيح', true); }
+        cncRender(); clearTimeout(CNC.timer);
+        CNC.timer = setTimeout(() => cncSave(loc).catch(x => { CNC.unsaved[loc] = x.message; showToast('لم يُحفظ التعديل: ' + x.message, true); }), 1200);
+      });
+    }
+    async function cncExport() {
+      const r = cncAnalyze(CNC.d[CNC.cur], CNC.ed[CNC.cur]); await trLoadExcelJS();
+      const wb = new ExcelJS.Workbook(), us = x => x ? Object.keys(x.u).join(' + ') : '';
+      const add = (name, cols, rows, w, bad) => { const ws = wb.addWorksheet(name, { views: [{ state: 'frozen', ySplit: 1 }] }); xlHeader(ws, 1, cols); rows.forEach((a, i) => { const row = ws.getRow(i + 2); row.values = a; row.eachCell({ includeEmpty: true }, c => { c.border = XL_THIN; }); if (bad && bad(a)) row.eachCell(c => { c.fill = xlFill('FFFBE1DF'); }); }); w.forEach((x, i) => ws.getColumn(i + 1).width = x); return ws; };
+      add('Summary', ['Store', 'Code', 'Type', 'From', 'To', 'Found', 'Missing', 'Not arrived yet', 'Scans', 'Pieces', 'Last scan'], r.series.map(s => [cncName(r.loc), r.loc, CNC_EN[s.type], s.from, s.to, s.found, s.miss, s.open, s.rows, s.units, cncTm(r.last)]), [12, 9, 12, 9, 9, 9, 9, 15, 10, 10, 14], a => a[6]);
+      add('Missing', ['Type', 'Session No.', 'Status', 'User before', 'Before ended', 'User after', 'After started'], r.series.flatMap(s => [...s.gaps].sort((a, b) => a.open - b.open).flatMap(g => Array.from({ length: g.count }, (_, i) => [CNC_EN[s.type], g.a + i, g.open ? 'Not arrived yet' : 'Missing', us(g.before), g.before ? cncTm(g.before.b) : '', us(g.after), g.after ? cncTm(g.after.a) : '']))), [12, 12, 16, 14, 14, 14, 14], a => a[2] === 'Missing');
+      add('More than one user', ['Session No.', 'User', 'Scans', 'First scan', 'Last scan'], r.multi.flatMap(x => Object.entries(x.u).map(([u, n]) => [x.n, u, n, cncTm(x.a), cncTm(x.b)])), [13, 12, 9, 14, 14]);
+      add('Duplicates', ['Session No.', 'Session name', 'Scans', 'User'], r.dup.flatMap(x => x.names.map(s => [x.n, s.name, s.rows, us(s)])), [13, 26, 9, 16]);
+      add('All sessions', ['Session No.', 'Session name', 'User', 'Scans', 'Pieces', 'First scan', 'Last scan'], r.all.map(x => [x.n, x.names.map(s => s.name).join(' / '), us(x), x.rows, x.units, cncTm(x.a), cncTm(x.b)]), [13, 26, 14, 9, 9, 14, 14]);
+      await xlSave(wb, `Count Check ${cncName(r.loc)} ${cncTm(r.last).slice(0, 5)}.xlsx`);
     }
 
     // ---- Weekly upload: sales file / item ledger. Read on this device; only codes, dates and

@@ -236,6 +236,15 @@ The "التقارير" tab in the bottom bar opens three reports: Sales Velocity
 - Saved as the same single permission keys, so the Worker and the other screens are unchanged. Changing `STORE_SET` does not update existing accounts: update them in the private `users.json` too.
 - The users list shows one tag for the set, plus a tag for each extra or missing permission.
 
+### 4.11 Physical count sessions check (added 2026-12-24)
+- **Who:** `manage_users` accounts that are not tied to a store (`canCount()`); the Worker checks the same on `/counts/*`. Store accounts never see it (user decision).
+- **Input:** the "Kapyöd Scans" export, dropped in the normal upload box. `cncTake` recognises it (file name, or a `Phys. Inv. Session` column), reads it on the device and never sends it as a stock sheet. The store comes from `Location Code`; several stores in one sheet are checked separately.
+- **Checks (`cncAggregate`, `cncAnalyze`):** the session serial is the last number of the session name. Series (store / warehouse / queue) are detected from the numbers in the sheet, because the ranges change with every count. Missing numbers, sessions with more than one user, duplicate numbers, stray numbers. A gap whose previous session was still being scanned in the last 15 minutes of the sheet is "not arrived yet", not missing.
+- **Type guess:** WH in the name = warehouse; 3000s = queue; without WH, the series that started first = warehouse. Type and from / to can be changed on the screen and are saved.
+- **Storage:** private repo, branch `counts` (never `main`): `index.json` (summary per store) and `<store>.json` (last sheet). An older sheet never replaces a newer one.
+
+---
+
 ## 5. Daily operations
 
 - **Update stock data:** sign in with a `manage_data` account → upload the Excel files → wait for "published" (about 30 s with the cache, longer when the master sheets change).
