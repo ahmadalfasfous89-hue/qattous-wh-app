@@ -228,6 +228,12 @@ The "التقارير" tab in the bottom bar opens three reports: Sales Velocity
 - The Android app's file chooser cannot open the camera, so there the camera opens inside the sheet (`apCam`).
 - The laptop Excel reports use the laptop photo folders and do not contain these photos.
 
+
+### 4.10 Shared store-employee permissions (added 2026-12-23)
+- In the user editor, an account tied to a store shows 6 lines (`STORE_SET` in index.html) instead of the full permission list; the full list opens on request.
+- Saved as the same single permission keys, so the Worker and the other screens are unchanged. Changing `STORE_SET` does not update existing accounts: update them in the private `users.json` too.
+- The users list shows one tag for the set, plus a tag for each extra or missing permission.
+
 ## 5. Daily operations
 
 - **Update stock data:** sign in with a `manage_data` account → upload the Excel files → wait for "published" (about 30 s with the cache, longer when the master sheets change).

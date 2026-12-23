@@ -875,6 +875,13 @@
     .st-lbl { font-weight: 800; font-size: .86rem; display: block; margin: 14px 0 8px; color: var(--q-bronze-dark); }
     .st-note { font-size: .78rem; line-height: 1.7; color: var(--v2-muted); margin: 8px 0 0; }
     .st-filter { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .sp-box { border: 1px solid var(--v2-line); border-radius: 14px; background: var(--v2-surface); overflow: hidden; }
+    .sp-row { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 14px; border-bottom: 1px solid var(--v2-line); cursor: pointer; color: var(--v2-ink); }
+    .sp-row:last-child { border-bottom: 0; }
+    .sp-row span { flex: 1; font-size: .86rem; font-weight: 700; } .sp-row small { display: block; font-size: .74rem; font-weight: 500; color: var(--v2-muted); }
+    .sp-row input { width: 20px; height: 20px; accent-color: var(--v2-bronze-d); flex: none; }
+    .sp-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0; font-size: .8rem; color: var(--v2-muted); }
+    .sp-foot button { min-height: 44px; }
     .tag.st-tag { background: var(--v2-bronze-d); color: #fff; }
     .sr-fam { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--v2-line); border-radius: 16px; background: var(--v2-surface); }
     .sr-fam > div { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; font-size: .8rem; }
@@ -3030,10 +3037,11 @@
       <p class="st-note" id="stPickNote"></p>
 
       <div style="margin:12px 0;">
-        <label
+        <label id="permTitle"
           style="font-weight:800; font-size:0.86rem; display:block; margin-bottom:8px; color:var(--q-bronze-dark);">
           الصلاحيات المسموحة لهذا الحساب (تحكم كامل بالتفعيل والإلغاء):
         </label>
+        <div id="storePermBox" hidden></div>
         <div class="perm-grid" id="modalPermCheckboxes"></div>
       </div>
 
@@ -3596,6 +3604,25 @@
     // The store report has its own permissions; accounts saved before them keep what the weekly report gave them
     const storeSecOk = (p, sec) => { const k = sec.toLowerCase(); return !!(('stores_' + k) in p ? p['stores_' + k] : p['weekly_' + k]); };
     const withStorePerms = p => ({ ...p, stores_women: storeSecOk(p, 'Women'), stores_men: storeSecOk(p, 'Men'), stores_kids: storeSecOk(p, 'Kids') });
+
+    // Store employees share one set, shown as a few lines. Saved as the same single permissions, so nothing else changes.
+    const STORE_SET = [
+      ['البحث والسكان', 'المستودع والمحلات ومحتويات البين', ['mode_wh_only', 'mode_stores_only', 'mode_wh_stores', 'scan_bin']],
+      ['تقرير التوزيع', 'مع تصدير إكسل', ['generate_reports']],
+      ['سرعة البيع', 'رجالي ونسائي وأطفال', ['velocity_men', 'velocity_women', 'velocity_kids']],
+      ['تقرير المحلات الأسبوعي', 'لمحله فقط', ['stores_women', 'stores_men', 'stores_kids']],
+      ['تقرير Slow Moving', '', ['slow_moving']],
+      ['إضافة صور للموديلات', 'تظهر بعد موافقتك', ['add_photo']]
+    ];
+    const STORE_KEYS = STORE_SET.flatMap(g => g[2]);
+    // What a store account has beyond, or without, the shared set
+    const storeSetDiff = p => { p = withStorePerms(p); return { extra: Object.keys(PERMISSION_LABELS).filter(k => p[k] && !STORE_KEYS.includes(k)), missing: STORE_KEYS.filter(k => !p[k]) }; };
+    function permTagsHtml(p) {
+      const tag = (t, c = 'tag-bronze') => `<span class="tag ${c}">${t}</span>`, lbl = k => PERMISSION_LABELS[k][currentLang];
+      if (!p.store) return Object.keys(PERMISSION_LABELS).filter(k => withStorePerms(p)[k]).map(k => tag(lbl(k))).join('');
+      const d = storeSetDiff(p);
+      return tag('صلاحيات موظف محل') + d.extra.map(k => tag('زيادة: ' + lbl(k), 'tag-green')).join('') + d.missing.map(k => tag('بدون: ' + lbl(k), 'tag-red')).join('');
+    }
 
     const ROLE_PRESETS = {
       admin: { mode_wh_only: true, mode_stores_only: true, mode_wh_stores: true, scan_bin: true, view_eligible_store: true, generate_reports: true, manage_data: true, manage_users: true, velocity_men: true, velocity_women: true, velocity_kids: true, weekly_women: true, weekly_men: true, weekly_kids: true, weekly_yiwu: true, weekly_cost: true, sale_suggest: true },
@@ -11364,7 +11391,7 @@
                     <td>${u.active ? '<span class="tag tag-green">فعّال</span>' : '<span class="tag tag-red">موقوف</span>'}</td>
                     <td>
                       <div style="display:flex; gap:4px; flex-wrap:wrap;">
-                        ${Object.keys(PERMISSION_LABELS).map(pk => withStorePerms(u.permissions)[pk] ? `<span class="tag tag-bronze">${PERMISSION_LABELS[pk][currentLang]}</span>` : '').join('')}
+                        ${permTagsHtml(u.permissions)}
                       </div>
                     </td>
                     <td>
@@ -11410,6 +11437,7 @@
       document.getElementById('editUserActive').checked = u ? u.active : true;
 
       const perms = u ? u.permissions : ROLE_PRESETS.user;
+      editorAll = false; editorMgmtPerms = null;
       pickEditorStore(perms.store || '');
       renderModalPermissionCheckboxes(perms);
       modal.classList.add('open');
@@ -11420,14 +11448,42 @@
     }
 
     function applyRolePresetPermissions() {
+      if (editorStore) return; // a store account keeps the shared store set whatever the role
       const role = document.getElementById('editUserRole').value;
       renderModalPermissionCheckboxes(ROLE_PRESETS[role] || ROLE_PRESETS.user);
     }
 
-    let editorStore = '';
+    let editorStore = '', editorAll = false, editorMgmtPerms = null;
+    const editorPerms = () => Object.fromEntries([...document.querySelectorAll('.modal-perm-cb')].map(cb => [cb.value, cb.checked]));
+    // Tapping a store gives the shared set; back to management returns what was ticked before
+    function chooseEditorStore(code) {
+      const was = editorStore;
+      if (code && !was) editorMgmtPerms = editorPerms();
+      pickEditorStore(code);
+      if (code && !was) setStoreSet();
+      else if (!code && was && editorMgmtPerms) renderModalPermissionCheckboxes(editorMgmtPerms);
+      else renderStoreSet();
+    }
+    const setStoreSet = () => renderModalPermissionCheckboxes(Object.fromEntries(STORE_KEYS.map(k => [k, true])));
+    function toggleStoreGroup(i, on) {
+      const p = editorPerms(); STORE_SET[i][2].forEach(k => { p[k] = on; });
+      if (!p.add_photo) p.photo_direct = false;
+      renderModalPermissionCheckboxes(p);
+    }
+    function renderStoreSet() {
+      const box = document.getElementById('storePermBox'), grid = document.getElementById('modalPermCheckboxes');
+      box.hidden = !editorStore; grid.hidden = !!editorStore && !editorAll; grid.style.display = grid.hidden ? 'none' : '';
+      document.getElementById('permTitle').textContent = editorStore ? 'صلاحيات موظف محل (نفسها لكل المحلات):' : 'الصلاحيات المسموحة لهذا الحساب (تحكم كامل بالتفعيل والإلغاء):';
+      if (!editorStore) return;
+      const p = editorPerms(), d = storeSetDiff(p), same = !d.extra.length && !d.missing.length;
+      box.innerHTML = `<div class="sp-box">${STORE_SET.map(([t, n, ks], i) => `<label class="sp-row"><input type="checkbox" data-g="${i}" ${ks.every(k => p[k]) ? 'checked' : ''} onchange="toggleStoreGroup(${i}, this.checked)" /><span>${t}${n ? `<small>${n}</small>` : ''}</span></label>`).join('')}</div>
+        <div class="sp-foot"><span>${same ? 'مثل باقي موظفي المحلات.' : `مختلف عن باقي موظفي المحلات${d.extra.length ? ` · زيادة ${d.extra.length}` : ''}${d.missing.length ? ` · ناقص ${d.missing.length}` : ''}`}</span>
+        <span style="display:flex; gap:8px; flex-wrap:wrap;">${same ? '' : '<button type="button" class="btn btn-outline btn-sm" onclick="setStoreSet()">توحيد مع الباقي</button>'}<button type="button" class="btn btn-outline btn-sm" aria-expanded="${editorAll}" onclick="editorAll = !editorAll; renderStoreSet()">${editorAll ? 'إخفاء التفاصيل' : 'كل الصلاحيات بالتفصيل'}</button></span></div>`;
+      STORE_SET.forEach(([, , ks], i) => { const n = ks.filter(k => p[k]).length; box.querySelector(`[data-g="${i}"]`).indeterminate = n > 0 && n < ks.length; });
+    }
     function pickEditorStore(code) {
       editorStore = code;
-      document.getElementById('editUserStore').innerHTML = [['', 'الإدارة (كل المحلات)'], ...USER_STORES].map(([c, n]) => `<button type="button" role="radio" aria-checked="${c === code}" onclick="pickEditorStore('${c}')">${n}</button>`).join('');
+      document.getElementById('editUserStore').innerHTML = [['', 'الإدارة (كل المحلات)'], ...USER_STORES].map(([c, n]) => `<button type="button" role="radio" aria-checked="${c === code}" onclick="chooseEditorStore('${c}')">${n}</button>`).join('');
       document.getElementById('stPickNote').textContent = code
         ? `تقرير المحلات الأسبوعي يعرض له محل ${userStoreName(code)} فقط. باقي الشاشات حسب الصلاحيات أدناه.`
         : 'تقرير المحلات الأسبوعي يعرض له كل المحلات. باقي الشاشات حسب الصلاحيات أدناه.';
@@ -11446,6 +11502,8 @@
       const add = box.querySelector('[value=add_photo]'), dir = box.querySelector('[value=photo_direct]');
       dir.onchange = () => { if (dir.checked) add.checked = true; };
       add.onchange = () => { if (!add.checked) dir.checked = false; };
+      box.onchange = renderStoreSet; // after the two rules above
+      renderStoreSet();
     }
 
     async function saveUserFromModal() {
