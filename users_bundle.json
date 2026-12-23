@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23 14:27:20",
+  "updated_at": "2026-12-23 14:31:13",
   "users": [
     {
       "username": "admin",
@@ -572,7 +572,7 @@
     },
     {
       "username": "daraghmeh",
-      "pw_hash": "s1:cd22a3aa4ad7162001233697cd9510543ff1dbbd8a37c8155a0b7df1a84484e8",
+      "pw_hash": "s1:be7b61e634cb5baeac3f4927bc5e82e31ca20b9ae0d3ee7bcf1a5da3abfac447",
       "display_name": "Mohammad daraghmeh",
       "role": "user",
       "active": true,
@@ -602,8 +602,7 @@
         "photo_direct": false,
         "activity_log": false,
         "store": "S0004"
-      },
-      "must_change": true
+      }
     },
     {
       "username": "khazaaleh",
