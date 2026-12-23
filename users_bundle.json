@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23 14:37:48",
+  "updated_at": "2026-12-23 14:48:12",
   "users": [
     {
       "username": "admin",
@@ -711,7 +711,7 @@
     },
     {
       "username": "hussein",
-      "pw_hash": "s1:cd22a3aa4ad7162001233697cd9510543ff1dbbd8a37c8155a0b7df1a84484e8",
+      "pw_hash": "s1:d4138b4976a9b57469ff17f6662cb775c293cf3c60fd5e60a57a1555cc808180",
       "display_name": "Zaid Hussein",
       "role": "user",
       "active": true,
@@ -741,8 +741,7 @@
         "photo_direct": false,
         "activity_log": false,
         "store": "S0011"
-      },
-      "must_change": true
+      }
     },
     {
       "username": "omarav",
