@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23 12:37:26",
+  "updated_at": "2026-12-23 12:43:58",
   "users": [
     {
       "username": "admin",
@@ -539,7 +539,7 @@
     },
     {
       "username": "rammal",
-      "pw_hash": "s1:cd22a3aa4ad7162001233697cd9510543ff1dbbd8a37c8155a0b7df1a84484e8",
+      "pw_hash": "s1:4ed55eab5ed2c6eb6f56c00d4b44259fb0ae071a90929095bbc0d984b694800d",
       "display_name": "Amjad Rammal",
       "role": "user",
       "active": true,
@@ -568,8 +568,7 @@
         "add_photo": true,
         "photo_direct": false,
         "activity_log": false
-      },
-      "must_change": true
+      }
     }
   ]
 }
