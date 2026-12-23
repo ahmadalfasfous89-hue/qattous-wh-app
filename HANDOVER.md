@@ -139,6 +139,8 @@ The PC **no longer publishes**: the flag file `CLOUD_PIPELINE_ON` makes `cloud_s
 ### 4.0 Reports hub (added 2026-12-15)
 The "التقارير" tab in the bottom bar opens three reports: Sales Velocity (4.1), Warehouse → stores distribution (4.2) and Store → store transfer (4.3).
 
+**Transfers need the cost permission (2026-12-23):** 4.2, 4.3, the "top-priority stores" button on an item opened from Sales Velocity, and the old distribution page all check `canTransfer()` (= `weekly_cost`). `generate_reports` now only gives the item Excel on the scan screen.
+
 ### 4.1 Sales Velocity report (added 2026-12-15)
 - **Screen:** Reports, then "سرعة البيع". Tabs: رجالي، نسائي، أحذية وشنط، أطفال.
 - **Permissions:** `velocity_men` / `velocity_women` / `velocity_kids`, one per section, ticked in the Users tab. The admin preset has all three.

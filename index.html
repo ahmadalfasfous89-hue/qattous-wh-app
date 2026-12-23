@@ -3575,7 +3575,7 @@
       mode_wh_stores: { ar: '🔄 تشييك مستودع ومحلات', en: '🔄 Check Warehouse & Stores' },
       scan_bin: { ar: '🗄️ سكان البين ومحتوياته', en: '🗄️ Scan Bin Contents' },
       view_eligible_store: { ar: '⭐ معرفة المحل الأحق للآيتم', en: '⭐ View Eligible Store Priority' },
-      generate_reports: { ar: '📊 كبسة الريبورت وتصدير إكسل', en: '📊 Distribution Report & Excel' },
+      generate_reports: { ar: '📥 تنزيل إكسل الصنف من الفحص', en: '📥 Item Excel from Scan' },
       manage_data: { ar: '🔄 تحديث شيتات الإكسل', en: '🔄 Update Excel Data Sheets' },
       manage_users: { ar: '👥 إدارة اليوزرات والصلاحيات', en: '👥 Manage Users & Permissions' },
       velocity_men: { ar: '📈 سرعة البيع: رجالي', en: '📈 Sales Velocity: Men' },
@@ -3588,7 +3588,7 @@
       stores_women: { ar: '🏬 تقرير المحلات الأسبوعي: نسائي', en: '🏬 Weekly Store Report: Women' },
       stores_men: { ar: '🏬 تقرير المحلات الأسبوعي: رجالي', en: '🏬 Weekly Store Report: Men' },
       stores_kids: { ar: '🏬 تقرير المحلات الأسبوعي: أطفال', en: '🏬 Weekly Store Report: Kids' },
-      weekly_cost: { ar: '💰 التقرير الأسبوعي: التكاليف', en: '💰 Weekly Report: Costs' },
+      weekly_cost: { ar: '💰 التكاليف والترانسفير', en: '💰 Costs & Transfers' },
       sale_suggest: { ar: '💡 اقتراحات السيل', en: '💡 Sale Suggestions' },
       slow_moving: { ar: '🐢 تقرير Slow Moving', en: '🐢 Slow Moving Report' },
       add_photo: { ar: '📷 إضافة صور لموديلات التقارير الأسبوعية', en: '📷 Add Photos (weekly items)' },
@@ -3608,7 +3608,7 @@
     // Store employees share one set, shown as a few lines. Saved as the same single permissions, so nothing else changes.
     const STORE_SET = [
       ['البحث والسكان', 'المستودع والمحلات ومحتويات البين', ['mode_wh_only', 'mode_stores_only', 'mode_wh_stores', 'scan_bin']],
-      ['تقرير التوزيع', 'مع تصدير إكسل', ['generate_reports']],
+      ['تنزيل إكسل الصنف', 'من شاشة الفحص', ['generate_reports']],
       ['سرعة البيع', 'رجالي ونسائي وأطفال', ['velocity_men', 'velocity_women', 'velocity_kids']],
       ['تقرير المحلات الأسبوعي', 'لمحله فقط', ['stores_women', 'stores_men', 'stores_kids']],
       ['تقرير Slow Moving', '', ['slow_moving']],
@@ -3712,6 +3712,9 @@
     }
 
     // ==================== PERMISSIONS & NAVIGATION ====================
+    // Every transfer screen and file (warehouse to stores, stores to stores, one item to the top stores) needs the cost permission
+    const canTransfer = () => !!((currentUser.permissions || {}).weekly_cost);
+    const noTransfer = () => { if (canTransfer()) return false; showToast('الترانسفير متاح فقط لمن لديه صلاحية التكاليف.', true); return true; };
     function applyUserPermissionsUI() {
       const p = currentUser.permissions || {};
       document.getElementById('currentUserDisplay').textContent = currentUser.display_name + (p.store ? ' · ' + userStoreName(p.store) : '');
@@ -3724,7 +3727,7 @@
       const hasStores = ['Women', 'Men', 'Kids'].some(s => storeSecOk(p, s));
       const hasWeekly = !!(p.weekly_women || p.weekly_men || p.weekly_kids || p.weekly_yiwu);
       const hasSale = !!(p.sale_suggest && hasWeekly);
-      const hasReports = !!(p.generate_reports || hasVel || hasWeekly || hasStores || p.activity_log || p.slow_moving || p.add_photo || p.manage_users);
+      const hasReports = !!(canTransfer() || hasVel || hasWeekly || hasStores || p.activity_log || p.slow_moving || p.add_photo || p.manage_users);
       document.getElementById('navReportTab').style.display = hasReports ? 'flex' : 'none';
       document.getElementById('rhVelocity').style.display = hasVel ? 'flex' : 'none';
       document.getElementById('rhWeekly').style.display = hasWeekly ? 'flex' : 'none';
@@ -3735,8 +3738,12 @@
       document.getElementById('rhStores').style.display = hasStores ? 'flex' : 'none';
       document.querySelector('#rhStores b').textContent = p.store ? `تقرير محل ${userStoreName(p.store)}` : 'تقرير المحلات الأسبوعي';
       document.querySelector('#rhStores small').textContent = p.store ? 'مبيعات محلك ورصيده لكل موديل، مع Excel' : 'كيف باع كل موديل في كل محل: الوارد والمباع والرصيد والـ Sell Thru، مع Excel';
-      document.getElementById('rhTrWhSt').style.display = p.generate_reports ? 'flex' : 'none';
-      document.getElementById('rhTrStSt').style.display = p.generate_reports ? 'flex' : 'none';
+      document.getElementById('rhTrWhSt').style.display = canTransfer() ? 'flex' : 'none';
+      document.getElementById('rhTrStSt').style.display = canTransfer() ? 'flex' : 'none';
+      if (!canTransfer()) {                                                  // permission taken away while a transfer screen is open
+        if (!document.getElementById('trView').hidden) closeTransfer();
+        if (!document.getElementById('wdView').hidden) closeWhDist();
+      }
       document.getElementById('rhLog').style.display = p.activity_log ? 'flex' : 'none';
       document.getElementById('rhNone').hidden = hasReports;
       document.getElementById('navDataTab').style.display = p.manage_data ? 'flex' : 'none';
@@ -3775,7 +3782,7 @@
       // If currently on a hidden view, return to scannerView
       const activeView = document.querySelector('.view-section.active');
       if (activeView) {
-        if ((activeView.id === 'reportView' && !p.generate_reports) || (activeView.id === 'reportsHub' && !hasReports)) switchView('scannerView');
+        if ((activeView.id === 'reportView' && !canTransfer()) || (activeView.id === 'reportsHub' && !hasReports)) switchView('scannerView');
         if (activeView.id === 'dataView' && !p.manage_data) switchView('scannerView');
         if (activeView.id === 'usersView' && !p.manage_users) switchView('scannerView');
       }
@@ -6738,6 +6745,7 @@
     }
 
     function openItemInReport(itemNo) {
+      if (noTransfer()) return;
       switchView('reportView');
       document.getElementById('repScopeType').value = 'item';
       document.getElementById('repSectionGroup').style.display = 'none';
@@ -7874,6 +7882,7 @@
 
     // ---- screen
     async function openWhDist() {
+      if (noTransfer()) return;
       if (!cloudBundle) { try { await refreshRemoteCloudData(false); } catch (_) { } }
       if (!cloudBundle || !cloudBundle.inv_by_bc) { showToast('بيانات المخزون لم تُحمَّل بعد. حاول بعد قليل.', true); return; }
       logAct('transfer', 'من المستودع للمحلات');
@@ -8073,6 +8082,7 @@
     const trSeasonLbl = c => /^\d{2}(10|20)$/.test(c) ? `${c.slice(2) === '10' ? 'SS' : 'FW'}${c.slice(0, 2)}` : c;
 
     async function openTransfer() {
+      if (noTransfer()) return;
       if (!cloudBundle) { try { await refreshRemoteCloudData(false); } catch (_) { } }
       if (!cloudBundle || !cloudBundle.inv_by_bc) { showToast('بيانات المخزون لم تُحمَّل بعد. حاول بعد قليل.', true); return; }
       logAct('transfer', 'من المحلات للمحلات');
@@ -8362,6 +8372,7 @@
     }
 
     async function trTop3Export(itemNo, btn) {
+      if (noTransfer()) return;
       if (!cloudBundle) { try { await refreshRemoteCloudData(false); } catch (_) { } }
       if (!cloudBundle || !cloudBundle.inv_by_bc) { showToast('بيانات المخزون لم تُحمَّل بعد. حاول بعد قليل.', true); return; }
       const r = trTop3Compute(itemNo);
@@ -9240,7 +9251,7 @@
       await executeLookup(code, { silent: true });
       if (!open) return;
       const area = document.getElementById('scanResultsArea');
-      const itemNo = VEL.item && VEL.item.item, canTr = !!(currentUser.permissions && currentUser.permissions.generate_reports);
+      const itemNo = VEL.item && VEL.item.item, canTr = canTransfer();
       area.insertAdjacentHTML('afterbegin', `<div id="velBackChip" class="vl-chiprow"><button type="button" class="vl-backchip" data-a="back"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>رجوع لسرعة البيع</button>
         ${canTr && itemNo ? `<button type="button" class="vl-backchip vl-trchip" data-a="tr"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg>ترانسفير للمحلات الأعلى أولوية</button>` : ''}</div>`);
       const row = document.getElementById('velBackChip');
