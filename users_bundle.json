@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24 00:26:57",
+  "updated_at": "2026-12-24 09:34:23",
   "users": [
     {
       "username": "admin",
@@ -880,7 +880,7 @@
     },
     {
       "username": "zreqat",
-      "pw_hash": "s1:cd22a3aa4ad7162001233697cd9510543ff1dbbd8a37c8155a0b7df1a84484e8",
+      "pw_hash": "s1:d11ca7509682ad5e33df961c9b10f48a36cd2fbd3e1a8217ca739781a4640a1e",
       "display_name": "Zreqat",
       "role": "user",
       "active": true,
@@ -910,8 +910,7 @@
         "photo_direct": false,
         "activity_log": false,
         "store": "S0002"
-      },
-      "must_change": true
+      }
     },
     {
       "username": "shamekh",
