@@ -7487,9 +7487,16 @@
       try { if (tok) localStorage.setItem(GW_SESSION_KEY, JSON.stringify({ u: (currentUser.username || '').toLowerCase(), t: tok })); else localStorage.removeItem(GW_SESSION_KEY); } catch (_) { }
     }
 
+    // Chrome on Android hides the device model in its User-Agent, so the activity log gets it from here (?dm=)
+    let devModel = '';
+    try {
+      if (/Android/i.test(navigator.userAgent) && navigator.userAgentData) navigator.userAgentData.getHighEntropyValues(['model']).then(v => { devModel = String(v.model || '').slice(0, 30); }).catch(() => { });
+    } catch (_) { }
+    const withDev = path => devModel ? path + (path.includes('?') ? '&' : '?') + 'dm=' + encodeURIComponent(devModel) : path;
+
     async function gw(path, opts = {}) {
       const sessionTok = getGwSession();
-      const res = await fetch(GATEWAY_URL + path, {
+      const res = await fetch(GATEWAY_URL + withDev(path), {
         ...opts,
         headers: {
           'X-QSM-User': encodeURIComponent(currentUser.username || ''),
@@ -10528,7 +10535,7 @@
     }
     function alPost(user, events) {
       try {
-        fetch(GATEWAY_URL + '/log', {
+        fetch(GATEWAY_URL + withDev('/log'), {
           method: 'POST', keepalive: true, cache: 'no-store', body: JSON.stringify({ events }),
           headers: { 'X-QSM-User': encodeURIComponent(user), 'Content-Type': 'application/json' }
         }).catch(() => { });
@@ -10658,9 +10665,9 @@
       const users = AL.d.users.filter(x => x.on || AL.d.last[x.u]);
       const q = AL.q.trim().toLowerCase();
       let ev = alRows(true);
-      if (q) ev = ev.filter(r => (alUser(r[1]).n + ' ' + r[1] + ' ' + (r[3] || '') + ' ' + (AL_A[r[2]] || [''])[0]).toLowerCase().includes(q));
+      if (q) ev = ev.filter(r => (alUser(r[1]).n + ' ' + r[1] + ' ' + (r[3] || '') + ' ' + (r[4] || '') + ' ' + (AL_A[r[2]] || [''])[0]).toLowerCase().includes(q));
       const acts = [['all', 'الكل'], ['login', 'دخول'], ['report', 'تقارير'], ['excel', 'تنزيل'], ['transfer', 'ترانسفير'], ['scan', 'بحث'], ['cost', 'التكاليف'], ['upload', 'رفع'], ['perm', 'الحسابات'], ['loginfail', 'فاشل']];
-      let h = `<div class="al-srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="alQ" placeholder="ابحث باسم شخص أو تقرير أو صنف" value="${escHtml(AL.q)}"></div>
+      let h = `<div class="al-srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="alQ" placeholder="ابحث باسم شخص أو تقرير أو صنف أو جهاز" value="${escHtml(AL.q)}"></div>
         <div class="vl-chips"><select class="sr-sel ${AL.usr !== 'all' ? 'on' : ''}" data-af="usr"><option value="all">كل المستخدمين</option>${users.map(x => `<option value="${escHtml(x.u)}" ${AL.usr === x.u ? 'selected' : ''}>${escHtml(x.n)}</option>`).join('')}</select>
         ${acts.map(([k, l]) => `<button type="button" class="vl-chip ${AL.act === k ? 'on' : ''}" data-aa="${k}">${l}</button>`).join('')}</div>`;
       if (!ev.length) return h + `<div class="vl-empty vl-g" style="border-radius:20px"><b style="display:block;color:var(--v2-ink)">لا يوجد نشاط</b>لا يوجد نشاط يطابق هذه الفترة أو الفلاتر.${AL.usr !== 'all' || AL.act !== 'all' || q ? '<br><button type="button" class="wr-btn vl-g" data-al="clear">مسح الفلاتر</button>' : ''}</div>`;
@@ -10816,7 +10823,7 @@
       Object.keys(AL_A).map(k => [k, cnt(k)]).filter(x => x[1]).sort((p, q) => q[1] - p[1]).forEach(([k, n], i) => { put(s1, a0 + 1 + i, [label(k), n, ev.length ? n / ev.length : 0]); s1.getCell(a0 + 1 + i, 3).numFmt = '0%'; });
 
       // 2. Activity (full log, newest first)
-      const s2 = sheet('النشاط', 'سجل النشاط الكامل', period, 8, [12, 10, 8, 14, 12, 14, 36, 15]);
+      const s2 = sheet('النشاط', 'سجل النشاط الكامل', period, 8, [12, 10, 8, 14, 12, 14, 36, 28]);
       head(s2, 4, ['التاريخ', 'اليوم', 'الساعة', 'المستخدم', 'الدور', 'العملية', 'التفاصيل', 'الجهاز']);
       ev.forEach((x, i) => {
         const u = alUser(x[1]), A = AL_A[x[2]] || [];

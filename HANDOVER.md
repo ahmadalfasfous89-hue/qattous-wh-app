@@ -247,6 +247,10 @@ The "التقارير" tab in the bottom bar opens three reports: Sales Velocity
 
 ---
 
+### 4.12 Device model in the activity log (added 2026-12-24)
+- Worker `devOf()` builds the device text: PDA + brand + model, phone + model, iPhone, or laptop, then app/web. PDA brands are matched in `PDA_MODELS`; add a line there when a new terminal shows up as a plain phone model.
+- The APK gives the model in its User-Agent. Chrome on Android hides it, so the app sends it as `?dm=` (`withDev()`). Older log rows keep the old text.
+
 ## 5. Daily operations
 
 - **Update stock data:** sign in with a `manage_data` account → upload the Excel files → wait for "published" (about 30 s with the cache, longer when the master sheets change).
