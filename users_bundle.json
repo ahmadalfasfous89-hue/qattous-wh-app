@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24 15:51:28",
+  "updated_at": "2026-12-24 19:58:06",
   "users": [
     {
       "username": "admin",
@@ -640,7 +640,7 @@
     },
     {
       "username": "abbadi",
-      "pw_hash": "s1:cd22a3aa4ad7162001233697cd9510543ff1dbbd8a37c8155a0b7df1a84484e8",
+      "pw_hash": "s1:6a4532a90ead0ee2a6d9e64f6ded7f2ce2be3cd56f4597a5ebba62b9a41aa917",
       "display_name": "Ehab Abbadi",
       "role": "user",
       "active": true,
@@ -670,8 +670,7 @@
         "photo_direct": false,
         "activity_log": false,
         "store": "S0012"
-      },
-      "must_change": true
+      }
     },
     {
       "username": "faouri",
