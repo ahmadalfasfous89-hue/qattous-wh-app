@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25 17:30:07",
+  "updated_at": "2026-12-25 18:05:44",
   "users": [
     {
       "username": "admin",
@@ -947,7 +947,7 @@
     },
     {
       "username": "saqer",
-      "pw_hash": "s1:cd22a3aa4ad7162001233697cd9510543ff1dbbd8a37c8155a0b7df1a84484e8",
+      "pw_hash": "s1:f2423095fa2df3660ba3e8b31bfd66f0f11e74d362235355696435aaa17d5308",
       "display_name": "عبد الرحمن",
       "role": "user",
       "active": true,
@@ -977,8 +977,7 @@
         "photo_direct": false,
         "activity_log": false,
         "store": "S0003"
-      },
-      "must_change": true
+      }
     }
   ]
 }
