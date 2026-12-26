@@ -3876,12 +3876,28 @@
 
     const RAW_BASE = 'https://raw.githubusercontent.com/ahmadalfasfous89-hue/qattous-wh-app/main';
 
-    // Fetch one JSON bundle: on GitHub Pages / APK straight from raw.githubusercontent.com (fast propagation),
-    // falling back to the copy next to the page. Returns null when nothing could be loaded.
+    // raw.githubusercontent.com keeps a branch file for 5 minutes and ignores ?t=, so right after an upload it still
+    // gives the old data. A link with the commit id is never old: ask GitHub for the newest commit first.
+    // No answer (60 questions an hour per network) -> null, and the branch link is used as before.
+    let headSha = { at: 0, p: null };
+    function latestCommit() {
+      if (headSha.p && Date.now() - headSha.at < 5000) return headSha.p;   // one question for both bundles
+      const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 4000);
+      const p = fetch(RAW_BASE.replace('raw.githubusercontent.com', 'api.github.com/repos').replace(/\/main$/, '/commits/main'), { cache: 'no-store', headers: { Accept: 'application/vnd.github.sha' }, signal: ctl.signal })
+        .then(async r => { const t = r.ok ? (await r.text()).trim() : ''; return /^[0-9a-f]{40}$/.test(t) ? t : null; })
+        .catch(() => null).finally(() => clearTimeout(tm));
+      headSha = { at: Date.now(), p };
+      return p;
+    }
+
+    // Fetch one JSON bundle: on GitHub Pages / APK straight from raw.githubusercontent.com (newest commit, then the
+    // branch), falling back to the copy next to the page. Returns null when nothing could be loaded.
     async function fetchBundle(name) {
       const ts = Date.now();
       const opts = { cache: 'no-store' };
+      const sha = isStaticCloudHost ? await latestCommit() : null;
       const urls = isStaticCloudHost ? [`${RAW_BASE}/${name}?t=${ts}`, `./${name}?t=${ts}`] : [`./${name}?t=${ts}`];
+      if (sha) urls.unshift(`${RAW_BASE.replace(/main$/, sha)}/${name}`);
       for (const u of urls) {
         try {
           const r = await fetch(u, opts);
@@ -7759,7 +7775,16 @@
         }
         statusEl.innerHTML = cloudProgressHtml('publish', label);
         await new Promise(r => setTimeout(r, 1000));
+        // a refresh that was already running may have the old data: check that these files are in what was loaded
+        const have = () => picked.every(p => ((cloudBundle && cloudBundle.sheets_meta) || []).some(m => m.sheet_key === p.key && m.file_name === p.name)) && stDate((cloudBundle && cloudBundle.updated_at) || '2000-01-01 00:00:00').getTime() > t0 - 60000;
         await refreshRemoteCloudData(false);
+        if (!have()) { await new Promise(r => setTimeout(r, 5500)); await refreshRemoteCloudData(false); }
+        if (!have()) {
+          statusEl.style.color = 'var(--q-bronze-dark)';
+          statusEl.textContent = ar ? 'تم النشر بنجاح، لكن هذا الجهاز ما زال يعرض البيانات السابقة. اضغط زر التحديث بعد 5 دقائق، ولا حاجة لرفع الملفات مرة أخرى.' : 'Published, but this device still shows the previous data. Tap refresh in 5 minutes; no need to upload again.';
+          loadSheetsMetadata();
+          return;
+        }
         statusEl.style.color = 'var(--q-success)';
         statusEl.innerHTML = (ar ? 'تم النشر لكل الأجهزة · ' : 'Published to every device · ') + escHtml((cloudBundle && cloudBundle.updated_at) || '');
         loadSheetsMetadata();
