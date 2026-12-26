@@ -3878,12 +3878,12 @@
 
     // raw.githubusercontent.com keeps a branch file for 5 minutes and ignores ?t=, so right after an upload it still
     // gives the old data. A link with the commit id is never old: ask GitHub for the newest commit first.
-    // No answer (60 questions an hour per network) -> null, and the branch link is used as before.
+    // Its answer is kept for a minute too, but there ?t= does get a new one. No answer (60 an hour per network) -> null, and the branch link is used as before.
     let headSha = { at: 0, p: null };
     function latestCommit() {
       if (headSha.p && Date.now() - headSha.at < 5000) return headSha.p;   // one question for both bundles
       const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 4000);
-      const p = fetch(RAW_BASE.replace('raw.githubusercontent.com', 'api.github.com/repos').replace(/\/main$/, '/commits/main'), { cache: 'no-store', headers: { Accept: 'application/vnd.github.sha' }, signal: ctl.signal })
+      const p = fetch(RAW_BASE.replace('raw.githubusercontent.com', 'api.github.com/repos').replace(/\/main$/, '/commits/main?t=') + Date.now(), { cache: 'no-store', headers: { Accept: 'application/vnd.github.sha' }, signal: ctl.signal })
         .then(async r => { const t = r.ok ? (await r.text()).trim() : ''; return /^[0-9a-f]{40}$/.test(t) ? t : null; })
         .catch(() => null).finally(() => clearTimeout(tm));
       headSha = { at: Date.now(), p };
