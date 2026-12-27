@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-27 10:28:37",
+  "updated_at": "2026-12-27 10:32:18",
   "users": [
     {
       "username": "admin",
@@ -1015,7 +1015,7 @@
     },
     {
       "username": "avpda2",
-      "pw_hash": "s1:cd22a3aa4ad7162001233697cd9510543ff1dbbd8a37c8155a0b7df1a84484e8",
+      "pw_hash": "s1:ec555bf2755ecd6bbf855ca7c02b3d38e0e7e6e943a02ef2628ade9c90b49e0d",
       "display_name": "AV PDA",
       "role": "user",
       "active": true,
@@ -1045,8 +1045,7 @@
         "photo_direct": false,
         "activity_log": false,
         "store": "S0001"
-      },
-      "must_change": true
+      }
     }
   ]
 }
