@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-27 11:42:32",
+  "updated_at": "2026-12-27 11:46:48",
   "users": [
     {
       "username": "admin",
@@ -1049,7 +1049,7 @@
     },
     {
       "username": "jihad",
-      "pw_hash": "s1:cd22a3aa4ad7162001233697cd9510543ff1dbbd8a37c8155a0b7df1a84484e8",
+      "pw_hash": "s1:4ce61ff9cb5288290924f77c084b9c93f113838f305b5a21fc5f12cb81a931f6",
       "display_name": "جهاد النجار",
       "role": "user",
       "active": true,
@@ -1078,8 +1078,7 @@
         "add_photo": false,
         "photo_direct": false,
         "activity_log": false
-      },
-      "must_change": true
+      }
     }
   ]
 }
