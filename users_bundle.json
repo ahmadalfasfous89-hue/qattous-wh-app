@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-27 13:03:03",
+  "updated_at": "2026-12-27 13:24:41",
   "users": [
     {
       "username": "admin",
@@ -1131,7 +1131,7 @@
     },
     {
       "username": "osama",
-      "pw_hash": "s1:cd22a3aa4ad7162001233697cd9510543ff1dbbd8a37c8155a0b7df1a84484e8",
+      "pw_hash": "s1:0c0dc6e90593ba9c4c4defb507737d848e2f1dd501c72cf9335dea2c84943b0f",
       "display_name": "اسامه ابو السندس",
       "role": "user",
       "active": true,
@@ -1160,8 +1160,7 @@
         "add_photo": false,
         "photo_direct": false,
         "activity_log": false
-      },
-      "must_change": true
+      }
     }
   ]
 }
