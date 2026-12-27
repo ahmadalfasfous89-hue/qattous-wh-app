@@ -3395,6 +3395,18 @@
     .sm .sm-why { margin:0; padding:0; } .sm .sm-why li { font-size:.78rem; margin-bottom:4px; list-style:none; }
     .sm .sm-rule { display:flex; gap:8px; margin-bottom:8px; background:var(--v2-surface); border:1px solid var(--v2-line); border-radius:12px; padding:8px 10px; font-size:.8rem; line-height:1.7; }
     .sm .vl-chip { display:inline-flex; gap:6px; align-items:center; } .sm .sm-chipn { opacity:.75; }
+    /* pick items for the photo catalog (approved 28-12-2026) */
+    .sm .sm-pick { border:1px solid var(--v2-line) !important; background:var(--v2-surface) !important; color:var(--v2-bronze-d); border-radius:99px; padding:6px 16px; font-size:.78rem; font-weight:700; } .sm .sm-pick.on { background:var(--v2-ink) !important; color:var(--v2-surface); }
+    .sm .sm-ck { width:26px; height:26px; border-radius:50%; border:2px solid color-mix(in srgb, var(--v2-ink) 25%, transparent); flex:none; align-self:center; display:grid; place-items:center; color:transparent; font-size:.95rem; font-weight:800; line-height:1; }
+    .sm .sel .sm-ck { background:var(--v2-bronze); border-color:var(--v2-bronze); color:#fff; } .sm .sm-it.sel { box-shadow:inset 0 0 0 2px var(--v2-bronze); }
+    .sm .sm-all { display:flex; align-items:center; gap:9px; width:100%; border:1px dashed color-mix(in srgb, var(--v2-ink) 25%, transparent) !important; background:transparent !important; color:var(--v2-ink); border-radius:12px; padding:8px 12px; margin-bottom:10px; font-size:.8rem; font-weight:700; } .sm .sm-all > :last-child { margin-inline-start:auto; color:var(--v2-muted); }
+    .sm .sm-bar2 { position:absolute; inset-inline:12px; bottom:calc(12px + env(safe-area-inset-bottom, 0px)); max-width:736px; margin:0 auto; z-index:6; display:flex; align-items:center; gap:10px; background:#2a2622; color:#fff; border-radius:18px; padding:10px 12px; box-shadow:0 8px 24px rgba(0,0,0,.28); } .sm .sm-bar2[hidden] { display:none; }
+    .sm .sm-bar2 .n { flex:1; min-width:0; line-height:1.5; } .sm .sm-bar2 .n b { display:block; font-size:.88rem; } .sm .sm-bar2 .n small { font-size:.72rem; color:#d9cdbd; }
+    .sm .sm-bar2 button { border:0; border-radius:12px; padding:9px 14px; font-size:.82rem; font-weight:700; } .sm .sm-bar2 .c { background:rgba(255,255,255,.14) !important; color:#fff; } .sm .sm-bar2 .g { background:#fff !important; color:#2a2622; } .sm .sm-bar2 button:disabled { opacity:.45; }
+    .sm .sm-cnt { font-size:.68rem; font-weight:700; background:var(--v2-bronze); color:#fff; border-radius:99px; padding:2px 9px; margin-inline-start:7px; }
+    .sm .sm-strip { display:flex; gap:6px; overflow-x:auto; margin:10px 0; padding-bottom:4px; } .sm .sm-strip img { width:50px; height:66px; flex:none; border-radius:9px; object-fit:cover; background:#f6f1ea; }
+    .sm .sm-opt { padding:10px 2px; border-bottom:1px solid var(--v2-line); font-size:.84rem; } .sm .sm-opt small { display:block; color:var(--v2-muted); font-size:.73rem; line-height:1.7; }
+    .sm .sm-cta { width:100%; border:0 !important; border-radius:14px; background:var(--v2-ink) !important; color:var(--v2-surface); font-size:.88rem; font-weight:700; padding:13px; margin-top:12px; } .sm .sm-cta:disabled { opacity:.6; }
   </style>
   <div class="vl sr sm" id="smView" hidden>
     <section class="vl-pane on">
@@ -3405,6 +3417,7 @@
         <button class="vl-ib" type="button" id="smReload" title="تحديث"><svg class="i" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
       </header>
       <button class="vl-fab" type="button" id="smExportBtn" hidden><svg class="i" viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>Excel</button>
+      <div class="sm-bar2" id="smBar" hidden></div>
     </section>
     <div class="vl-veil" id="smVeil"></div>
     <div class="vl-sheet vl-g" id="smSheet"></div>
@@ -10891,7 +10904,7 @@
     // ---- Slow Moving report (approved 21-12-2026; permission slow_moving, e.g. marketing) ----
     // The Worker serves slow.json: only the Dead / Slow items (rules in cloud_pipeline/slow_build.py), no costs.
     // Stock per store comes from the app data (today); photos from the photo index.
-    const SM = { d: null, loading: false, view: 'home', sec: '', f: 'all', dept: 'all', sort: 'oh', bound: false };
+    const SM = { d: null, loading: false, view: 'home', sec: '', f: 'all', dept: 'all', sort: 'oh', bound: false, mode: false, sel: new Set() };   // sel = picked item codes
     const SM_LOC = [['S0001', 'أفنيو'], ['S0011', 'مكة مول'], ['S0002', 'خلدا'], ['S0003', 'طبربور'], ['S0004', 'مرج الحمام'], ['S0010', 'إربد'], ['S0012', 'بوابة المدينة'], ['W0001', 'المستودع']];
     const SM_SEC = { Women: ['نسائي', '👗'], Shoes: ['أحذية وشنط وأحزمة', '👠'], Men: ['رجالي', '👔'], Kids: ['أطفال', '🧸'] };
     const SM_DEPT = { Boy: 'أولاد', Girl: 'بنات', 'Baby Boy': 'بيبي ولد', 'Baby Girl': 'بيبي بنت', Men: 'رجالي', Women: 'نسائي', Shoes: 'أحذية', Bags: 'شنط', Belts: 'أحزمة' };
@@ -10965,9 +10978,16 @@
       document.getElementById('smSub').textContent = '';
       document.getElementById('smBody').innerHTML = `<div class="vl-empty" style="padding:50px 20px"><div style="font-size:2.4rem">⚠️</div><b>تعذّر تحميل التقرير</b><br>${escHtml(msg)}<br><button type="button" class="vl-chip on" data-sm="reload" style="margin-top:12px">إعادة المحاولة</button></div>`;
     }
+    const smPicked = () => SM.d ? SM.d.items.filter(x => SM.sel.has(x.item)) : [];
+    function smBar() {
+      const p = smPicked(), on = SM.mode || p.length > 0, bar = document.getElementById('smBar');
+      bar.hidden = !on; document.getElementById('smExportBtn').hidden = on || !SM.d.items.length;
+      bar.innerHTML = `<div class="n"><b>${p.length ? `<span class="num">${p.length}</span> صنف محدد` : 'اختر الأصناف'}</b><small>${p.length ? `<span class="num">${smF(smAgg(p).oh)}</span> قطعة` : 'اضغط على الصنف لتحديده'}</small></div>
+        <button type="button" class="c" data-sm="clear">${p.length ? 'مسح' : 'إلغاء'}</button><button type="button" class="g" data-sm="pickxl"${p.length ? '' : ' disabled'}>⬇ Excel</button>`;
+    }
     function smRender() {
       const D = SM.d; if (!D) return;
-      document.getElementById('smExportBtn').hidden = !D.items.length;
+      smBar();
       document.getElementById('smBack').title = SM.view === 'sec' ? 'رجوع للملخص' : 'رجوع';
       if (SM.view === 'sec') return smSecView();
       document.getElementById('smTitle').textContent = 'Slow Moving';
@@ -10980,8 +11000,8 @@
         <button type="button" class="sm-how" data-sm="how">ⓘ كيف بنحدد Dead و Slow؟</button><h4 class="sm-h">حسب القسم</h4>`;
       for (const sec of Object.keys(SM_SEC)) {
         if (!(sec in secOh)) continue;
-        const g = smAgg(D.items.filter(x => x.sec === sec)), so = secOh[sec] || 1, t = so || 1;
-        h += `<button type="button" class="sm-sec" data-smsec="${sec}"><div class="h"><span class="ic">${SM_SEC[sec][1]}</span><b>${SM_SEC[sec][0]}</b><span style="color:var(--v2-muted)">‹</span></div>
+        const g = smAgg(D.items.filter(x => x.sec === sec)), so = secOh[sec] || 1, t = so || 1, nSel = smPicked().filter(x => x.sec === sec).length;
+        h += `<button type="button" class="sm-sec" data-smsec="${sec}"><div class="h"><span class="ic">${SM_SEC[sec][1]}</span><b>${SM_SEC[sec][0]}${nSel ? `<span class="sm-cnt"><span class="num">${nSel}</span> محدد</span>` : ''}</b><span style="color:var(--v2-muted)">‹</span></div>
           <div class="sm-st"><div class="d"><b class="num">${g.d}</b><span>Dead</span></div><div class="s"><b class="num">${g.s}</b><span>Slow</span></div><div class="p"><b class="num">${smF(g.oh)}</b><span>قطعة عالقة</span></div></div>
           <div class="sm-bar"><i style="width:${g.ohD / t * 100}%;background:var(--dead)"></i><i style="width:${g.ohS / t * 100}%;background:var(--slow)"></i></div>
           <div class="sm-foot">${smPct(g.oh / so)} من مخزون القسم · <span class="num">${g.n}</span> من <span class="num">${(D.meta.secItems || {})[sec] || 0}</span> صنف</div></button>`;
@@ -10991,17 +11011,19 @@
         `<div class="sm-loc"><span style="width:130px">${k}</span><div class="lb"><i style="width:${n / D.items.length * 100}%"></i></div><b class="num">${n}</b></div>`).join('')}</div>`;
       document.getElementById('smBody').innerHTML = h;
     }
+    const smShown = () => SM.d.items.filter(x => x.sec === SM.sec && (SM.f === 'all' || x.st === SM.f) && (SM.dept === 'all' || x.dept === SM.dept));
     function smSecView() {
       const all = SM.d.items.filter(x => x.sec === SM.sec), g = smAgg(all);
       document.getElementById('smTitle').textContent = `${SM_SEC[SM.sec][0]} · Slow Moving`;
       document.getElementById('smSub').textContent = `${g.n} صنف · ${smF(g.oh)} قطعة عالقة`;
       const depts = [...new Set(all.map(x => x.dept).filter(Boolean))];
-      const l = all.filter(x => (SM.f === 'all' || x.st === SM.f) && (SM.dept === 'all' || x.dept === SM.dept));
+      const l = smShown(), allOn = l.length > 0 && l.every(x => SM.sel.has(x.item));
       const so = { oh: (a, b) => b.oh - a.oh, wsl: (a, b) => b.wsl - a.wsl || b.oh - a.oh, so: (a, b) => a.so - b.so };
       l.sort(so[SM.sort]);
       let h = `<div class="vl-chips">${[['all', 'الكل', g.n], ['dead', 'Dead', g.d], ['slow', 'Slow', g.s]].map(([k, t, n]) => `<button type="button" class="vl-chip ${SM.f === k ? 'on' : ''}" data-smf="${k}">${t}<span class="num sm-chipn">${n}</span></button>`).join('')}</div>`;
       if (depts.length > 1) h += `<div class="vl-chips">${[['all', 'كل الفئات'], ...depts.map(d => [d, smDept(d)])].map(([k, t]) => `<button type="button" class="vl-chip ${SM.dept === k ? 'on' : ''}" data-smd="${escHtml(k)}">${escHtml(t)}</button>`).join('')}</div>`;
-      h += `<div class="sm-sort"><span><span class="num">${l.length}</span> صنف</span><select data-smsort><option value="oh">الأكثر قطع</option><option value="wsl">الأطول بدون بيع</option><option value="so">الأقل Sellout</option></select></div>`;
+      h += `<div class="sm-sort"><button type="button" class="sm-pick ${SM.mode ? 'on' : ''}" data-sm="mode">${SM.mode ? 'تم' : 'تحديد'}</button><span><span class="num">${l.length}</span> صنف</span><select data-smsort><option value="oh">الأكثر قطع</option><option value="wsl">الأطول بدون بيع</option><option value="so">الأقل Sellout</option></select></div>`;
+      if (SM.mode && l.length) h += `<button type="button" class="sm-all ${allOn ? 'sel' : ''}" data-sm="all"><span class="sm-ck">✓</span><span>${allOn ? 'إلغاء تحديد المعروض' : 'تحديد كل المعروض'}</span><span class="num">${l.length}</span></button>`;
       h += l.length ? l.map(smRow).join('') : '<div class="vl-empty">ما في أصناف بهاد الفلتر.</div>';
       const body = document.getElementById('smBody'); body.innerHTML = h;
       body.querySelector('[data-smsort]').value = SM.sort;
@@ -11012,7 +11034,7 @@
     }
     function smRow(x) {
       const u = velPhoto(x.item, x.bc);
-      return `<button type="button" class="sm-it" data-smi="${x._i}"><span class="ph">${u ? `<img src="${escHtml(u)}" alt="" loading="lazy">${b360(u)}` : ''}</span>
+      return `<button type="button" class="sm-it ${SM.sel.has(x.item) ? 'sel' : ''}" data-smi="${x._i}"${SM.mode ? ` aria-pressed="${SM.sel.has(x.item)}"` : ''}>${SM.mode ? '<span class="sm-ck">✓</span>' : ''}<span class="ph">${u ? `<img src="${escHtml(u)}" alt="" loading="lazy">${b360(u)}` : ''}</span>
         <span class="m"><b>${escHtml(x.desc)}</b><span class="c num">${escHtml(x.item)} · ${escHtml(x.art)}</span>
         <span class="sm-kv"><span class="sm-tag ${x.st}">${SM_ST[x.st]}</span><span><b class="num">${smF(x.oh)}</b> قطعة</span><span>Sellout <b class="num">${smPct(x.so)}</b></span></span>
         <span class="sm-kv" style="color:var(--v2-muted)">${x.wsl ? `بدون بيع <b class="num" style="color:var(--v2-ink)">${x.wsl}</b> أسبوع` : `آخر 4 أسابيع <b class="num" style="color:var(--v2-ink)">${smF(x.l4)}</b> قطعة`}${smSpark(x.w8)}</span>
@@ -11043,7 +11065,8 @@
           `<div><em class="num">${v}</em><i class="${v ? '' : 'z'}" style="height:${v / m * 46 + 2}px"></i><span class="num">${escHtml(String(wks[i] || '').split(' ')[0])}</span></div>`).join('')}</div></div>
         <div class="sm-blk"><h5>وين المخزون؟ <small class="num">${smF(locTot)} قطعة اليوم</small></h5>${SM_LOC.filter(([c]) => x.loc[c]).map(([c, n]) =>
           `<div class="sm-loc"><span>${n}</span><div class="lb"><i class="${c === 'W0001' ? 'wh' : ''}" style="width:${x.loc[c] / locMax * 100}%"></i></div><b class="num">${smF(x.loc[c])}</b></div>`).join('') || '<div class="vl-d">ما في مخزون اليوم.</div>'}</div>
-        <div class="sm-blk"><h5>ليش طلع بالتقرير؟</h5><ul class="sm-why">${x.why.map(w => `<li>• ${SM_WHY[w] || w}</li>`).join('')}</ul></div>`);
+        <div class="sm-blk"><h5>ليش طلع بالتقرير؟</h5><ul class="sm-why">${x.why.map(w => `<li>• ${SM_WHY[w] || w}</li>`).join('')}</ul></div>
+        <button type="button" class="sm-cta" data-sm="pick1">${SM.sel.has(x.item) ? 'إلغاء التحديد' : 'تحديد هذا الصنف للإكسل'}</button>`);
     }
     function smHow() {
       smOpenSheet(`<b style="font-size:1rem">كيف بنحدد Dead و Slow؟</b><div class="vl-d" style="white-space:normal;margin:4px 0 12px">مبني على التقرير الأسبوعي وسرعة البيع. الأصناف اللي متبقي منها أقل من 10 قطع ما بتدخل.</div>
@@ -11061,9 +11084,16 @@
         if (t.dataset.smsec) { SM.view = 'sec'; SM.sec = t.dataset.smsec; SM.f = 'all'; SM.dept = 'all'; smRender(); top(); }
         else if (t.dataset.smf) { SM.f = t.dataset.smf; smRender(); }
         else if (t.dataset.smd) { SM.dept = t.dataset.smd; smRender(); }
+        else if (t.dataset.smi && SM.mode && !e.target.closest('.ph')) { smToggle(SM.d.items[+t.dataset.smi].item); smRender(); }
         else if (t.dataset.smi) { const x = SM.d.items[+t.dataset.smi]; document.getElementById('smSheet').dataset.i = t.dataset.smi; smItem(x); }
         else if (t.dataset.sm === 'how') smHow();
         else if (t.dataset.sm === 'close') smCloseSheet();
+        else if (t.dataset.sm === 'mode') { SM.mode = !SM.mode; smRender(); }
+        else if (t.dataset.sm === 'all') { const l = smShown(), on = l.every(x => SM.sel.has(x.item)); l.forEach(x => on ? SM.sel.delete(x.item) : SM.sel.add(x.item)); smRender(); }
+        else if (t.dataset.sm === 'clear') { if (smPicked().length) SM.sel.clear(); else SM.mode = false; smRender(); }
+        else if (t.dataset.sm === 'pick1') { smToggle(SM.d.items[+document.getElementById('smSheet').dataset.i].item); SM.mode = true; smCloseSheet(); smRender(); }
+        else if (t.dataset.sm === 'pickxl') smPickSheet();
+        else if (t.dataset.sm === 'pickgo') smPickExport(t);
         else if (t.dataset.sm === 'reload' || t.id === 'smReload') { SM.d = null; smLoad(); }
         else if (t.id === 'smBack') { if (SM.view === 'sec') { SM.view = 'home'; smRender(); top(); } else closeSlowMoving(); }
         else if (t.id === 'smExportBtn') smExportBtn();
@@ -11076,6 +11106,146 @@
       btn.disabled = true; btn.textContent = 'تحميل…';
       try { await smExport(); } catch (e) { showToast(e.message || 'تعذّر تجهيز الإكسل', true); }
       finally { btn.disabled = false; btn.innerHTML = lbl; }
+    }
+    const smToggle = item => SM.sel.has(item) ? SM.sel.delete(item) : SM.sel.add(item);
+    function smPickSheet() {
+      const l = smPicked(); if (!l.length) return;
+      smOpenSheet(`<b style="font-size:1rem">ملف الإكسل</b><div class="vl-d"><span class="num">${l.length}</span> صنف · <span class="num">${smF(smAgg(l).oh)}</span> قطعة</div>
+        <div class="sm-strip">${l.slice(0, 14).map(x => velPhoto(x.item, x.bc)).filter(Boolean).map(u => `<img src="${escHtml(u)}" alt="">`).join('')}</div>
+        <div class="sm-opt"><b>كتالوج صور</b><small>صفحات A4 جاهزة للطباعة: صورة كبيرة لكل صنف، وتحتها أرقامه ومخزون كل محل ومكان للملاحظات.</small></div>
+        <div class="sm-opt"><b>المقاسات والباركود</b><small>صورة لكل لون، وبجانبها مقاساته وباركوداته وكمية كل محل.</small></div>
+        <button type="button" class="sm-cta" data-sm="pickgo">تجهيز الملف</button>`);
+    }
+    async function smPickExport(btn) {
+      const l = smPicked(); if (!l.length) return;
+      btn.disabled = true; btn.textContent = 'تحميل…';
+      try { await smCatalog(l, t => { btn.textContent = t; }); smCloseSheet(); }
+      catch (e) { showToast(e.message || 'تعذّر تجهيز الإكسل', true); }
+      finally { btn.disabled = false; btn.textContent = 'تجهيز الملف'; }
+    }
+    // One 3:4 tile per photo, filled with the photo's own background colour, so every photo has the same size
+    async function smTile(url) {
+      try {
+        const m = await createImageBitmap(await (await fetch(url)).blob());
+        const c = document.createElement('canvas'); c.width = 432; c.height = 576;
+        const g = c.getContext('2d', { willReadFrequently: true });
+        g.drawImage(m, 2, 2, 1, 1, 0, 0, 1, 1);
+        const q = g.getImageData(0, 0, 1, 1).data;
+        g.fillStyle = q[3] < 250 ? '#fff' : `rgb(${q[0]},${q[1]},${q[2]})`; g.fillRect(0, 0, 432, 576);
+        const k = Math.min(432 / m.width, 576 / m.height), w = m.width * k, h = m.height * k;
+        g.imageSmoothingQuality = 'high'; g.drawImage(m, (432 - w) / 2, (576 - h) / 2, w, h);
+        return c.toDataURL('image/jpeg', .86).split(',')[1];
+      } catch (_) { return null; }
+    }
+    // Picked items: "Catalog" (A4 portrait, 3 x 2 photo cards a page, each section on a new page) + "Sizes & Barcodes"
+    async function smCatalog(l, say) {
+      await trLoadExcelJS(); await loadImageIndex();
+      const D = SM.d, b = cloudBundle, codes = SM_LOC.map(x => x[0]), week = D.meta.week || '';
+      const ord = (x, y) => (x.st === y.st ? 0 : x.st === 'dead' ? -1 : 1) || y.oh - x.oh;
+      // colour blocks per item: only barcodes with stock today (Online counted with Avenue)
+      const blocks = x => {
+        const G = {};
+        for (const bc of (b.variants_by_item && b.variants_by_item[x.item]) || []) {
+          const st = {};
+          for (const [l0, q] of Object.entries((b.inv_by_bc && b.inv_by_bc[bc]) || {})) { const c = l0 === 'S0006' ? 'S0001' : l0; if (q > 0 && codes.includes(c)) st[c] = (st[c] || 0) + q; }
+          if (!Object.keys(st).length) continue;
+          const cs = String((b.reg_by_bc[bc] || [])[1] || ''), cut = cs.lastIndexOf('/'), sz = cut < 0 ? '' : cs.slice(cut + 1).trim();
+          const col = cut < 0 ? cs : cs.slice(0, cut);
+          (G[col] = G[col] || []).push({ bc, size: !sz || sz === '#N/A' ? 'NOT SET' : sz, st });
+        }
+        return Object.entries(G);
+      };
+      const secs = Object.keys(SM_SEC).map(k => [k, l.filter(x => x.sec === k).sort(ord)]).filter(s => s[1].length);
+      const colours = new Map(l.map(x => [x.item, blocks(x)])), tiles = {};
+      const urls = [...new Set(l.flatMap(x => [velPhoto(x.item, x.bc), ...colours.get(x.item).map(g => velPhoto(x.item, g[1][0].bc))]).filter(Boolean))];
+      for (let i = 0; i < urls.length; i += 8) {
+        await Promise.all(urls.slice(i, i + 8).map(async u => { tiles[u] = await smTile(u); }));
+        say(`الصور ${Math.min(i + 8, urls.length)}/${urls.length}`);
+      }
+      const wb = new ExcelJS.Workbook(), ids = {}, INK = 'FF2A2622', MUT = 'FF7A7168';
+      const photo = (ws, u, col, row, x, y, w, h) => {
+        if (!u || !tiles[u]) return;
+        const id = ids[u] ?? (ids[u] = wb.addImage({ base64: tiles[u], extension: 'jpeg' }));
+        ws.addImage(id, { tl: { nativeCol: col, nativeColOff: Math.round(x * 9525), nativeRow: row, nativeRowOff: Math.round(y * 9525) }, ext: { width: w, height: h }, editAs: 'oneCell' });
+      };
+      const footer = { oddFooter: `&C&8Slow Moving · Week ${week} · Page &P / &N` };
+
+      // ---- Catalog ----
+      const CW = 56, PW = 216, PH = 288, LS = ['Avenue', 'Mecca', 'Khalda', 'Tabarbour', 'Marj', 'Irbid', 'Bawabat', 'Warehouse'], line = { style: 'thin', color: { argb: 'FFCFC5B8' } };
+      const ws = wb.addWorksheet('Catalog', { views: [{ rightToLeft: true, showGridLines: false, zoomScale: 90 }], headerFooter: footer,
+        pageSetup: { orientation: 'portrait', paperSize: 9, scale: 98, horizontalCentered: true, margins: { left: .25, right: .25, top: .3, bottom: .35, header: .1, footer: .15 } } });
+      for (let c = 1; c <= 14; c++) ws.getColumn(c).width = c % 5 === 0 ? 1.3 : (CW - 5) / 7;
+      const cell = (r, c, c2, v, f, al = 'center') => {
+        if (c2 > c) ws.mergeCells(r, c, r, c2);
+        const e = ws.getCell(r, c); e.value = v; e.font = { name: 'Arial', ...f }; e.alignment = { vertical: 'middle', horizontal: al, wrapText: true };
+        return e;
+      };
+      let n = 1;
+      for (const [k, q] of secs) for (let i = 0; i < q.length; i += 6) {
+        if (n > 1) ws.getRow(n - 1).addPageBreak();
+        ws.getRow(n).height = 26;
+        cell(n++, 1, 14, `${secEn(k)}  ·  ${q.length} items  ·  ${smF(smAgg(q).oh)} pcs`, { size: 13, bold: true, color: { argb: 'FFFFFFFF' } }).fill = xlFill(INK);
+        ws.getRow(n++).height = 6;
+        for (let j = i; j < Math.min(i + 6, q.length); j += 3) {
+          [(PH + 8) * .75, 18, 24, 11, 17, 10, 13, 10, 13, 22].forEach((v, z) => { ws.getRow(n + z).height = v; });
+          q.slice(j, Math.min(j + 3, i + 6)).forEach((x, m) => {
+            const c = m * 5 + 1, d = c + 3, tone = x.st === 'dead' ? ['FFFBE1DF', 'FFB3261E'] : ['FFFDF1D6', 'FF8A600A'];
+            ws.mergeCells(n, c, n, d);
+            photo(ws, velPhoto(x.item, x.bc), c - 1, n - 1, (CW * 4 - PW) / 2, 4, PW, PH);
+            cell(n + 1, c, d, x.desc, { size: 10.5, bold: true, color: { argb: INK } });
+            cell(n + 2, c, d, x.item + '\n' + x.art, { size: 8, color: { argb: MUT } });
+            [['On hand', x.oh], ['Sold', x.sold], ['Sellout', x.so], ['Status', SM_ST[x.st]]].forEach(([t, v], z) => {
+              const bg = z === 3 ? tone[0] : 'FFF3EEE8';
+              cell(n + 3, c + z, c + z, t, { size: 7, color: { argb: MUT } }).fill = xlFill(bg);
+              const e = cell(n + 4, c + z, c + z, v, { size: 11, bold: true, color: { argb: z === 3 ? tone[1] : INK } }); e.fill = xlFill(bg); if (z < 3) e.numFmt = z === 2 ? '0%' : '#,##0';
+            });
+            codes.forEach((s, z) => {
+              const r = n + 5 + (z > 3 ? 2 : 0), cc = c + z % 4;
+              cell(r, cc, cc, LS[z], { size: 6.5, color: { argb: MUT } });
+              cell(r + 1, cc, cc, x.loc[s] || 0, { size: 9, bold: true, color: { argb: x.loc[s] ? INK : 'FFBDB4A8' } });
+            });
+            cell(n + 9, c, d, 'Notes:', { size: 8, color: { argb: MUT } }, 'left');
+            for (let r = n; r < n + 10; r++) for (let z = c; z <= d; z++) {
+              const o = {}, mg = r < n + 3 || r === n + 9;   // merged rows share one border object
+              if (r === n || r === n + 9) o.top = line;
+              if (r === n + 9) o.bottom = line;
+              if (mg || z === c) o.left = line;
+              if (mg || z === d) o.right = line;
+              ws.getCell(r, z).border = o;
+            }
+          });
+          n += 10; ws.getRow(n++).height = 8;
+        }
+      }
+      ws.pageSetup.printArea = `A1:N${n - 1}`;
+
+      // ---- Sizes & Barcodes: one block per item + colour ----
+      const T = { style: 'thin', color: { argb: 'FFD9D2C8' } }, B = { top: T, left: T, bottom: T, right: T }, F = { name: 'Arial', size: 10 }, SW = 84, SH = 112, PC = 13.5;
+      const wz = wb.addWorksheet('Sizes & Barcodes', { views: [{ rightToLeft: true, state: 'frozen', ySplit: 1 }], headerFooter: footer,
+        pageSetup: { orientation: 'landscape', paperSize: 9, scale: 72, margins: { left: .3, right: .3, top: .4, bottom: .4, header: .2, footer: .2 }, printTitlesRow: '1:1' } });
+      const H = ['Photo', 'Item', 'Color', 'Size', 'Barcode', ...SM_LOC.map(x => x[0] === 'W0001' ? 'Warehouse' : TR_STORES.find(s => s[0] === x[0])[1]), 'Total'], N = H.length;
+      xlHeader(wz, 1, H).height = 44;
+      for (let c = 1; c <= N; c++) { const e = wz.getCell(1, c); e.font = { ...F, bold: true }; e.border = B; e.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true }; }
+      [PC, 20, 15, 11, 18, ...codes.map(() => 11.5), 9].forEach((w, i) => { wz.getColumn(i + 1).width = w; });
+      const PAGE = (595 - 58) / .72 - 56;   // points that fit on one landscape page under the header
+      let r = 2, used = 0;
+      for (const [, q] of secs) for (const x of q) for (const [col, g] of colours.get(x.item)) {
+        const px = Math.max(24, Math.ceil((SH + 8) / g.length)), r0 = r, bh = px * .75 * g.length;
+        if (used && used + bh > PAGE) { wz.getRow(r - 1).addPageBreak(); used = 0; }
+        used += bh;
+        for (const v of g) {
+          const row = wz.getRow(r++), qs = codes.map(c => v.st[c] || 0); row.height = px * .75;
+          row.values = ['', x.item + '\n' + x.art, col, v.size, v.bc, ...qs, qs.reduce((a, y) => a + y, 0)];
+          for (let c = 1; c <= N; c++) { const e = row.getCell(c); e.font = c === N ? { ...F, bold: true } : F; e.border = B; e.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true }; }
+          row.getCell(5).numFmt = '@';
+        }
+        if (g.length > 1) for (const c of [1, 2, 3]) wz.mergeCells(r0, c, r - 1, c);
+        for (let c = 1; c <= N; c++) wz.getCell(r - 1, c).border = { ...B, bottom: { style: 'medium', color: { argb: 'FF906F49' } } };
+        let y = (px * g.length - SH) / 2, rr = r0 - 1;
+        while (y >= px) { y -= px; rr++; }
+        photo(wz, velPhoto(x.item, g[0].bc), 0, rr, (Math.floor(PC * 7 + 5) - SW) / 2, y, SW, SH);
+      }
+      await xlSave(wb, `Slow Moving Catalog ${week} (${l.length}).xlsx`);
     }
     // Excel: Summary + one sheet per section (photos in cells), right-to-left like the screen
     async function smExport() {
