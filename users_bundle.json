@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-27 13:24:41",
+  "updated_at": "2026-12-27 13:33:02",
   "users": [
     {
       "username": "admin",
@@ -827,7 +827,7 @@
     },
     {
       "username": "suliman",
-      "pw_hash": "s1:ad03dbeb480442139ef488d0f983f4fb8b5375ce45e51d771819e24e6124faab",
+      "pw_hash": "s1:3e3e84ea32303f42967337c8f9a97be1fc93091d4ae9f6bd0292d57093cc3199",
       "display_name": "سليمان",
       "role": "user",
       "active": true,
