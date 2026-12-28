@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28 22:27:31",
+  "updated_at": "2026-12-28 22:54:37",
   "users": [
     {
       "username": "admin",
@@ -796,7 +796,7 @@
     },
     {
       "username": "taani",
-      "pw_hash": "s1:cd22a3aa4ad7162001233697cd9510543ff1dbbd8a37c8155a0b7df1a84484e8",
+      "pw_hash": "s1:428c5b3471639eb1d1afb26adeabbbe989d63726853456440c22bc35d2bfeba4",
       "display_name": "Mustafa Taani",
       "role": "user",
       "active": true,
@@ -826,8 +826,7 @@
         "photo_direct": false,
         "activity_log": false,
         "store": "S0010"
-      },
-      "must_change": true
+      }
     },
     {
       "username": "allaham",
