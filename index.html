@@ -8625,13 +8625,38 @@
 
     // ==================== EXCEL HELPERS (laptop styling + photos) ====================
     const xlPhotoCache = {};
+    // Phones (iPhone preview, Sheets) guess the size of a photo that is tied to one cell only and stretch it over the rows.
+    // So every photo in every export is tied to two corners: xlCover = exactly these cells, xlPin = the same place and size as before.
+    function xlCover(ws, id, c0, r0, c1, r1) {
+      const at = (c, r) => ({ nativeCol: c, nativeColOff: 0, nativeRow: r, nativeRowOff: 0 });
+      ws.addImage(id, { tl: at(c0, r0), br: at(c1, r1), editAs: 'oneCell' });
+    }
+    function xlPin(wb) {
+      const E = 9525, def = (ws, k, d) => (ws.properties && ws.properties[k]) || d;
+      let last = null;
+      wb.worksheets.forEach(ws => ws.getImages().forEach(im => {
+        // ExcelJS writes a wrong photo when the same image id comes twice in a row; '5' and 5 are the same photo but not equal for it
+        if (im.imageId === last) im.imageId = typeof last === 'number' ? String(last) : +last;
+        last = im.imageId;
+        const R = im.range; if (!R || R.br || !R.ext || !R.tl) return;
+        const cw = c => Math.trunc((ws.getColumn(c + 1).width || def(ws, 'defaultColWidth', 9.14)) * 7 + 5), rh = r => (ws.getRow(r + 1).height || def(ws, 'defaultRowHeight', 15)) / .75;
+        const walk = (i, off, len, size) => { let p = off / E + len; while (p > size(i)) { p -= size(i); i++; } return [i, Math.round(p * E)]; };
+        const [c, co] = walk(R.tl.nativeCol, R.tl.nativeColOff, R.ext.width, cw), [r, ro] = walk(R.tl.nativeRow, R.tl.nativeRowOff, R.ext.height, rh);
+        R.br = new R.tl.constructor(ws, { nativeCol: c, nativeColOff: co, nativeRow: r, nativeRowOff: ro }); delete R.ext;
+      }));
+    }
+    // A photo as a bitmap; older iPhones that cannot decode it directly go through an <img>
+    async function xlBitmap(url) {
+      try { return await createImageBitmap(await (await fetch(url)).blob()); }
+      catch (_) { const im = new Image(); im.crossOrigin = 'anonymous'; im.src = url; await im.decode(); return im; }
+    }
     async function xlPhoto(item, bc) {
       const url = item ? velPhoto(item, bc) : '';
       if (!url) return null;
       if (url in xlPhotoCache) return xlPhotoCache[url];
       let out = null;
       try {
-        const bmp = await createImageBitmap(await (await fetch(url)).blob());
+        const bmp = await xlBitmap(url);
         const h = Math.min(220, bmp.height), w = Math.max(1, Math.round(bmp.width * h / bmp.height));
         const c = document.createElement('canvas'); c.width = w; c.height = h;
         const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(bmp, 0, 0, w, h);
@@ -8660,6 +8685,7 @@
       return true;
     }
     async function xlSave(wb, filename) {
+      xlPin(wb);
       const buf = new Uint8Array(await wb.xlsx.writeBuffer());
       let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
       offerExport(btoa(bin), filename, XLSX_MIME);
@@ -8691,7 +8717,7 @@
       let out = null;
       if (url) {
         try {
-          const bmp = await createImageBitmap(await (await fetch(url)).blob());
+          const bmp = await xlBitmap(url);
           const h = 64, w = Math.max(1, Math.round(bmp.width * h / bmp.height));
           const c = document.createElement('canvas'); c.width = w; c.height = h;
           c.getContext('2d').drawImage(bmp, 0, 0, w, h);
@@ -11425,7 +11451,7 @@
     // One 3:4 tile per photo, filled with the photo's own background colour, so every photo has the same size
     async function smTile(url) {
       try {
-        const m = await createImageBitmap(await (await fetch(url)).blob());
+        const m = await xlBitmap(url);
         const c = document.createElement('canvas'); c.width = 432; c.height = 576;
         const g = c.getContext('2d', { willReadFrequently: true });
         g.drawImage(m, 2, 2, 1, 1, 0, 0, 1, 1);
@@ -11433,7 +11459,8 @@
         g.fillStyle = q[3] < 250 ? '#fff' : `rgb(${q[0]},${q[1]},${q[2]})`; g.fillRect(0, 0, 432, 576);
         const k = Math.min(432 / m.width, 576 / m.height), w = m.width * k, h = m.height * k;
         g.imageSmoothingQuality = 'high'; g.drawImage(m, (432 - w) / 2, (576 - h) / 2, w, h);
-        return c.toDataURL('image/jpeg', .86).split(',')[1];
+        const b64 = c.toDataURL('image/jpeg', .86).split(',')[1]; c.width = c.height = 0;   // gives the memory back (iPhone limit)
+        return b64;
       } catch (_) { return null; }
     }
     // Picked items: the same workbook as every other report (Summary, Catalog, Sizes & Barcodes)
@@ -12904,7 +12931,7 @@
       finally { bar._busy = false; bar._h = ''; pkPaint(k); }
     }
 
-    // ---- Excel: Summary (totals of the picked items) + Catalog (photo cards, A4) + the report's own details.
+    // ---- Excel: Catalog (photo cards, A4) + the report's own details + Summary (totals of the picked items) as the last tab.
     // Read on a phone as well as a laptop: narrow columns, two cards across, only one column frozen, everything left to right
     async function pkExcel(S, say) {
       await trLoadExcelJS(); await loadImageIndex();
@@ -12913,31 +12940,18 @@
       const us = [...new Set([...(S.cards || []), ...T.blocks].map(x => velPhoto(x.item, x.bc)).filter(Boolean))];
       for (let i = 0; i < us.length; i += 8) { await Promise.all(us.slice(i, i + 8).map(async u => { tiles[u] = await smTile(u); })); say(`صور ${Math.min(i + 8, us.length)}/${us.length}`); }
       say('تجهيز…');
-      const photo = (ws, u, col, row, x, y, w, h) => { if (!u || !tiles[u]) return false; const id = ids[u] ?? (ids[u] = wb.addImage({ base64: tiles[u], extension: 'jpeg' })); ws.addImage(id, { tl: { nativeCol: col, nativeColOff: Math.round(x * 9525), nativeRow: row, nativeRowOff: Math.round(y * 9525) }, ext: { width: w, height: h }, editAs: 'oneCell' }); return true; };
+      const photo = (ws, u, c0, r0, c1, r1) => { if (!u || !tiles[u]) return false; xlCover(ws, ids[u] ?? (ids[u] = wb.addImage({ base64: tiles[u], extension: 'jpeg' })), c0, r0, c1, r1); return true; };
       const foot = { oddFooter: `&L&8${S.name}&R&8Page &P / &N` }, mar = { left: .3, right: .3, top: .4, bottom: .45, header: .1, footer: .15 };
       const band = (ws, r, n, v, h, f, bg) => { ws.mergeCells(r, 1, r, n); const c = ws.getCell(r, 1); c.value = v; c.font = F(f); c.fill = xlFill(bg); c.alignment = { vertical: 'middle', horizontal: 'left', indent: 1, wrapText: true }; ws.getRow(r).height = h; };
       const put = (c, v, f, o) => { c.value = v === '' || v == null ? null : v; if (f && typeof v === 'number') c.numFmt = f; c.font = F(o); c.border = BX; c.alignment = MID; return c; };
       const head = (ws, r, l) => { l.forEach((t, i) => { put(ws.getCell(r, i + 1), t, 0, { size: 9, bold: true, color: { argb: W } }).fill = xlFill(BR); }); ws.getRow(r).height = 36; };
 
-      // ---- Summary
-      const many = S.sums.filter(t => t.rows.length > 1), sums = many.length ? many : S.sums.slice(0, 1), N = Math.max(7, ...sums.map(t => t.cols.length)), ws = wb.addWorksheet('Summary', { views: [{ showGridLines: false, zoomScale: 90, state: 'frozen', xSplit: 1 }], headerFooter: foot, pageSetup: { paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true, margins: mar } });
-      for (let c = 1; c <= N; c++) ws.getColumn(c).width = c === 1 ? 20 : 9;
-      band(ws, 1, N, S.name, 34, { size: 17, bold: true, color: { argb: W } }, INK); band(ws, 2, N, `${S.sub}  ·  Selected items  ·  ${today}`, 38, { size: 9, color: { argb: MUT } }, SOFT); ws.getRow(3).height = 8;
-      for (let c = 1; c <= N; c++) for (const r of [4, 5]) ws.getCell(r, c).fill = xlFill('FFFBF8F4');
-      S.kpis.forEach(([t, v, f], i) => { const a = put(ws.getCell(4, i + 1), t, 0, { size: 9, color: { argb: MUT } }), b = put(ws.getCell(5, i + 1), v, f, { size: 12, bold: true, color: { argb: v < 0 ? 'FFB3261E' : INK } }); a.border = b.border = {}; });
-      ws.getRow(4).height = 36; ws.getRow(5).height = 24;
-      let n = 7; ws.getRow(6).height = 10;
-      const fit = (w, page) => Math.min(1, page / pkSum(w, x => (x * 7 + 5) * .75)), full = 735 / fit([20, ...Array(N - 1).fill(9)], 550); let at = 159;
-      for (const t of sums) {
-        const w = t.cols.length, hh = 72 + 20 * (t.rows.length + 1) + 10 * t.rows.filter(v => String(v[0]).length > 15).length; if (at + hh > full && hh < full) { ws.getRow(n - 1).addPageBreak(); at = 0; } at += hh; band(ws, n++, w, t.title, 24, { size: 12, bold: true }, 'FFE6DACB'); head(ws, n++, t.cols.map(c => c[0]));
-        const line = (v, b) => { v.forEach((x, i) => { const c = put(ws.getCell(n, i + 1), x, t.cols[i][1], { bold: b || !i }); if (!i) c.alignment = { ...MID, horizontal: 'left', indent: 1 }; if (b) c.fill = xlFill('FFEFE6DA'); }); ws.getRow(n++).height = String(v[0]).length > 15 ? 30 : 20; };
-        t.rows.forEach(v => line(v)); if (t.total && t.rows.length > 1) line(t.total, true); ws.getRow(n++).height = 12;
-      }
+      const fit = (w, page) => Math.min(1, page / pkSum(w, x => (x * 7 + 5) * .75));
 
       // ---- Catalog: 2 x 2 cards a page, each section starts a page
       if (S.cards) {
-        const CW = 60, PW = 216, PH = 288, ln = { style: 'thin', color: { argb: 'FFCFC5B8' } }, TONE = { g: ['FFE3F1E9', 'FF1F7A4C'], w: ['FFFDF1D6', 'FF8A600A'], b: ['FFFBE1DF', 'FFB3261E'] };
-        const wc = wb.addWorksheet('Catalog', { views: [{ showGridLines: false, zoomScale: 80 }], headerFooter: foot, pageSetup: { orientation: 'portrait', paperSize: 9, scale: 95, horizontalCentered: true, margins: { left: .25, right: .25, top: .3, bottom: .35, header: .1, footer: .15 } } });
+        const CW = 60, PH = 320, ln = { style: 'thin', color: { argb: 'FFCFC5B8' } }, TONE = { g: ['FFE3F1E9', 'FF1F7A4C'], w: ['FFFDF1D6', 'FF8A600A'], b: ['FFFBE1DF', 'FFB3261E'] };
+        const wc = wb.addWorksheet('Catalog', { views: [{ showGridLines: false, zoomScale: 80 }], headerFooter: foot, pageSetup: { orientation: 'portrait', paperSize: 9, scale: 90, horizontalCentered: true, margins: { left: .25, right: .25, top: .3, bottom: .35, header: .1, footer: .15 } } });
         for (let c = 1; c <= 9; c++) wc.getColumn(c).width = c % 5 === 0 ? 1.3 : (CW - 5) / 7;
         const cell = (r, c, c2, v, f, al = 'center') => { if (c2 > c) wc.mergeCells(r, c, r, c2); const e = wc.getCell(r, c); e.value = v; e.font = { name: 'Arial', ...f }; e.alignment = { ...MID, horizontal: al }; return e; };
         const secs = [...new Set(S.cards.map(x => x.sec))].sort((a, b) => PK_SEC.indexOf(a) - PK_SEC.indexOf(b)); let r = 1;
@@ -12947,10 +12961,10 @@
             if (r > 1) wc.getRow(r - 1).addPageBreak();
             wc.getRow(r).height = 26; cell(r++, 1, 9, `${s}  ·  ${q.length} ${q.length > 1 ? 'items' : 'item'}  ·  ${S.name}`, { size: 11, bold: true, color: { argb: W } }).fill = xlFill(INK); wc.getRow(r++).height = 6;
             for (let j = i; j < Math.min(i + 4, q.length); j += 2) {
-              [(PH + 8) * .75, 20, 26, 13, 19, 12, 15, 12, 15, 22].forEach((v, z) => { wc.getRow(r + z).height = v; });
+              [PH * .75, 20, 26, 13, 19, 12, 15, 12, 15, 22].forEach((v, z) => { wc.getRow(r + z).height = v; });
               q.slice(j, Math.min(j + 2, i + 4)).forEach((x, m) => {
                 const c = m * 5 + 1, d = c + 3; wc.mergeCells(r, c, r, d);
-                if (!photo(wc, velPhoto(x.item, x.bc), c - 1, r - 1, (CW * 4 - PW) / 2, 4, PW, PH)) { const e = wc.getCell(r, c); e.value = 'No photo'; e.font = F({ color: { argb: MUT } }); e.alignment = MID; }
+                if (!photo(wc, velPhoto(x.item, x.bc), c - 1, r - 1, c + 3, r)) { const e = wc.getCell(r, c); e.value = 'No photo'; e.font = F({ color: { argb: MUT } }); e.alignment = MID; }
                 cell(r + 1, c, d, x.desc, { size: 11, bold: true, color: { argb: INK } }); cell(r + 2, c, d, `${x.item}\n${x.art || ''}`, { size: 9, color: { argb: MUT } });
                 x.m.forEach(([t, v, f, to], z) => { const p = TONE[to] || [SOFT, INK]; cell(r + 3, c + z, c + z, t, { size: 8, color: { argb: MUT } }).fill = xlFill(p[0]); const e = cell(r + 4, c + z, c + z, v, { size: 12, bold: true, color: { argb: p[1] } }); e.fill = xlFill(p[0]); if (typeof v === 'number') e.numFmt = f; });
                 x.g.forEach(([t, v, f], z) => { const o = r + 5 + (z > 3 ? 2 : 0), cc = c + z % 4; cell(o, cc, cc, t, { size: 7, color: { argb: MUT } }); const e = cell(o + 1, cc, cc, v, { size: String(v).length > 7 ? 8 : 10, bold: true, color: { argb: v && v !== '-' ? INK : 'FFBDB4A8' } }); if (typeof v === 'number') e.numFmt = f || '#,##0'; });
@@ -12965,21 +12979,35 @@
       }
 
       // ---- The report's own numbers: one block per item (or colour), photo first
-      const PX = 84, PY = 112, nc = T.cols.length + 1, nh = T.cols.filter(c => c[3] === 1).length, wt = wb.addWorksheet(T.name, { views: [{ showGridLines: false, state: 'frozen', ySplit: 2, xSplit: 1 }], headerFooter: foot, pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '1:2', margins: mar } });
+      const PY = 128, nc = T.cols.length + 1, nh = T.cols.filter(c => c[3] === 1).length, wt = wb.addWorksheet(T.name, { views: [{ showGridLines: false, state: 'frozen', ySplit: 2, xSplit: 1 }], headerFooter: foot, pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '1:2', margins: mar } });
       wt.getColumn(1).width = 13; T.cols.forEach((c, i) => { wt.getColumn(i + 2).width = c[1]; });
       band(wt, 1, nc, `${S.name}  ·  ${T.name}  ·  ${pkN(nItems)} items`, 26, { size: 13, bold: true, color: { argb: W } }, INK); head(wt, 2, ['Photo', ...T.cols.map(c => c[0])]);
       let r = 3; const PAGE = 520 / fit([13, ...T.cols.map(c => c[1])], 795) - 80; let used = 0;
       for (const b of T.blocks) {
-        const m = b.rows.length, px = Math.max(b.rows.some(v => v.some(x => typeof x === 'string' && x.includes('\n'))) ? 36 : 24, Math.ceil((PY + 8) / m)), r0 = r, h = px * .75 * m;
+        const m = b.rows.length, two = b.rows.some(v => v.some(x => typeof x === 'string' && x.includes('\n'))), k = Math.min(m, two ? 3 : 5), px = PY / k, r0 = r, h = px * .75 * m;
         if (used && used + h > PAGE) { wt.getRow(r - 1).addPageBreak(); used = 0; } used += h;
         b.rows.forEach(v => { const row = wt.getRow(r++); row.height = px * .75; ['', ...(b.head || []), ...v].forEach((x, i) => { const c = T.cols[i - 1] || []; put(row.getCell(i + 1), x, c[2], { bold: c[0] === 'Pieces' || c[0] === 'Total' || i === 1 }); }); });
         if (m > 1) for (let c = 1; c <= nh + 1; c++) wt.mergeCells(r0, c, r - 1, c);
         for (let c = 1; c <= nc; c++) wt.getCell(r - 1, c).border = { ...BX, bottom: { style: 'medium', color: { argb: BR } } };
-        let y = (px * m - PY) / 2, rr = r0 - 1; while (y >= px) { y -= px; rr++; }
-        if (!photo(wt, velPhoto(b.item, b.bc), 0, rr, (96 - PX) / 2, y, PX, PY)) { const c = wt.getCell(r0, 1); c.value = 'No photo'; c.font = F({ size: 9, color: { argb: MUT } }); }
+        if (!photo(wt, velPhoto(b.item, b.bc), 0, r0 - 1 + Math.floor((m - k) / 2), 1, r0 - 1 + Math.floor((m - k) / 2) + k)) { const c = wt.getCell(r0, 1); c.value = 'No photo'; c.font = F({ size: 9, color: { argb: MUT } }); }
       }
       T.cols.forEach((c, i) => { const L = wt.getColumn(i + 2).letter, e = put(wt.getCell(r, i + 2), c[3] === 2 ? { formula: `SUBTOTAL(109,${L}3:${L}${r - 1})`, result: pkSum(T.blocks, b => pkSum(b.rows, v => v[i - nh])) } : '', 0, { bold: true }); e.fill = xlFill('FFEFE6DA'); if (c[3] === 2) e.numFmt = c[2]; });
       const e = put(wt.getCell(r, 1), 'Total', 0, { bold: true }); e.fill = xlFill('FFEFE6DA'); wt.getRow(r).height = 24;
+
+      // ---- Summary, the last tab
+      const many = S.sums.filter(t => t.rows.length > 1), sums = many.length ? many : S.sums.slice(0, 1), N = Math.max(7, ...sums.map(t => t.cols.length)), ws = wb.addWorksheet('Summary', { views: [{ showGridLines: false, zoomScale: 90, state: 'frozen', xSplit: 1 }], headerFooter: foot, pageSetup: { paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true, margins: mar } });
+      for (let c = 1; c <= N; c++) ws.getColumn(c).width = c === 1 ? 20 : 9;
+      band(ws, 1, N, S.name, 34, { size: 17, bold: true, color: { argb: W } }, INK); band(ws, 2, N, `${S.sub}  ·  Selected items  ·  ${today}`, 38, { size: 9, color: { argb: MUT } }, SOFT); ws.getRow(3).height = 8;
+      for (let c = 1; c <= N; c++) for (const r of [4, 5]) ws.getCell(r, c).fill = xlFill('FFFBF8F4');
+      S.kpis.forEach(([t, v, f], i) => { const a = put(ws.getCell(4, i + 1), t, 0, { size: 9, color: { argb: MUT } }), b = put(ws.getCell(5, i + 1), v, f, { size: 12, bold: true, color: { argb: v < 0 ? 'FFB3261E' : INK } }); a.border = b.border = {}; });
+      ws.getRow(4).height = 36; ws.getRow(5).height = 24;
+      let n = 7; ws.getRow(6).height = 10;
+      const full = 735 / fit([20, ...Array(N - 1).fill(9)], 550); let at = 159;
+      for (const t of sums) {
+        const w = t.cols.length, hh = 72 + 20 * (t.rows.length + 1) + 10 * t.rows.filter(v => String(v[0]).length > 15).length; if (at + hh > full && hh < full) { ws.getRow(n - 1).addPageBreak(); at = 0; } at += hh; band(ws, n++, w, t.title, 24, { size: 12, bold: true }, 'FFE6DACB'); head(ws, n++, t.cols.map(c => c[0]));
+        const line = (v, b) => { v.forEach((x, i) => { const c = put(ws.getCell(n, i + 1), x, t.cols[i][1], { bold: b || !i }); if (!i) c.alignment = { ...MID, horizontal: 'left', indent: 1 }; if (b) c.fill = xlFill('FFEFE6DA'); }); ws.getRow(n++).height = String(v[0]).length > 15 ? 30 : 20; };
+        t.rows.forEach(v => line(v)); if (t.total && t.rows.length > 1) line(t.total, true); ws.getRow(n++).height = 12;
+      }
       await xlSave(wb, S.file || `${S.name} - ${nItems} items${S.cost ? ' - With Cost' : ''} ${today}.xlsx`);
     }
     pkInit();
