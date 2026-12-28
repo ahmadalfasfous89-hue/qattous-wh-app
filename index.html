@@ -11411,7 +11411,7 @@
       const l = smPicked(); if (!l.length) return;
       smOpenSheet(`<b style="font-size:1rem">ملف الإكسل</b><div class="vl-d"><span class="num">${l.length}</span> صنف · <span class="num">${smF(smAgg(l).oh)}</span> قطعة</div>
         <div class="sm-strip">${l.slice(0, 14).map(x => velPhoto(x.item, x.bc)).filter(Boolean).map(u => `<img src="${escHtml(u)}" alt="">`).join('')}</div>
-        <div class="sm-opt"><b>كتالوج صور</b><small>صفحات A4 جاهزة للطباعة: صورة كبيرة لكل صنف، وتحتها أرقامه ومخزون كل محل ومكان للملاحظات.</small></div>
+        <div class="sm-opt"><b>كتالوج صور</b><small>صورة كبيرة لكل صنف، وتحتها أرقامه ومخزون كل محل ومكان للملاحظات. واضح على الهاتف واللابتوب وجاهز للطباعة A4.</small></div>
         <div class="sm-opt"><b>المقاسات والباركود</b><small>صورة لكل لون، وبجانبها مقاساته وباركوداته وكمية كل محل.</small></div>
         <button type="button" class="sm-cta" data-sm="pickgo">تجهيز الملف</button>`);
     }
@@ -11436,11 +11436,10 @@
         return c.toDataURL('image/jpeg', .86).split(',')[1];
       } catch (_) { return null; }
     }
-    // Picked items: "Catalog" (A4 portrait, 3 x 2 photo cards a page, each section on a new page) + "Sizes & Barcodes"
+    // Picked items: the same workbook as every other report (Summary, Catalog, Sizes & Barcodes)
     async function smCatalog(l, say) {
-      await trLoadExcelJS(); await loadImageIndex();
-      const D = SM.d, b = cloudBundle, codes = SM_LOC.map(x => x[0]), week = D.meta.week || '';
-      const ord = (x, y) => (x.st === y.st ? 0 : x.st === 'dead' ? -1 : 1) || y.oh - x.oh;
+      const D = SM.d, b = cloudBundle, codes = SM_LOC.map(x => x[0]), week = D.meta.week || '', EN = ['Avenue', 'Mecca', 'Khalda', 'Tabarbour', 'Marj', 'Irbid', 'Bawabat', 'Warehouse'];
+      l = [...l].sort((x, y) => PK_SEC.indexOf(secEn(x.sec)) - PK_SEC.indexOf(secEn(y.sec)) || (x.st === y.st ? y.oh - x.oh : x.st === 'dead' ? -1 : 1));
       // colour blocks per item: only barcodes with stock today (Online counted with Avenue)
       const blocks = x => {
         const G = {};
@@ -11448,103 +11447,19 @@
           const st = {};
           for (const [l0, q] of Object.entries((b.inv_by_bc && b.inv_by_bc[bc]) || {})) { const c = l0 === 'S0006' ? 'S0001' : l0; if (q > 0 && codes.includes(c)) st[c] = (st[c] || 0) + q; }
           if (!Object.keys(st).length) continue;
-          const cs = String((b.reg_by_bc[bc] || [])[1] || ''), cut = cs.lastIndexOf('/'), sz = cut < 0 ? '' : cs.slice(cut + 1).trim();
-          const col = cut < 0 ? cs : cs.slice(0, cut);
-          (G[col] = G[col] || []).push({ bc, size: !sz || sz === '#N/A' ? 'NOT SET' : sz, st });
+          const cs = String((b.reg_by_bc[bc] || [])[1] || ''), cut = cs.lastIndexOf('/'), sz = cut < 0 ? '' : cs.slice(cut + 1).trim(), col = cut < 0 ? cs : cs.slice(0, cut);
+          (G[col] = G[col] || []).push([!sz || sz === '#N/A' ? 'NOT SET' : sz, bc, ...codes.map(c => st[c] || 0), codes.reduce((a, c) => a + (st[c] || 0), 0)]);
         }
         return Object.entries(G);
       };
-      const secs = Object.keys(SM_SEC).map(k => [k, l.filter(x => x.sec === k).sort(ord)]).filter(s => s[1].length);
-      const colours = new Map(l.map(x => [x.item, blocks(x)])), tiles = {};
-      const urls = [...new Set(l.flatMap(x => [velPhoto(x.item, x.bc), ...colours.get(x.item).map(g => velPhoto(x.item, g[1][0].bc))]).filter(Boolean))];
-      for (let i = 0; i < urls.length; i += 8) {
-        await Promise.all(urls.slice(i, i + 8).map(async u => { tiles[u] = await smTile(u); }));
-        say(`الصور ${Math.min(i + 8, urls.length)}/${urls.length}`);
-      }
-      const wb = new ExcelJS.Workbook(), ids = {}, INK = 'FF2A2622', MUT = 'FF7A7168';
-      const photo = (ws, u, col, row, x, y, w, h) => {
-        if (!u || !tiles[u]) return;
-        const id = ids[u] ?? (ids[u] = wb.addImage({ base64: tiles[u], extension: 'jpeg' }));
-        ws.addImage(id, { tl: { nativeCol: col, nativeColOff: Math.round(x * 9525), nativeRow: row, nativeRowOff: Math.round(y * 9525) }, ext: { width: w, height: h }, editAs: 'oneCell' });
-      };
-      const footer = { oddFooter: `&C&8Slow Moving · Week ${week} · Page &P / &N` };
-
-      // ---- Catalog ----
-      const CW = 56, PW = 216, PH = 288, LS = ['Avenue', 'Mecca', 'Khalda', 'Tabarbour', 'Marj', 'Irbid', 'Bawabat', 'Warehouse'], line = { style: 'thin', color: { argb: 'FFCFC5B8' } };
-      const ws = wb.addWorksheet('Catalog', { views: [{ rightToLeft: true, showGridLines: false, zoomScale: 90 }], headerFooter: footer,
-        pageSetup: { orientation: 'portrait', paperSize: 9, scale: 98, horizontalCentered: true, margins: { left: .25, right: .25, top: .3, bottom: .35, header: .1, footer: .15 } } });
-      for (let c = 1; c <= 14; c++) ws.getColumn(c).width = c % 5 === 0 ? 1.3 : (CW - 5) / 7;
-      const cell = (r, c, c2, v, f, al = 'center') => {
-        if (c2 > c) ws.mergeCells(r, c, r, c2);
-        const e = ws.getCell(r, c); e.value = v; e.font = { name: 'Arial', ...f }; e.alignment = { vertical: 'middle', horizontal: al, wrapText: true };
-        return e;
-      };
-      let n = 1;
-      for (const [k, q] of secs) for (let i = 0; i < q.length; i += 6) {
-        if (n > 1) ws.getRow(n - 1).addPageBreak();
-        ws.getRow(n).height = 26;
-        cell(n++, 1, 14, `${secEn(k)}  ·  ${q.length} items  ·  ${smF(smAgg(q).oh)} pcs`, { size: 13, bold: true, color: { argb: 'FFFFFFFF' } }).fill = xlFill(INK);
-        ws.getRow(n++).height = 6;
-        for (let j = i; j < Math.min(i + 6, q.length); j += 3) {
-          [(PH + 8) * .75, 18, 24, 11, 17, 10, 13, 10, 13, 22].forEach((v, z) => { ws.getRow(n + z).height = v; });
-          q.slice(j, Math.min(j + 3, i + 6)).forEach((x, m) => {
-            const c = m * 5 + 1, d = c + 3, tone = x.st === 'dead' ? ['FFFBE1DF', 'FFB3261E'] : ['FFFDF1D6', 'FF8A600A'];
-            ws.mergeCells(n, c, n, d);
-            photo(ws, velPhoto(x.item, x.bc), c - 1, n - 1, (CW * 4 - PW) / 2, 4, PW, PH);
-            cell(n + 1, c, d, x.desc, { size: 10.5, bold: true, color: { argb: INK } });
-            cell(n + 2, c, d, x.item + '\n' + x.art, { size: 8, color: { argb: MUT } });
-            [['On hand', x.oh], ['Sold', x.sold], ['Sellout', x.so], ['Status', SM_ST[x.st]]].forEach(([t, v], z) => {
-              const bg = z === 3 ? tone[0] : 'FFF3EEE8';
-              cell(n + 3, c + z, c + z, t, { size: 7, color: { argb: MUT } }).fill = xlFill(bg);
-              const e = cell(n + 4, c + z, c + z, v, { size: 11, bold: true, color: { argb: z === 3 ? tone[1] : INK } }); e.fill = xlFill(bg); if (z < 3) e.numFmt = z === 2 ? '0%' : '#,##0';
-            });
-            codes.forEach((s, z) => {
-              const r = n + 5 + (z > 3 ? 2 : 0), cc = c + z % 4;
-              cell(r, cc, cc, LS[z], { size: 6.5, color: { argb: MUT } });
-              cell(r + 1, cc, cc, x.loc[s] || 0, { size: 9, bold: true, color: { argb: x.loc[s] ? INK : 'FFBDB4A8' } });
-            });
-            cell(n + 9, c, d, 'Notes:', { size: 8, color: { argb: MUT } }, 'left');
-            for (let r = n; r < n + 10; r++) for (let z = c; z <= d; z++) {
-              const o = {}, mg = r < n + 3 || r === n + 9;   // merged rows share one border object
-              if (r === n || r === n + 9) o.top = line;
-              if (r === n + 9) o.bottom = line;
-              if (mg || z === c) o.left = line;
-              if (mg || z === d) o.right = line;
-              ws.getCell(r, z).border = o;
-            }
-          });
-          n += 10; ws.getRow(n++).height = 8;
-        }
-      }
-      ws.pageSetup.printArea = `A1:N${n - 1}`;
-
-      // ---- Sizes & Barcodes: one block per item + colour ----
-      const T = { style: 'thin', color: { argb: 'FFD9D2C8' } }, B = { top: T, left: T, bottom: T, right: T }, F = { name: 'Arial', size: 10 }, SW = 84, SH = 112, PC = 13.5;
-      const wz = wb.addWorksheet('Sizes & Barcodes', { views: [{ rightToLeft: true, state: 'frozen', ySplit: 1 }], headerFooter: footer,
-        pageSetup: { orientation: 'landscape', paperSize: 9, scale: 72, margins: { left: .3, right: .3, top: .4, bottom: .4, header: .2, footer: .2 }, printTitlesRow: '1:1' } });
-      const H = ['Photo', 'Item', 'Color', 'Size', 'Barcode', ...SM_LOC.map(x => x[0] === 'W0001' ? 'Warehouse' : TR_STORES.find(s => s[0] === x[0])[1]), 'Total'], N = H.length;
-      xlHeader(wz, 1, H).height = 44;
-      for (let c = 1; c <= N; c++) { const e = wz.getCell(1, c); e.font = { ...F, bold: true }; e.border = B; e.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true }; }
-      [PC, 20, 15, 11, 18, ...codes.map(() => 11.5), 9].forEach((w, i) => { wz.getColumn(i + 1).width = w; });
-      const PAGE = (595 - 58) / .72 - 56;   // points that fit on one landscape page under the header
-      let r = 2, used = 0;
-      for (const [, q] of secs) for (const x of q) for (const [col, g] of colours.get(x.item)) {
-        const px = Math.max(24, Math.ceil((SH + 8) / g.length)), r0 = r, bh = px * .75 * g.length;
-        if (used && used + bh > PAGE) { wz.getRow(r - 1).addPageBreak(); used = 0; }
-        used += bh;
-        for (const v of g) {
-          const row = wz.getRow(r++), qs = codes.map(c => v.st[c] || 0); row.height = px * .75;
-          row.values = ['', x.item + '\n' + x.art, col, v.size, v.bc, ...qs, qs.reduce((a, y) => a + y, 0)];
-          for (let c = 1; c <= N; c++) { const e = row.getCell(c); e.font = c === N ? { ...F, bold: true } : F; e.border = B; e.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true }; }
-          row.getCell(5).numFmt = '@';
-        }
-        if (g.length > 1) for (const c of [1, 2, 3]) wz.mergeCells(r0, c, r - 1, c);
-        for (let c = 1; c <= N; c++) wz.getCell(r - 1, c).border = { ...B, bottom: { style: 'medium', color: { argb: 'FF906F49' } } };
-        let y = (px * g.length - SH) / 2, rr = r0 - 1;
-        while (y >= px) { y -= px; rr++; }
-        photo(wz, velPhoto(x.item, g[0].bc), 0, rr, (Math.floor(PC * 7 + 5) - SW) / 2, y, SW, SH);
-      }
-      await xlSave(wb, `Slow Moving Catalog ${week} (${l.length}).xlsx`);
+      const S = f => q => pkSum(q, f), oh = S(x => x.oh), sold = S(x => x.sold), so = q => pkDiv(sold(q), sold(q) + oh(q));
+      const C = [['Items', q => q.length, Q0], ['On hand', oh, Q0], ['Received', S(x => x.rec), Q0], ['Sold', sold, Q0], ['Sold last 4 weeks', S(x => x.l4), Q0], ['Sellout', so, PC0]];
+      await pkExcel({ name: 'Slow Moving', file: `Slow Moving Catalog ${week} (${l.length}).xlsx`, sub: `Week ${week}  ·  Sellout = Sold ÷ (Sold + On hand)  ·  stores = stock today`,
+        kpis: [['Items', l.length, Q0], ['Dead', l.filter(x => x.st === 'dead').length, Q0], ['Slow', l.filter(x => x.st === 'slow').length, Q0], ['On hand', oh(l), Q0], ['Sellout', so(l), '0%']],
+        sums: [pkBy('By status', 'Status', l, x => SM_ST[x.st], C, ['Dead', 'Slow']), pkBy('By section', 'Section', l, x => secEn(x.sec), C, PK_SEC), pkBy('By family', 'Family', l, x => x.fam, C)],
+        cards: l.map(x => ({ item: x.item, bc: x.bc, sec: secEn(x.sec), desc: x.desc, art: x.art, m: [['On hand', x.oh, Q0], ['Sold', x.sold, Q0], ['Sellout', x.so, '0%'], ['Status', SM_ST[x.st], 0, x.st === 'dead' ? 'b' : 'w']], g: codes.map((c, i) => [EN[i], x.loc[c] || 0]) })),
+        table: { name: 'Sizes & Barcodes', cols: [['Item', 21, 0, 1], ['Color', 12, 0, 1], ['Size', 8], ['Barcode', 17], ...EN.map(n => [n, 10.5, Q0, 2]), ['Total', 8, Q0, 2]],
+          blocks: l.flatMap(x => blocks(x).map(([c, g]) => ({ item: x.item, bc: g[0][1], head: [`${x.item}\n${x.art || ''}\n${x.desc}`, c], rows: g }))) } }, say);
     }
     // Excel: Summary + one sheet per section (photos in cells), right-to-left like the screen
     async function smExport() {
@@ -12855,10 +12770,10 @@
           return { name: 'Sales Velocity', sub: `${m.season || 'FW26'}  ·  last week ${W}: ${m.weeks[W - 1]}  ·  Left = Received − Sold`,
             kpis: [['Items', l.length, Q0], ['Received', rec(l), Q0], ['Sold', sold(l), Q0], ['Left', pkSum(l, x => x.left), Q0], ['Sellout', pkDiv(sold(l), rec(l)), '0%']],
             sums: [pkBy('By section', 'Section', l, x => secEn(x.sec), C, PK_SEC), pkBy('By category', 'Category', l, x => x.cat, C),
-              { title: 'Sales by week (selected items)', cols: [['Week'], ['Pieces sold', Q0]], rows: m.weeks.slice(from).map((w, i) => [`${wl(from + i)}  ·  ${w}`, pkSum(l, x => x.weeks[from + i])]) }],
+              { title: 'Sales by week', cols: [['Week'], ['Pieces sold', Q0]], rows: m.weeks.slice(from).map((w, i) => [`${wl(from + i)}  ·  ${day(from + i)}`, pkSum(l, x => x.weeks[from + i])]) }],
             cards: l.map(x => ({ item: x.item, bc: x.bc, sec: secEn(x.sec), desc: x.desc, art: x.ven, m: [['Received', x.rec, Q0], ['Sold', x.sold, Q0], ['Left', x.left, Q0], ['Sellout', x.recBad ? '?' : x.rec ? x.so : '-', '0%', x.recBad ? 'w' : x.so >= .5 ? 'g' : x.so < .2 ? 'b' : '']],
               g: m.weeks.slice(from).map((w, i) => [`${wl(from + i)} ${day(from + i)}`, x.weeks[from + i]]) })),
-            table: { name: 'Colors & Sizes', cols: [['Item', 21, 0, 1], ['Color', 15, 0, 1], ['Size', 10], ['Barcode', 18], ['Received', 11, Q0, 2], ['Sold', 10, Q0, 2], [`Sold ${wl(W - 1)}`, 10, Q0, 2], ['Left', 10, Q0, 2], ['Sellout', 10, PC0]],
+            table: { name: 'Colors & Sizes', cols: [['Item', 21, 0, 1], ['Color', 12, 0, 1], ['Size', 8], ['Barcode', 17], ['Received', 10, Q0, 2], ['Sold', 10, Q0, 2], [`Sold ${wl(W - 1)}`, 10, Q0, 2], ['Left', 10, Q0, 2], ['Sellout', 10, PC0]],
               blocks: l.flatMap(x => x.colors.map(c => ({ item: x.item, bc: c.bc, head: [`${x.item}\n${x.ven || ''}\n${x.desc}`, c.color], rows: c.bcs.map(b => [size(b), b.bc, b.rec, b.sold, b.lw, b.left, b.rec > 0 ? b.so : '']) }))) } };
         } },
       wr: { view: 'wrView', sel: '[data-wit]', key: e => { const i = WR.d.items[+e.dataset.wit]; return i.sec + '|' + i.item; }, fab: 'wrExportBtn', all: () => WR.d ? wrItemsList().map(i => i.sec + '|' + i.item) : [], qty: x => x.oh,
@@ -12870,8 +12785,8 @@
             sums: [pkBy('By section', 'Section', l, x => secEn(x.sec), C, PK_SEC), pkBy('By family', 'Family', l, x => x.fam || x.grp, C), pkBy('By status', 'Status', l, st, C)],
             cards: l.map(x => ({ item: x.item, bc: '', sec: secEn(x.sec), desc: x.desc, art: x.art, m: [['Received', x.rec, Q0], ['Sold', x.sold, Q0], ['On hand', x.oh, Q0], ['Sell-out', x._so, '0%', x._st === 'dead' ? 'b' : x._st === 'slow' ? 'w' : 'g']],
               g: [['This week', x.wk || 0], ['Full price', x.full || 0], ['Black Friday', x.bf || 0], ['Sale', x.sale || 0], ['Price', x.price || '-', '0.00'], ['Weeks cover', x._cover == null ? '-' : x._cover, '0'], ['Status', st(x)], ['Country', x.country || '-']] })),
-            table: { name: 'Details', cols: [['Item', 25], ['Section', 15], ['Family', 14], ['Country', 11], ['Price', 9, V2], ['Received', 10, Q0, 2], ['Full price', 9, Q0, 2], ['Black Friday', 9, Q0, 2], ['Sale', 9, Q0, 2], ['Sold', 9, Q0, 2], ['Sold this week', 9, Q0, 2], ['On hand', 9, Q0, 2], ['Sell-out', 9, PC0], ['Status', 10], ...(K ? [['Unit cost', 9, V2], ['Sales JOD', 11, Q0, 2], ['On hand cost', 11, Q0, 2]] : [])],
-              blocks: l.map(x => ({ item: x.item, bc: '', rows: [[`${x.item}\n${x.art || ''}\n${x.desc || ''}`, secEn(x.sec), x.fam || x.grp || '', x.country || '', x.price || '', x.rec, x.full || 0, x.bf || 0, x.sale || 0, x.sold, x.wk || 0, x.oh, x._so, st(x), ...(K ? [cst(x).cost || '', x.amt || 0, cst(x).costOh || 0] : [])]] })) } };
+            table: { name: 'Details', cols: [['Item', 22], ['Section', 16], ['Price', 8, V2], ['Received', 10, Q0, 2], ['Full price', 9, Q0, 2], ['Black Friday', 9, Q0, 2], ['Sale', 9, Q0, 2], ['Sold', 9, Q0, 2], ['Sold this week', 9, Q0, 2], ['On hand', 9, Q0, 2], ['Sell-out', 9, PC0], ['Status', 10], ...(K ? [['Unit cost', 9, V2], ['Sales JOD', 11, Q0, 2], ['On hand cost', 11, Q0, 2]] : [])],
+              blocks: l.map(x => ({ item: x.item, bc: '', rows: [[`${x.item}\n${x.art || ''}\n${x.desc || ''}`, [secEn(x.sec), x.fam || x.grp, x.country].filter(Boolean).join('\n'), x.price || '', x.rec, x.full || 0, x.bf || 0, x.sale || 0, x.sold, x.wk || 0, x.oh, x._so, st(x), ...(K ? [cst(x).cost || '', x.amt || 0, cst(x).costOh || 0] : [])]] })) } };
         } },
       sr: { view: 'srView', sel: '[data-sit]', key: e => e.dataset.sit, fab: 'srExportBtn', all: () => [...document.querySelectorAll('#srBody [data-sit]')].length ? srListed().map(x => x.id) : [], qty: x => { const S = myStore() || SRV.store, c = S ? srCell(x, S) : srTot(x); return c ? c.oh : 0; },
         go: () => { if (SRV.tab !== 'it') { SRV.tab = 'it'; srRender(); } }, on: () => SRV.d && !SRV.d.empty && SRV.tab === 'it', get: s => SRV.d && SRV.d.items ? SRV.d.items.filter(x => s.has(x.id)) : [],
@@ -12885,8 +12800,8 @@
             cards: l.map(x => { const t = c(x), y = one && srCell(x, one); return { item: x.id, bc: '', sec: sec(x), desc: x.d || x.id, art: x.art, m: [['Received', t.rec, Q0], ['Sold', t.sold, Q0], ['On hand', t.oh, Q0], ['Sell Thru', t.thru == null ? '-' : t.thru, '0%', tone(t.thru)]],
               gt: one ? '' : 'On hand / Sell Thru', g: one ? [['This week', t.wk], ['Status', stn(y)], ['Family', x.f2 || '-'], ['Price', x.p || '-', '0.00'], ['Transfer in', t.tin], ['Transfer out', t.tout], ['Adjustment', t.adj], ['Store', SR_SN[one]]]
                 : [...L.map(s => { const z = srCell(x, s); return [SR_SN[s], z ? `${pkN(z.oh)} / ${z.thru == null ? '-' : Math.round(z.thru * 100) + '%'}` : '-']; }), ['This week', t.wk]] }; }),
-            table: { name: 'By Store', cols: [['Item', 22, 0, 1], ['Section', 15, 0, 1], ['Family', 14, 0, 1], ['Store', 13], ['Received', 11, Q0, 2], ['Sold', 10, Q0, 2], ['Sold this week', 10, Q0, 2], ['On hand', 10, Q0, 2], ['Sell Thru', 10, PC0], ['Status', 15]],
-              blocks: l.map(x => ({ item: x.id, bc: '', head: [`${x.id}\n${x.art || ''}\n${x.d || ''}`, sec(x), x.f2], rows: L.map(s => [s, srCell(x, s)]).filter(z => z[1]).map(([s, y]) => [SR_SN[s], y.rec, y.sold, y.wk, y.oh, y.thru == null ? '' : y.thru, stn(y)]) })).filter(b => b.rows.length) } };
+            table: { name: 'By Store', cols: [['Item', 22, 0, 1], ['Store', 11], ['Received', 11, Q0, 2], ['Sold', 10, Q0, 2], ['Sold this week', 10, Q0, 2], ['On hand', 10, Q0, 2], ['Sell Thru', 10, PC0], ['Status', 12]],
+              blocks: l.map(x => ({ item: x.id, bc: '', head: [`${x.id}\n${x.art || ''}\n${x.d || ''}\n(${x.f2})`], rows: L.map(s => [s, srCell(x, s)]).filter(z => z[1]).map(([s, y]) => [SR_SN[s], y.rec, y.sold, y.wk, y.oh, y.thru == null ? '' : y.thru, stn(y)]) })).filter(b => b.rows.length) } };
         } },
       ss: { view: 'ssView', sel: '#ssBody .row[data-it]', key: e => e.dataset.it, all: () => ssListed().map(x => x.item), qty: x => x.oh, on: () => !!WR.d, get: s => WR.d ? ssPlan().filter(x => s.has(x.item)) : [],
         spec(l) {
@@ -12897,8 +12812,8 @@
             sums: [pkBy('By suggestion', 'Suggestion', l, sug, C, ['Sale 90%', 'Sale 70%', 'Sale 50%', 'Sale 25%', 'Action, no discount', 'Change of season', 'Full price']), pkBy('By section', 'Section', l, x => secEn(x.sec), C, PK_SEC), pkBy('By family', 'Family', l, x => x.fam, C)],
             cards: l.map(x => ({ item: x.item, bc: '', sec: secEn(x.sec), desc: x.desc, art: x.art, m: [['Price', x.price, '0.00'], ['Sale now', x.cur / 100, '0%'], ['Suggested', x.phase > 0 ? x.phase / 100 : x.phase < 0 ? 'Action' : 'Full', '0%', x.phase >= 70 ? 'b' : x.phase > 0 ? 'w' : 'g'], ['New price', np(x), '0.00']],
               g: [['Received', x.rec], ['Sold', x.sold], ['On hand', x.oh], ['Sell-out', x.rec ? x.sold / x.rec : '-', '0%'], ['This week', x.wk || 0], ['Weeks cover', cov(x), '0'], ['Left at end', x.left], K ? ['Sales / cost', x.p == null ? '-' : x.p / 100, '0%'] : ['Family', x.fam]], note: mv(x) })),
-            table: { name: 'Details', cols: [['Item', 25], ['Section', 15], ['Family', 14], ['Price', 9, V2], ['Sale now', 9, PC0], ['Suggested', 14], ['New price', 9, V2], ['Received', 10, Q0, 2], ['Sold', 9, Q0, 2], ['Sold this week', 9, Q0, 2], ['On hand', 9, Q0, 2], ['Weeks cover', 9, '0.0'], ['Left at season end', 12, Q0, 2], ...(K ? [['Sales / cost', 9, PC0]] : []), ['Move', 18]],
-              blocks: l.map(x => ({ item: x.item, bc: '', rows: [[`${x.item}\n${x.art || ''}\n${x.desc || ''}`, secEn(x.sec), x.fam, x.price, x.cur / 100, sug(x), np(x), x.rec, x.sold, x.wk || 0, x.oh, cov(x), x.left, ...(K ? [x.p == null ? '' : x.p / 100] : []), mv(x)]] })) } };
+            table: { name: 'Details', cols: [['Item', 22], ['Section', 16], ['Price', 8, V2], ['Sale now', 9, PC0], ['Suggested', 14], ['New price', 9, V2], ['Received', 10, Q0, 2], ['Sold', 9, Q0, 2], ['Sold this week', 9, Q0, 2], ['On hand', 9, Q0, 2], ['Weeks cover', 9, '0.0'], ['Left at season end', 12, Q0, 2], ...(K ? [['Sales / cost', 9, PC0]] : []), ['Move', 18]],
+              blocks: l.map(x => ({ item: x.item, bc: '', rows: [[`${x.item}\n${x.art || ''}\n${x.desc || ''}`, `${secEn(x.sec)}\n${x.fam}`, x.price, x.cur / 100, sug(x), np(x), x.rec, x.sold, x.wk || 0, x.oh, cov(x), x.left, ...(K ? [x.p == null ? '' : x.p / 100] : []), mv(x)]] })) } };
         } },
       wd: { view: 'wdView', pane: 'wdSrcPane', sel: '#wdSrcBody [data-pk]', key: e => e.dataset.pk, all: () => WD.res && WD.src ? WD.res.rows.filter(v => v.order[WD.src] > 0).map(v => WD.src + '|' + v.bc) : [], qty: x => x.q, on: () => document.getElementById('wdSrcPane').classList.contains('on'),
         get: s => WD.res ? WD.res.rows.flatMap(v => WD_S.filter(st => v.order[st] > 0 && s.has(st + '|' + v.bc)).map(st => ({ v, st, q: v.order[st], item: v.item }))) : [],
@@ -12908,7 +12823,7 @@
           const C = [['Lines', q => q.length, Q0], ['Pieces', q => pkSum(q, x => x.q), Q0], ['Items', q => new Set(q.map(x => x.item)).size, Q0]], col = v => { const i = v.cs.lastIndexOf('/'); return i < 0 ? v.cs : v.cs.slice(0, i); };
           return { name: 'Transfer Warehouse to Stores', sub: `From warehouse (W0001)  ·  ${trSeasonLbl(WD.season)} ${WD.season}  ·  stock ${WD.res.at}`, items: new Set(l.map(x => x.item)).size, kpis: [['Items', new Set(l.map(x => x.item)).size, Q0], ['Barcodes', R.length, Q0], ['Pieces to send', pkSum(l, x => x.q), Q0], ['Stores', S.length, Q0]],
             sums: [pkBy('By store', 'To store', l, x => WD_NAME[x.st], C, WD_S.map(s => WD_NAME[s])), pkBy('By section', 'Section', l, x => x.v.secLbl, C)],
-            table: { name: 'Pick List', cols: [['Item', 22, 0, 1], ['Color', 15, 0, 1], ['Size', 10], ['Barcode', 18], ['Bins', 20], ...S.map(s => [WD_NAME[s], 11, Q0, 2]), ['Total', 9, Q0, 2], ['Stays in warehouse', 11, Q0, 2], ['Done', 9]],
+            table: { name: 'Pick List', cols: [['Item', 22, 0, 1], ['Color', 12, 0, 1], ['Size', 8], ['Barcode', 17], ['Bins', 14], ...S.map(s => [WD_NAME[s], 10.5, Q0, 2]), ['Total', 9, Q0, 2], ['Stays in warehouse', 11, Q0, 2], ['Done', 9]],
               blocks: [...I.values()].map(q => ({ item: q[0].v.item, bc: q[0].v.bc, head: [`${q[0].v.item}\n${q[0].v.model || q[0].v.vendor}\n${q[0].v.desc}`, col(q[0].v)], rows: q.map(({ v, to }) => [v.size, v.bc, v.bins.filter(Boolean).join('\n'), ...S.map(s => to[s] || ''), pkSum(S, s => to[s]), v.whLeft, '']) })) } };
         } },
       tr: { view: 'trView', pane: 'trSrcPane', sel: '#trSrcBody [data-pk]', key: e => e.dataset.pk, all: () => { const x = TR.res && TR.res.srcs.find(s => s.code === TR.src); return x ? x.lines.map(trKey) : []; }, qty: l => l.qty, on: () => document.getElementById('trSrcPane').classList.contains('on'), get: s => TR.res ? TR.res.lines.filter(l => s.has(trKey(l))).map(l => ({ ...l, item: l.b.item })) : [],
@@ -12917,7 +12832,7 @@
           l.sort((a, b) => o.indexOf(a.src) - o.indexOf(b.src) || trLineSort(a, b)).forEach(x => { const k = [x.src, x.to, x.item, x.b.color].join('|'); (G.get(k) || G.set(k, []).get(k)).push(x); });
           return { name: 'Transfer Store to Store', sub: `${secEn(TR.res.sec)}  ·  ${TR.res.seasons.map(trSeasonLbl).join(', ')}  ·  stock ${TR.res.at}`, items: new Set(l.map(x => x.item)).size, kpis: [['Items', new Set(l.map(x => x.item)).size, Q0], ['Lines', l.length, Q0], ['Pieces', pkSum(l, x => x.qty), Q0], ['From stores', new Set(l.map(x => x.src)).size, Q0], ['To stores', new Set(l.map(x => x.to)).size, Q0]],
             sums: [pkBy('By route', 'From > To', l, x => `${trName(x.src)} > ${trName(x.to)}`, C), pkBy('Sent from', 'From store', l, x => trName(x.src), C, o.map(trName)), pkBy('Received by', 'To store', l, x => trName(x.to), C, o.map(trName))],
-            table: { name: 'Transfer List', cols: [['From', 14, 0, 1], ['To', 14, 0, 1], ['Item', 22, 0, 1], ['Color', 15, 0, 1], ['Size', 10], ['Barcode', 18], ['Pieces', 10, Q0, 2], ['Source before', 10, Q0], ['Source after', 10, Q0], ['Done', 10]],
+            table: { name: 'Transfer List', cols: [['From', 11, 0, 1], ['To', 11, 0, 1], ['Item', 22, 0, 1], ['Color', 12, 0, 1], ['Size', 8], ['Barcode', 17], ['Pieces', 8, Q0, 2], ['Source before', 10, Q0], ['Source after', 10, Q0], ['Done', 10]],
               blocks: [...G.values()].map(q => ({ item: q[0].item, bc: q[0].b.bc, head: [trName(q[0].src), trName(q[0].to), `${q[0].item}\n${q[0].b.model}\n${q[0].b.desc}`, q[0].b.color], rows: q.map(x => [x.b.size, x.b.bc, x.qty, x.before, x.after, '']) })) } };
         } },
       dsc: { view: 'dscView', sel: '#dscMain [data-pk]', key: e => e.dataset.pk, fab: 'dscXl', all: () => DSC.R ? DSC.tab === 'top' ? DSC.R.top.map(x => x.item) : dscListed().map(x => x.item) : [], qty: x => x.df, unit: 'فرق', on: () => DSC.R && DSC.tab !== 'sum', go: () => { if (DSC.tab === 'sum') { DSC.tab = 'it'; dscBody(); } }, get: s => DSC.R ? DSC.R.items.filter(x => s.has(x.item)) : [],
@@ -12925,8 +12840,8 @@
           const S = f => q => pkSum(q, f), C = [['Items', q => q.length, Q0], ['On hand', S(x => x.oh), Q0], ['Scanned', S(x => x.sc), Q0], ['Diff (pcs)', S(x => x.df), Q0], ['Diff cost', S(x => x.dv), V2]], R = DSC.R;
           return { name: `Count Discrepancy ${cncName(R.loc)}`, cost: true, sub: `Count ${dscDay(R.first)} to ${dscDay(R.last)}  ·  Difference = Scanned − On hand  ·  Amounts are cost, in JOD`, kpis: [['Items', l.length, Q0], ['On hand', pkSum(l, x => x.oh), Q0], ['Scanned', pkSum(l, x => x.sc), Q0], ['Diff (pcs)', pkSum(l, x => x.df), Q0], ['Diff cost', pkSum(l, x => x.dv), Q0]],
             sums: [pkBy('By section', 'Section', l, x => secEn(x.sec), C, DSC_SECS.map(secEn)), pkBy('By category', 'Category', l, x => x.cat, C), pkBy('By status', 'Status', l, x => x.st, C)],
-            table: { name: 'Details', cols: [['Item', 25], ['Section', 15], ['Category', 15], ['On hand', 9, Q0, 2], ['Scanned', 9, Q0, 2], ['Diff (pcs)', 9, Q0, 2], ['Unit cost', 9, V2], ['Diff cost', 10, V2, 2], ['Missing colour / size', 24], ['Extra colour / size', 24], ['Status', 14], ['Found (pcs)', 9]],
-              blocks: l.map(x => ({ item: x.item, bc: '', rows: [[`${x.item}\n${x.model || ''}\n${x.desc || ''}`, secEn(x.sec), x.cat, x.oh, x.sc, x.df, x.cost, x.dv, dscSizes(x.short, s => s.oh - s.sc), dscSizes(x.over, s => s.sc - s.oh), x.st, '']] })) } };
+            table: { name: 'Details', cols: [['Item', 22], ['Section', 16], ['On hand', 9, Q0, 2], ['Scanned', 9, Q0, 2], ['Diff (pcs)', 9, Q0, 2], ['Unit cost', 9, V2], ['Diff cost', 10, V2, 2], ['Missing colour / size', 19], ['Extra colour / size', 19], ['Status', 14], ['Found (pcs)', 9]],
+              blocks: l.map(x => ({ item: x.item, bc: '', rows: [[`${x.item}\n${x.model || ''}\n${x.desc || ''}`, `${secEn(x.sec)}\n${x.cat}`, x.oh, x.sc, x.df, x.cost, x.dv, dscSizes(x.short, s => s.oh - s.sc), dscSizes(x.over, s => s.sc - s.oh), x.st, '']] })) } };
         } }
     };
     const trKey = l => `${l.src}|${l.to}|${l.b.bc}`;
@@ -12989,7 +12904,8 @@
       finally { bar._busy = false; bar._h = ''; pkPaint(k); }
     }
 
-    // ---- Excel: Summary (totals of the picked items) + Catalog (photo cards, A4) + the report's own details
+    // ---- Excel: Summary (totals of the picked items) + Catalog (photo cards, A4) + the report's own details.
+    // Read on a phone as well as a laptop: narrow columns, two cards across, only one column frozen, everything left to right
     async function pkExcel(S, say) {
       await trLoadExcelJS(); await loadImageIndex();
       const INK = 'FF2A2622', MUT = 'FF7A7168', BR = 'FF906F49', SOFT = 'FFF3EEE8', W = 'FFFFFFFF', TL = { style: 'thin', color: { argb: 'FFDDD5CA' } }, BX = { top: TL, left: TL, bottom: TL, right: TL }, MID = { vertical: 'middle', horizontal: 'center', wrapText: true };
@@ -13001,70 +12917,70 @@
       const foot = { oddFooter: `&L&8${S.name}&R&8Page &P / &N` }, mar = { left: .3, right: .3, top: .4, bottom: .45, header: .1, footer: .15 };
       const band = (ws, r, n, v, h, f, bg) => { ws.mergeCells(r, 1, r, n); const c = ws.getCell(r, 1); c.value = v; c.font = F(f); c.fill = xlFill(bg); c.alignment = { vertical: 'middle', horizontal: 'left', indent: 1, wrapText: true }; ws.getRow(r).height = h; };
       const put = (c, v, f, o) => { c.value = v === '' || v == null ? null : v; if (f && typeof v === 'number') c.numFmt = f; c.font = F(o); c.border = BX; c.alignment = MID; return c; };
-      const head = (ws, r, l) => { l.forEach((t, i) => { put(ws.getCell(r, i + 1), t, 0, { bold: true, color: { argb: W } }).fill = xlFill(BR); }); ws.getRow(r).height = 32; };
+      const head = (ws, r, l) => { l.forEach((t, i) => { put(ws.getCell(r, i + 1), t, 0, { size: 9, bold: true, color: { argb: W } }).fill = xlFill(BR); }); ws.getRow(r).height = 36; };
 
       // ---- Summary
-      const many = S.sums.filter(t => t.rows.length > 1), sums = many.length ? many : S.sums.slice(0, 1), N = Math.max(7, ...sums.map(t => t.cols.length)), ws = wb.addWorksheet('Summary', { views: [{ showGridLines: false }], headerFooter: foot, pageSetup: { paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true, margins: mar } });
-      for (let c = 1; c <= N; c++) ws.getColumn(c).width = c === 1 ? 36 : 14;
-      band(ws, 1, N, S.name, 34, { size: 17, bold: true, color: { argb: W } }, INK); band(ws, 2, N, `${S.sub}  ·  Selected items  ·  ${today}`, 30, { size: 9, color: { argb: MUT } }, SOFT); ws.getRow(3).height = 8;
+      const many = S.sums.filter(t => t.rows.length > 1), sums = many.length ? many : S.sums.slice(0, 1), N = Math.max(7, ...sums.map(t => t.cols.length)), ws = wb.addWorksheet('Summary', { views: [{ showGridLines: false, zoomScale: 90, state: 'frozen', xSplit: 1 }], headerFooter: foot, pageSetup: { paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true, margins: mar } });
+      for (let c = 1; c <= N; c++) ws.getColumn(c).width = c === 1 ? 20 : 9;
+      band(ws, 1, N, S.name, 34, { size: 17, bold: true, color: { argb: W } }, INK); band(ws, 2, N, `${S.sub}  ·  Selected items  ·  ${today}`, 38, { size: 9, color: { argb: MUT } }, SOFT); ws.getRow(3).height = 8;
       for (let c = 1; c <= N; c++) for (const r of [4, 5]) ws.getCell(r, c).fill = xlFill('FFFBF8F4');
-      S.kpis.forEach(([t, v, f], i) => { const a = put(ws.getCell(4, i + 1), t, 0, { size: 9, color: { argb: MUT } }), b = put(ws.getCell(5, i + 1), v, f, { size: 17, bold: true, color: { argb: v < 0 ? 'FFB3261E' : INK } }); a.border = b.border = {}; });
-      ws.getRow(4).height = 27; ws.getRow(5).height = 30;
+      S.kpis.forEach(([t, v, f], i) => { const a = put(ws.getCell(4, i + 1), t, 0, { size: 9, color: { argb: MUT } }), b = put(ws.getCell(5, i + 1), v, f, { size: 12, bold: true, color: { argb: v < 0 ? 'FFB3261E' : INK } }); a.border = b.border = {}; });
+      ws.getRow(4).height = 36; ws.getRow(5).height = 24;
       let n = 7; ws.getRow(6).height = 10;
-      const fit = (w, page) => Math.min(1, page / pkSum(w, x => (x * 7 + 5) * .75)), full = 765 / fit([36, ...Array(N - 1).fill(14)], 550); let at = 159;
+      const fit = (w, page) => Math.min(1, page / pkSum(w, x => (x * 7 + 5) * .75)), full = 735 / fit([20, ...Array(N - 1).fill(9)], 550); let at = 159;
       for (const t of sums) {
-        const w = t.cols.length, hh = 66 + 20 * (t.rows.length + 1); if (at + hh > full && hh < full) { ws.getRow(n - 1).addPageBreak(); at = 0; } at += hh; band(ws, n++, w, t.title, 24, { size: 12, bold: true }, 'FFE6DACB'); head(ws, n++, t.cols.map(c => c[0]));
-        const line = (v, b) => { v.forEach((x, i) => { const c = put(ws.getCell(n, i + 1), x, t.cols[i][1], { bold: b || !i }); if (!i) c.alignment = { ...MID, horizontal: 'left', indent: 1 }; if (b) c.fill = xlFill('FFEFE6DA'); }); ws.getRow(n++).height = String(v[0]).length > 34 ? 32 : 20; };
+        const w = t.cols.length, hh = 72 + 20 * (t.rows.length + 1) + 10 * t.rows.filter(v => String(v[0]).length > 15).length; if (at + hh > full && hh < full) { ws.getRow(n - 1).addPageBreak(); at = 0; } at += hh; band(ws, n++, w, t.title, 24, { size: 12, bold: true }, 'FFE6DACB'); head(ws, n++, t.cols.map(c => c[0]));
+        const line = (v, b) => { v.forEach((x, i) => { const c = put(ws.getCell(n, i + 1), x, t.cols[i][1], { bold: b || !i }); if (!i) c.alignment = { ...MID, horizontal: 'left', indent: 1 }; if (b) c.fill = xlFill('FFEFE6DA'); }); ws.getRow(n++).height = String(v[0]).length > 15 ? 30 : 20; };
         t.rows.forEach(v => line(v)); if (t.total && t.rows.length > 1) line(t.total, true); ws.getRow(n++).height = 12;
       }
 
-      // ---- Catalog: 3 x 2 cards a page, each section starts a page (same cards as Slow Moving)
+      // ---- Catalog: 2 x 2 cards a page, each section starts a page
       if (S.cards) {
-        const CW = 56, PW = 216, PH = 288, ln = { style: 'thin', color: { argb: 'FFCFC5B8' } }, TONE = { g: ['FFE3F1E9', 'FF1F7A4C'], w: ['FFFDF1D6', 'FF8A600A'], b: ['FFFBE1DF', 'FFB3261E'] };
-        const wc = wb.addWorksheet('Catalog', { views: [{ rightToLeft: true, showGridLines: false, zoomScale: 90 }], headerFooter: foot, pageSetup: { orientation: 'portrait', paperSize: 9, scale: 98, horizontalCentered: true, margins: { left: .25, right: .25, top: .3, bottom: .35, header: .1, footer: .15 } } });
-        for (let c = 1; c <= 14; c++) wc.getColumn(c).width = c % 5 === 0 ? 1.3 : (CW - 5) / 7;
+        const CW = 60, PW = 216, PH = 288, ln = { style: 'thin', color: { argb: 'FFCFC5B8' } }, TONE = { g: ['FFE3F1E9', 'FF1F7A4C'], w: ['FFFDF1D6', 'FF8A600A'], b: ['FFFBE1DF', 'FFB3261E'] };
+        const wc = wb.addWorksheet('Catalog', { views: [{ showGridLines: false, zoomScale: 80 }], headerFooter: foot, pageSetup: { orientation: 'portrait', paperSize: 9, scale: 95, horizontalCentered: true, margins: { left: .25, right: .25, top: .3, bottom: .35, header: .1, footer: .15 } } });
+        for (let c = 1; c <= 9; c++) wc.getColumn(c).width = c % 5 === 0 ? 1.3 : (CW - 5) / 7;
         const cell = (r, c, c2, v, f, al = 'center') => { if (c2 > c) wc.mergeCells(r, c, r, c2); const e = wc.getCell(r, c); e.value = v; e.font = { name: 'Arial', ...f }; e.alignment = { ...MID, horizontal: al }; return e; };
         const secs = [...new Set(S.cards.map(x => x.sec))].sort((a, b) => PK_SEC.indexOf(a) - PK_SEC.indexOf(b)); let r = 1;
         for (const s of secs) {
           const q = S.cards.filter(x => x.sec === s);
-          for (let i = 0; i < q.length; i += 6) {
+          for (let i = 0; i < q.length; i += 4) {
             if (r > 1) wc.getRow(r - 1).addPageBreak();
-            wc.getRow(r).height = 26; cell(r++, 1, 14, `${s}  ·  ${q.length} ${q.length > 1 ? 'items' : 'item'}  ·  ${S.name}`, { size: 13, bold: true, color: { argb: W } }).fill = xlFill(INK); wc.getRow(r++).height = 6;
-            for (let j = i; j < Math.min(i + 6, q.length); j += 3) {
-              [(PH + 8) * .75, 18, 24, 11, 17, 10, 13, 10, 13, 20].forEach((v, z) => { wc.getRow(r + z).height = v; });
-              q.slice(j, Math.min(j + 3, i + 6)).forEach((x, m) => {
+            wc.getRow(r).height = 26; cell(r++, 1, 9, `${s}  ·  ${q.length} ${q.length > 1 ? 'items' : 'item'}  ·  ${S.name}`, { size: 11, bold: true, color: { argb: W } }).fill = xlFill(INK); wc.getRow(r++).height = 6;
+            for (let j = i; j < Math.min(i + 4, q.length); j += 2) {
+              [(PH + 8) * .75, 20, 26, 13, 19, 12, 15, 12, 15, 22].forEach((v, z) => { wc.getRow(r + z).height = v; });
+              q.slice(j, Math.min(j + 2, i + 4)).forEach((x, m) => {
                 const c = m * 5 + 1, d = c + 3; wc.mergeCells(r, c, r, d);
                 if (!photo(wc, velPhoto(x.item, x.bc), c - 1, r - 1, (CW * 4 - PW) / 2, 4, PW, PH)) { const e = wc.getCell(r, c); e.value = 'No photo'; e.font = F({ color: { argb: MUT } }); e.alignment = MID; }
-                cell(r + 1, c, d, x.desc, { size: 10.5, bold: true, color: { argb: INK } }); cell(r + 2, c, d, `${x.item}\n${x.art || ''}`, { size: 8, color: { argb: MUT } });
-                x.m.forEach(([t, v, f, to], z) => { const p = TONE[to] || [SOFT, INK]; cell(r + 3, c + z, c + z, t, { size: 7, color: { argb: MUT } }).fill = xlFill(p[0]); const e = cell(r + 4, c + z, c + z, v, { size: 11, bold: true, color: { argb: p[1] } }); e.fill = xlFill(p[0]); if (typeof v === 'number') e.numFmt = f; });
-                x.g.forEach(([t, v, f], z) => { const o = r + 5 + (z > 3 ? 2 : 0), cc = c + z % 4; cell(o, cc, cc, t, { size: 6.5, color: { argb: MUT } }); const e = cell(o + 1, cc, cc, v, { size: String(v).length > 7 ? 7.5 : 9, bold: true, color: { argb: v && v !== '-' ? INK : 'FFBDB4A8' } }); if (typeof v === 'number') e.numFmt = f || '#,##0'; });
-                cell(r + 9, c, d, x.note || (x.gt ? `Stores: ${x.gt}` : 'Notes:'), { size: 8, bold: !!x.note, color: { argb: x.note ? INK : MUT } }, 'left');
+                cell(r + 1, c, d, x.desc, { size: 11, bold: true, color: { argb: INK } }); cell(r + 2, c, d, `${x.item}\n${x.art || ''}`, { size: 9, color: { argb: MUT } });
+                x.m.forEach(([t, v, f, to], z) => { const p = TONE[to] || [SOFT, INK]; cell(r + 3, c + z, c + z, t, { size: 8, color: { argb: MUT } }).fill = xlFill(p[0]); const e = cell(r + 4, c + z, c + z, v, { size: 12, bold: true, color: { argb: p[1] } }); e.fill = xlFill(p[0]); if (typeof v === 'number') e.numFmt = f; });
+                x.g.forEach(([t, v, f], z) => { const o = r + 5 + (z > 3 ? 2 : 0), cc = c + z % 4; cell(o, cc, cc, t, { size: 7, color: { argb: MUT } }); const e = cell(o + 1, cc, cc, v, { size: String(v).length > 7 ? 8 : 10, bold: true, color: { argb: v && v !== '-' ? INK : 'FFBDB4A8' } }); if (typeof v === 'number') e.numFmt = f || '#,##0'; });
+                cell(r + 9, c, d, x.note || (x.gt ? `Stores: ${x.gt}` : 'Notes:'), { size: 9, bold: !!x.note, color: { argb: x.note ? INK : MUT } }, 'left');
                 for (let a = r; a < r + 10; a++) for (let z = c; z <= d; z++) { const o = {}, mg = a < r + 3 || a === r + 9; if (a === r || a === r + 9) o.top = ln; if (a === r + 9) o.bottom = ln; if (mg || z === c) o.left = ln; if (mg || z === d) o.right = ln; wc.getCell(a, z).border = o; }
               });
               r += 10; wc.getRow(r++).height = 8;
             }
           }
         }
-        wc.pageSetup.printArea = `A1:N${r - 1}`;
+        wc.pageSetup.printArea = `A1:I${r - 1}`;
       }
 
       // ---- The report's own numbers: one block per item (or colour), photo first
-      const PX = 84, PY = 112, nc = T.cols.length + 1, nh = T.cols.filter(c => c[3] === 1).length, wt = wb.addWorksheet(T.name, { views: [{ showGridLines: false, state: 'frozen', ySplit: 2, xSplit: 2 }], headerFooter: foot, pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '1:2', margins: mar } });
-      wt.getColumn(1).width = 13.5; T.cols.forEach((c, i) => { wt.getColumn(i + 2).width = c[1]; });
+      const PX = 84, PY = 112, nc = T.cols.length + 1, nh = T.cols.filter(c => c[3] === 1).length, wt = wb.addWorksheet(T.name, { views: [{ showGridLines: false, state: 'frozen', ySplit: 2, xSplit: 1 }], headerFooter: foot, pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '1:2', margins: mar } });
+      wt.getColumn(1).width = 13; T.cols.forEach((c, i) => { wt.getColumn(i + 2).width = c[1]; });
       band(wt, 1, nc, `${S.name}  ·  ${T.name}  ·  ${pkN(nItems)} items`, 26, { size: 13, bold: true, color: { argb: W } }, INK); head(wt, 2, ['Photo', ...T.cols.map(c => c[0])]);
-      let r = 3; const PAGE = 520 / fit([13.5, ...T.cols.map(c => c[1])], 795) - 80; let used = 0;
+      let r = 3; const PAGE = 520 / fit([13, ...T.cols.map(c => c[1])], 795) - 80; let used = 0;
       for (const b of T.blocks) {
-        const m = b.rows.length, px = Math.max(24, Math.ceil((PY + 8) / m)), r0 = r, h = px * .75 * m;
+        const m = b.rows.length, px = Math.max(b.rows.some(v => v.some(x => typeof x === 'string' && x.includes('\n'))) ? 36 : 24, Math.ceil((PY + 8) / m)), r0 = r, h = px * .75 * m;
         if (used && used + h > PAGE) { wt.getRow(r - 1).addPageBreak(); used = 0; } used += h;
         b.rows.forEach(v => { const row = wt.getRow(r++); row.height = px * .75; ['', ...(b.head || []), ...v].forEach((x, i) => { const c = T.cols[i - 1] || []; put(row.getCell(i + 1), x, c[2], { bold: c[0] === 'Pieces' || c[0] === 'Total' || i === 1 }); }); });
         if (m > 1) for (let c = 1; c <= nh + 1; c++) wt.mergeCells(r0, c, r - 1, c);
         for (let c = 1; c <= nc; c++) wt.getCell(r - 1, c).border = { ...BX, bottom: { style: 'medium', color: { argb: BR } } };
         let y = (px * m - PY) / 2, rr = r0 - 1; while (y >= px) { y -= px; rr++; }
-        if (!photo(wt, velPhoto(b.item, b.bc), 0, rr, (99 - PX) / 2, y, PX, PY)) { const c = wt.getCell(r0, 1); c.value = 'No photo'; c.font = F({ size: 9, color: { argb: MUT } }); }
+        if (!photo(wt, velPhoto(b.item, b.bc), 0, rr, (96 - PX) / 2, y, PX, PY)) { const c = wt.getCell(r0, 1); c.value = 'No photo'; c.font = F({ size: 9, color: { argb: MUT } }); }
       }
       T.cols.forEach((c, i) => { const L = wt.getColumn(i + 2).letter, e = put(wt.getCell(r, i + 2), c[3] === 2 ? { formula: `SUBTOTAL(109,${L}3:${L}${r - 1})`, result: pkSum(T.blocks, b => pkSum(b.rows, v => v[i - nh])) } : '', 0, { bold: true }); e.fill = xlFill('FFEFE6DA'); if (c[3] === 2) e.numFmt = c[2]; });
       const e = put(wt.getCell(r, 1), 'Total', 0, { bold: true }); e.fill = xlFill('FFEFE6DA'); wt.getRow(r).height = 24;
-      await xlSave(wb, `${S.name} - ${nItems} items${S.cost ? ' - With Cost' : ''} ${today}.xlsx`);
+      await xlSave(wb, S.file || `${S.name} - ${nItems} items${S.cost ? ' - With Cost' : ''} ${today}.xlsx`);
     }
     pkInit();
 
@@ -13462,7 +13378,7 @@
         ].filter(Boolean), N = cols.length, HR = 3, PW = 84, PH = 112;
         const d = new Date(), ds = `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
         const wb = new ExcelJS.Workbook();
-        const ws = wb.addWorksheet('Scanned Items', { views: [{ showGridLines: false, state: 'frozen', xSplit: 3, ySplit: HR }], headerFooter: { oddFooter: '&C&8Scanned Items · Page &P / &N' },
+        const ws = wb.addWorksheet('Scanned Items', { views: [{ showGridLines: false, state: 'frozen', xSplit: 2, ySplit: HR }], headerFooter: { oddFooter: '&C&8Scanned Items · Page &P / &N' },
           pageSetup: { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true, printTitlesRow: `${HR}:${HR}`, margins: { left: .25, right: .25, top: .35, bottom: .4, header: .1, footer: .15 } } });
         cols.forEach((c, i) => { ws.getColumn(i + 1).width = c[1]; });
         const band = (r, v, h, f, bg) => { const c = ws.getCell(r, 1); ws.mergeCells(r, 1, r, N); c.value = v; c.font = { name: 'Arial', ...f }; c.fill = xlFill(bg); c.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 }; ws.getRow(r).height = h; };
