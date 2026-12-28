@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28 10:40:44",
+  "updated_at": "2026-12-28 14:02:13",
   "users": [
     {
       "username": "admin",
@@ -234,7 +234,7 @@
       "active": true,
       "permissions": {
         "mode_wh_only": true,
-        "mode_stores_only": false,
+        "mode_stores_only": true,
         "mode_wh_stores": true,
         "scan_bin": true,
         "view_eligible_store": false,
@@ -248,11 +248,15 @@
         "weekly_men": false,
         "weekly_kids": true,
         "weekly_yiwu": false,
+        "stores_women": false,
+        "stores_men": false,
+        "stores_kids": true,
         "weekly_cost": false,
         "sale_suggest": false,
-        "slow_moving": false,
-        "activity_log": false,
-        "add_photo": true
+        "slow_moving": true,
+        "add_photo": true,
+        "photo_direct": false,
+        "activity_log": false
       }
     },
     {
