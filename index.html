@@ -3903,18 +3903,22 @@
       manage_data: { ar: '🔄 تحديث شيتات الإكسل', en: '🔄 Update Excel Data Sheets' },
       manage_users: { ar: '👥 إدارة اليوزرات والصلاحيات', en: '👥 Manage Users & Permissions' },
       velocity_men: { ar: '📈 سرعة البيع: رجالي', en: '📈 Sales Velocity: Men' },
-      velocity_women: { ar: '📈 سرعة البيع: نسائي', en: '📈 Sales Velocity: Women' },
+      velocity_women: { ar: '📈 سرعة البيع: نسائي (ملابس)', en: '📈 Sales Velocity: Women (clothes)' },
+      velocity_shoes: { ar: '📈 سرعة البيع: أحذية وشنط وأحزمة نسائي', en: '📈 Sales Velocity: Women Shoes, Bags & Belts' },
       velocity_kids: { ar: '📈 سرعة البيع: أطفال', en: '📈 Sales Velocity: Kids' },
-      weekly_women: { ar: '🗓️ التقرير الأسبوعي: نسائي', en: '🗓️ Weekly Report: Women' },
+      weekly_women: { ar: '🗓️ التقرير الأسبوعي: نسائي (ملابس)', en: '🗓️ Weekly Report: Women (clothes)' },
+      weekly_shoes: { ar: '🗓️ التقرير الأسبوعي: أحذية وشنط وأحزمة نسائي', en: '🗓️ Weekly Report: Women Shoes, Bags & Belts' },
       weekly_men: { ar: '🗓️ التقرير الأسبوعي: رجالي', en: '🗓️ Weekly Report: Men' },
       weekly_kids: { ar: '🗓️ التقرير الأسبوعي: أطفال', en: '🗓️ Weekly Report: Kids' },
       weekly_yiwu: { ar: '🗓️ التقرير الأسبوعي: YIWU', en: '🗓️ Weekly Report: YIWU' },
-      stores_women: { ar: '🏬 تقرير المحلات الأسبوعي: نسائي', en: '🏬 Weekly Store Report: Women' },
+      stores_women: { ar: '🏬 تقرير المحلات الأسبوعي: نسائي (ملابس)', en: '🏬 Weekly Store Report: Women (clothes)' },
+      stores_shoes: { ar: '🏬 تقرير المحلات الأسبوعي: أحذية وشنط وأحزمة نسائي', en: '🏬 Weekly Store Report: Women Shoes, Bags & Belts' },
       stores_men: { ar: '🏬 تقرير المحلات الأسبوعي: رجالي', en: '🏬 Weekly Store Report: Men' },
       stores_kids: { ar: '🏬 تقرير المحلات الأسبوعي: أطفال', en: '🏬 Weekly Store Report: Kids' },
       weekly_cost: { ar: '💰 التكاليف والترانسفير', en: '💰 Costs & Transfers' },
       sale_suggest: { ar: '💡 اقتراحات السيل', en: '💡 Sale Suggestions' },
       slow_moving: { ar: '🐢 تقرير Slow Moving', en: '🐢 Slow Moving Report' },
+      slow_own: { ar: '🐢 Slow Moving: سكشناته فقط', en: '🐢 Slow Moving: Own Sections Only' },
       add_photo: { ar: '📷 إضافة صور لموديلات التقارير الأسبوعية', en: '📷 Add Photos (weekly items)' },
       photo_direct: { ar: '✅ نشر الصور مباشرة بدون موافقة', en: '✅ Publish Photos Without Review' },
       activity_log: { ar: '🕒 سجل الاستخدام (لصاحب التطبيق)', en: '🕒 Activity Log (owner)' }
@@ -3926,15 +3930,17 @@
     const userStoreName = c => (USER_STORES.find(x => x[0] === c) || [])[1] || '';
     const myStore = () => (currentUser.permissions || {}).store || '';
     // The store report has its own permissions; accounts saved before them keep what the weekly report gave them
-    const storeSecOk = (p, sec) => { const k = sec.toLowerCase(); return !!(('stores_' + k) in p ? p['stores_' + k] : p['weekly_' + k]); };
-    const withStorePerms = p => ({ ...p, stores_women: storeSecOk(p, 'Women'), stores_men: storeSecOk(p, 'Men'), stores_kids: storeSecOk(p, 'Kids') });
+    const storeSecOk = (p, sec) => { if (sec === 'Shoes' && !('stores_shoes' in p)) sec = 'Women'; const k = sec.toLowerCase(); return !!(('stores_' + k) in p ? p['stores_' + k] : p['weekly_' + k]); };
+    // Women's shoes, bags & belts have their own permission in each report; accounts saved before it keep what women gave them
+    const secOk = (p, rep, sec) => { const k = rep + '_' + sec.toLowerCase(); return !!(sec === 'Shoes' && !(k in p) ? p[rep + '_women'] : p[k]); };
+    const withStorePerms = p => ({ ...p, velocity_shoes: secOk(p, 'velocity', 'Shoes'), weekly_shoes: secOk(p, 'weekly', 'Shoes'), stores_shoes: storeSecOk(p, 'Shoes'), stores_women: storeSecOk(p, 'Women'), stores_men: storeSecOk(p, 'Men'), stores_kids: storeSecOk(p, 'Kids') });
 
     // Store employees share one set, shown as a few lines. Saved as the same single permissions, so nothing else changes.
     const STORE_SET = [
       ['البحث والسكان', 'المستودع والمحلات ومحتويات البين', ['mode_wh_only', 'mode_stores_only', 'mode_wh_stores', 'scan_bin']],
       ['تنزيل إكسل الصنف', 'من شاشة الفحص', ['generate_reports']],
-      ['سرعة البيع', 'رجالي ونسائي وأطفال', ['velocity_men', 'velocity_women', 'velocity_kids']],
-      ['تقرير المحلات الأسبوعي', 'لمحله فقط', ['stores_women', 'stores_men', 'stores_kids']],
+      ['سرعة البيع', 'رجالي ونسائي وأحذية وشنط وأطفال', ['velocity_men', 'velocity_women', 'velocity_shoes', 'velocity_kids']],
+      ['تقرير المحلات الأسبوعي', 'لمحله فقط', ['stores_women', 'stores_shoes', 'stores_men', 'stores_kids']],
       ['تقرير Slow Moving', '', ['slow_moving']],
       ['إضافة صور للموديلات', 'تظهر بعد موافقتك', ['add_photo']]
     ];
@@ -3949,7 +3955,7 @@
     }
 
     const ROLE_PRESETS = {
-      admin: { mode_wh_only: true, mode_stores_only: true, mode_wh_stores: true, scan_bin: true, view_eligible_store: true, generate_reports: true, manage_data: true, manage_users: true, velocity_men: true, velocity_women: true, velocity_kids: true, weekly_women: true, weekly_men: true, weekly_kids: true, weekly_yiwu: true, weekly_cost: true, sale_suggest: true },
+      admin: { mode_wh_only: true, mode_stores_only: true, mode_wh_stores: true, scan_bin: true, view_eligible_store: true, generate_reports: true, manage_data: true, manage_users: true, velocity_men: true, velocity_women: true, velocity_shoes: true, velocity_kids: true, weekly_women: true, weekly_shoes: true, weekly_men: true, weekly_kids: true, weekly_yiwu: true, weekly_cost: true, sale_suggest: true },
       supervisor: { mode_wh_only: true, mode_stores_only: true, mode_wh_stores: true, scan_bin: true, view_eligible_store: true, generate_reports: true, manage_data: false, manage_users: false },
       user: { mode_wh_only: true, mode_stores_only: false, mode_wh_stores: true, scan_bin: true, view_eligible_store: false, generate_reports: false, manage_data: false, manage_users: false }
     };
@@ -4047,9 +4053,9 @@
       badge.className = 'role-badge ' + currentUser.role;
 
       // Top nav visibility
-      const hasVel = !!(p.velocity_men || p.velocity_women || p.velocity_kids);
-      const hasStores = ['Women', 'Men', 'Kids'].some(s => storeSecOk(p, s));
-      const hasWeekly = !!(p.weekly_women || p.weekly_men || p.weekly_kids || p.weekly_yiwu);
+      const hasVel = velAllowed().length > 0;
+      const hasStores = ['Women', 'Shoes', 'Men', 'Kids'].some(s => storeSecOk(p, s));
+      const hasWeekly = wrAllowed().length > 0;
       const hasSale = !!(p.sale_suggest && hasWeekly);
       const hasTools = !!currentUser.username;                              // Scan for Excel is open to every signed-in account
       const hasReports = !!(canTransfer() || hasVel || hasWeekly || hasStores || p.activity_log || p.slow_moving || p.add_photo || p.manage_users);
@@ -4372,7 +4378,7 @@
       }
     }
 
-    // Women's shoes, bags and belts are their own section in every report ('Shoes'); permissions stay with Women.
+    // Women's shoes, bags and belts are their own section in every report ('Shoes'), with its own permission; the data file is the Women one.
     // La Familia codes (I + 11 digits): family 13 = footwear, 14 = bags & belts. Longer codes (other brands,
     // old seasons) do not follow that, so the description decides.
     const SHOES_EN = 'Women Shoes, Bags & Belts';
@@ -4386,8 +4392,7 @@
     const repSec = (sec, item, desc) => sec === 'Women' && isShoesItem(item, desc) ? 'Shoes' : sec;
     const womenSplit = v => v === 'Women' || v === 'Shoes';   // the laptop server does not know the split: build these here
     const secEn = s => s === 'Shoes' ? SHOES_EN : s;
-    const secPerm = s => s === 'Shoes' ? 'Women' : s;                                   // section -> permission / data file
-    const secSplit = l => l.flatMap(s => s === 'Women' ? ['Women', 'Shoes'] : [s]);     // allowed sections -> report sections
+    const secPerm = s => s === 'Shoes' ? 'Women' : s;                                   // section -> data file
 
     function seriesUnitsJS(section, n) {
       if (n <= 0) return [];
@@ -5067,7 +5072,7 @@
     }
     function ntRecipients() {
       const f = NT.f, acc = (cloudUsers || []).filter(u => u.active !== false && u.username.toLowerCase() !== currentUser.username.toLowerCase());
-      const has = { weekly: p => p.weekly_women || p.weekly_men || p.weekly_kids || p.weekly_yiwu, velocity: p => p.velocity_men || p.velocity_women || p.velocity_kids, reports: p => p.generate_reports, data: p => p.manage_data };
+      const has = { weekly: p => p.weekly_women || p.weekly_shoes || p.weekly_men || p.weekly_kids || p.weekly_yiwu, velocity: p => p.velocity_men || p.velocity_women || p.velocity_shoes || p.velocity_kids, reports: p => p.generate_reports, data: p => p.manage_data };
       if (f.to === 'all') return acc.length;
       if (f.to === 'users') return f.users.length;
       return acc.filter(u => f.perms.some(k => has[k](u.permissions || {}))).length;
@@ -7838,7 +7843,7 @@
     // After sign-in: get the update session quietly, so uploads never ask for the password
     function primeGatewaySession() {
       const p = currentUser.permissions || {};
-      if (!gatewayConfigured() || !gatewayPass || !(p.manage_data || p.manage_users || p.velocity_men || p.velocity_women || p.velocity_kids || p.weekly_women || p.weekly_men || p.weekly_kids || p.weekly_yiwu || p.add_photo)) return;
+      if (!gatewayConfigured() || !gatewayPass || !(p.manage_data || p.manage_users || p.velocity_men || p.velocity_women || p.velocity_shoes || p.velocity_kids || p.weekly_women || p.weekly_shoes || p.weekly_men || p.weekly_kids || p.weekly_yiwu || p.add_photo)) return;
       gw('/me').catch(() => { });
     }
 
@@ -8957,8 +8962,8 @@
     // ==================== SALES VELOCITY (FW26) ====================
     // Weekly sell-out per item / colour / barcode. The numbers are never in the public data bundle:
     // the gateway serves each section only to accounts holding that section's permission.
-    // "Shoes" = Women shoes, bags & belts: served inside the Women file (same permission), shown as its own tab
-    const VEL_PERM = { Men: 'velocity_men', Women: 'velocity_women', Shoes: 'velocity_women', Kids: 'velocity_kids' };
+    // "Shoes" = Women shoes, bags & belts: served inside the Women file (own permission: the Worker cuts the file), shown as its own tab
+    const VEL_PERM = { Men: 'velocity_men', Women: 'velocity_women', Shoes: 'velocity_shoes', Kids: 'velocity_kids' };
     const VEL_AR = { Men: 'رجالي', Women: 'نسائي', Shoes: 'أحذية وشنط', Kids: 'أطفال' };
     const VEL_SRC = sec => sec === 'Shoes' ? 'Women' : sec;
     const velIsShoe = item => /^I\d{5}1[34]/.test(String(item || ''));   // item family 13 = footwear, 14 = bags & belts
@@ -8974,7 +8979,7 @@
 
     function velAllowed() {
       const p = (currentUser && currentUser.permissions) || {};
-      return Object.keys(VEL_PERM).filter(s => p[VEL_PERM[s]]);
+      return Object.keys(VEL_PERM).filter(s => secOk(p, 'velocity', s));
     }
 
     // Gateway call that asks for the password when this device has no session yet (or it ended)
@@ -9332,7 +9337,7 @@
     const ssPL = p => p > 0 ? `سيل ${p}%` : p < 0 ? 'أكشن بدون خصم' : 'سعر كامل';
     const ssF = n => Math.round(n || 0).toLocaleString('en-US');
     const ssCost = () => !!(WR.cost && wrCanCost());
-    const ssSecs = () => (WR.d && WR.d.secs) || secSplit(wrAllowed());
+    const ssSecs = () => (WR.d && WR.d.secs) || wrAllowed();
     // Break-even step limit: under 80% of cost -> 0 (no discount), 80-100 -> 25, 100-200 -> 50, 200-300 -> 70, 300+ -> 90; no cost -> 25
     const ssCapOf = p => p == null ? 25 : p >= 300 ? 90 : p >= 200 ? 70 : p >= 100 ? 50 : p >= 80 ? 25 : 0;
     const ssNext = cur => SS_PH.find(p => p > cur) || 90;
@@ -10070,8 +10075,8 @@
     const WR_SECS = [['all', 'الكل'], ['Women', 'نسائي'], ['Shoes', 'أحذية وشنط'], ['Men', 'رجالي'], ['Kids', 'أطفال'], ['YIWU', 'YIWU']];
     const WR_NAME = Object.fromEntries(WR_SECS);
     // Sections this account may see (one permission per section; the Worker checks the same)
-    const wrAllowed = () => ['Women', 'Men', 'Kids', 'YIWU'].filter(s => (currentUser.permissions || {})['weekly_' + s.toLowerCase()]);
-    const wrSecList = () => WR.sec === 'all' ? (WR.d && WR.d.secs || secSplit(wrAllowed())) : [WR.sec];
+    const wrAllowed = () => ['Women', 'Shoes', 'Men', 'Kids', 'YIWU'].filter(s => secOk((currentUser && currentUser.permissions) || {}, 'weekly', s));
+    const wrSecList = () => WR.sec === 'all' ? (WR.d && WR.d.secs || wrAllowed()) : [WR.sec];
     const WR_COL = { all: 'var(--v2-bronze)', Women: 'var(--c-Women)', Shoes: 'var(--c-Shoes)', Men: 'var(--c-Men)', Kids: 'var(--c-Kids)', YIWU: 'var(--c-YIWU)' };
     const wrPct = (a, b) => b ? Math.round(a / b * 1000) / 10 : 0;
     const wrSign = n => (n > 0 ? '+' : n < 0 ? '−' : '') + velFmt(Math.abs(n));
@@ -10161,16 +10166,15 @@
       document.getElementById('wrBody').innerHTML = '<div class="vl-skel"></div>'.repeat(5);
       document.getElementById('wrExportBtn').hidden = true;
       try {
-        const secs = wrAllowed();
+        const shown = wrAllowed(), secs = [...new Set(shown.map(secPerm))];   // sections, and the files they come in
         const parts = await Promise.all(secs.map(s => velGw('/weekly/report?sec=' + s)));
         if (parts.some(x => !x)) { wrError('يجب تأكيد كلمة المرور لفتح التقرير.'); return; }
         const hist = new Map();
         parts.forEach(x => (x.history || []).forEach(h => hist.set(h.wk, { ...(hist.get(h.wk) || {}), ...h })));
         const sortWk = w => w.slice(6) + w.slice(3, 5) + w.slice(0, 2);
-        const shown = secSplit(secs);
         WR.d = { ...parts[0], secs: shown, cur: parts.flatMap(x => x.cur), prev: parts.flatMap(x => x.prev || []), items: parts.flatMap(x => x.items),
           history: [...hist.values()].sort((a, b) => sortWk(a.wk).localeCompare(sortWk(b.wk))) };
-        // Women's shoes, bags and belts come in the Women file (same permission) and are their own section here.
+        // Women's shoes, bags and belts come in the Women file and are their own section here.
         // Rows are only relabelled, never moved: the cost file is matched by row order.
         WR.d.items.forEach(i => { i.sec = repSec(i.sec, i.item, i.desc); });
         [...WR.d.cur, ...WR.d.prev].forEach(r => { if (r.sec === 'Women' && SHOES_RE.test(r.dept)) r.sec = 'Shoes'; });
@@ -10219,7 +10223,7 @@
       const d = WR.d; if (!d) return;
       document.getElementById('wrSub').innerHTML = `<span class="num">${escHtml(String(d.weekNo).replace(/ - \d{4}$/, ''))}</span> · لغاية <span class="num">${escHtml(d.week)}</span>`;
       document.querySelectorAll('#wrTabs button').forEach(b => b.classList.toggle('on', b.dataset.wt === WR.tab));
-      const al = d.secs || secSplit(wrAllowed());
+      const al = d.secs || wrAllowed();
       document.getElementById('wrSecs').innerHTML = WR_SECS.filter(([k]) => k === 'all' ? new Set(al.map(secPerm)).size > 1 : al.includes(k)).map(([k, n]) => `<button type="button" class="vl-chip wr-chip ${WR.sec === k ? 'on' : ''}" data-ws="${k}"><i style="background:${WR.sec === k ? '#fff' : WR_COL[k]}"></i>${n}</button>`).join('');
       document.getElementById('wrBody').innerHTML = WR.tab === 'sum' ? wrSumHtml() : WR.tab === 'wk' ? wrWeeksHtml() : wrItemsHtml();
       document.getElementById('wrExportBtn').hidden = false;
@@ -10527,7 +10531,7 @@
       { key: 'Men', sec: 'Men', ar: 'رجالي', name: 'Men FW26', sheet: 'Sheet1', lay: 'M' },
       { key: 'Kids', sec: 'Kids', ar: 'أطفال', name: 'Kids FW26', sheet: 'Sheet1', lay: 'K' }];
     const SRC = {};
-    const srFiles = () => SR_FILES.filter(f => storeSecOk(currentUser.permissions || {}, f.sec));
+    const srFiles = () => SR_FILES.filter(f => storeSecOk(currentUser.permissions || {}, f.key));
     // Shoes, bags and belts: family code 13 / 14 in the item number (I + 5 digits + family + serial)
     const srIsShoes = item => ['13', '14'].includes(String(item).slice(6, 8));
     // ---- Review screens: summary (KPIs, stores ranked by sell-thru, family x store heat), stores table, items, item sheet
@@ -10615,7 +10619,7 @@
           SRC[s] = st;
           let info = [];
           if (st.info) info = st.info;   // item details sent with the rows (one-store account, or no weekly report permission)
-          else try { const r = WR.d && (WR.d.secs || []).includes(s) ? { items: WR.d.items.filter(i => secPerm(i.sec) === s) } : await velGw('/weekly/report?sec=' + s); info = (r && r.items) || []; } catch (_) { }
+          else try { const r = WR.d && srFiles().filter(f => f.sec === s).every(f => (WR.d.secs || []).includes(f.key)) ? { items: WR.d.items.filter(i => secPerm(i.sec) === s) } : await velGw('/weekly/report?sec=' + s); info = (r && r.items) || []; } catch (_) { }
           return [s, st, info];
         }));
         const items = [], keys = new Set();
@@ -10824,7 +10828,7 @@
         let info = [];
         const mine = myStore();
         if (st.info) info = st.info;
-        else if (WR.d && (WR.d.secs || []).includes(F.sec)) info = WR.d.items.filter(i => secPerm(i.sec) === F.sec);
+        else if (WR.d && (WR.d.secs || []).includes(F.key)) info = WR.d.items.filter(i => secPerm(i.sec) === F.sec);
         else { try { const r = await velGw('/weekly/report?sec=' + F.sec); info = (r && r.items) || []; } catch (_) { } }
         const mv = new Map();   // item -> { S0001: [rec, sale], ... }
         for (const [item, loc, rec, sale] of st.rows) {
@@ -12497,6 +12501,7 @@
     function toggleStoreGroup(i, on) {
       const p = editorPerms(); STORE_SET[i][2].forEach(k => { p[k] = on; });
       if (!p.add_photo) p.photo_direct = false;
+      if (!p.slow_moving) p.slow_own = false;
       renderModalPermissionCheckboxes(p);
     }
     function renderStoreSet() {
@@ -12531,7 +12536,10 @@
       const add = box.querySelector('[value=add_photo]'), dir = box.querySelector('[value=photo_direct]');
       dir.onchange = () => { if (dir.checked) add.checked = true; };
       add.onchange = () => { if (!add.checked) dir.checked = false; };
-      box.onchange = renderStoreSet; // after the two rules above
+      const slow = box.querySelector('[value=slow_moving]'), own = box.querySelector('[value=slow_own]');
+      own.onchange = () => { if (own.checked) slow.checked = true; };
+      slow.onchange = () => { if (!slow.checked) own.checked = false; };
+      box.onchange = renderStoreSet; // after the rules above
       renderStoreSet();
     }
 
