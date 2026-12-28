@@ -3690,6 +3690,13 @@
     .cnc-sub { font-size:.84rem; font-weight:600; margin:12px 0 4px; } .cnc-box details { margin-top:10px; } .cnc-box summary { cursor:pointer; font-weight:600; font-size:.86rem; } .cnc-box ul { padding-inline-start:18px; margin:6px 0 0; font-size:.8rem; }
     .cnc-mu { padding:11px 0; border-top:1px solid var(--v2-line); } .cnc-mu .r { display:flex; justify-content:space-between; gap:10px; align-items:center; } .cnc-mu .r span { font-size:.75rem; color:var(--v2-muted); } .cnc-us { display:flex; gap:2px; height:8px; border-radius:9px; overflow:hidden; margin:7px 0 5px; } .cnc-us i { background:var(--v2-bronze); } .cnc-us i + i { background:var(--v2-bad); } .cnc-un { font-size:.8rem; display:flex; gap:4px 16px; flex-wrap:wrap; }
     .cnc-ut table { width:100%; border-collapse:collapse; font-size:.8rem; margin-top:6px; } .cnc-ut th { font-weight:600; font-size:.72rem; color:var(--v2-muted); text-align:start; padding:5px 3px; background:none; } .cnc-ut td { padding:7px 3px; border-top:1px solid var(--v2-line); white-space:nowrap; text-align:start; }
+    /* Pick items in any report (same look as Slow Moving) */
+    .pk-btn { inset-inline-end:auto; inset-inline-start:18px; } .vl-fab[hidden], .vl-fab.pk-off { display:none !important; } .pk-btn .num { margin-inline-start:4px; }
+    .pk-bar { position:absolute; inset-inline:12px; bottom:calc(12px + env(safe-area-inset-bottom, 0px)); max-width:736px; margin:0 auto; z-index:6; display:flex; align-items:center; gap:8px; background:#2a2622; color:#fff; border-radius:18px; padding:10px 12px; box-shadow:0 8px 24px rgba(0,0,0,.28); } .pk-bar[hidden] { display:none; }
+    .pk-bar .n { flex:1; min-width:0; line-height:1.5; } .pk-bar .n b { display:block; font-size:.88rem; font-weight:600; } .pk-bar .n small { font-size:.72rem; color:#d9cdbd; }
+    .pk-bar button { border:0; border-radius:12px; padding:9px 12px; min-height:42px; font:inherit; font-size:.82rem; font-weight:700; cursor:pointer; white-space:nowrap; } .pk-bar .c { background:rgba(255,255,255,.14) !important; color:#fff; } .pk-bar .g { background:#fff !important; color:#2a2622; } .pk-bar button:disabled { opacity:.45; }
+    .pk-mode [aria-pressed] { position:relative; cursor:pointer; } .pk-mode [aria-pressed]::before { content:"✓"; position:absolute; z-index:3; top:8px; inset-inline-start:8px; width:24px; height:24px; border-radius:8px; border:2px solid var(--v2-bronze); background:var(--v2-surface); color:transparent; font-size:.85rem; font-weight:700; line-height:20px; text-align:center; }
+    .pk-mode .pk-on { outline:2px solid var(--v2-bronze); outline-offset:-2px; background:var(--v2-bronze-t) !important; } .pk-mode .pk-on::before { background:var(--v2-bronze); color:#fff; } .pk-mode .dsc-it[aria-pressed] { padding-inline-start:42px; border-radius:12px; }
     .cnc-err { background:var(--v2-bad-t); color:var(--v2-bad); border-radius:14px; padding:10px 12px; margin-bottom:12px; font-size:.84rem; line-height:1.7; }
     .dsc { --in:#1f5f99; --int:#e4eef8; } html.dark .dsc { --in:#8fbdea; --int:#1c2b3a; } .dsc svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; } .dsc .spin { animation:dscS .8s linear infinite; } @keyframes dscS { to { transform:rotate(1turn); } }
     .dsc .neg { color:var(--v2-bad); } .dsc .pos { color:var(--v2-ok); } .dsc bdi { font-variant-numeric:tabular-nums; } .dsc .cnc-tag.inf { background:var(--int); color:var(--in); } .dsc small { display:block; font-size:.75rem; font-weight:400; color:var(--v2-muted); line-height:1.6; } .dsc .v { text-align:end; font-weight:600; white-space:nowrap; }
@@ -8299,7 +8306,7 @@
           <table class="tr-tbl"><tr><th>المحل</th><th>قبل<br><small>مع القادم</small></th><th>من المستودع</th><th>بعد</th></tr>
           ${WD_S.map(st => { const o = T[st]; return `<tr><td><b>${WD_NAME[st]}</b><br><small style="opacity:.6">${WD_SER[st]} سيري${WD_PRIO.includes(st) ? ' · أولوية' : ''}</small></td><td class="num">${velFmt(o.before)}${o.incoming ? `<br><small style="opacity:.6">منها ${velFmt(o.incoming)} قادم</small>` : ''}</td><td class="num">${o.order ? `<b class="tr-up">+${velFmt(o.order)}</b>` : '—'}</td><td class="num"><b>${velFmt(o.after)}</b></td></tr>`; }).join('')}
           <tr><td><b>المستودع</b></td><td class="num">${velFmt(whBefore)}</td><td class="num tr-dn">−${velFmt(whOrder)}</td><td class="num"><b>${velFmt(whLeft)}</b></td></tr></table></div>
-        <div class="vl-sec vl-g" style="background:none!important;box-shadow:none;border:0;padding:4px 2px"><h4>From Warehouse <small>المس المحل لترى ما سيُرسل له</small></h4></div>
+        <div class="vl-sec vl-g" style="background:none!important;box-shadow:none;border:0;padding:4px 2px"><h4>From Warehouse <small>المس المحل لترى ما سيُرسل له، ولتحديد أصناف منه</small></h4></div>
         ${WD_S.filter(st => T[st].order > 0).map(st => `<button type="button" class="tr-src vl-g" data-wto="${st}"><span class="ic">${st.slice(-2)}</span>
           <span><b>إلى ${WD_NAME[st]}</b><small>${WD_SER[st]} سيري${WD_PRIO.includes(st) ? ' · أولوية' : ''}</small></span>
           <span class="q"><b class="num">${velFmt(T[st].order)}</b><small>${velFmt(T[st].lines)} سطر</small></span></button>`).join('') || '<div class="vl-empty">لا يوجد شيء يجب إخراجه من المستودع.</div>'}`;
@@ -8309,7 +8316,7 @@
       WD.src = st;
       document.getElementById('wdSrcTitle').textContent = 'From Warehouse → ' + WD_NAME[st];
       document.getElementById('wdSrcSub').textContent = `${velFmt(ls.length)} سطر · ${velFmt(ls.reduce((a, v) => a + v.order[st], 0))} قطعة`;
-      document.getElementById('wdSrcBody').innerHTML = rsOne(only, 'wdOpenStore(WD.src)') + ls.slice(0, 400).map(v => { const u = velPhoto(v.item, v.bc); return `<div class="tr-ln vl-g"><div class="vl-ph">${u ? `<img loading="lazy" src="${u}" alt="">` : 'بدون<br>صورة'}</div>
+      document.getElementById('wdSrcBody').innerHTML = rsOne(only, 'wdOpenStore(WD.src)') + ls.slice(0, 400).map(v => { const u = velPhoto(v.item, v.bc); return `<div class="tr-ln vl-g" data-pk="${st}|${escHtml(v.bc)}"><div class="vl-ph">${u ? `<img loading="lazy" src="${u}" alt="">` : 'بدون<br>صورة'}</div>
           <div class="m"><b class="num">${escHtml(v.item)}</b> <small style="display:inline">${escHtml(v.model)}</small><small>${escHtml(v.desc)}</small><small class="num">${escHtml(v.cs)} · ${escHtml(v.bc)}</small>${v.bins.filter(Boolean).length ? `<small class="wd-bins num">${escHtml(v.bins.filter(Boolean).join(' · '))}</small>` : ''}</div>
           <div class="qty"><b class="num">${velFmt(v.order[st])}</b><small>${escHtml(WD_NAME[st])} <span class="num">${velFmt(v.before[st])}→${velFmt(v.after[st])}</span></small></div></div>`; }).join('') + (ls.length > 400 ? `<div class="vl-note" style="text-align:center">+${ls.length - 400} سطر إضافي في ملف الإكسل</div>` : '');
       document.getElementById('wdMain').classList.remove('on');
@@ -8567,7 +8574,7 @@
         <div class="vl-sec vl-g"><h4>تغطية السايزات في كل محل <small>من موديلات المحل نفسه</small></h4>
           <div class="tr-chart">${r.sum.filter(o => o.code !== TR_WH).map(o => `<div class="tr-cr"><span>${trName(o.code)}</span><div class="tr-cb"><i class="b" style="width:${pct(o.cb, o.tot)}%"></i><i class="a" style="width:${pct(o.ca, o.tot)}%"></i></div><b class="num">${pct(o.ca, o.tot)}%</b></div>`).join('')}</div>
           <div class="tr-leg"><span>قبل</span><span class="a">بعد</span></div></div>
-        <div class="vl-sec vl-g" style="background:none!important;box-shadow:none;border:0;padding:4px 2px"><h4>ملفات الترانسفير <small>المس المحل لترى ما يجب إخراجه منه</small></h4></div>
+        <div class="vl-sec vl-g" style="background:none!important;box-shadow:none;border:0;padding:4px 2px"><h4>ملفات الترانسفير <small>المس المحل لترى ما يجب إخراجه منه، ولتحديد أصناف منه</small></h4></div>
         ${r.srcs.map(x => `<button type="button" class="tr-src vl-g" data-tsrc="${x.code}"><span class="ic">${x.code === TR_WH ? 'W' : x.code.slice(-2)}</span>
           <span><b>From ${trName(x.code)}</b><small>${Object.entries(x.by).sort((a, b) => TR_CODES.indexOf(a[0]) - TR_CODES.indexOf(b[0])).map(([t, q]) => `${trName(t)} <span class="num">${q}</span>`).join(' · ')}</small></span>
           <span class="q"><b class="num">${velFmt(x.pcs)}</b><small>${velFmt(x.lines.length)} سطر</small></span></button>`).join('') || '<div class="vl-empty">كل المحلات مغطاة، لا يلزم أي ترانسفير.</div>'}
@@ -8589,7 +8596,7 @@
         if (!ls.length) return '';
         return `<div class="tr-to"><b>إلى ${trName(t)}</b><span><span class="num">${ls.length}</span> سطر · <span class="num">${ls.reduce((a, l) => a + l.qty, 0)}</span> قطعة</span></div>` + ls.map(l => {
           const u = velPhoto(l.b.item, l.b.bc);
-          return `<div class="tr-ln vl-g"><div class="vl-ph">${u ? `<img loading="lazy" src="${u}" alt="">` : 'بدون<br>صورة'}</div>
+          return `<div class="tr-ln vl-g" data-pk="${trKey(l)}"><div class="vl-ph">${u ? `<img loading="lazy" src="${u}" alt="">` : 'بدون<br>صورة'}</div>
             <div class="m"><b class="num">${escHtml(l.b.item)}</b> <small style="display:inline">${escHtml(l.b.model)}</small><small>${escHtml(l.b.desc)}</small><small class="num">${escHtml(l.b.color)} · ${escHtml(l.b.size)} · ${escHtml(l.b.bc)}</small></div>
             <div class="qty"><b class="num">${l.qty}</b><small>عند المصدر <span class="num">${l.before}→${l.after}</span></small></div></div>`;
         }).join('');
@@ -9396,6 +9403,12 @@
         body.innerHTML = `<div class="empty vl-g"><h3>تعذّر فتح الاقتراحات</h3>${escHtml(e.message)}<br><button type="button" class="pill" style="margin-top:12px" data-ss="reload">حاول مرة أخرى</button></div>`;
       }
     }
+    // The models listed under the chosen step, after search and filters
+    function ssListed(pool = ssPlan().filter(x => (SS.sec === 'all' || x.sec === SS.sec) && (!SS.fam || x.fam === SS.fam))) {
+      const q = SS.q.trim().toLowerCase(), so = { left: (a, b) => b.left - a.left, oh: (a, b) => b.oh - a.oh, slow: (a, b) => b.cover - a.cover || b.oh - a.oh, be: (a, b) => (b.p ?? -1) - (a.p ?? -1) };
+      if (!ssCost() && SS.sort === 'be') SS.sort = 'left';
+      return pool.filter(x => x.phase === SS.ph && (!q || [x.item, x.art, x.desc, x.fam].join(' ').toLowerCase().includes(q))).sort(so[SS.sort]);
+    }
     function ssRender() {
       const v = document.getElementById('ssView');
       if (v.hidden || !WR.d) return;
@@ -9431,11 +9444,7 @@
         <select class="sel" id="ssFam"><option value="">كل الفاميليز</option>${famList.map(x => `<option ${SS.fam === x ? 'selected' : ''}>${escHtml(x)}</option>`).join('')}</select></div>`;
       const pool = rows.filter(x => (SS.sec === 'all' || x.sec === SS.sec) && (!SS.fam || x.fam === SS.fam));
       h += `<div class="bk">${[...SS_PH, -1, 0].map(p => { const L = pool.filter(x => x.phase === p); return `<button type="button" style="--c:${SS_PC[p][0]};--t:${SS_PC[p][1]}" class="${SS.ph === p ? 'on' : ''}" data-ph="${p}"><span class="tt"><i>${p > 0 ? p + '%' : p < 0 ? '📣' : '✓'}</i>${ssPL(p)}</span><b class="num">${L.length}</b><small>موديل · <span class="num">${ssF(L.reduce((a, x) => a + x.oh, 0))}</span> قطعة${p < 0 && L.some(ssCos) ? ` · <b style="color:var(--act)">🔁 ${L.filter(ssCos).length} تشينج أوف سيزن</b>` : ''}</small></button>`; }).join('')}</div>`;
-      const q = SS.q.trim().toLowerCase();
-      const list = pool.filter(x => x.phase === SS.ph && (!q || [x.item, x.art, x.desc, x.fam].join(' ').toLowerCase().includes(q)));
-      const so = { left: (a, b) => b.left - a.left, oh: (a, b) => b.oh - a.oh, slow: (a, b) => b.cover - a.cover || b.oh - a.oh, be: (a, b) => (b.p ?? -1) - (a.p ?? -1) };
-      if (!C && SS.sort === 'be') SS.sort = 'left';
-      list.sort(so[SS.sort]);
+      const list = ssListed(pool);
       const SO = { left: 'الأكثر بقاءً', oh: 'الأكثر مخزوناً', slow: 'الأبطأ', ...(C ? { be: 'الأعلى BE %' } : {}) };
       h += `<div class="bar"><div class="search vl-g">🔎<input id="ssQ" placeholder="كود، موديل أو وصف" value="${escHtml(SS.q)}">${rsBtn('ss')}</div>
         <div class="seg vl-g">${Object.entries(SO).map(([k, l]) => `<button type="button" data-sort="${k}" class="${SS.sort === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>`;
@@ -10689,6 +10698,14 @@
           <div class="vl-l3"><span>${S && !myStore() ? SR_SN[S] + ': ' : ''}إجمالي المباع <b class="num">${srF(x.sold)}</b> · منها <b class="num">${srF(x.wk)}</b> هذا الأسبوع${c ? '' : ` · الرصيد <b class="num">${srF(t.oh)}</b>`}</span>${srMoves(it).length ? '<span class="sr-chip w">قابل للتحريك</span>' : ''}</div>
           ${side}</div></button>`;
     }
+    // The rows of the Items tab after search, filters and sort
+    function srListed(all = SRV.d.items.filter(i => i.sec === SRV.sec)) {
+      const q = SRV.q.trim().toLowerCase(), S = SRV.store, key = it => S ? srCell(it, S) : srTot(it);
+      const items = all.filter(it => (!q || (it.id + ' ' + it.art + ' ' + it.d).toLowerCase().includes(q)) && (!SRV.fam || it.f2 === SRV.fam) && (!S || it.st[S]) && (!SRV.opp || srMoves(it).length)
+        && (!SRV.stat || (S ? srStatus(srCell(it, S)) === SRV.stat : SR_PRIO.some(([L]) => srStatus(srCell(it, L)) === SRV.stat))));
+      const sk = { sold: c => -c.sold, wk: c => -c.wk, thru: c => -(c.thru || 0), low: c => (c.thru == null ? 9 : c.thru), oh: c => -c.oh }[SRV.sort];
+      return items.sort((a, b) => sk(key(a)) - sk(key(b)));
+    }
     function srItemsHtml(all) {
       const fams = [...new Set(all.map(i => i.f2))].sort();
       const SORTS = [['sold', 'الأكثر مبيعاً'], ['wk', 'الأكثر مبيعاً هذا الأسبوع'], ['thru', 'Sell Thru الأعلى'], ['low', 'Sell Thru الأقل'], ['oh', 'الرصيد الأكبر']];
@@ -10699,12 +10716,7 @@
         <select class="sr-sel ${SRV.stat ? 'on' : ''}" data-sf="stat"><option value="">كل الحالات</option>${Object.keys(SR_STAT).map(k => `<option value="${k}" ${SRV.stat === k ? 'selected' : ''}>${SR_STAT[k][0]}</option>`).join('')}</select>
         <select class="sr-sel" data-sf="sort">${SORTS.map(([k, l]) => `<option value="${k}" ${SRV.sort === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
         <button type="button" class="sr-sel ${SRV.opp ? 'on' : ''}" data-sr="oppf" ${myStore() ? 'hidden' : ''}>قابل للتحريك</button></div>`;
-      const q = SRV.q.trim().toLowerCase(), S = SRV.store;
-      const key = it => S ? srCell(it, S) : srTot(it);
-      let items = all.filter(it => (!q || (it.id + ' ' + it.art + ' ' + it.d).toLowerCase().includes(q)) && (!SRV.fam || it.f2 === SRV.fam) && (!S || it.st[S]) && (!SRV.opp || srMoves(it).length)
-        && (!SRV.stat || (S ? srStatus(srCell(it, S)) === SRV.stat : SR_PRIO.some(([L]) => srStatus(srCell(it, L)) === SRV.stat))));
-      const sk = { sold: c => -c.sold, wk: c => -c.wk, thru: c => -(c.thru || 0), low: c => (c.thru == null ? 9 : c.thru), oh: c => -c.oh }[SRV.sort];
-      items.sort((a, b) => sk(key(a)) - sk(key(b)));
+      const S = SRV.store, items = srListed(all);
       h += `<p class="sr-note" style="margin:0 4px 8px"><b class="num">${srF(items.length)}</b> موديل${S ? ` · محل <b>${SR_SN[S]}</b>` : ''}${SRV.stat ? ` · الحالة ${S ? 'في هذا المحل' : 'في محل واحد على الأقل'}: <b>${SR_STAT[SRV.stat][0]}</b>` : ''}</p>`;
       if (!items.length) return h + `<div class="vl-empty">لا توجد أصناف بهذا البحث أو الفلتر.</div>`;
       h += items.slice(0, SRV.shown).map(srRowHtml).join('');
@@ -12100,7 +12112,7 @@
         b.innerHTML = R.top.length ? `<p class="dsc-p">أعلى ${R.top.length} صنف نقصاً بالكلفة، ومجموعها ${dscN(R.top.reduce((s, x) => s + x.dv, 0))} دينار من أصل ${dscN(R.all.sv)}. ابدأ بها قبل اعتماد الفرق.</p>` + R.top.map(x => {
           const g = DSC_TAG[x.tag], n = -x.df, p = velPhoto(x.item, ''), z = x.short.length > 7 ? x.short.slice(0, 6) : x.short;
           const why = x.mix ? `الموديل <bdi>${escHtml(x.mix.model)}</bdi> (<bdi>${escHtml(x.mix.item)}</bdi>) زائد ${x.mix.df} قطعة وله نفس الوصف. قارن التاجات، فقد يكون ${x.mixQ} من أصل ${n} هناك.` : !x.sc ? `بالسيستم ${n} قطعة ولم ينسكن منها شيء. ابحث عن رف أو كرتونة لم تُجرد.` : x.overQ ? `توجد زيادة ${x.overQ} في مقاسات أخرى لنفس الصنف. افحص التاجات، ثم أعد العد.` : 'لا يوجد سبب واضح في الملفات. أعد عد الصنف في الصالة والمخزن.';
-          return `<article class="cnc-box dsc-card">${p ? `<img src="${escHtml(p)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ph',textContent:'لا توجد صورة'}))">` : '<span class="ph">لا توجد صورة</span>'}<div><div class="h"><div><b><bdi>${escHtml(x.desc)}</bdi></b><small><bdi>${escHtml(x.model)}</bdi> <bdi>${escHtml(x.item)}</bdi></small></div><div class="v">${dscC(x.dv)}<small>دينار</small></div></div><p>بالسيستم <b>${x.oh}</b>، انجرد <b>${x.sc}</b>، الفرق <b>${dscN(x.df, 1)}</b></p><span class="cnc-tag ${g[1]}">${g[0]}</span><div class="zs">${z.map(s => `<bdi>${escHtml(s.name || 'No size')} ×${s.oh - s.sc}</bdi>`).join('')}${x.short.length > 7 ? `<bdi>+${x.short.length - 6}</bdi>` : ''}</div><p>${why}</p></div></article>`;
+          return `<article class="cnc-box dsc-card" data-pk="${escHtml(x.item)}">${p ? `<img src="${escHtml(p)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ph',textContent:'لا توجد صورة'}))">` : '<span class="ph">لا توجد صورة</span>'}<div><div class="h"><div><b><bdi>${escHtml(x.desc)}</bdi></b><small><bdi>${escHtml(x.model)}</bdi> <bdi>${escHtml(x.item)}</bdi></small></div><div class="v">${dscC(x.dv)}<small>دينار</small></div></div><p>بالسيستم <b>${x.oh}</b>، انجرد <b>${x.sc}</b>، الفرق <b>${dscN(x.df, 1)}</b></p><span class="cnc-tag ${g[1]}">${g[0]}</span><div class="zs">${z.map(s => `<bdi>${escHtml(s.name || 'No size')} ×${s.oh - s.sc}</bdi>`).join('')}${x.short.length > 7 ? `<bdi>+${x.short.length - 6}</bdi>` : ''}</div><p>${why}</p></div></article>`;
         }).join('') : '<section class="cnc-box"><div class="good">لا يوجد نقص في هذا الجرد.</div></section>';
       } else {
         b.innerHTML = `<div class="dsc-tl"><input id="dscQ" type="search" placeholder="ابحث بالكود أو الموديل أو الوصف" value="${escHtml(DSC.q)}"><select id="dscSec" aria-label="السكشن"><option value="">كل السكاشن</option>${R.secs.map(s => `<option value="${s.k}" ${s.k === DSC.sec ? 'selected' : ''}>${DSC_AR[s.k]}</option>`).join('')}</select></div><div class="dsc-ch">${[['short', 'نقص'], ['over', 'زيادة'], ['zero', 'لم يُسكن'], ['all', 'الكل']].map(c => `<button type="button" data-c="${c[0]}">${c[1]}</button>`).join('')}</div><section class="cnc-box" id="dscList"></section>`;
@@ -12108,10 +12120,13 @@
         b.onclick = e => { const c = e.target.closest('[data-c]'); if (c) { DSC.flt = c.dataset.c; DSC.lim = 40; dscList(); } else if (e.target.closest('[data-more]')) { DSC.lim += 60; dscList(); } }; dscList();
       }
     }
+    function dscListed() {
+      const s = DSC.q.trim().toLowerCase(), f = DSC.flt; return DSC.R.items.filter(x => (!DSC.sec || x.sec === DSC.sec) && (f === 'all' || (f === 'short' ? x.df < 0 : f === 'over' ? x.df > 0 : x.oh > 0 && !x.sc)) && (!s || `${x.item} ${x.model} ${x.desc}`.toLowerCase().includes(s))).sort((a, b) => f === 'over' ? b.dv - a.dv : a.dv - b.dv);
+    }
     function dscList() {
-      const s = DSC.q.trim().toLowerCase(), f = DSC.flt, l = DSC.R.items.filter(x => (!DSC.sec || x.sec === DSC.sec) && (f === 'all' || (f === 'short' ? x.df < 0 : f === 'over' ? x.df > 0 : x.oh > 0 && !x.sc)) && (!s || `${x.item} ${x.model} ${x.desc}`.toLowerCase().includes(s))).sort((a, b) => f === 'over' ? b.dv - a.dv : a.dv - b.dv);
+      const f = DSC.flt, l = dscListed();
       document.querySelectorAll('#dscBody [data-c]').forEach(c => c.classList.toggle('on', c.dataset.c === f));
-      document.getElementById('dscList').innerHTML = l.length ? `<p>${cncN(l.length)} صنف، ${dscN(l.reduce((t, x) => t + x.df, 0), 1)} قطعة، ${dscN(l.reduce((t, x) => t + x.dv, 0), 1)} دينار</p>${l.slice(0, DSC.lim).map(x => `<div class="dsc-it"><div><b><bdi>${escHtml(x.desc)}</bdi></b><small><bdi>${escHtml(x.model)}</bdi> <bdi>${escHtml(x.item)}</bdi></small><small>${DSC_AR[x.sec]}، <bdi>${escHtml(x.cat)}</bdi>، كلفة ${x.cost.toFixed(2)}</small></div><div class="v">${dscN(x.df, 1)}<small>${x.sc} من ${x.oh}</small></div><div class="v">${dscC(x.dv)}<small>دينار</small></div></div>`).join('')}${l.length > DSC.lim ? '<button type="button" class="btn btn-outline" data-more style="width:100%">عرض المزيد</button>' : ''}` : '<div class="none">لا يوجد صنف بهذا البحث. غيّر الكلمة أو السكشن.</div>';
+      document.getElementById('dscList').innerHTML = l.length ? `<p>${cncN(l.length)} صنف، ${dscN(l.reduce((t, x) => t + x.df, 0), 1)} قطعة، ${dscN(l.reduce((t, x) => t + x.dv, 0), 1)} دينار</p>${l.slice(0, DSC.lim).map(x => `<div class="dsc-it" data-pk="${escHtml(x.item)}"><div><b><bdi>${escHtml(x.desc)}</bdi></b><small><bdi>${escHtml(x.model)}</bdi> <bdi>${escHtml(x.item)}</bdi></small><small>${DSC_AR[x.sec]}، <bdi>${escHtml(x.cat)}</bdi>، كلفة ${x.cost.toFixed(2)}</small></div><div class="v">${dscN(x.df, 1)}<small>${x.sc} من ${x.oh}</small></div><div class="v">${dscC(x.dv)}<small>دينار</small></div></div>`).join('')}${l.length > DSC.lim ? '<button type="button" class="btn btn-outline" data-more style="width:100%">عرض المزيد</button>' : ''}` : '<div class="none">لا يوجد صنف بهذا البحث. غيّر الكلمة أو السكشن.</div>';
     }
 
 
@@ -12817,6 +12832,242 @@
       wd: ['توزيعة المستودع', item => WD.res.rows.some(v => v.item === item && v.order[WD.src] > 0) && (() => wdOpenStore(WD.src, item))],
       tr: ['ترانسفير المحلات', item => TR.res.srcs.find(s => s.code === TR.src).lines.some(l => l.b.item === item) && (() => trOpenSrc(TR.src, item))]
     };
+    // ==================== PICK ITEMS IN ANY REPORT AND EXPORT THEM ====================
+    // Same look as Slow Moving (which has its own). No permission of its own: it only offers what the open report already shows.
+    // One entry per report: view, rows on screen (sel/key), everything listed now (all), and spec() = what goes into the Excel.
+    const PK = { who: '', mode: {}, sel: {} }, PK_MAX = 400;
+    const pkN = n => Math.round(n || 0).toLocaleString('en-US'), pkSum = (l, f) => l.reduce((t, x) => t + (+f(x) || 0), 0), pkDiv = (a, b) => b > 0 ? a / b : '';
+    const Q0 = '#,##0;[Red]-#,##0;0', PC0 = '0%;[Red]-0%;0%', V2 = '#,##0.00;[Red]-#,##0.00;0.00';
+    // one table of totals: a row per group + the total. cols = [title, list -> value, format]
+    const pkBy = (title, name, items, keyFn, cols, order) => {
+      const g = new Map(); items.forEach(x => { const k = keyFn(x) || 'Other'; g.has(k) ? g.get(k).push(x) : g.set(k, [x]); });
+      const ks = [...g.keys()]; if (order) ks.sort((a, b) => order.indexOf(a) - order.indexOf(b)); else ks.sort((a, b) => cols[1][1](g.get(b)) - cols[1][1](g.get(a)));
+      return { title, cols: [[name], ...cols.map(c => [c[0], c[2]])], rows: ks.map(k => [k, ...cols.map(c => c[1](g.get(k)))]), total: ['Total', ...cols.map(c => c[1](items))] };
+    };
+    const PK_SEC = ['Men', 'Women', SHOES_EN, 'Kids', 'YIWU'];
+    const PKR = {
+      vl: { view: 'velView', sel: '#vlRows [data-vkey]', key: e => e.dataset.vkey, fab: 'vlExportBtn', all: () => VEL.data[VEL.sec] ? velFiltered().map(x => x.key) : [], qty: x => x.left,
+        get: s => Object.entries(VEL.data).flatMap(([k, d]) => d.item.filter(x => s.has(x.key)).map(x => (x.sec = k, x))),
+        spec(l) {
+          const m = VEL.meta, W = m.weeks.length, wl = i => `W${i + 1}`, from = Math.max(0, W - 8), day = i => String(m.weeks[i]).split('→')[0].trim(), rec = q => pkSum(q, x => x.rec), sold = q => pkSum(q, x => x.sold), lw = q => pkSum(q, x => x.lw);
+          const C = [['Items', q => q.length, Q0], ['Received', rec, Q0], ['Sold', sold, Q0], [`Sold ${wl(W - 1)}`, lw, Q0], ['Left', q => pkSum(q, x => x.left), Q0], ['Sellout', q => pkDiv(sold(q), rec(q)), PC0]];
+          const reg = (cloudBundle && cloudBundle.reg_by_bc) || {}, size = b => { const g = reg[b.bc]; return g && g[1] ? g[1].split('/').pop() : b.size; };
+          return { name: 'Sales Velocity', sub: `${m.season || 'FW26'}  ·  last week ${W}: ${m.weeks[W - 1]}  ·  Left = Received − Sold`,
+            kpis: [['Items', l.length, Q0], ['Received', rec(l), Q0], ['Sold', sold(l), Q0], ['Left', pkSum(l, x => x.left), Q0], ['Sellout', pkDiv(sold(l), rec(l)), '0%']],
+            sums: [pkBy('By section', 'Section', l, x => secEn(x.sec), C, PK_SEC), pkBy('By category', 'Category', l, x => x.cat, C),
+              { title: 'Sales by week (selected items)', cols: [['Week'], ['Pieces sold', Q0]], rows: m.weeks.slice(from).map((w, i) => [`${wl(from + i)}  ·  ${w}`, pkSum(l, x => x.weeks[from + i])]) }],
+            cards: l.map(x => ({ item: x.item, bc: x.bc, sec: secEn(x.sec), desc: x.desc, art: x.ven, m: [['Received', x.rec, Q0], ['Sold', x.sold, Q0], ['Left', x.left, Q0], ['Sellout', x.recBad ? '?' : x.rec ? x.so : '-', '0%', x.recBad ? 'w' : x.so >= .5 ? 'g' : x.so < .2 ? 'b' : '']],
+              g: m.weeks.slice(from).map((w, i) => [`${wl(from + i)} ${day(from + i)}`, x.weeks[from + i]]) })),
+            table: { name: 'Colors & Sizes', cols: [['Item', 21, 0, 1], ['Color', 15, 0, 1], ['Size', 10], ['Barcode', 18], ['Received', 11, Q0, 2], ['Sold', 10, Q0, 2], [`Sold ${wl(W - 1)}`, 10, Q0, 2], ['Left', 10, Q0, 2], ['Sellout', 10, PC0]],
+              blocks: l.flatMap(x => x.colors.map(c => ({ item: x.item, bc: c.bc, head: [`${x.item}\n${x.ven || ''}\n${x.desc}`, c.color], rows: c.bcs.map(b => [size(b), b.bc, b.rec, b.sold, b.lw, b.left, b.rec > 0 ? b.so : '']) }))) } };
+        } },
+      wr: { view: 'wrView', sel: '[data-wit]', key: e => { const i = WR.d.items[+e.dataset.wit]; return i.sec + '|' + i.item; }, fab: 'wrExportBtn', all: () => WR.d ? wrItemsList().map(i => i.sec + '|' + i.item) : [], qty: x => x.oh,
+        go: () => { if (WR.tab !== 'it') { WR.tab = 'it'; wrRender(); } }, on: () => WR.d && WR.tab === 'it', get: s => WR.d ? (wrDerive(), WR.d.items.filter(i => s.has(i.sec + '|' + i.item))) : [],
+        spec(l) {
+          const K = WR.cost && wrCanCost(), S = f => q => pkSum(q, f), sold = S(x => x.sold), oh = S(x => x.oh), so = q => { const s = sold(q), o = pkSum(q, x => Math.max(0, x.oh)); return pkDiv(s, s + o); }, st = i => i._st === 'new' ? 'New' : WR_ST[i._st];
+          const cst = i => (K && WR.cost.items[i._i]) || {}, C = [['Items', q => q.length, Q0], ['Received', S(x => x.rec), Q0], ['Sold', sold, Q0], ['Sold this week', S(x => x.wk), Q0], ['On hand', oh, Q0], ['Sell-out', so, PC0], ...(K ? [['Sales JOD', S(x => x.amt), Q0], ['On hand cost', S(x => cst(x).costOh), Q0]] : [])];
+          return { name: 'Weekly FW26 Report', cost: K, sub: `${WR.d.weekNo}  ·  until ${WR.d.week}  ·  Sell-out = Sold ÷ (Sold + On hand)`, kpis: [['Items', l.length, Q0], ['Sold', sold(l), Q0], ['Sold this week', pkSum(l, x => x.wk), Q0], ['On hand', oh(l), Q0], ['Sell-out', so(l), '0%']],
+            sums: [pkBy('By section', 'Section', l, x => secEn(x.sec), C, PK_SEC), pkBy('By family', 'Family', l, x => x.fam || x.grp, C), pkBy('By status', 'Status', l, st, C)],
+            cards: l.map(x => ({ item: x.item, bc: '', sec: secEn(x.sec), desc: x.desc, art: x.art, m: [['Received', x.rec, Q0], ['Sold', x.sold, Q0], ['On hand', x.oh, Q0], ['Sell-out', x._so, '0%', x._st === 'dead' ? 'b' : x._st === 'slow' ? 'w' : 'g']],
+              g: [['This week', x.wk || 0], ['Full price', x.full || 0], ['Black Friday', x.bf || 0], ['Sale', x.sale || 0], ['Price', x.price || '-', '0.00'], ['Weeks cover', x._cover == null ? '-' : x._cover, '0'], ['Status', st(x)], ['Country', x.country || '-']] })),
+            table: { name: 'Details', cols: [['Item', 25], ['Section', 15], ['Family', 14], ['Country', 11], ['Price', 9, V2], ['Received', 10, Q0, 2], ['Full price', 9, Q0, 2], ['Black Friday', 9, Q0, 2], ['Sale', 9, Q0, 2], ['Sold', 9, Q0, 2], ['Sold this week', 9, Q0, 2], ['On hand', 9, Q0, 2], ['Sell-out', 9, PC0], ['Status', 10], ...(K ? [['Unit cost', 9, V2], ['Sales JOD', 11, Q0, 2], ['On hand cost', 11, Q0, 2]] : [])],
+              blocks: l.map(x => ({ item: x.item, bc: '', rows: [[`${x.item}\n${x.art || ''}\n${x.desc || ''}`, secEn(x.sec), x.fam || x.grp || '', x.country || '', x.price || '', x.rec, x.full || 0, x.bf || 0, x.sale || 0, x.sold, x.wk || 0, x.oh, x._so, st(x), ...(K ? [cst(x).cost || '', x.amt || 0, cst(x).costOh || 0] : [])]] })) } };
+        } },
+      sr: { view: 'srView', sel: '[data-sit]', key: e => e.dataset.sit, fab: 'srExportBtn', all: () => [...document.querySelectorAll('#srBody [data-sit]')].length ? srListed().map(x => x.id) : [], qty: x => { const S = myStore() || SRV.store, c = S ? srCell(x, S) : srTot(x); return c ? c.oh : 0; },
+        go: () => { if (SRV.tab !== 'it') { SRV.tab = 'it'; srRender(); } }, on: () => SRV.d && !SRV.d.empty && SRV.tab === 'it', get: s => SRV.d && SRV.d.items ? SRV.d.items.filter(x => s.has(x.id)) : [],
+        spec(l) {
+          const one = myStore() || SRV.store, L = one ? [one] : SR_PRIO.map(x => x[0]), zero = { rec: 0, sold: 0, wk: 0, oh: 0, tin: 0, tout: 0, adj: 0, thru: null }, c = x => (one ? srCell(x, one) : srTot(x)) || zero;
+          const S = f => q => pkSum(q, x => c(x)[f]), th = q => pkDiv(S('sold')(q), S('rec')(q)), C = [['Items', q => q.length, Q0], ['Received', S('rec'), Q0], ['Sold', S('sold'), Q0], ['Sold this week', S('wk'), Q0], ['On hand', S('oh'), Q0], ['Sell Thru', th, PC0]];
+          const E = { strong: 'Strong', normal: 'Normal', slow: 'Slow', dead: 'Dead', near: 'Almost sold out', out: 'No stock' }, sec = x => secEn(x.sec), stn = y => y ? E[srStatus(y)] : '-', tone = v => v == null ? '' : v >= .5 ? 'g' : v < .2 ? 'b' : '';
+          const byStore = { title: 'By store', cols: [['Store'], ...C.slice(1).map(k => [k[0], k[2]])], rows: L.map(s => { const y = l.map(x => srCell(x, s)).filter(Boolean), a = f => pkSum(y, z => z[f]); return [SR_SN[s], a('rec'), a('sold'), a('wk'), a('oh'), pkDiv(a('sold'), a('rec'))]; }), total: ['Total', ...C.slice(1).map(k => k[1](l))] };
+          return { name: one ? `Store Report ${SR_SN[one]}` : 'Weekly Store Report', sub: `Until ${srDmy(SRV.d.range[1])}  ·  Received = transfers in − out ± count adjustments  ·  On hand = Received − Sold`, kpis: [['Items', l.length, Q0], ['Received', S('rec')(l), Q0], ['Sold', S('sold')(l), Q0], ['On hand', S('oh')(l), Q0], ['Sell Thru', th(l), '0%']],
+            sums: [...(one ? [] : [byStore]), pkBy('By section', 'Section', l, sec, C, PK_SEC), pkBy('By family', 'Family', l, x => x.f2, C)],
+            cards: l.map(x => { const t = c(x), y = one && srCell(x, one); return { item: x.id, bc: '', sec: sec(x), desc: x.d || x.id, art: x.art, m: [['Received', t.rec, Q0], ['Sold', t.sold, Q0], ['On hand', t.oh, Q0], ['Sell Thru', t.thru == null ? '-' : t.thru, '0%', tone(t.thru)]],
+              gt: one ? '' : 'On hand / Sell Thru', g: one ? [['This week', t.wk], ['Status', stn(y)], ['Family', x.f2 || '-'], ['Price', x.p || '-', '0.00'], ['Transfer in', t.tin], ['Transfer out', t.tout], ['Adjustment', t.adj], ['Store', SR_SN[one]]]
+                : [...L.map(s => { const z = srCell(x, s); return [SR_SN[s], z ? `${pkN(z.oh)} / ${z.thru == null ? '-' : Math.round(z.thru * 100) + '%'}` : '-']; }), ['This week', t.wk]] }; }),
+            table: { name: 'By Store', cols: [['Item', 22, 0, 1], ['Section', 15, 0, 1], ['Family', 14, 0, 1], ['Store', 13], ['Received', 11, Q0, 2], ['Sold', 10, Q0, 2], ['Sold this week', 10, Q0, 2], ['On hand', 10, Q0, 2], ['Sell Thru', 10, PC0], ['Status', 15]],
+              blocks: l.map(x => ({ item: x.id, bc: '', head: [`${x.id}\n${x.art || ''}\n${x.d || ''}`, sec(x), x.f2], rows: L.map(s => [s, srCell(x, s)]).filter(z => z[1]).map(([s, y]) => [SR_SN[s], y.rec, y.sold, y.wk, y.oh, y.thru == null ? '' : y.thru, stn(y)]) })).filter(b => b.rows.length) } };
+        } },
+      ss: { view: 'ssView', sel: '#ssBody .row[data-it]', key: e => e.dataset.it, all: () => ssListed().map(x => x.item), qty: x => x.oh, on: () => !!WR.d, get: s => WR.d ? ssPlan().filter(x => s.has(x.item)) : [],
+        spec(l) {
+          const K = ssCost(), S = f => q => pkSum(q, f), sug = x => x.phase > 0 ? `Sale ${x.phase}%` : x.phase < 0 ? (ssCos(x) ? 'Change of season' : 'Action, no discount') : 'Full price', np = x => x.phase > 0 ? +(x.price * (1 - x.phase / 100)).toFixed(2) : x.price, so = q => pkDiv(pkSum(q, x => x.sold), pkSum(q, x => x.rec));
+          const C = [['Items', q => q.length, Q0], ['On hand', S(x => x.oh), Q0], ['Sold', S(x => x.sold), Q0], ['Sold this week', S(x => x.wk), Q0], ['Left at season end', S(x => x.left), Q0], ['Sell-out', so, PC0]], cov = x => x.cover === Infinity ? 'No sales' : x.cover;
+          const mv = x => x.phase <= 0 ? (x.cur ? `Now ${x.cur}%` : 'No sale now') : x.phase === x.cur ? `Keep ${x.cur}%` : x.cur ? `From ${x.cur}% to ${x.phase}%` : `First sale ${x.phase}%`;
+          return { name: 'Sale Suggestions', cost: K, sub: `${WR.d.weekNo}  ·  until ${WR.d.week}  ·  Season weeks left: ${SS.wl}  ·  Steps 25 > 50 > 70 > 90, one step at a time`, kpis: [['Items', l.length, Q0], ['On hand', pkSum(l, x => x.oh), Q0], ['Suggested on sale', l.filter(x => x.phase > 0).length, Q0], ['Left at season end', pkSum(l, x => x.left), Q0], ['Sell-out', so(l), '0%']],
+            sums: [pkBy('By suggestion', 'Suggestion', l, sug, C, ['Sale 90%', 'Sale 70%', 'Sale 50%', 'Sale 25%', 'Action, no discount', 'Change of season', 'Full price']), pkBy('By section', 'Section', l, x => secEn(x.sec), C, PK_SEC), pkBy('By family', 'Family', l, x => x.fam, C)],
+            cards: l.map(x => ({ item: x.item, bc: '', sec: secEn(x.sec), desc: x.desc, art: x.art, m: [['Price', x.price, '0.00'], ['Sale now', x.cur / 100, '0%'], ['Suggested', x.phase > 0 ? x.phase / 100 : x.phase < 0 ? 'Action' : 'Full', '0%', x.phase >= 70 ? 'b' : x.phase > 0 ? 'w' : 'g'], ['New price', np(x), '0.00']],
+              g: [['Received', x.rec], ['Sold', x.sold], ['On hand', x.oh], ['Sell-out', x.rec ? x.sold / x.rec : '-', '0%'], ['This week', x.wk || 0], ['Weeks cover', cov(x), '0'], ['Left at end', x.left], K ? ['Sales / cost', x.p == null ? '-' : x.p / 100, '0%'] : ['Family', x.fam]], note: mv(x) })),
+            table: { name: 'Details', cols: [['Item', 25], ['Section', 15], ['Family', 14], ['Price', 9, V2], ['Sale now', 9, PC0], ['Suggested', 14], ['New price', 9, V2], ['Received', 10, Q0, 2], ['Sold', 9, Q0, 2], ['Sold this week', 9, Q0, 2], ['On hand', 9, Q0, 2], ['Weeks cover', 9, '0.0'], ['Left at season end', 12, Q0, 2], ...(K ? [['Sales / cost', 9, PC0]] : []), ['Move', 18]],
+              blocks: l.map(x => ({ item: x.item, bc: '', rows: [[`${x.item}\n${x.art || ''}\n${x.desc || ''}`, secEn(x.sec), x.fam, x.price, x.cur / 100, sug(x), np(x), x.rec, x.sold, x.wk || 0, x.oh, cov(x), x.left, ...(K ? [x.p == null ? '' : x.p / 100] : []), mv(x)]] })) } };
+        } },
+      wd: { view: 'wdView', pane: 'wdSrcPane', sel: '#wdSrcBody [data-pk]', key: e => e.dataset.pk, all: () => WD.res && WD.src ? WD.res.rows.filter(v => v.order[WD.src] > 0).map(v => WD.src + '|' + v.bc) : [], qty: x => x.q, on: () => document.getElementById('wdSrcPane').classList.contains('on'),
+        get: s => WD.res ? WD.res.rows.flatMap(v => WD_S.filter(st => v.order[st] > 0 && s.has(st + '|' + v.bc)).map(st => ({ v, st, q: v.order[st], item: v.item }))) : [],
+        spec(l) {
+          const G = new Map(); l.forEach(x => { const g = G.get(x.v.bc) || G.set(x.v.bc, { v: x.v, to: {} }).get(x.v.bc); g.to[x.st] = x.q; });
+          const S = WD_S.filter(s => l.some(x => x.st === s)), R = [...G.values()], I = new Map(); R.forEach(r => { const k = r.v.item + '|' + r.v.ck; (I.get(k) || I.set(k, []).get(k)).push(r); });
+          const C = [['Lines', q => q.length, Q0], ['Pieces', q => pkSum(q, x => x.q), Q0], ['Items', q => new Set(q.map(x => x.item)).size, Q0]], col = v => { const i = v.cs.lastIndexOf('/'); return i < 0 ? v.cs : v.cs.slice(0, i); };
+          return { name: 'Transfer Warehouse to Stores', sub: `From warehouse (W0001)  ·  ${trSeasonLbl(WD.season)} ${WD.season}  ·  stock ${WD.res.at}`, items: new Set(l.map(x => x.item)).size, kpis: [['Items', new Set(l.map(x => x.item)).size, Q0], ['Barcodes', R.length, Q0], ['Pieces to send', pkSum(l, x => x.q), Q0], ['Stores', S.length, Q0]],
+            sums: [pkBy('By store', 'To store', l, x => WD_NAME[x.st], C, WD_S.map(s => WD_NAME[s])), pkBy('By section', 'Section', l, x => x.v.secLbl, C)],
+            table: { name: 'Pick List', cols: [['Item', 22, 0, 1], ['Color', 15, 0, 1], ['Size', 10], ['Barcode', 18], ['Bins', 20], ...S.map(s => [WD_NAME[s], 11, Q0, 2]), ['Total', 9, Q0, 2], ['Stays in warehouse', 11, Q0, 2], ['Done', 9]],
+              blocks: [...I.values()].map(q => ({ item: q[0].v.item, bc: q[0].v.bc, head: [`${q[0].v.item}\n${q[0].v.model || q[0].v.vendor}\n${q[0].v.desc}`, col(q[0].v)], rows: q.map(({ v, to }) => [v.size, v.bc, v.bins.filter(Boolean).join('\n'), ...S.map(s => to[s] || ''), pkSum(S, s => to[s]), v.whLeft, '']) })) } };
+        } },
+      tr: { view: 'trView', pane: 'trSrcPane', sel: '#trSrcBody [data-pk]', key: e => e.dataset.pk, all: () => { const x = TR.res && TR.res.srcs.find(s => s.code === TR.src); return x ? x.lines.map(trKey) : []; }, qty: l => l.qty, on: () => document.getElementById('trSrcPane').classList.contains('on'), get: s => TR.res ? TR.res.lines.filter(l => s.has(trKey(l))).map(l => ({ ...l, item: l.b.item })) : [],
+        spec(l) {
+          const C = [['Lines', q => q.length, Q0], ['Pieces', q => pkSum(q, x => x.qty), Q0], ['Items', q => new Set(q.map(x => x.item)).size, Q0]], o = [TR_WH, ...TR_CODES], G = new Map();
+          l.sort((a, b) => o.indexOf(a.src) - o.indexOf(b.src) || trLineSort(a, b)).forEach(x => { const k = [x.src, x.to, x.item, x.b.color].join('|'); (G.get(k) || G.set(k, []).get(k)).push(x); });
+          return { name: 'Transfer Store to Store', sub: `${secEn(TR.res.sec)}  ·  ${TR.res.seasons.map(trSeasonLbl).join(', ')}  ·  stock ${TR.res.at}`, items: new Set(l.map(x => x.item)).size, kpis: [['Items', new Set(l.map(x => x.item)).size, Q0], ['Lines', l.length, Q0], ['Pieces', pkSum(l, x => x.qty), Q0], ['From stores', new Set(l.map(x => x.src)).size, Q0], ['To stores', new Set(l.map(x => x.to)).size, Q0]],
+            sums: [pkBy('By route', 'From > To', l, x => `${trName(x.src)} > ${trName(x.to)}`, C), pkBy('Sent from', 'From store', l, x => trName(x.src), C, o.map(trName)), pkBy('Received by', 'To store', l, x => trName(x.to), C, o.map(trName))],
+            table: { name: 'Transfer List', cols: [['From', 14, 0, 1], ['To', 14, 0, 1], ['Item', 22, 0, 1], ['Color', 15, 0, 1], ['Size', 10], ['Barcode', 18], ['Pieces', 10, Q0, 2], ['Source before', 10, Q0], ['Source after', 10, Q0], ['Done', 10]],
+              blocks: [...G.values()].map(q => ({ item: q[0].item, bc: q[0].b.bc, head: [trName(q[0].src), trName(q[0].to), `${q[0].item}\n${q[0].b.model}\n${q[0].b.desc}`, q[0].b.color], rows: q.map(x => [x.b.size, x.b.bc, x.qty, x.before, x.after, '']) })) } };
+        } },
+      dsc: { view: 'dscView', sel: '#dscMain [data-pk]', key: e => e.dataset.pk, fab: 'dscXl', all: () => DSC.R ? DSC.tab === 'top' ? DSC.R.top.map(x => x.item) : dscListed().map(x => x.item) : [], qty: x => x.df, unit: 'فرق', on: () => DSC.R && DSC.tab !== 'sum', go: () => { if (DSC.tab === 'sum') { DSC.tab = 'it'; dscBody(); } }, get: s => DSC.R ? DSC.R.items.filter(x => s.has(x.item)) : [],
+        spec(l) {
+          const S = f => q => pkSum(q, f), C = [['Items', q => q.length, Q0], ['On hand', S(x => x.oh), Q0], ['Scanned', S(x => x.sc), Q0], ['Diff (pcs)', S(x => x.df), Q0], ['Diff cost', S(x => x.dv), V2]], R = DSC.R;
+          return { name: `Count Discrepancy ${cncName(R.loc)}`, cost: true, sub: `Count ${dscDay(R.first)} to ${dscDay(R.last)}  ·  Difference = Scanned − On hand  ·  Amounts are cost, in JOD`, kpis: [['Items', l.length, Q0], ['On hand', pkSum(l, x => x.oh), Q0], ['Scanned', pkSum(l, x => x.sc), Q0], ['Diff (pcs)', pkSum(l, x => x.df), Q0], ['Diff cost', pkSum(l, x => x.dv), Q0]],
+            sums: [pkBy('By section', 'Section', l, x => secEn(x.sec), C, DSC_SECS.map(secEn)), pkBy('By category', 'Category', l, x => x.cat, C), pkBy('By status', 'Status', l, x => x.st, C)],
+            table: { name: 'Details', cols: [['Item', 25], ['Section', 15], ['Category', 15], ['On hand', 9, Q0, 2], ['Scanned', 9, Q0, 2], ['Diff (pcs)', 9, Q0, 2], ['Unit cost', 9, V2], ['Diff cost', 10, V2, 2], ['Missing colour / size', 24], ['Extra colour / size', 24], ['Status', 14], ['Found (pcs)', 9]],
+              blocks: l.map(x => ({ item: x.item, bc: '', rows: [[`${x.item}\n${x.model || ''}\n${x.desc || ''}`, secEn(x.sec), x.cat, x.oh, x.sc, x.df, x.cost, x.dv, dscSizes(x.short, s => s.oh - s.sc), dscSizes(x.over, s => s.sc - s.oh), x.st, '']] })) } };
+        } }
+    };
+    const trKey = l => `${l.src}|${l.to}|${l.b.bc}`;
+
+    // ---- on screen: a "تحديد" button in every report, tap items, then one bar with the count and the Excel
+    const pkOf = k => { if (PK.who !== currentUser.username) { PK.who = currentUser.username; PK.mode = {}; PK.sel = {}; } return PK.sel[k] || (PK.sel[k] = new Set()); };
+    const pkItems = l => new Set(l.map(x => x.item || x.id)).size;
+    function pkPaint(k) {
+      const R = PKR[k], v = document.getElementById(R.view); if (v.hidden) return;
+      const s = pkOf(k), m = !!PK.mode[k], on = !R.on || !!R.on(), bar = v.querySelector('.pk-bar'), btn = v.querySelector('.pk-btn'), fab = R.fab && document.getElementById(R.fab);
+      v.classList.toggle('pk-mode', m && on);
+      v.querySelectorAll(R.sel).forEach(e => { const h = s.has(R.key(e)); e.classList.toggle('pk-on', h && m); m ? e.setAttribute('aria-pressed', h) : e.removeAttribute('aria-pressed'); });
+      const l = m || s.size ? R.get(s) : [], show = m && (on || l.length > 0);
+      btn.hidden = m || !(R.pane ? on : fab ? !fab.hidden : on && !!v.querySelector(R.sel));
+      btn.lastElementChild.innerHTML = l.length ? `تحديد <span class="num">${pkItems(l)}</span>` : 'تحديد';
+      if (fab) fab.classList.toggle('pk-off', show);
+      bar.hidden = !show; if (!show) return;
+      const all = on ? R.all() : [], allOn = all.length > 0 && all.every(x => s.has(x)), h = `<div class="n"><b>${l.length ? `<span class="num">${pkItems(l)}</span> صنف محدد` : 'اختر الأصناف'}</b><small>${l.length ? `<bdi dir="ltr" class="num">${pkN(pkSum(l, R.qty))}</bdi> قطعة${R.unit ? ' ' + R.unit : ''}` : 'اضغط على الصنف لتحديده'}</small></div>
+        ${all.length ? `<button type="button" class="c" data-pkb="all">${allOn ? 'إلغاء الكل' : `الكل <span class="num">${all.length}</span>`}</button>` : ''}<button type="button" class="c" data-pkb="clear">${l.length ? 'مسح' : 'إلغاء'}</button><button type="button" class="g" data-pkb="xl" ${l.length ? '' : 'disabled'}>Excel</button>`;
+      if (bar._h !== h && !bar._busy) { bar._h = h; bar.innerHTML = h; }
+    }
+    function pkInit() {
+      for (const [k, R] of Object.entries(PKR)) {
+        const v = document.getElementById(R.view), host = R.pane ? document.getElementById(R.pane) : v.querySelector('.vl-pane') || v;
+        host.insertAdjacentHTML('beforeend', '<button type="button" class="vl-fab pk-btn" hidden><svg class="i" viewBox="0 0 24 24"><path d="M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9"/></svg><span>تحديد</span></button>');
+        v.insertAdjacentHTML('beforeend', '<div class="pk-bar" hidden></div>');
+        const paint = () => pkPaint(k);   // its own changes are not watched, so this never loops
+        new MutationObserver(ms => { if (ms.some(x => !x.target.closest || !x.target.closest('.pk-bar, .pk-btn'))) paint(); }).observe(v, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+        // before the report's own handlers, so a tap picks the item and does not open it
+        window.addEventListener('click', e => {
+          if (v.hidden || !v.contains(e.target)) return;
+          const stop = () => { e.preventDefault(); e.stopPropagation(); }, b = e.target.closest('[data-pkb]'), s = pkOf(k);
+          if (e.target.closest('.pk-btn')) { stop(); if (R.go) R.go(); PK.mode[k] = true; paint(); return; }
+          if (b) {
+            stop(); if (b.disabled) return;
+            if (b.dataset.pkb === 'all') { const a = R.all(), on = a.every(x => s.has(x)); a.forEach(x => on ? s.delete(x) : s.add(x)); }
+            else if (b.dataset.pkb === 'clear') { if (R.get(s).length) s.clear(); else { s.clear(); PK.mode[k] = false; } }
+            else return pkExport(k, b);
+            return paint();
+          }
+          const r = PK.mode[k] && e.target.closest(R.sel); if (!r) return;
+          stop(); const x = R.key(r); s.has(x) ? s.delete(x) : s.add(x); paint();
+        }, true);
+      }
+    }
+    // Scanning while picking adds the item instead of opening it
+    function pkScan(k, item) {
+      const R = PKR[k]; if (!R || !PK.mode[k]) return null;
+      const s = pkOf(k), a = R.all(), of = x => { const l = R.get(new Set([x])); return l.length && (l[0].item || l[0].id ) === item; };
+      const hit = a.filter(x => k === 'wr' ? x.split('|')[1] === item : k === 'wd' || k === 'tr' ? of(x) : x === item); if (!hit.length) return false;
+      const had = hit.every(x => s.has(x)); hit.forEach(x => s.add(x)); pkPaint(k);
+      return `${had ? 'محدد من قبل' : 'تم تحديده'}: ${item} · المحدد ${pkItems(R.get(s))}`;
+    }
+    async function pkExport(k, btn) {
+      const R = PKR[k], l = R.get(pkOf(k)); if (!l.length) return;
+      if (pkItems(l) > PK_MAX) return showToast(`الحد الأعلى ${PK_MAX} صنف في الملف. قلّل التحديد، أو استخدم إكسل التقرير الكامل.`, true);
+      const bar = btn.parentNode; bar._busy = true; btn.disabled = true; btn.textContent = 'تحميل…';
+      try { const S = R.spec(l); await pkExcel(S, t => { btn.textContent = t; }); }
+      catch (e) { showToast(e.message || 'تعذّر تجهيز الإكسل', true); }
+      finally { bar._busy = false; bar._h = ''; pkPaint(k); }
+    }
+
+    // ---- Excel: Summary (totals of the picked items) + Catalog (photo cards, A4) + the report's own details
+    async function pkExcel(S, say) {
+      await trLoadExcelJS(); await loadImageIndex();
+      const INK = 'FF2A2622', MUT = 'FF7A7168', BR = 'FF906F49', SOFT = 'FFF3EEE8', W = 'FFFFFFFF', TL = { style: 'thin', color: { argb: 'FFDDD5CA' } }, BX = { top: TL, left: TL, bottom: TL, right: TL }, MID = { vertical: 'middle', horizontal: 'center', wrapText: true };
+      const F = (o = {}) => ({ name: 'Arial', size: 10, color: { argb: INK }, ...o }), T = S.table, tiles = {}, ids = {}, wb = new ExcelJS.Workbook(), today = dscDay(dscSer(Date.now())), nItems = S.items || new Set(T.blocks.map(b => b.item)).size;
+      const us = [...new Set([...(S.cards || []), ...T.blocks].map(x => velPhoto(x.item, x.bc)).filter(Boolean))];
+      for (let i = 0; i < us.length; i += 8) { await Promise.all(us.slice(i, i + 8).map(async u => { tiles[u] = await smTile(u); })); say(`صور ${Math.min(i + 8, us.length)}/${us.length}`); }
+      say('تجهيز…');
+      const photo = (ws, u, col, row, x, y, w, h) => { if (!u || !tiles[u]) return false; const id = ids[u] ?? (ids[u] = wb.addImage({ base64: tiles[u], extension: 'jpeg' })); ws.addImage(id, { tl: { nativeCol: col, nativeColOff: Math.round(x * 9525), nativeRow: row, nativeRowOff: Math.round(y * 9525) }, ext: { width: w, height: h }, editAs: 'oneCell' }); return true; };
+      const foot = { oddFooter: `&L&8${S.name}&R&8Page &P / &N` }, mar = { left: .3, right: .3, top: .4, bottom: .45, header: .1, footer: .15 };
+      const band = (ws, r, n, v, h, f, bg) => { ws.mergeCells(r, 1, r, n); const c = ws.getCell(r, 1); c.value = v; c.font = F(f); c.fill = xlFill(bg); c.alignment = { vertical: 'middle', horizontal: 'left', indent: 1, wrapText: true }; ws.getRow(r).height = h; };
+      const put = (c, v, f, o) => { c.value = v === '' || v == null ? null : v; if (f && typeof v === 'number') c.numFmt = f; c.font = F(o); c.border = BX; c.alignment = MID; return c; };
+      const head = (ws, r, l) => { l.forEach((t, i) => { put(ws.getCell(r, i + 1), t, 0, { bold: true, color: { argb: W } }).fill = xlFill(BR); }); ws.getRow(r).height = 32; };
+
+      // ---- Summary
+      const many = S.sums.filter(t => t.rows.length > 1), sums = many.length ? many : S.sums.slice(0, 1), N = Math.max(7, ...sums.map(t => t.cols.length)), ws = wb.addWorksheet('Summary', { views: [{ showGridLines: false }], headerFooter: foot, pageSetup: { paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true, margins: mar } });
+      for (let c = 1; c <= N; c++) ws.getColumn(c).width = c === 1 ? 36 : 14;
+      band(ws, 1, N, S.name, 34, { size: 17, bold: true, color: { argb: W } }, INK); band(ws, 2, N, `${S.sub}  ·  Selected items  ·  ${today}`, 30, { size: 9, color: { argb: MUT } }, SOFT); ws.getRow(3).height = 8;
+      for (let c = 1; c <= N; c++) for (const r of [4, 5]) ws.getCell(r, c).fill = xlFill('FFFBF8F4');
+      S.kpis.forEach(([t, v, f], i) => { const a = put(ws.getCell(4, i + 1), t, 0, { size: 9, color: { argb: MUT } }), b = put(ws.getCell(5, i + 1), v, f, { size: 17, bold: true, color: { argb: v < 0 ? 'FFB3261E' : INK } }); a.border = b.border = {}; });
+      ws.getRow(4).height = 27; ws.getRow(5).height = 30;
+      let n = 7; ws.getRow(6).height = 10;
+      const fit = (w, page) => Math.min(1, page / pkSum(w, x => (x * 7 + 5) * .75)), full = 765 / fit([36, ...Array(N - 1).fill(14)], 550); let at = 159;
+      for (const t of sums) {
+        const w = t.cols.length, hh = 66 + 20 * (t.rows.length + 1); if (at + hh > full && hh < full) { ws.getRow(n - 1).addPageBreak(); at = 0; } at += hh; band(ws, n++, w, t.title, 24, { size: 12, bold: true }, 'FFE6DACB'); head(ws, n++, t.cols.map(c => c[0]));
+        const line = (v, b) => { v.forEach((x, i) => { const c = put(ws.getCell(n, i + 1), x, t.cols[i][1], { bold: b || !i }); if (!i) c.alignment = { ...MID, horizontal: 'left', indent: 1 }; if (b) c.fill = xlFill('FFEFE6DA'); }); ws.getRow(n++).height = String(v[0]).length > 34 ? 32 : 20; };
+        t.rows.forEach(v => line(v)); if (t.total && t.rows.length > 1) line(t.total, true); ws.getRow(n++).height = 12;
+      }
+
+      // ---- Catalog: 3 x 2 cards a page, each section starts a page (same cards as Slow Moving)
+      if (S.cards) {
+        const CW = 56, PW = 216, PH = 288, ln = { style: 'thin', color: { argb: 'FFCFC5B8' } }, TONE = { g: ['FFE3F1E9', 'FF1F7A4C'], w: ['FFFDF1D6', 'FF8A600A'], b: ['FFFBE1DF', 'FFB3261E'] };
+        const wc = wb.addWorksheet('Catalog', { views: [{ rightToLeft: true, showGridLines: false, zoomScale: 90 }], headerFooter: foot, pageSetup: { orientation: 'portrait', paperSize: 9, scale: 98, horizontalCentered: true, margins: { left: .25, right: .25, top: .3, bottom: .35, header: .1, footer: .15 } } });
+        for (let c = 1; c <= 14; c++) wc.getColumn(c).width = c % 5 === 0 ? 1.3 : (CW - 5) / 7;
+        const cell = (r, c, c2, v, f, al = 'center') => { if (c2 > c) wc.mergeCells(r, c, r, c2); const e = wc.getCell(r, c); e.value = v; e.font = { name: 'Arial', ...f }; e.alignment = { ...MID, horizontal: al }; return e; };
+        const secs = [...new Set(S.cards.map(x => x.sec))].sort((a, b) => PK_SEC.indexOf(a) - PK_SEC.indexOf(b)); let r = 1;
+        for (const s of secs) {
+          const q = S.cards.filter(x => x.sec === s);
+          for (let i = 0; i < q.length; i += 6) {
+            if (r > 1) wc.getRow(r - 1).addPageBreak();
+            wc.getRow(r).height = 26; cell(r++, 1, 14, `${s}  ·  ${q.length} ${q.length > 1 ? 'items' : 'item'}  ·  ${S.name}`, { size: 13, bold: true, color: { argb: W } }).fill = xlFill(INK); wc.getRow(r++).height = 6;
+            for (let j = i; j < Math.min(i + 6, q.length); j += 3) {
+              [(PH + 8) * .75, 18, 24, 11, 17, 10, 13, 10, 13, 20].forEach((v, z) => { wc.getRow(r + z).height = v; });
+              q.slice(j, Math.min(j + 3, i + 6)).forEach((x, m) => {
+                const c = m * 5 + 1, d = c + 3; wc.mergeCells(r, c, r, d);
+                if (!photo(wc, velPhoto(x.item, x.bc), c - 1, r - 1, (CW * 4 - PW) / 2, 4, PW, PH)) { const e = wc.getCell(r, c); e.value = 'No photo'; e.font = F({ color: { argb: MUT } }); e.alignment = MID; }
+                cell(r + 1, c, d, x.desc, { size: 10.5, bold: true, color: { argb: INK } }); cell(r + 2, c, d, `${x.item}\n${x.art || ''}`, { size: 8, color: { argb: MUT } });
+                x.m.forEach(([t, v, f, to], z) => { const p = TONE[to] || [SOFT, INK]; cell(r + 3, c + z, c + z, t, { size: 7, color: { argb: MUT } }).fill = xlFill(p[0]); const e = cell(r + 4, c + z, c + z, v, { size: 11, bold: true, color: { argb: p[1] } }); e.fill = xlFill(p[0]); if (typeof v === 'number') e.numFmt = f; });
+                x.g.forEach(([t, v, f], z) => { const o = r + 5 + (z > 3 ? 2 : 0), cc = c + z % 4; cell(o, cc, cc, t, { size: 6.5, color: { argb: MUT } }); const e = cell(o + 1, cc, cc, v, { size: String(v).length > 7 ? 7.5 : 9, bold: true, color: { argb: v && v !== '-' ? INK : 'FFBDB4A8' } }); if (typeof v === 'number') e.numFmt = f || '#,##0'; });
+                cell(r + 9, c, d, x.note || (x.gt ? `Stores: ${x.gt}` : 'Notes:'), { size: 8, bold: !!x.note, color: { argb: x.note ? INK : MUT } }, 'left');
+                for (let a = r; a < r + 10; a++) for (let z = c; z <= d; z++) { const o = {}, mg = a < r + 3 || a === r + 9; if (a === r || a === r + 9) o.top = ln; if (a === r + 9) o.bottom = ln; if (mg || z === c) o.left = ln; if (mg || z === d) o.right = ln; wc.getCell(a, z).border = o; }
+              });
+              r += 10; wc.getRow(r++).height = 8;
+            }
+          }
+        }
+        wc.pageSetup.printArea = `A1:N${r - 1}`;
+      }
+
+      // ---- The report's own numbers: one block per item (or colour), photo first
+      const PX = 84, PY = 112, nc = T.cols.length + 1, nh = T.cols.filter(c => c[3] === 1).length, wt = wb.addWorksheet(T.name, { views: [{ showGridLines: false, state: 'frozen', ySplit: 2, xSplit: 2 }], headerFooter: foot, pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '1:2', margins: mar } });
+      wt.getColumn(1).width = 13.5; T.cols.forEach((c, i) => { wt.getColumn(i + 2).width = c[1]; });
+      band(wt, 1, nc, `${S.name}  ·  ${T.name}  ·  ${pkN(nItems)} items`, 26, { size: 13, bold: true, color: { argb: W } }, INK); head(wt, 2, ['Photo', ...T.cols.map(c => c[0])]);
+      let r = 3; const PAGE = 520 / fit([13.5, ...T.cols.map(c => c[1])], 795) - 80; let used = 0;
+      for (const b of T.blocks) {
+        const m = b.rows.length, px = Math.max(24, Math.ceil((PY + 8) / m)), r0 = r, h = px * .75 * m;
+        if (used && used + h > PAGE) { wt.getRow(r - 1).addPageBreak(); used = 0; } used += h;
+        b.rows.forEach(v => { const row = wt.getRow(r++); row.height = px * .75; ['', ...(b.head || []), ...v].forEach((x, i) => { const c = T.cols[i - 1] || []; put(row.getCell(i + 1), x, c[2], { bold: c[0] === 'Pieces' || c[0] === 'Total' || i === 1 }); }); });
+        if (m > 1) for (let c = 1; c <= nh + 1; c++) wt.mergeCells(r0, c, r - 1, c);
+        for (let c = 1; c <= nc; c++) wt.getCell(r - 1, c).border = { ...BX, bottom: { style: 'medium', color: { argb: BR } } };
+        let y = (px * m - PY) / 2, rr = r0 - 1; while (y >= px) { y -= px; rr++; }
+        if (!photo(wt, velPhoto(b.item, b.bc), 0, rr, (99 - PX) / 2, y, PX, PY)) { const c = wt.getCell(r0, 1); c.value = 'No photo'; c.font = F({ size: 9, color: { argb: MUT } }); }
+      }
+      T.cols.forEach((c, i) => { const L = wt.getColumn(i + 2).letter, e = put(wt.getCell(r, i + 2), c[3] === 2 ? { formula: `SUBTOTAL(109,${L}3:${L}${r - 1})`, result: pkSum(T.blocks, b => pkSum(b.rows, v => v[i - nh])) } : '', 0, { bold: true }); e.fill = xlFill('FFEFE6DA'); if (c[3] === 2) e.numFmt = c[2]; });
+      const e = put(wt.getCell(r, 1), 'Total', 0, { bold: true }); e.fill = xlFill('FFEFE6DA'); wt.getRow(r).height = 24;
+      await xlSave(wb, `${S.name} - ${nItems} items${S.cost ? ' - With Cost' : ''} ${today}.xlsx`);
+    }
+    pkInit();
+
     let rsKey = '', rsRun = 0, rsStream = null, rsTimer = null, rsBusy = false;
     const rsOne = (item, all) => item ? `<div class="rs-f"><span>الصنف <b class="num">${escHtml(item)}</b> فقط</span><button type="button" onclick="${all}">عرض الكل</button></div>` : '';
     function rsSay(t, cls) { const m = document.getElementById('rsMsg'); m.textContent = t; m.className = 'rs-m ' + (cls || ''); }
@@ -12865,7 +13116,7 @@
         if (!cloudBundle) await refreshRemoteCloudData(false);
         const b = cloudBundle, up = code.toUpperCase(), reg = b.reg_by_bc[code] || b.reg_by_bc[up], item = reg ? reg[0] : b.items_meta[up] ? up : '';
         if (!item) return rsSay(`${code}: غير موجود في البيانات`, 'bad');
-        const r = await RS[k][1](item);
+        const p = pkScan(k, item), r = p === null ? await RS[k][1](item) : p;
         if (document.getElementById('rsView').hidden || rsKey !== k) return;   // closed while loading
         if (typeof r === 'string') return rsSay(r, 'ok');
         if (!r) return rsSay(`${(b.items_meta[item] || [''])[0]} ${item}: غير موجود في هذا التقرير`, 'bad');
