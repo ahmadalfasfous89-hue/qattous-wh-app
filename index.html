@@ -2769,6 +2769,11 @@
         <h2 class="rh-t">التقارير</h2>
         <p class="rh-s">اختر التقرير الذي تريده</p>
         <div class="rh-grid">
+          <button type="button" class="rh-card" id="rhScanExcel" onclick="openScanExcel()">
+            <span class="rh-ic"><svg viewBox="0 0 24 24"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M4 12h16"/></svg></span>
+            <span><b>سكان للإكسل</b><small>مسح الباركود بالكاميرا وتصدير القائمة إلى Excel مع الصور والتفاصيل</small></span>
+            <span class="rh-go">‹</span>
+          </button>
           <button type="button" class="rh-card" id="rhVelocity" onclick="openVelocity()">
             <span class="rh-ic"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></span>
             <span><b>سرعة البيع</b><small>Sellout أسبوعي FW26 لكل صنف، مع اللون والقياس</small></span>
@@ -3423,6 +3428,191 @@
     <div class="vl-sheet vl-g" id="smSheet"></div>
   </div>
 
+  <!-- ===== Scan for Excel (all signed-in accounts) ===== -->
+  <style>
+    .sfe .sfe-wrap { padding: 72px 14px 118px; max-width: 980px; margin: 0 auto; display: grid; gap: 12px; }
+    .sfe .sfe-card { background: var(--v2-surface, #fff); border: 1px solid var(--v2-line, #e6e0d8); border-radius: 18px; padding: 14px; color: var(--v2-ink, #1e1c1a); }
+    .sfe .sfe-cam { background: #141210; border-radius: 14px; overflow: hidden; position: relative; min-height: 156px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #eee7dd; }
+    .sfe .sfe-cam.on { min-height: 230px; }
+    .sfe .sfe-cam video { width: 100%; height: 230px; object-fit: cover; display: none; }
+    .sfe .sfe-cam.on video { display: block; }
+    .sfe .sfe-frame { position: absolute; inset: 18% 12%; border: 2px solid rgba(255,255,255,.85); border-radius: 12px; pointer-events: none; display: none; box-shadow: 0 0 0 999px rgba(0,0,0,.28); }
+    .sfe .sfe-cam.on .sfe-frame { display: block; }
+    .sfe .sfe-line { position: absolute; left: 6%; right: 6%; top: 50%; height: 2px; background: #ff5252; box-shadow: 0 0 8px #ff5252; animation: sfeSweep 1.8s ease-in-out infinite; }
+    @keyframes sfeSweep { 0%,100% { top: 20%; } 50% { top: 80%; } }
+    .sfe .sfe-idle { text-align: center; padding: 18px; }
+    .sfe .sfe-idle p { margin: 8px 0 12px; font-size: .84rem; color: #d5ccc0; }
+    .sfe .sfe-flash { position: absolute; inset: 0; background: rgba(31,122,76,.45); opacity: 0; pointer-events: none; transition: opacity .18s; }
+    .sfe .sfe-flash.on { opacity: 1; }
+    .sfe .sfe-stop { position: absolute; top: 10px; left: 10px; z-index: 3; background: rgba(0,0,0,.64); color: #fff; border: 1px solid rgba(255,255,255,.32); border-radius: 999px; padding: 6px 12px; font-size: .78rem; font-weight: 700; display: none; cursor: pointer; }
+    .sfe .sfe-cam.on .sfe-stop { display: inline-flex; align-items: center; gap: 5px; }
+    .sfe .sfe-cnt { position: absolute; top: 10px; right: 10px; z-index: 3; background: rgba(31,122,76,.92); color: #fff; border-radius: 999px; padding: 5px 11px; font-size: .78rem; font-weight: 800; display: none; }
+    .sfe .sfe-cam.on .sfe-cnt { display: inline-block; }
+    .sfe .sfe-hint { margin: 8px 0 0; font-size: .78rem; color: var(--v2-muted, #706a62); text-align: center; }
+    .sfe .sfe-inp { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .sfe .sfe-inp input { flex: 1 1 190px; border: 1.5px solid var(--v2-line, #e6e0d8); background: var(--v2-bg, #f7f5f2); color: var(--v2-ink, #1e1c1a); border-radius: 12px; padding: 10px 13px; font-size: .95rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; direction: ltr; text-align: right; }
+    .sfe .sfe-inp input:focus { outline: none; border-color: var(--v2-bronze, #906f49); }
+    .sfe .sfe-btn { border: 0; border-radius: 12px; padding: 10px 15px; font-size: .86rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-family: inherit; }
+    .sfe .sfe-btn.br { background: linear-gradient(135deg, #906f49, #745736); color: #fff; }
+    .sfe .sfe-btn.ok { background: #1f7a4c; color: #fff; }
+    .sfe .sfe-btn.out { background: var(--v2-surface, #fff); color: var(--v2-ink, #1e1c1a); border: 1px solid var(--v2-line, #e6e0d8); }
+    .sfe .sfe-btn.bad { background: #fdecea; color: #b3261e; }
+    .sfe .sfe-btn.sm { padding: 6px 11px; font-size: .78rem; border-radius: 9px; }
+    .sfe .sfe-btn:disabled { opacity: .55; }
+    .sfe .sfe-opts { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding-top: 10px; margin-top: 10px; border-top: 1px dashed var(--v2-line, #e6e0d8); font-size: .8rem; color: var(--v2-muted, #706a62); }
+    .sfe .sfe-seg { display: inline-flex; background: var(--v2-bg, #f7f5f2); border: 1px solid var(--v2-line, #e6e0d8); border-radius: 10px; padding: 3px; }
+    .sfe .sfe-seg button { border: 0; background: transparent; color: var(--v2-muted, #706a62); font-size: .78rem; font-weight: 700; padding: 5px 10px; border-radius: 7px; cursor: pointer; font-family: inherit; }
+    .sfe .sfe-seg button.on { background: var(--v2-surface, #fff); color: #745736; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .sfe .sfe-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .sfe .sfe-stat { background: var(--v2-surface, #fff); border: 1px solid var(--v2-line, #e6e0d8); border-radius: 13px; padding: 9px; text-align: center; }
+    .sfe .sfe-stat b { display: block; font-size: 1.15rem; color: var(--v2-ink, #1e1c1a); }
+    .sfe .sfe-stat span { font-size: .72rem; color: var(--v2-muted, #706a62); }
+    @media (max-width: 560px) { .sfe .sfe-stats { grid-template-columns: repeat(2, 1fr); } }
+    .sfe .sfe-lh { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .sfe .sfe-lh h3 { margin: 0; font-size: .92rem; font-weight: 800; }
+    .sfe .sfe-list { display: grid; gap: 9px; }
+    .sfe .sfe-it { display: grid; grid-template-columns: 60px 1fr auto; gap: 11px; align-items: center; border: 1px solid var(--v2-line, #e6e0d8); border-radius: 13px; padding: 9px 10px; background: var(--v2-surface, #fff); }
+    .sfe .sfe-it.unk { background: rgba(255,244,229,.85); border-color: #f0cfa0; }
+    .sfe .sfe-it.fresh { border-color: #1f7a4c; box-shadow: 0 0 0 2px rgba(31,122,76,.14); }
+    .sfe .sfe-th { width: 60px; height: 74px; border-radius: 10px; overflow: hidden; background: #f0ece6; border: 1px solid var(--v2-line, #e6e0d8); display: flex; align-items: center; justify-content: center; font-size: .66rem; color: var(--v2-muted, #706a62); text-align: center; padding: 3px; line-height: 1.25; }
+    .sfe .sfe-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .sfe .sfe-meta { min-width: 0; }
+    .sfe .sfe-desc { font-weight: 800; font-size: .86rem; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sfe .sfe-codes { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: .74rem; color: var(--v2-muted, #706a62); margin-bottom: 4px; }
+    .sfe .sfe-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; direction: ltr; unicode-bidi: embed; color: var(--v2-ink, #1e1c1a); font-weight: 700; }
+    .sfe .sfe-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .sfe .sfe-tag { font-size: .68rem; font-weight: 700; border-radius: 999px; padding: 2px 8px; background: var(--v2-bg, #f7f5f2); border: 1px solid var(--v2-line, #e6e0d8); color: var(--v2-ink, #1e1c1a); }
+    .sfe .sfe-tag.ok { background: #e8f5ee; color: #1f7a4c; border-color: #c6e6d5; }
+    .sfe .sfe-tag.warn { background: #fff4e5; color: #a35a00; border-color: #f0cfa0; }
+    .sfe .sfe-tag.sale { background: #fdecea; color: #b3261e; border-color: #f3c4c0; }
+    .sfe .sfe-qc { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .sfe .sfe-stp { display: inline-flex; align-items: center; border: 1px solid var(--v2-line, #e6e0d8); border-radius: 10px; overflow: hidden; background: var(--v2-bg, #f7f5f2); }
+    .sfe .sfe-stp button { width: 28px; height: 28px; border: 0; background: transparent; cursor: pointer; font-size: 1rem; font-weight: 800; color: var(--v2-ink, #1e1c1a); }
+    .sfe .sfe-stp span { min-width: 26px; text-align: center; font-weight: 800; font-size: .84rem; }
+    .sfe .sfe-del { border: 0; background: transparent; color: var(--v2-muted, #706a62); font-size: .74rem; cursor: pointer; padding: 2px 4px; }
+    .sfe .sfe-del:hover { color: #b3261e; }
+    .sfe .sfe-tw { overflow-x: auto; border: 1px solid var(--v2-line, #e6e0d8); border-radius: 12px; }
+    .sfe table { border-collapse: collapse; width: 100%; min-width: 900px; font-size: .76rem; }
+    .sfe th { background: #bde3f5; color: #15222b; font-weight: 800; padding: 8px 9px; text-align: right; border: 1px solid #9bc6da; white-space: nowrap; }
+    .sfe td { padding: 7px 9px; border: 1px solid var(--v2-line, #e6e0d8); vertical-align: middle; background: var(--v2-surface, #fff); color: var(--v2-ink, #1e1c1a); }
+    .sfe tr.unk td { background: #fff8eb; color: #1e1c1a; }
+    .sfe .sfe-ti { width: 44px; height: 54px; object-fit: cover; border-radius: 6px; border: 1px solid var(--v2-line, #e6e0d8); display: block; }
+    .sfe .sfe-empty { text-align: center; padding: 28px 14px; color: var(--v2-muted, #706a62); font-size: .86rem; }
+    .sfe .sfe-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--v2-line, #e6e0d8); }
+    .sfe .sfe-bi { max-width: 980px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .sfe .sfe-info { font-size: .8rem; color: var(--v2-muted, #706a62); }
+    .sfe .sfe-info b { color: var(--v2-ink, #1e1c1a); font-size: .92rem; }
+    .sfe .sfe-toast { position: fixed; top: 68px; left: 50%; transform: translateX(-50%) translateY(-8px); background: #1e1c1a; color: #fff; padding: 8px 15px; border-radius: 999px; font-size: .8rem; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s; z-index: 60; white-space: nowrap; }
+    .sfe .sfe-toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media (max-width: 520px) {
+      .sfe .sfe-it { grid-template-columns: 52px 1fr; }
+      .sfe .sfe-th { width: 52px; height: 66px; }
+      .sfe .sfe-qc { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; border-top: 1px dashed var(--v2-line, #e6e0d8); padding-top: 7px; }
+    }
+    html.dark .sfe .sfe-it.unk { background: rgba(163,90,0,.18); }
+    html.dark .sfe .sfe-seg button.on { color: var(--v2-ink, #fff); }
+  </style>
+  <div class="vl sr sfe" id="sfeView" hidden>
+    <section class="vl-pane on">
+      <div class="vl-scroll" id="sfeScroll">
+        <div class="sfe-wrap">
+          <div class="sfe-card">
+            <div class="sfe-cam" id="sfeCamBox">
+              <video id="sfeVideo" playsinline muted></video>
+              <div class="sfe-frame"><div class="sfe-line"></div></div>
+              <div class="sfe-flash" id="sfeFlash"></div>
+              <button type="button" class="sfe-stop" onclick="sfeStopCam()">إيقاف الكاميرا ×</button>
+              <span class="sfe-cnt" id="sfeCamCnt">0 قطعة</span>
+              <div class="sfe-idle" id="sfeIdle">
+                <div style="font-size:28px">📷</div>
+                <p>اضغط لفتح الكاميرا والمسح المتواصل للبضاعة</p>
+                <button type="button" class="sfe-btn br" onclick="sfeStartCam()">فتح الكاميرا للمسح</button>
+              </div>
+            </div>
+            <p class="sfe-hint" id="sfeHint" hidden></p>
+            <div class="sfe-inp">
+              <input id="sfeInput" type="text" placeholder="الباركود أو ليزر PDA" inputmode="search" autocomplete="off" />
+              <button type="button" class="sfe-btn br" onclick="sfeAddInput()">إضافة</button>
+            </div>
+            <div class="sfe-opts">
+              <span>عند تكرار نفس الباركود:</span>
+              <div class="sfe-seg">
+                <button type="button" id="sfeDupInc" class="on" onclick="sfeSetDup('inc')">زيادة الكمية (+1)</button>
+                <button type="button" id="sfeDupSkip" onclick="sfeSetDup('skip')">منع التكرار</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="sfe-stats">
+            <div class="sfe-stat"><b id="sfeStLines">0</b><span>عدد الباركودات</span></div>
+            <div class="sfe-stat"><b id="sfeStPieces">0</b><span>إجمالي القطع</span></div>
+            <div class="sfe-stat"><b id="sfeStPhotos">0</b><span>متوفرة صورها</span></div>
+            <div class="sfe-stat"><b id="sfeStUnk">0</b><span>غير موجودة بالنظام</span></div>
+          </div>
+
+          <div class="sfe-card" id="sfeListSec">
+            <div class="sfe-lh">
+              <h3>الأصناف الممسوحة</h3>
+              <button type="button" class="sfe-btn sm out" onclick="sfeTogglePreview()">معاينة جدول الإكسل</button>
+            </div>
+            <div class="sfe-list" id="sfeList"></div>
+          </div>
+
+          <div class="sfe-card" id="sfePrevSec" hidden>
+            <div class="sfe-lh">
+              <h3>معاينة ترتيب الأعمدة في ملف الإكسل</h3>
+              <button type="button" class="sfe-btn sm out" onclick="sfeTogglePreview()">العودة للقائمة</button>
+            </div>
+            <div class="sfe-tw">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>الصورة</th>
+                    <th>Barcode</th>
+                    <th>Item Code</th>
+                    <th>Model No.</th>
+                    <th>Description</th>
+                    <th>اللون</th>
+                    <th>المقاس</th>
+                    <th>القسم</th>
+                    <th>السيزن</th>
+                    <th>السعر</th>
+                    <th>الخصم</th>
+                    <th>بعد السيل</th>
+                    <th>الكمية</th>
+                    <th>المستودع</th>
+                    <th>إجمالي المخزون</th>
+                    <th>مواقع البِن</th>
+                  </tr>
+                </thead>
+                <tbody id="sfePrevBody"></tbody>
+              </table>
+            </div>
+            <p class="sfe-hint" style="text-align:start">ملاحظة: عمود الباركود يُحفظ بصيغة نص (Text) حتى لا يتحول إلى صيغة علمية في Excel. الأصناف بدون صورة أو غير الموجودة في البيانات تبقى محفوظة بالباركود نفسه.</p>
+          </div>
+        </div>
+      </div>
+
+      <header class="vl-top vl-g">
+        <button class="vl-ib" type="button" onclick="closeScanExcel()" title="رجوع"><svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+        <div class="t"><b>سكان للإكسل</b><small>امسح الباركود بالكاميرا وصدّر القائمة مع الصور</small></div>
+        <button class="vl-ib" type="button" id="sfeTopView" onclick="sfeTogglePreview()" title="معاينة الإكسل"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg></button>
+      </header>
+
+      <div class="sfe-bar vl-g">
+        <div class="sfe-bi">
+          <div class="sfe-info">القائمة: <b id="sfeBbLines">0</b> باركود · <b id="sfeBbQty">0</b> قطعة</div>
+          <div style="display:flex;gap:8px">
+            <button type="button" class="sfe-btn bad" onclick="sfeClear()">مسح الكل</button>
+            <button type="button" class="sfe-btn ok" id="sfeExportBtn" onclick="sfeExportExcel()">تصدير Excel (.xlsx)</button>
+          </div>
+        </div>
+      </div>
+      <div class="sfe-toast" id="sfeToast"></div>
+    </section>
+  </div>
+
   <!-- ===== Physical count sessions check (manage_users only, never a store account) ===== -->
   <style>
     .cnc { --open:#e9b872; }
@@ -3771,7 +3961,7 @@
       const hasStores = ['Women', 'Men', 'Kids'].some(s => storeSecOk(p, s));
       const hasWeekly = !!(p.weekly_women || p.weekly_men || p.weekly_kids || p.weekly_yiwu);
       const hasSale = !!(p.sale_suggest && hasWeekly);
-      const hasReports = !!(canTransfer() || hasVel || hasWeekly || hasStores || p.activity_log || p.slow_moving || p.add_photo || p.manage_users);
+      const hasReports = !!(currentUser && currentUser.username);   // Scan for Excel is open to every signed-in account
       document.getElementById('navReportTab').style.display = hasReports ? 'flex' : 'none';
       document.getElementById('rhVelocity').style.display = hasVel ? 'flex' : 'none';
       document.getElementById('rhWeekly').style.display = hasWeekly ? 'flex' : 'none';
@@ -12181,6 +12371,391 @@
         cameraStream = null;
       }
       document.getElementById('cameraVideo').srcObject = null;
+    }
+
+    // ==================== SCAN FOR EXCEL (all signed-in accounts) ====================
+    const SFE_KEY = 'qattous_sfe_list';
+    let sfeList = [];
+    let sfeDupMode = 'inc';
+    let sfePreview = false;
+    let sfeStream = null, sfeTimer = null, sfeRun = 0, sfeCooldown = new Map();
+
+    try { const raw = localStorage.getItem(SFE_KEY); if (raw) sfeList = JSON.parse(raw) || []; } catch (_) { sfeList = []; }
+    function sfeSaveLocal() {
+      try { localStorage.setItem(SFE_KEY, JSON.stringify(sfeList.map(({ fresh, ...rest }) => rest))); } catch (_) {}
+    }
+    function sfeToast(msg) {
+      const el = document.getElementById('sfeToast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('on');
+      clearTimeout(sfeToast._t);
+      sfeToast._t = setTimeout(() => el.classList.remove('on'), 2100);
+    }
+    function sfeBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = 880;
+        g.gain.value = 0.06; o.connect(g); g.connect(ctx.destination);
+        o.start(); setTimeout(() => { o.stop(); ctx.close(); }, 90);
+      } catch (_) {}
+    }
+    function sfeFlashOn() {
+      const f = document.getElementById('sfeFlash');
+      if (!f) return;
+      f.classList.add('on');
+      setTimeout(() => f.classList.remove('on'), 180);
+    }
+    function sfeSplitCS(cs) {
+      const s = String(cs || '');
+      if (!s.includes('/')) return { color: s, size: '' };
+      const p = s.split('/');
+      return { color: p.slice(0, -1).join('/'), size: p[p.length - 1] };   // the size is always the last part
+    }
+    function sfeLookup(bc) {
+      const b = cloudBundle;
+      if (!b) return null;
+      const reg = b.reg_by_bc && b.reg_by_bc[bc];
+      if (!reg) return null;
+      const ino = reg[0];
+      const im = (b.items_meta && b.items_meta[ino]) || ['', 'La Familia', '', '', '', '', ''];
+      const inv = (b.inv_by_bc && b.inv_by_bc[bc]) || {};
+      const tot = Object.values(inv).reduce((s, v) => s + Math.max(0, Number(v) || 0), 0);   // like the scan screen: negatives count as 0
+      const wh = Math.max(0, Number(inv['W0001'] || 0));
+      const bins = ((b.bins_by_bc && b.bins_by_bc[bc]) || []).map(x => x[0]).slice(0, 5).join(', ');
+      const { color, size } = sfeSplitCS(reg[1]);
+      const ii = II_MAP && II_MAP.get(ino);
+      const price = ii && Number(ii.price) > 0 ? Number(ii.price) : null;
+      const [discPct] = discOf(ino);
+      const afterSale = (price && discPct > 0 && discPct < 100) ? Number((price * (1 - discPct / 100)).toFixed(2)) : null;
+      const sec = secEn(repSec(im[2] === 'Teens' ? 'Kids' : (im[2] || ''), ino, im[0]));
+      return {
+        bc, found: true, item: ino, model: im[4] || '', desc: im[0] || '',
+        color, size, sec, season: im[5] || '',
+        price, discPct: discPct > 0 ? discPct : 0, afterSale,
+        wh, tot, bins
+      };
+    }
+    function sfeHydrate(x) {
+      const fresh = sfeLookup(x.bc);
+      return fresh ? { ...fresh, qty: x.qty || 1 } : { ...x, found: false, qty: x.qty || 1, desc: 'غير موجود في البيانات' };
+    }
+    async function openScanExcel() {
+      const view = document.getElementById('sfeView');
+      if (view.hidden) backPush(closeScanExcel);
+      view.hidden = false; sfeBindOnce();
+      logAct('report', 'سكان للإكسل');
+      document.body.style.overflow = 'hidden';
+      if (!cloudBundle) { try { await refreshRemoteCloudData(false); } catch (_) {} }
+      iiLoad();
+      loadImageIndex().then(() => sfeRender()).catch(() => {});
+      const fill = () => { sfeList = sfeList.map(sfeHydrate); sfeRender(); };
+      fill();
+      if (II_BUSY) II_BUSY.then(fill);   // prices arrive a moment later
+    }
+    function closeScanExcel(fromBack) {
+      const view = document.getElementById('sfeView');
+      if (view.hidden) return;
+      sfeStopCam();
+      view.hidden = true;
+      document.body.style.overflow = '';
+      if (fromBack !== true) backDrop(closeScanExcel);
+    }
+    // Buttons carry the barcode as data (a scanned QR code can hold any text, so it never goes into onclick)
+    function sfeBindOnce() {
+      if (sfeBindOnce.done) return;
+      sfeBindOnce.done = true;
+      document.getElementById('sfeList').addEventListener('click', e => {
+        const b = e.target.closest('[data-sfe]'), row = b && b.closest('[data-bc]'); if (!row) return;
+        if (b.dataset.sfe === 'del') sfeDel(row.dataset.bc); else sfeChQty(row.dataset.bc, +b.dataset.sfe);
+      });
+      // PDA laser: Enter, or a whole code arriving in one burst, adds the item without touching the button
+      const inp = document.getElementById('sfeInput'); let t0 = 0, len = 0, tm = null;
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(tm); sfeAddInput(); } });
+      inp.addEventListener('input', () => {
+        clearTimeout(tm);
+        const v = inp.value.trim(), now = performance.now();
+        if (v.length - len >= 6) t0 = now; else if (v.length <= 1) t0 = now;
+        len = v.length;
+        if (v.length >= 6 && (now - t0) / v.length < 40) tm = setTimeout(() => { if (inp.value.trim() === v) { sfeAddInput(); len = 0; } }, 150);
+      });
+    }
+    function sfeSetDup(m) {
+      sfeDupMode = m;
+      document.getElementById('sfeDupInc').classList.toggle('on', m === 'inc');
+      document.getElementById('sfeDupSkip').classList.toggle('on', m === 'skip');
+    }
+    function sfeTogglePreview() {
+      sfePreview = !sfePreview;
+      document.getElementById('sfeListSec').hidden = sfePreview;
+      document.getElementById('sfePrevSec').hidden = !sfePreview;
+      sfeRender();
+    }
+    function sfeAddBarcode(raw) {
+      let bc = String(raw || '').trim().slice(0, 80);
+      if (!bc) return;
+      if (cloudBundle && !cloudBundle.reg_by_bc[bc] && cloudBundle.reg_by_bc[bc.toUpperCase()]) bc = bc.toUpperCase();
+      const ex = sfeList.find(x => x.bc === bc);
+      if (ex) {
+        if (sfeDupMode === 'skip') { sfeToast('تمت إضافة هذا الباركود مسبقاً'); return; }
+        ex.qty += 1;
+        ex.fresh = true;
+        sfeBeep(); sfeFlashOn();
+        sfeToast(`تمت زيادة الكمية (${ex.qty}) — ${bc}`);
+        sfeSaveLocal(); sfeRender();
+        setTimeout(() => { ex.fresh = false; sfeRender(); }, 650);
+        return;
+      }
+      const info = sfeLookup(bc);
+      const entry = info ? { ...info, qty: 1, fresh: true } : {
+        bc, found: false, qty: 1, fresh: true,
+        item: '', model: '', desc: 'غير موجود في البيانات',
+        color: '', size: '', sec: '', season: '',
+        price: null, discPct: 0, afterSale: null,
+        wh: '', tot: '', bins: ''
+      };
+      sfeList.unshift(entry);
+      sfeBeep(); sfeFlashOn();
+      sfeToast(info ? `تمت إضافة: ${info.model || info.item}` : `تمت إضافة الباركود: ${bc}`);
+      sfeSaveLocal(); sfeRender();
+      setTimeout(() => { entry.fresh = false; sfeRender(); }, 650);
+    }
+    function sfeAddInput() {
+      const inp = document.getElementById('sfeInput');
+      if (!inp || !inp.value.trim()) return;
+      sfeAddBarcode(inp.value);
+      inp.value = '';
+      inp.focus();
+    }
+    function sfeChQty(bc, d) {
+      const it = sfeList.find(x => x.bc === bc);
+      if (!it) return;
+      it.qty = Math.max(1, it.qty + d);
+      sfeSaveLocal(); sfeRender();
+    }
+    function sfeDel(bc) {
+      sfeList = sfeList.filter(x => x.bc !== bc);
+      sfeSaveLocal(); sfeRender();
+    }
+    function sfeClear() {
+      if (!sfeList.length) return;
+      if (!confirm('هل تريد مسح جميع الأصناف الممسوحة؟')) return;
+      sfeList = [];
+      sfeSaveLocal(); sfeRender();
+    }
+    function sfeRender() {
+      const totQty = sfeList.reduce((s, x) => s + (x.qty || 1), 0);
+      const withPhoto = sfeList.filter(x => x.item && photoUrl(x.item, x.bc)).length;
+      const unk = sfeList.filter(x => !x.found).length;
+      document.getElementById('sfeStLines').textContent = sfeList.length;
+      document.getElementById('sfeStPieces').textContent = totQty;
+      document.getElementById('sfeStPhotos').textContent = withPhoto;
+      document.getElementById('sfeStUnk').textContent = unk;
+      document.getElementById('sfeBbLines').textContent = sfeList.length;
+      document.getElementById('sfeBbQty').textContent = totQty;
+      document.getElementById('sfeCamCnt').textContent = `${totQty} قطعة`;
+
+      const listEl = document.getElementById('sfeList');
+      const bodyEl = document.getElementById('sfePrevBody');
+      if (!sfeList.length) {
+        listEl.innerHTML = `<div class="sfe-empty">لا توجد أصناف ممسوحة حتى الآن. افتح الكاميرا أو أدخل باركود للبدء.</div>`;
+        bodyEl.innerHTML = `<tr><td colspan="17" style="text-align:center;padding:24px;color:var(--v2-muted)">لا توجد بيانات بعد</td></tr>`;
+        return;
+      }
+      listEl.innerHTML = sfeList.map(x => {
+        const p = x.item ? photoUrl(x.item, x.bc) : '';
+        return `
+          <div class="sfe-it ${x.found ? '' : 'unk'} ${x.fresh ? 'fresh' : ''}" data-bc="${escHtml(x.bc)}">
+            <div class="sfe-th">${p ? `<img src="${escHtml(p)}" alt="" loading="lazy" onerror="this.parentElement.textContent='لا توجد صورة'">` : 'لا توجد<br>صورة'}</div>
+            <div class="sfe-meta">
+              <div class="sfe-desc">${escHtml(x.desc || 'غير موجود في البيانات')}</div>
+              <div class="sfe-codes">
+                <span>باركود: <span class="sfe-mono">${escHtml(x.bc)}</span></span>
+                ${x.item ? `<span>Item: <span class="sfe-mono">${escHtml(x.item)}</span></span>` : ''}
+                ${x.model ? `<span>Model: <span class="sfe-mono">${escHtml(x.model)}</span></span>` : ''}
+              </div>
+              <div class="sfe-tags">
+                ${x.color ? `<span class="sfe-tag">${escHtml(x.color)}</span>` : ''}
+                ${x.size ? `<span class="sfe-tag">${escHtml(x.size)}</span>` : ''}
+                ${x.sec ? `<span class="sfe-tag">${escHtml(x.sec)}</span>` : ''}
+                ${x.price ? `<span class="sfe-tag">${x.price.toFixed(2)} دينار</span>` : ''}
+                ${x.discPct ? `<span class="sfe-tag sale">سيل ${x.discPct}%${x.afterSale ? ` · ${x.afterSale.toFixed(2)}` : ''}</span>` : ''}
+                ${x.found ? `<span class="sfe-tag ok">مخزون: ${x.tot} (مستودع: ${x.wh})</span>` : `<span class="sfe-tag warn">غير موجود في البيانات</span>`}
+              </div>
+            </div>
+            <div class="sfe-qc">
+              <div class="sfe-stp">
+                <button type="button" data-sfe="-1">−</button>
+                <span>${x.qty}</span>
+                <button type="button" data-sfe="1">+</button>
+              </div>
+              <button type="button" class="sfe-del" data-sfe="del">حذف</button>
+            </div>
+          </div>`;
+      }).join('');
+
+      if (sfePreview) bodyEl.innerHTML = sfeList.map((x, i) => {
+        const p = x.item ? photoUrl(x.item, x.bc) : '';
+        return `
+          <tr class="${x.found ? '' : 'unk'}">
+            <td>${i + 1}</td>
+            <td>${p ? `<img class="sfe-ti" src="${escHtml(p)}" alt="">` : '—'}</td>
+            <td class="sfe-mono">${escHtml(x.bc)}</td>
+            <td class="sfe-mono">${escHtml(x.item || '—')}</td>
+            <td class="sfe-mono">${escHtml(x.model || '—')}</td>
+            <td>${escHtml(x.desc)}</td>
+            <td>${escHtml(x.color || '—')}</td>
+            <td>${escHtml(x.size || '—')}</td>
+            <td>${escHtml(x.sec || '—')}</td>
+            <td>${escHtml(x.season || '—')}</td>
+            <td style="text-align:center">${x.price ? x.price.toFixed(2) : '—'}</td>
+            <td style="text-align:center">${x.discPct ? x.discPct + '%' : '—'}</td>
+            <td style="text-align:center;font-weight:700">${x.afterSale ? x.afterSale.toFixed(2) : '—'}</td>
+            <td style="text-align:center;font-weight:800">${x.qty}</td>
+            <td style="text-align:center">${x.found ? x.wh : '—'}</td>
+            <td style="text-align:center">${x.found ? x.tot : '—'}</td>
+            <td>${escHtml(x.bins || '—')}</td>
+          </tr>`;
+      }).join('');
+    }
+    async function sfeStartCam() {
+      const box = document.getElementById('sfeCamBox');
+      if (sfeStream || box.classList.contains('on')) { sfeStopCam(); return; }
+      const run = ++sfeRun, hint = document.getElementById('sfeHint');
+      hint.hidden = true;
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }
+        });
+        if (run !== sfeRun) { stream.getTracks().forEach(t => t.stop()); return; }
+        sfeStream = stream;
+        const v = document.getElementById('sfeVideo');
+        v.srcObject = stream;
+        document.getElementById('sfeIdle').style.display = 'none';
+        box.classList.add('on');
+        await v.play();
+      } catch (e) {
+        if (run !== sfeRun) return;
+        sfeStopCam();
+        alert('تعذّر فتح الكاميرا على هذا الجهاز (تأكد من منح صلاحية الكاميرا أو استخدم الإدخال اليدوي / ليزر الـ PDA): ' + e.message);
+        return;
+      }
+      let det;
+      try {
+        if (!('BarcodeDetector' in window) && !scanLibPromise) { hint.textContent = 'جاري تجهيز القارئ…'; hint.hidden = false; }
+        det = await makeBarcodeDetector();
+        hint.hidden = true;
+      } catch (e) {
+        if (run === sfeRun) {
+          sfeStopCam();
+          alert('تعذّر تحميل قارئ الباركود. تأكد من الاتصال بالإنترنت وحاول مرة أخرى.');
+        }
+        return;
+      }
+      const v = document.getElementById('sfeVideo');
+      const tick = async () => {
+        if (run !== sfeRun) return;
+        try {
+          const found = v.readyState >= 2 ? await det.detect(v) : [];
+          if (run !== sfeRun) return;
+          if (found.length && found[0].rawValue) {
+            const code = found[0].rawValue, now = Date.now();
+            if (now - (sfeCooldown.get(code) || 0) > 1500) {
+              sfeCooldown.set(code, now);
+              sfeAddBarcode(code);
+            }
+          }
+        } catch (_) {}
+        sfeTimer = setTimeout(tick, 220);
+      };
+      tick();
+    }
+    function sfeStopCam() {
+      sfeRun++;
+      const box = document.getElementById('sfeCamBox');
+      if (box) box.classList.remove('on');
+      const idle = document.getElementById('sfeIdle');
+      if (idle) idle.style.display = '';
+      if (sfeTimer) clearTimeout(sfeTimer);
+      sfeTimer = null;
+      if (sfeStream) { sfeStream.getTracks().forEach(t => t.stop()); sfeStream = null; }
+      const v = document.getElementById('sfeVideo');
+      if (v) v.srcObject = null;
+    }
+    async function sfeExportExcel() {
+      if (!sfeList.length) { sfeToast('لا توجد أصناف لتصديرها'); return; }
+      const btn = document.getElementById('sfeExportBtn');
+      const oldTxt = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'جاري التجهيز…';
+      try {
+        await trLoadExcelJS(); await loadImageIndex();
+        iiLoad(); if (II_BUSY) await II_BUSY;
+        const rows = sfeList.map(sfeHydrate), tiles = {}, ids = {};
+        const urls = [...new Set(rows.map(x => x.item && velPhoto(x.item, x.bc)).filter(Boolean))];
+        for (let i = 0; i < urls.length; i += 8) {
+          await Promise.all(urls.slice(i, i + 8).map(async u => { tiles[u] = await smTile(u); }));
+          btn.textContent = `جاري تجهيز الصور (${Math.min(i + 8, urls.length)}/${urls.length})`;
+        }
+        // One tidy sheet: title band, summary line, equal centred photos, totals; prints on A4 landscape
+        const INK = 'FF2A2622', BR = 'FF906F49', SOFT = 'FFF3EEE8', T = { style: 'thin', color: { argb: 'FFDDD5CA' } }, B = { top: T, left: T, bottom: T, right: T }, F = { name: 'Arial', size: 10, color: { argb: INK } };
+        const some = f => rows.some(f);
+        // [title, width, value, options]; Price, Sale and Bins columns are left out when no scanned item has them
+        const cols = [
+          ['#', 5, (x, i) => i + 1], ['Photo', 13.5, () => ''],
+          ['Barcode', 19, x => String(x.bc), { fmt: '@', bold: 1 }], ['Item Code', 19, x => x.item || ''], ['Model No.', 19, x => x.model || ''],
+          ['Description', 26, x => x.found ? x.desc : 'Not found in the system', { left: 1, bold: 1 }], ['Colour', 14, x => x.color || ''], ['Size', 10, x => x.size || ''],
+          ['Section', 14, x => x.sec || ''], ['Season', 9, x => x.season || ''],
+          some(x => x.price) && ['Price', 9, x => x.price || '', { fmt: '0.00' }],
+          some(x => x.discPct) && ['Sale %', 8, x => x.discPct ? x.discPct / 100 : '', { fmt: '0%', sale: 1 }],
+          some(x => x.afterSale) && ['After Sale', 9, x => x.afterSale || '', { fmt: '0.00', sale: 1 }],
+          ['Scan Qty', 9, x => x.qty, { fmt: '#,##0', sum: 1, key: 1 }],
+          ['WH Qty', 9, x => x.found ? x.wh : '', { fmt: '#,##0', sum: 1 }], ['Total Stock', 10, x => x.found ? x.tot : '', { fmt: '#,##0', sum: 1 }],
+          some(x => x.bins) && ['Bins', 17, x => (x.bins || '').replace(/, /g, '\n')]
+        ].filter(Boolean), N = cols.length, HR = 3, PW = 84, PH = 112;
+        const d = new Date(), ds = `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
+        const wb = new ExcelJS.Workbook();
+        const ws = wb.addWorksheet('Scanned Items', { views: [{ showGridLines: false, state: 'frozen', xSplit: 3, ySplit: HR }], headerFooter: { oddFooter: '&C&8Scanned Items · Page &P / &N' },
+          pageSetup: { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true, printTitlesRow: `${HR}:${HR}`, margins: { left: .25, right: .25, top: .35, bottom: .4, header: .1, footer: .15 } } });
+        cols.forEach((c, i) => { ws.getColumn(i + 1).width = c[1]; });
+        const band = (r, v, h, f, bg) => { const c = ws.getCell(r, 1); ws.mergeCells(r, 1, r, N); c.value = v; c.font = { name: 'Arial', ...f }; c.fill = xlFill(bg); c.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 }; ws.getRow(r).height = h; };
+        const miss = rows.filter(x => !x.found).length;
+        band(1, `Scanned Items  ·  ${ds}`, 30, { size: 15, bold: true, color: { argb: 'FFFFFFFF' } }, INK);
+        band(2, `${rows.length} barcodes  ·  ${rows.reduce((s, x) => s + x.qty, 0)} pieces${miss ? `  ·  ${miss} not found in the system` : ''}  ·  Stock as of ${sheetTime('inv').slice(0, 16)}`, 20, { size: 10, color: { argb: 'FF7A7168' } }, SOFT);
+        ws.getRow(HR).height = 30;
+        cols.forEach((c, i) => { const e = ws.getCell(HR, i + 1); e.value = c[0]; e.font = { ...F, bold: true, color: { argb: 'FFFFFFFF' } }; e.fill = xlFill(BR); e.border = B; e.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true }; });
+        rows.forEach((x, i) => {
+          const n = HR + 1 + i, u = x.item ? velPhoto(x.item, x.bc) : '', img = u && tiles[u];
+          ws.getRow(n).height = img ? (PH + 8) * .75 : 34;
+          cols.forEach(([, , get, o = {}], ci) => {
+            const c = ws.getCell(n, ci + 1), v = get(x, i);
+            c.value = v; c.border = B; if (o.fmt) c.numFmt = o.fmt;
+            c.font = { ...F, size: o.key ? 13 : 10, bold: !!(o.bold || o.key), color: { argb: o.sale && v !== '' ? 'FFB3261E' : INK } };
+            c.alignment = { vertical: 'middle', horizontal: o.left ? 'left' : 'center', wrapText: true, ...(o.left ? { indent: 1 } : {}) };
+            if (!x.found) c.fill = xlFill('FFFFF4E5'); else if (o.key) c.fill = xlFill(SOFT);
+          });
+          if (!img) { const c = ws.getCell(n, 2); c.value = 'No photo'; c.font = { ...F, size: 8, color: { argb: 'FFA79C8E' } }; return; }
+          const id = ids[u] ?? (ids[u] = wb.addImage({ base64: img, extension: 'jpeg' }));
+          ws.addImage(id, { tl: { nativeCol: 1, nativeColOff: Math.round((99 - PW) / 2) * 9525, nativeRow: n - 1, nativeRowOff: 4 * 9525 }, ext: { width: PW, height: PH }, editAs: 'oneCell' });
+        });
+        const last = HR + rows.length, tr = last + 1;
+        ws.getRow(tr).height = 24;
+        cols.forEach(([, , get, o = {}], ci) => {
+          const c = ws.getCell(tr, ci + 1), L = ws.getColumn(ci + 1).letter;
+          c.value = o.sum ? { formula: `SUM(${L}${HR + 1}:${L}${last})`, result: rows.reduce((s, x, i) => s + (+get(x, i) || 0), 0) } : ci === 2 ? 'Total' : '';
+          if (o.sum) c.numFmt = '#,##0';
+          c.font = { ...F, bold: true }; c.fill = xlFill('FFEFE6DA'); c.border = B; c.alignment = { vertical: 'middle', horizontal: 'center' };
+        });
+        ws.autoFilter = { from: { row: HR, column: 1 }, to: { row: last, column: N } };
+        await xlSave(wb, `Scan_For_Excel_${ds}.xlsx`);
+        sfeToast('تم تصدير ملف الإكسل بنجاح');
+      } catch (e) {
+        alert('تعذّر تصدير ملف الإكسل: ' + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldTxt;
+      }
     }
 
     // Initialize on load (Production Mode: Require real login & no sample auto-load)
