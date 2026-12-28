@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28 17:36:08",
+  "updated_at": "2026-12-28 17:40:20",
   "users": [
     {
       "username": "admin",
@@ -1201,7 +1201,7 @@
     },
     {
       "username": "ra3ad",
-      "pw_hash": "s1:cd22a3aa4ad7162001233697cd9510543ff1dbbd8a37c8155a0b7df1a84484e8",
+      "pw_hash": "s1:de5d0f1c0d8b4f3df26ae0164ef3c2d4dded80cc434f759d2c107e090db5405a",
       "display_name": "رعد التعمري",
       "role": "user",
       "active": true,
@@ -1230,8 +1230,7 @@
         "add_photo": false,
         "photo_direct": false,
         "activity_log": false
-      },
-      "must_change": true
+      }
     }
   ]
 }
