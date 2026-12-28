@@ -2658,6 +2658,9 @@
       <button class="nav-tab" id="navToolsTab" data-view="toolsHub" onclick="switchView('toolsHub')">
         <span>🧰</span> <span data-i18n="nav_tools">الأدوات</span>
       </button>
+      <button class="nav-tab" id="navCountTab" data-view="countHub" onclick="switchView('countHub')" style="display:none">
+        <span>🧮</span> <span data-i18n="nav_count">الجرد</span>
+      </button>
       <button class="nav-tab" id="navDataTab" data-view="dataView" onclick="switchView('dataView')">
         <span>🔄</span> <span data-i18n="nav_data">البيانات</span>
       </button>
@@ -2839,6 +2842,17 @@
       </div>
     </section>
 
+    <!-- Physical count: its own files, only for the admins (canCount). Nothing here changes the stock. -->
+    <section id="countHub" class="view-section">
+      <div class="rh">
+        <h2 class="rh-t">الجرد</h2>
+        <p class="rh-s">ملفات الجرد تُرفع من هنا، ولا تغيّر رصيد أي محل</p>
+        <input type="file" id="dscInput" multiple accept=".xlsx" hidden onchange="dscTake(this.files)">
+        <div id="dscCard" class="cnc cnc-box dsc"></div>
+        <div id="cncCard" class="cnc cnc-box" hidden></div>
+      </div>
+    </section>
+
     <section id="reportView" class="view-section">
       <div class="card">
         <div class="card-header">
@@ -2963,7 +2977,6 @@
             style="margin-top: 10px; font-weight: 800; font-size: 0.88rem; color: var(--q-success);"></div>
         </div>
 
-        <div id="cncCard" class="cnc cnc-box" hidden></div>
         <div id="sheetsListContainer" class="table-wrap"></div>
       </div>
     </section>
@@ -3098,6 +3111,8 @@
         data-mi="nav_rep">ريبورت</span><i class="ap-n" id="bnReportN" hidden></i></button>
     <button id="bnTools" data-view="toolsHub" onclick="switchView('toolsHub')"><span class="ic">🧰</span><span
         data-mi="nav_tools">أدوات</span></button>
+    <button id="bnCount" data-view="countHub" onclick="switchView('countHub')" style="display:none"><span class="ic">🧮</span><span
+        data-mi="nav_count">جرد</span></button>
     <button id="bnData" data-view="dataView" onclick="switchView('dataView')"><span class="ic">🔄</span><span
         data-mi="nav_data">تحديث</span></button>
     <button id="bnUsers" data-view="usersView" onclick="switchView('usersView')"><span class="ic">👥</span><span
@@ -3676,6 +3691,18 @@
     .cnc-mu { padding:11px 0; border-top:1px solid var(--v2-line); } .cnc-mu .r { display:flex; justify-content:space-between; gap:10px; align-items:center; } .cnc-mu .r span { font-size:.75rem; color:var(--v2-muted); } .cnc-us { display:flex; gap:2px; height:8px; border-radius:9px; overflow:hidden; margin:7px 0 5px; } .cnc-us i { background:var(--v2-bronze); } .cnc-us i + i { background:var(--v2-bad); } .cnc-un { font-size:.8rem; display:flex; gap:4px 16px; flex-wrap:wrap; }
     .cnc-ut table { width:100%; border-collapse:collapse; font-size:.8rem; margin-top:6px; } .cnc-ut th { font-weight:600; font-size:.72rem; color:var(--v2-muted); text-align:start; padding:5px 3px; background:none; } .cnc-ut td { padding:7px 3px; border-top:1px solid var(--v2-line); white-space:nowrap; text-align:start; }
     .cnc-err { background:var(--v2-bad-t); color:var(--v2-bad); border-radius:14px; padding:10px 12px; margin-bottom:12px; font-size:.84rem; line-height:1.7; }
+    .dsc { --in:#1f5f99; --int:#e4eef8; } html.dark .dsc { --in:#8fbdea; --int:#1c2b3a; } .dsc svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; } .dsc .spin { animation:dscS .8s linear infinite; } @keyframes dscS { to { transform:rotate(1turn); } }
+    .dsc .neg { color:var(--v2-bad); } .dsc .pos { color:var(--v2-ok); } .dsc bdi { font-variant-numeric:tabular-nums; } .dsc .cnc-tag.inf { background:var(--int); color:var(--in); } .dsc small { display:block; font-size:.75rem; font-weight:400; color:var(--v2-muted); line-height:1.6; } .dsc .v { text-align:end; font-weight:600; white-space:nowrap; }
+    .dsc-f { display:flex; gap:12px; align-items:center; padding:11px 0; border-top:1px solid var(--v2-line); } .dsc-f > i { width:38px; height:38px; border-radius:12px; display:grid; place-items:center; flex:none; background:var(--v2-bronze-t); color:var(--v2-bronze-d); } .dsc-f.ok > i { background:var(--v2-ok-t); color:var(--v2-ok); } .dsc-f.bad > i { background:var(--v2-bad-t); color:var(--v2-bad); } .dsc-f.bad small { color:var(--v2-bad); } .dsc-f b { font-weight:600; font-size:.9rem; } .dsc-f div { min-width:0; }
+    .dsc-m { border-radius:14px; padding:10px 13px; font-size:.83rem; line-height:1.75; margin:10px 0; } .dsc-m.ok { background:var(--v2-ok-t); color:var(--v2-ok); } .dsc-m.bad { background:var(--v2-bad-t); color:var(--v2-bad); } .dsc-m.warn { background:var(--v2-warn-t); color:var(--v2-warn); } .dsc-s { font-size:.8rem; } .dsc-b { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; } .dsc-b .btn { flex:1; min-height:46px; justify-content:center; }
+    .dsc-big { font-size:2rem; font-weight:600; line-height:1.35; } .dsc-eq { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:12px; } .dsc-eq div { background:rgba(255,255,255,.09); border-radius:13px; padding:9px 11px; } .dsc-eq b { display:block; font-weight:600; } .dsc-eq span { font-size:.72rem; opacity:.85; } @media (max-width:560px) { .dsc-eq { grid-template-columns:1fr 1fr; } }
+    .dsc-seg { display:flex; background:var(--v2-bronze-t); border-radius:14px; padding:4px; margin:12px 0; } .dsc-seg button { flex:1; border:0; background:none; color:var(--v2-ink); border-radius:11px; font:inherit; font-size:.86rem; min-height:42px; cursor:pointer; } .dsc-seg .on { background:var(--v2-surface); font-weight:600; }
+    .dsc-sec { border-top:1px solid var(--v2-line); } .dsc-row { display:grid; grid-template-columns:minmax(0,1.5fr) 1fr 1fr 18px; gap:8px; align-items:center; width:100%; padding:10px 0; background:none; border:0; text-align:start; font:inherit; font-size:.9rem; color:inherit; } button.dsc-row { cursor:pointer; } .dsc-row svg { width:16px; color:var(--v2-muted); transition:transform .2s; } .op > .dsc-row svg { transform:rotate(180deg); }
+    .dsc-cat { display:none; background:var(--v2-bg); border-radius:13px; padding:2px 12px; margin-bottom:10px; } .op .dsc-cat { display:block; } .dsc-cat .dsc-row { padding:7px 0; font-size:.84rem; } .dsc-cat .dsc-row + .dsc-row { border-top:1px solid var(--v2-line); }
+    .dsc-p { font-size:.82rem; color:var(--v2-muted); margin:0 2px 10px; line-height:1.7; } .dsc-tl { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; } .dsc-tl input, .dsc-tl select { background:var(--v2-surface); color:var(--v2-ink); border:1px solid var(--v2-line); border-radius:13px; padding:8px 12px; min-height:44px; font:inherit; font-size:16px; } .dsc-tl input { flex:1; min-width:190px; }
+    .dsc-ch { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; } .dsc-ch button { border:1px solid var(--v2-line); background:var(--v2-surface); color:var(--v2-ink); border-radius:12px; padding:4px 13px; font:inherit; font-size:.82rem; min-height:40px; cursor:pointer; } .dsc-ch .on { background:var(--v2-ink); color:var(--v2-bg); border-color:var(--v2-ink); }
+    .dsc-it { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:14px; padding:10px 0; border-top:1px solid var(--v2-line); align-items:center; } .dsc-it b { font-weight:600; font-size:.87rem; }
+    .dsc-card { display:grid; grid-template-columns:100px minmax(0,1fr); gap:14px; } .dsc-card img, .dsc-card .ph { width:100px; height:133px; border-radius:13px; background:var(--v2-bronze-t); object-fit:contain; } .dsc-card .ph { display:grid; place-items:center; font-size:.75rem; color:var(--v2-muted); } .dsc-card .h { display:flex; justify-content:space-between; gap:8px; } .dsc-card .h b { font-weight:600; font-size:.9rem; } .dsc-card p { font-size:.82rem; line-height:1.7; margin:6px 0; } .dsc-card .zs { display:flex; gap:5px; flex-wrap:wrap; margin-top:8px; } .dsc-card .zs bdi { border:1px solid var(--v2-line); border-radius:8px; padding:1px 8px; font-size:.74rem; }
   </style>
   <div class="vl sr cnc" id="cncView" hidden>
     <section class="vl-pane on">
@@ -3685,6 +3712,17 @@
         <div class="t"><b id="cncTitle">فحص الجرد</b><small id="cncSub"></small></div>
       </header>
       <button class="vl-fab" type="button" id="cncXl"><svg class="i" viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>Excel</button>
+    </section>
+  </div>
+
+  <div class="vl sr cnc dsc" id="dscView" hidden>
+    <section class="vl-pane on">
+      <div class="vl-scroll" id="dscScroll"><div id="dscMain"></div></div>
+      <header class="vl-top vl-g">
+        <button class="vl-ib" type="button" id="dscBack" title="رجوع"><svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+        <div class="t"><b id="dscTitle">فروقات الجرد</b><small id="dscSub"></small></div>
+      </header>
+      <button class="vl-fab" type="button" id="dscXl"><svg class="i" viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>Excel</button>
     </section>
   </div>
 
@@ -3915,7 +3953,7 @@
         proto_switcher: 'تبديل سريع لتجربة الحسابات والصلاحيات:',
         btn_login_switch: '🔐 تبديل الحساب',
         nav_scanner: 'الفحص والمسح (Scanner & Manual)',
-        nav_report: 'التقارير', nav_tools: 'الأدوات',
+        nav_report: 'التقارير', nav_tools: 'الأدوات', nav_count: 'الجرد',
         nav_data: 'تحديث شيتات الإكسل (Data Sync)',
         nav_users: 'إدارة اليوزرات والصلاحيات',
         mode_wh_only_title: 'تشييك ويرهاوس فقط',
@@ -3932,7 +3970,7 @@
         btn_logout: '🚪 خروج',
         auto_enter_label: '⚡ إنتر تلقائي',
         nav_scanner: 'الفحص',
-        nav_report: 'التقارير', nav_tools: 'الأدوات',
+        nav_report: 'التقارير', nav_tools: 'الأدوات', nav_count: 'الجرد',
         nav_data: 'البيانات',
         nav_users: 'اليوزرات',
         empty_state_title: 'امسح الباركود أو الـ Bin أو اكتب الكود للبدء',
@@ -3950,7 +3988,7 @@
         btn_logout: '🚪 Logout',
         auto_enter_label: '⚡ Auto-Enter',
         nav_scanner: 'Scan',
-        nav_report: 'Reports', nav_tools: 'Tools',
+        nav_report: 'Reports', nav_tools: 'Tools', nav_count: 'Count',
         nav_data: 'Data',
         nav_users: 'Users',
         mode_wh_only_title: 'Warehouse',
@@ -4026,7 +4064,9 @@
         if (!document.getElementById('trView').hidden) closeTransfer();
         if (!document.getElementById('wdView').hidden) closeWhDist();
       }
-      if (!canCount()) { closeCount(); document.getElementById('cncCard').hidden = true; }
+      if (!canCount()) { closeCount(); cncCard(); dscCard(); }
+      document.getElementById('navCountTab').style.display = canCount() ? 'flex' : 'none';
+      document.getElementById('bnCount').style.display = canCount() ? 'flex' : 'none';
       document.getElementById('rhLog').style.display = p.activity_log ? 'flex' : 'none';
       document.getElementById('rhNone').hidden = hasReports;
       document.getElementById('navDataTab').style.display = p.manage_data ? 'flex' : 'none';
@@ -4065,7 +4105,7 @@
       // If currently on a hidden view, return to scannerView
       const activeView = document.querySelector('.view-section.active');
       if (activeView) {
-        if ((activeView.id === 'reportView' && !canTransfer()) || (activeView.id === 'reportsHub' && !hasReports) || (activeView.id === 'toolsHub' && !hasTools)) switchView('scannerView');
+        if ((activeView.id === 'reportView' && !canTransfer()) || (activeView.id === 'reportsHub' && !hasReports) || (activeView.id === 'toolsHub' && !hasTools) || (activeView.id === 'countHub' && !canCount())) switchView('scannerView');
         if (activeView.id === 'dataView' && !p.manage_data) switchView('scannerView');
         if (activeView.id === 'usersView' && !p.manage_users) switchView('scannerView');
       }
@@ -4101,6 +4141,7 @@
       if (viewId === 'reportView' && !currentReportData) loadDistributionReport();
       if (viewId === 'dataView') loadSheetsMetadata();
       if (viewId === 'usersView') loadUsersList();
+      if (viewId === 'countHub') { dscCard(); cncCard(); }
       if (viewId === 'reportsHub') { loadImageIndex().then(apHub); apLoad(); }
     }
 
@@ -6064,7 +6105,7 @@
     // Same data as the desktop tables, laid out as one card per barcode.
     const MI18N = {
       ar: {
-        seg_wh: 'مستودع', seg_st: 'محلات', seg_both: 'الاثنان', nav_scan: 'فحص', nav_rep: 'التقارير', nav_tools: 'أدوات', nav_data: 'تحديث', nav_users: 'اليوزرات', nav_more: 'المزيد',
+        seg_wh: 'مستودع', seg_st: 'محلات', seg_both: 'الاثنان', nav_scan: 'فحص', nav_rep: 'التقارير', nav_tools: 'أدوات', nav_count: 'جرد', nav_data: 'تحديث', nav_users: 'اليوزرات', nav_more: 'المزيد',
         sh_sync: 'الأون هاند من', sh_refresh: 'تحديث الداتا الآن', sh_lang: 'اللغة: عربي / English', sh_login: 'تسجيل دخول بحساب آخر', sh_quick: 'تبديل سريع للحساب (للتجربة)', sh_close: 'إغلاق',
         sh_sync: 'الأون هاند من', sh_refresh: 'تحديث الداتا الآن', sh_update: 'فحص تحديث التطبيق', sh_lang: 'اللغة: عربي / English', sh_login: 'تسجيل دخول بحساب آخر', sh_quick: 'تبديل سريع للحساب (للتجربة)', sh_close: 'إغلاق',
         wh: 'المستودع', transit: 'بالطريق', stores: 'المحلات', bins: 'الأرفف (Bin)', nobin: 'غير موجود بأي رف', send: 'أرسل إلى', hold: 'يبقى بالمستودع', none: 'لا إجراء',
@@ -6074,7 +6115,7 @@
         ex_title: 'ملف الإكسل جاهز', ex_share: 'مشاركة', ex_save: 'حفظ على الجهاز', ex_save_sub: 'في مجلد التنزيلات', sh_vel: 'سرعة البيع', sh_vel_sub: 'تقرير Sellout الأسبوعي FW26'
       },
       en: {
-        seg_wh: 'Warehouse', seg_st: 'Stores', seg_both: 'Both', nav_scan: 'Scan', nav_rep: 'Reports', nav_tools: 'Tools', nav_data: 'Update', nav_users: 'Users', nav_more: 'More',
+        seg_wh: 'Warehouse', seg_st: 'Stores', seg_both: 'Both', nav_scan: 'Scan', nav_rep: 'Reports', nav_tools: 'Tools', nav_count: 'Count', nav_data: 'Update', nav_users: 'Users', nav_more: 'More',
         sh_sync: 'On hand from', sh_refresh: 'Refresh data now', sh_lang: 'Language: English / عربي', sh_login: 'Sign in as another user', sh_quick: 'Quick account switch (testing)', sh_close: 'Close',
         sh_sync: 'On hand from', sh_refresh: 'Refresh data now', sh_update: 'Check App Update', sh_lang: 'Language: English / عربي', sh_login: 'Sign in as another user', sh_quick: 'Quick account switch (testing)', sh_close: 'Close',
         wh: 'Warehouse', transit: 'In transit', stores: 'Stores', bins: 'Bins', nobin: 'Not in any bin', send: 'Send to', hold: 'Keep in warehouse', none: 'No action',
@@ -7456,7 +7497,6 @@
     async function loadSheetsMetadata() {
       const container = document.getElementById('sheetsListContainer');
       container.innerHTML = '<div style="padding:16px;">⏳ جاري قراءة حالة الشيتات...</div>';
-      cncCard();
       const cloudOn = cloudPipelineOn();
       // PC-only buttons (local re-index / PC push) are hidden when updates go through the cloud
       // Publishing goes through the cloud on every device (the PC no longer publishes), so the old PC buttons are gone
@@ -7972,8 +8012,10 @@
     async function uploadSheetsToCloud(fileList) {
       const statusEl = document.getElementById('dropUploadStatus');
       const ar = currentLang === 'ar';
-      let files = await cncTake(Array.from(fileList), statusEl);   // physical count sheets are checked here and never sent as stock sheets
-      if (!files || !files.length) return;
+      let files = Array.from(fileList);
+      const refuse = m => { statusEl.style.color = 'var(--q-danger)'; statusEl.textContent = m; };
+      const cnt = files.find(f => isCountName(f.name));
+      if (cnt) return refuse(canCount() ? 'شيت Kapyöd Scans يُرفع من تاب الجرد.' : 'لم نتعرّف على نوع الملف: ' + cnt.name);
       // Sales Velocity files (weekly sales, item ledger) go their own way; the rest are stock sheets
       const vel = files.filter(f => velocityKindOf(f.name));
       if (vel.length) {
@@ -7992,6 +8034,11 @@
           } catch (_) { }
         }
         if (!key) { statusEl.style.color = 'var(--q-danger)'; statusEl.textContent = (ar ? 'لم نتعرّف على نوع الملف: ' : 'Unknown sheet type: ') + f.name; return; }
+        if (key === 'inv') {   // this sheet replaces the stock of every store, so a file of one store would empty the others
+          let locs = null;
+          try { const rows = await xlsxStreamCols(f, ['Location']); locs = new Set(rows.slice(1).map(r => r[0]).filter(Boolean)); } catch (_) { }
+          if (locs && locs.size === 1) return refuse(ar ? `ملف ${f.name} لمحل واحد فقط (${[...locs][0]})، ورفعه هنا يمسح رصيد باقي المحلات. نزّله لكل المحلات.${canCount() ? ' وإذا كان للجرد ارفعه من تاب الجرد.' : ''}` : `${f.name} has one store only (${[...locs][0]}). Uploading it would empty the other stores. Export all stores.`);
+        }
         if (f.size > 95 * 1024 * 1024) { statusEl.style.color = 'var(--q-danger)'; statusEl.textContent = (ar ? 'الملف أكبر من 95MB: ' : 'File over 95MB: ') + f.name; return; }
         picked.push({ f, key, name: key === 'disc' ? 'Line_Discount_File.xlsx' : f.name.replace(/[\\/]/g, '_') });
       }
@@ -11612,7 +11659,7 @@
       const el = document.getElementById('cncCard'); if (!el) return;
       if (!canCount()) { el.hidden = true; el.innerHTML = ''; return; }
       cncReset(); el.hidden = false;
-      const draw = (l, note) => { el.innerHTML = `<h4>فحص سيشينات الجرد</h4><p>ارفع شيت Kapyöd Scans من المربع فوق، والمحل ينعرف من الكود الموجود فيها. تظهر للإدارة فقط.</p>${l.map(([k, m]) => `<button type="button" class="cnc-store" data-cnc="${escHtml(k)}"><span><b>${escHtml(cncName(k))}</b><small>${escHtml(k)}، آخر سكان ${cncT(m.last)}، ${cncN(m.sessions)} سيشين${CNC.unsaved[k] ? '، غير محفوظ' : ''}</small></span>${cncTag(m)}</button>`).join('')}${note || ''}`; };
+      const draw = (l, note) => { el.innerHTML = `<h4>فحص سيشينات الجرد</h4><p>تُفحص تلقائياً عند رفع شيت Kapyöd Scans فوق، حتى بدون باقي الملفات.</p>${l.map(([k, m]) => `<button type="button" class="cnc-store" data-cnc="${escHtml(k)}"><span><b>${escHtml(cncName(k))}</b><small>${escHtml(k)}، آخر سكان ${cncT(m.last)}، ${cncN(m.sessions)} سيشين${CNC.unsaved[k] ? '، غير محفوظ' : ''}</small></span>${cncTag(m)}</button>`).join('')}${note || ''}`; };
       const list = () => { const m = { ...(CNC.ix || {}) }; for (const k in CNC.d) m[k] = cncSum(cncAnalyze(CNC.d[k], CNC.ed[k])); return Object.entries(m).sort((a, b) => b[1].last - a[1].last); };
       el.onclick = e => { const b = e.target.closest('[data-cnc]'); if (b) openCount(b.dataset.cnc); else if (e.target.closest('[data-cncload]')) cncCard(true); };
       const show = '<button type="button" class="btn btn-outline" data-cncload>عرض النتائج المحفوظة</button>';
@@ -11626,7 +11673,7 @@
     }
 
     // Files from the upload box. Returns the files that are not count sheets.
-    async function cncTake(files, statusEl) {
+    async function cncTake(files, statusEl, quiet) {
       const rest = [], mine = [];
       for (const f of files) {
         let is = isCountName(f.name);
@@ -11643,7 +11690,7 @@
         if (f.size > 40e6) { say('شيت الجرد أكبر من 40MB. نزّل الشيت لجرد واحد فقط: ' + f.name, 'danger'); return null; }
         say('جاري قراءة شيت الجرد وفحصه...', 'bronze-dark'); await new Promise(r => setTimeout(r, 50));
         let list;
-        try { const wb = XLSX.read(await f.arrayBuffer(), { dense: true }); list = cncAggregate(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 })).filter(o => o.sess.length); if (!list.length) throw new Error('لا توجد سيشينات جرد في الشيت'); }
+        try { const wb = XLSX.read(await f.arrayBuffer(), { dense: true }), rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 }); CNC.rows = rows; list = cncAggregate(rows).filter(o => o.sess.length); if (!list.length) throw new Error('لا توجد سيشينات جرد في الشيت'); }
         catch (e) { say(e.message, 'danger'); return null; }
         try { if (!CNC.ix && await ensureGatewayAuth()) CNC.ix = (await gw('/counts/list')).stores || {}; } catch (_) { }
         for (const o of list) {
@@ -11658,7 +11705,7 @@
         if (bad.length) say('تم فحص الشيت لكنه لم يُحفظ: ' + CNC.unsaved[bad[0].loc], 'danger'); else say('تم فحص الشيت وحفظه: ' + list.map(o => cncName(o.loc)).join('، '), 'success');
         if (list.length > 1) open = '-';
       }
-      cncCard(); if (open !== '-' && !rest.length) openCount(open);
+      cncCard(); if (!quiet && open !== '-' && !rest.length) openCount(open);
       return rest;
     }
     async function cncLoad(loc) {
@@ -11760,6 +11807,313 @@
       add('All sessions', ['Session No.', 'Session name', 'User', 'Scans', 'Pieces', 'First scan', 'Last scan'], r.all.map(x => [x.n, x.names.map(s => s.name).join(' / '), us(x), x.rows, x.units, cncTm(x.a), cncTm(x.b)]), [13, 26, 14, 9, 9, 14, 14]);
       await xlSave(wb, `Count Check ${cncName(r.loc)} ${cncTm(r.last).slice(0, 5)}.xlsx`);
     }
+    // ==================== COUNT DISCREPANCY (stock of one store x Kapyöd Scans x cost) ====================
+    const DSC_TOP = 50, DSC_SECS = ['Men', 'Women', 'Shoes', 'Kids', 'Accessories', 'Cosmetics', 'My Home', 'Miscellaneous'];
+    const DSC_RI = ['No.', 'Unit Cost', 'Vendor Item No.', 'Description', 'Item Category Description', 'Brand Name', 'Season Code', 'Item Family Name', 'Item Sub Family Name', 'Item Sub 2 Family Name'];
+    const DSC_SAME = { neckless: 'Necklace', earring: 'Earrings', earrings: 'Earrings', 'hair pandana': 'Hair Bandana', 'misc.': 'Miscellaneous', footwear: 'Footwear' };
+    const dscCat = (sec, fam, sub, sub2) => {
+      if (/^under garment$/i.test(fam)) return 'Underwear';
+      const s = String((sec === 'Shoes' ? sub2 || sub : sub) || fam || 'Other').trim().toLowerCase();
+      return DSC_SAME[s] || s.replace(/(^|[\s&-])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+    };
+    const dscSim = (a, b) => {                                            // 1 = same text
+      a = String(a || '').toLowerCase().trim(); b = String(b || '').toLowerCase().trim(); if (!a || !b) return 0; if (a === b) return 1;
+      if (Math.min(a.length, b.length) >= 3 && (a.includes(b) || b.includes(a))) return .95;
+      let p = [...Array(b.length + 1).keys()];
+      for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; }
+      return 1 - p[b.length] / Math.max(a.length, b.length);
+    };
+    const dscCols = (rows, need, file) => { const h = (rows[0] || []).map(x => String(x || '').trim()), I = {}; for (const n of need) { I[n] = h.indexOf(n); if (I[n] < 0) throw new Error(`${file}: العمود ${n} غير موجود`); } return I; };
+    // iv, ks, ri = rows with a header row. Actual Inventory = stock after the cashier sales that are not posted yet.
+    function dscBuild(iv, ks, ri, regOf) {
+      const A = dscCols(iv, ['Item No', 'Description', 'Variant', 'Variant Description', 'Location', 'Actual Inventory'], 'Item Variant Inv. By Location'), B = dscCols(ks, ['Barcode No.', 'Item No.', 'Item Description', 'Variant Code', 'Quantity', 'Location Code', 'Scanned Date/Time'], 'Kapyöd Scans'), C = dscCols(ri, DSC_RI, 'Retail Item List');
+      const locs = new Set(iv.slice(1).map(r => r[A.Location]).filter(Boolean)); if (locs.size !== 1) throw new Error('ملف Item Variant by Location لازم يكون لمحل واحد فقط');
+      const loc = [...locs][0], it = new Map(), num = v => typeof v === 'number' ? v : +String(v || 0).replace(/,/g, '') || 0;
+      const get = (item, desc) => it.get(item) || (it.set(item, { item, desc, oh: 0, sc: 0, v: new Map() }), it.get(item));
+      const size = (x, code, name) => x.v.get(code) || (x.v.set(code, { name: name || '', oh: 0, sc: 0 }), x.v.get(code));
+      for (let i = 1; i < iv.length; i++) { const r = iv[i]; if (!r[A['Item No']]) continue; const q = num(r[A['Actual Inventory']]), x = get(String(r[A['Item No']]).trim(), r[A.Description]), s = size(x, String(r[A.Variant] ?? ''), r[A['Variant Description']]); x.oh += q; s.oh += q; }
+      let first = Infinity, last = 0, other = 0, lines = 0;
+      for (let i = 1; i < ks.length; i++) {
+        const r = ks[i]; if (!r[B['Item No.']]) continue; if (r[B['Location Code']] !== loc) { other++; continue; }
+        const q = num(r[B.Quantity]), x = get(String(r[B['Item No.']]).trim(), r[B['Item Description']]), s = size(x, String(r[B['Variant Code']] ?? ''), ''), t = +r[B['Scanned Date/Time']] || 0;
+        if (!s.name) { const g = regOf(String(r[B['Barcode No.']])); if (g) s.name = g[1]; } x.sc += q; s.sc += q; lines++; if (t < first) first = t; if (t > last) last = t;
+      }
+      if (!lines) throw new Error(`شيت Kapyöd Scans ليس لنفس المحل (${loc})`);
+      const noList = new Set(it.keys());
+      for (let i = 1; i < ri.length; i++) {
+        const r = ri[i], x = it.get(String(r[C['No.']]).trim()); if (!x) continue; noList.delete(x.item);
+        const g = k => String(r[C[k]] ?? '').trim(); x.cost = num(r[C['Unit Cost']]); x.desc = g('Description') || x.desc; x.model = g('Vendor Item No.'); x.brand = g('Brand Name'); x.season = g('Season Code');
+        const c = g('Item Category Description'); x.sec = repSec(c === 'Teens' ? 'Kids' : c, x.item, x.desc); if (!DSC_SECS.includes(x.sec)) x.sec = 'Miscellaneous';
+        x.cat = dscCat(x.sec, g('Item Family Name'), g('Item Sub Family Name'), g('Item Sub 2 Family Name'));
+      }
+      const L = [...it.values()];
+      for (const x of L) {
+        x.cost = x.cost || 0; x.sec = x.sec || 'Miscellaneous'; x.cat = x.cat || 'Not in Retail Item List'; x.model = x.model || ''; x.df = x.sc - x.oh; x.dv = x.df * x.cost;
+        const vs = [...x.v.values()]; x.sizes = vs.length; x.cols = [...new Set(vs.map(s => s.name.split('/').slice(0, -1).join('/')).filter(Boolean))];
+        x.short = vs.filter(s => s.sc < s.oh).sort((a, b) => a.sc - a.oh - (b.sc - b.oh)); x.over = vs.filter(s => s.sc > s.oh); x.overQ = x.over.reduce((t, s) => t + s.sc - s.oh, 0);
+        x.st = !x.df ? 'Match' : x.df > 0 ? (x.oh <= 0 && x.sc > 0 ? 'Over: not in stock' : 'Over') : !x.sc ? 'Short: not scanned' : 'Short';
+      }
+      // Top shrinkage: the most expensive shortages, each with what the files say about it
+      const pool = new Map(L.filter(x => x.df > 0).map(x => [x.item, x.df])), key = x => x.sec + '|' + String(x.desc).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(), sib = {};
+      L.forEach(x => (sib[key(x)] = sib[key(x)] || []).push(x));
+      const sh = L.filter(x => x.dv < 0).sort((a, b) => a.dv - b.dv);
+      for (const x of sh) {
+        const c = sib[key(x)].filter(y => (pool.get(y.item) || 0) > 0).map(y => [y, dscSim(x.model, y.model)]).filter(z => z[1] >= .85).sort((a, b) => b[1] - a[1] || pool.get(b[0].item) - pool.get(a[0].item))[0];
+        if (c) { x.mix = c[0]; x.mixQ = Math.min(-x.df, pool.get(c[0].item)); pool.set(c[0].item, pool.get(c[0].item) - x.mixQ); }
+        x.tag = x.mix ? 'Code mix-up?' : !x.sc ? 'Not scanned' : x.overQ * 2 >= -x.df ? 'Size mix-up?' : 'Recount';
+      }
+      const sum = l => l.reduce((t, x) => { t.oh += x.oh; t.sc += x.sc; t.ohv += x.oh * x.cost; t.scv += x.sc * x.cost; t.df += x.df; t.dv += x.dv; if (x.df < 0) { t.sq += x.df; t.sv += x.dv; } else { t.oq += x.df; t.ov += x.dv; } t.n++; if (!x.df) t.ok++; return t; }, { n: 0, ok: 0, oh: 0, sc: 0, ohv: 0, scv: 0, df: 0, dv: 0, sq: 0, sv: 0, oq: 0, ov: 0 });
+      const secs = DSC_SECS.map(s => ({ k: s, ...sum(L.filter(x => x.sec === s)) })).filter(s => s.n);
+      const cats = secs.flatMap(s => { const l = L.filter(x => x.sec === s.k); return [...new Set(l.map(x => x.cat))].map(c => ({ sec: s.k, k: c, ...sum(l.filter(x => x.cat === c)) })).sort((a, b) => a.dv - b.dv); });
+      L.sort((a, b) => DSC_SECS.indexOf(a.sec) - DSC_SECS.indexOf(b.sec) || a.cat.localeCompare(b.cat) || a.dv - b.dv);
+      return { loc, items: L, secs, cats, all: sum(L), top: sh.slice(0, DSC_TOP), shN: sh.length, first, last, lines, other, noList: [...noList], noCost: L.filter(x => !x.cost), neg: L.filter(x => x.oh < 0) };
+    }
+    function dscAdvice(x) {
+      const n = -x.df, p = q => q + (q === 1 ? ' pc' : ' pcs');
+      if (x.mix) return `${x.mix.model || x.mix.item} (${x.mix.item}) has +${x.mix.df} extra, same description. Compare the tags of both: ${p(x.mixQ)} of ${n} may be there.`;
+      if (!x.sc) return `Nothing was scanned (${p(n)} in the system). Look for a missed shelf, box or bin.`;
+      if (x.overQ) return `${p(x.overQ)} extra in other sizes of this item. ${x.overQ * 2 >= n ? 'Check the size tags, then recount.' : 'The rest has no data reason: recount the floor and the stockroom.'}`;
+      return 'No data reason found. Recount the item on the floor and in the stockroom.';
+    }
+    const dscSizes = (l, f) => l.slice(0, l.length > 7 ? 6 : 7).map(s => `${s.name || 'No size'} ×${f(s)}`).join('\n') + (l.length > 7 ? `\n+${l.length - 6} more` : '');
+
+    // Excel: Summary (sections, categories below) | Details (one row per item) | Top Shrinkage (photos, what to check)
+    async function dscExcel(R, meta, say) {
+      await trLoadExcelJS(); await loadImageIndex();
+      const INK = 'FF2A2622', BR = 'FF906F49', SOFT = 'FFF3EEE8', BAND = 'FFE6DACB', RED = 'FFB3261E', GRN = 'FF1F7A4C', T = { style: 'thin', color: { argb: 'FFDDD5CA' } }, BX = { top: T, left: T, bottom: T, right: T };
+      const F = (o = {}) => ({ name: 'Arial', size: 10, color: { argb: INK }, ...o }), Q = '#,##0;[Red]-#,##0;0', V = '#,##0.00;[Red]-#,##0.00;0.00', P = '0.0%;[Red]-0.0%;0.0%', M = { vertical: 'middle' };
+      const wb = new ExcelJS.Workbook(), page = o => ({ paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true, margins: { left: .3, right: .3, top: .4, bottom: .45, header: .1, footer: .15 }, ...o });
+      const band = (ws, r, n, v, h, f, bg) => { ws.mergeCells(r, 1, r, n); const c = ws.getCell(r, 1); c.value = v; c.font = F(f); c.fill = xlFill(bg); c.alignment = { ...M, horizontal: 'left', indent: 1, wrapText: true }; ws.getRow(r).height = h; };
+      const head = (ws, r, l) => { l.forEach((t, i) => { const c = ws.getCell(r, i + 1); c.value = t; c.font = F({ bold: true, color: { argb: 'FFFFFFFF' } }); c.fill = xlFill(BR); c.border = BX; c.alignment = { ...M, horizontal: 'center', wrapText: true }; }); ws.getRow(r).height = 32; };
+      const foot = n => ({ oddFooter: `&L&8${n}&R&8Page &P / &N` }), name = cncName(R.loc) + ' (' + R.loc + ')', white = { argb: 'FFFFFFFF' };
+
+      // ---- 1. Summary
+      const ws = wb.addWorksheet('Summary', { views: [{ showGridLines: false }], pageSetup: page({ orientation: 'landscape' }), headerFooter: foot('Count Discrepancy ' + name) }), a = R.all;
+      [27, 25, 12, 12, 12, 10, 14, 14, 14, 13, 13].forEach((w, i) => ws.getColumn(i + 1).width = w);
+      band(ws, 1, 11, `Count Discrepancy  ·  ${name}`, 34, { size: 17, bold: true, color: white }, INK);
+      band(ws, 2, 11, `Stock: ${meta.iv}   ·   Count: ${meta.ks}   ·   Cost: Retail Item List ${meta.ri}   ·   Amounts are cost, in JOD`, 20, { size: 9, color: { argb: 'FF7A7168' } }, SOFT);
+      ws.getRow(3).height = 8;
+      const k = (c1, c2, t, v, f, sub, col) => { ws.mergeCells(4, c1, 4, c2); ws.mergeCells(5, c1, 5, c2); ws.mergeCells(6, c1, 6, c2); [[4, t, F({ size: 9, color: { argb: 'FF7A7168' } })], [5, v, F({ size: 18, bold: true, color: { argb: col || INK } })], [6, sub, F({ size: 9 })]].forEach(([r, x, fo]) => { for (let c = c1; c <= c2; c++) ws.getCell(r, c).fill = xlFill('FFFBF8F4'); const c = ws.getCell(r, c1); c.value = x; c.font = fo; c.alignment = { ...M, horizontal: 'center' }; if (r === 5) c.numFmt = f; }); };
+      const n0 = v => Math.round(v).toLocaleString('en-US');
+      k(1, 1, 'On hand (system)', a.oh, '#,##0', `${n0(a.ohv)} JOD`); k(2, 2, 'Scanned', a.sc, '#,##0', `${n0(a.scv)} JOD`);
+      k(3, 5, 'Difference (pcs)', a.df, '#,##0', `Short ${n0(a.sq)}  ·  Over +${n0(a.oq)}`, a.df < 0 ? RED : GRN); k(6, 8, 'Difference (cost)', a.dv, '#,##0', `Short ${n0(a.sv)}  ·  Over +${n0(a.ov)}`, a.dv < 0 ? RED : GRN);
+      k(9, 11, 'Items that match exactly', a.ok / a.n, '0%', `${n0(a.ok)} of ${n0(a.n)} items`);
+      ws.getRow(4).height = 18; ws.getRow(5).height = 30; ws.getRow(6).height = 18; ws.getRow(7).height = 10;
+      const H = ['On hand', 'Scanned', 'Diff (pcs)', 'Diff %', 'On hand cost', 'Scanned cost', 'Diff cost', 'Short cost', 'Over cost'], last = 5 + R.items.length;
+      const line = (r, s, cond, o = {}) => {
+        const ref = c => `Details!$${c}$6:$${c}$${last}`, sf = c => cond ? `SUMIFS(${ref(c)},${cond})` : `SUM(${ref(c)})`, tot = x => x;
+        const vals = [[{ formula: sf('K'), result: s.oh }, Q], [{ formula: sf('L'), result: s.sc }, Q], [{ formula: `D${r}-C${r}`, result: s.df }, Q], [{ formula: `IF(C${r}>0,E${r}/C${r},"")`, result: s.oh > 0 ? s.df / s.oh : '' }, P], [{ formula: sf('O'), result: s.ohv }, V], [{ formula: sf('P'), result: s.scv }, V], [{ formula: `H${r}-G${r}`, result: s.dv }, V],
+          [{ formula: cond ? `SUMIFS(${ref('Q')},${cond},${ref('Q')},"<0")` : `SUMIF(${ref('Q')},"<0")`, result: s.sv }, V], [{ formula: cond ? `SUMIFS(${ref('Q')},${cond},${ref('Q')},">0")` : `SUMIF(${ref('Q')},">0")`, result: s.ov }, V]];
+        vals.forEach(([v, f], i) => { const c = ws.getCell(r, i + 3); c.value = v; c.numFmt = f; });
+        for (let c = 1; c <= 11; c++) { const e = ws.getCell(r, c); e.border = BX; e.font = F({ bold: !!o.b || c === 5 || c === 9 }); e.alignment = { ...M, horizontal: c < 3 ? 'left' : 'center', ...(c < 3 ? { indent: 1 } : {}) }; if (o.bg) e.fill = xlFill(o.bg); }
+        ws.getRow(r).height = 20;
+      };
+      let r = 8; band(ws, r++, 11, 'By section', 24, { size: 12, bold: true }, BAND); head(ws, r++, ['Section', 'Items', ...H]);
+      for (const s of R.secs) { ws.getCell(r, 1).value = secEn(s.k); ws.getCell(r, 2).value = s.n; line(r, s, `Details!$E$6:$E$${last},$A${r}`); Object.assign(ws.getCell(r, 2), { alignment: { ...M, horizontal: 'center' }, numFmt: '#,##0' }); r++; }
+      ws.getCell(r, 1).value = 'Total store'; ws.getCell(r, 2).value = a.n; line(r, a, '', { b: 1, bg: 'FFEFE6DA' }); Object.assign(ws.getCell(r, 2), { alignment: { ...M, horizontal: 'center' }, numFmt: '#,##0' }); r += 2;
+      ws.getRow(r - 1).height = 12; band(ws, r++, 11, 'By category (largest loss first in each section)', 24, { size: 12, bold: true }, BAND); head(ws, r++, ['Section', 'Category', ...H]);
+      const hr = r - 1; let prev = '', odd = 0;
+      for (const c of R.cats) { if (c.sec !== prev) { prev = c.sec; odd ^= 1; } ws.getCell(r, 1).value = secEn(c.sec); ws.getCell(r, 2).value = c.k; line(r, c, `Details!$E$6:$E$${last},$A${r},Details!$F$6:$F$${last},$B${r}`, odd ? {} : { bg: 'FFFAF7F3' }); r++; }
+      ws.getCell(r, 1).value = 'Total store'; line(r, a, '', { b: 1, bg: 'FFEFE6DA' }); r += 2;
+      const note = t => { ws.mergeCells(r, 1, r, 11); const c = ws.getCell(r, 1); c.value = t; c.font = F({ size: 9, color: { argb: 'FF7A7168' } }); c.alignment = { ...M, wrapText: true }; ws.getRow(r).height = 16; r++; };
+      note('Difference = Scanned − On hand. Minus = short (shrinkage), plus = over. On hand is "Actual Inventory", after cashier sales that are not posted yet.');
+      if (R.neg.length) note(`${R.neg.length} items had a negative stock in the system (${n0(R.neg.reduce((t, x) => t + x.oh, 0))} pcs). They show as over even when nothing was found.`);
+      if (R.noCost.length) note(`Items without a cost: ${R.noCost.map(x => `${x.item} ${x.desc} (${x.df} pcs)`).slice(0, 6).join(', ')}${R.noCost.length > 6 ? ' …' : ''}`);
+      (meta.notes || []).forEach(note);
+      ws.pageSetup.printTitlesRow = '1:2';
+
+      // ---- 2. Details
+      const wd = wb.addWorksheet('Details', { views: [{ showGridLines: false, state: 'frozen', xSplit: 3, ySplit: 5 }], pageSetup: page({ orientation: 'landscape', printTitlesRow: '5:5' }), headerFooter: foot('Details ' + name) });
+      const D = [['Item No.', 19], ['Model No.', 19], ['Description', 32], ['Colours', 20], ['Section', 17], ['Category', 19], ['Brand', 13], ['Season', 8], ['Sizes', 7], ['Unit cost', 10], ['On hand', 10], ['Scanned', 10], ['Diff (pcs)', 10], ['Diff %', 9], ['On hand cost', 12], ['Scanned cost', 12], ['Diff cost', 12], ['Status', 19]];
+      D.forEach((d, i) => wd.getColumn(i + 1).width = d[1]);
+      band(wd, 1, 18, `Item details  ·  ${name}`, 28, { size: 14, bold: true, color: white }, INK); band(wd, 2, 18, 'One row per item. The total follows the filter: choose a section, category or status.', 18, { size: 9, color: { argb: 'FF7A7168' } }, SOFT); wd.getRow(3).height = 6;
+      wd.getCell(4, 1).value = 'Total (filtered)'; for (let c = 1; c <= 18; c++) { const e = wd.getCell(4, c); e.fill = xlFill('FFEFE6DA'); e.font = F({ bold: true }); e.border = BX; e.alignment = { ...M, horizontal: c === 1 ? 'left' : 'center' }; } wd.getRow(4).height = 22;
+      [['K', a.oh, Q], ['L', a.sc, Q], ['M', a.df, Q], ['O', a.ohv, V], ['P', a.scv, V], ['Q', a.dv, V]].forEach(([c, v, f]) => { wd.getCell(c + 4).value = { formula: `SUBTOTAL(109,${c}6:${c}${last})`, result: v }; wd.getCell(c + 4).numFmt = f; });
+      head(wd, 5, D.map(d => d[0]));
+      const font = F(), bold = F({ bold: true }), cen = { ...M, horizontal: 'center' }, lef = { ...M, horizontal: 'left' }, tint = { S: xlFill('FFFDEEEC'), O: xlFill('FFEAF5EE') };
+      R.items.forEach((x, i) => {
+        const n = 6 + i, row = wd.getRow(n); row.height = 17;
+        row.values = [x.item, x.model, x.desc, x.cols.slice(0, 4).join(', ') + (x.cols.length > 4 ? ` +${x.cols.length - 4}` : ''), secEn(x.sec), x.cat, x.brand || '', x.season || '', x.sizes, x.cost, x.oh, x.sc, { formula: `L${n}-K${n}`, result: x.df }, { formula: `IF(K${n}>0,M${n}/K${n},"")`, result: x.oh > 0 ? x.df / x.oh : '' }, { formula: `K${n}*J${n}`, result: x.oh * x.cost }, { formula: `L${n}*J${n}`, result: x.sc * x.cost }, { formula: `M${n}*J${n}`, result: x.dv }, x.st + (x.oh < 0 ? ' (negative stock)' : '')];
+        for (let c = 1; c <= 18; c++) { const e = row.getCell(c); e.font = c === 13 || c === 17 ? bold : font; e.border = BX; e.alignment = c < 5 ? lef : cen; }
+        row.getCell(10).numFmt = '0.00'; [11, 12, 13].forEach(c => row.getCell(c).numFmt = Q); row.getCell(14).numFmt = P; [15, 16, 17].forEach(c => row.getCell(c).numFmt = V);
+        if (x.df) [13, 17, 18].forEach(c => row.getCell(c).fill = x.df < 0 ? tint.S : tint.O);
+      });
+      wd.autoFilter = { from: { row: 5, column: 1 }, to: { row: last, column: 18 } };
+
+      // ---- 3. Top shrinkage
+      const wt = wb.addWorksheet('Top Shrinkage', { views: [{ showGridLines: false, state: 'frozen', xSplit: 3, ySplit: 4 }], pageSetup: page({ orientation: 'landscape', printTitlesRow: '4:4' }), headerFooter: foot('Top Shrinkage ' + name) });
+      const X = [['#', 5], ['Photo', 13.5], ['Item', 25], ['Section / category', 18], ['On hand', 9], ['Scanned', 9], ['Diff (pcs)', 9], ['Unit cost', 9], ['Diff cost', 11], ['Missing colour / size', 27], ['Type', 14], ['Check first', 40], ['Found (pcs)', 10], ['Checked by / note', 20]];
+      X.forEach((d, i) => wt.getColumn(i + 1).width = d[1]); const tv = R.top.reduce((t, x) => t + x.dv, 0), tq = R.top.reduce((t, x) => t + x.df, 0);
+      band(wt, 1, 14, `Top ${R.top.length} shrinkage to check  ·  ${name}`, 30, { size: 15, bold: true, color: white }, INK);
+      band(wt, 2, 14, `${n0(tq)} pcs  ·  ${n0(tv)} JOD  ·  ${Math.round(tv / a.sv * 100)}% of the total shortage (${n0(a.sv)} JOD in ${n0(R.shN)} items). Recount these, then write what was found in the last two columns.`, 22, { size: 10, color: { argb: 'FF7A7168' } }, SOFT); wt.getRow(3).height = 6;
+      head(wt, 4, X.map(d => d[0])); const TC = { 'Recount': RED, 'Not scanned': 'FF9A5B00', 'Code mix-up?': 'FF1F5F99', 'Size mix-up?': 'FF5B4B9A' }, PW = 84, PH = 112, tiles = {}, ur = x => velPhoto(x.item, '');
+      const us = [...new Set(R.top.map(ur).filter(Boolean))]; for (let i = 0; i < us.length; i += 8) { await Promise.all(us.slice(i, i + 8).map(async u => { tiles[u] = await smTile(u); })); say && say(`صور ${Math.min(i + 8, us.length)}/${us.length}`); }
+      R.top.forEach((x, i) => {
+        const n = 5 + i, row = wt.getRow(n), img = tiles[ur(x)]; row.height = (PH + 8) * .75;
+        row.values = [i + 1, img ? '' : 'No photo', { richText: [{ text: x.desc + '\n', font: F({ bold: true }) }, { text: `${x.model}\n${x.item}`, font: F({ size: 9 }) }] }, `${secEn(x.sec)}\n${x.cat}`, x.oh, x.sc, { formula: `F${n}-E${n}`, result: x.df }, x.cost, { formula: `G${n}*H${n}`, result: x.dv }, dscSizes(x.short, s => s.oh - s.sc), x.tag, dscAdvice(x), '', ''];
+        for (let c = 1; c <= 14; c++) { const e = row.getCell(c); e.border = BX; e.font = c === 3 ? e.font : F({ bold: c === 7 || c === 9 || c === 11, size: c === 7 || c === 9 ? 12 : c === 10 || c === 12 ? 9 : 10, ...(c === 11 ? { color: { argb: TC[x.tag] } } : {}) }); e.alignment = { ...M, horizontal: [3, 10, 12].includes(c) ? 'left' : 'center', wrapText: true }; if (c > 12) e.fill = xlFill('FFFFFBEF'); }
+        [5, 6, 7].forEach(c => row.getCell(c).numFmt = Q); row.getCell(8).numFmt = '0.00'; row.getCell(9).numFmt = V;
+        if (img) wt.addImage(wb.addImage({ base64: img, extension: 'jpeg' }), { tl: { nativeCol: 1, nativeColOff: Math.round((99 - PW) / 2) * 9525, nativeRow: n - 1, nativeRowOff: 4 * 9525 }, ext: { width: PW, height: PH }, editAs: 'oneCell' });
+      });
+      return wb;
+    }
+
+    // ---------- Count tab: the three files are read on this device only. They never touch the stock of any store. ----------
+    const DSC = { who: '', f: {}, st: {}, R: null, tab: 'sum', q: '', flt: 'short', sec: '', lim: 40, open: new Set(), busy: false };
+    const DSC_F = [['items', 'Retail Item List', 'الكلفة والوصف والتصنيف. لازم يكون منزّل خلال آخر ساعة.'], ['inv', 'Item Variant Inv. By Location', 'رصيد محل الجرد فقط. للتقرير فقط، ولا يغيّر رصيد أي محل في التطبيق.'], ['ks', 'Kapyöd Scans', 'سكانات الجرد لنفس المحل. تُفحص السيشينات منه أيضاً.']];
+    const DSC_AR = { Men: 'رجالي', Women: 'نسائي', Shoes: 'أحذية وشنط وأحزمة نسائي', Kids: 'أطفال', Accessories: 'إكسسوارات', Cosmetics: 'كوزماتكس', 'My Home': 'My Home', Miscellaneous: 'متفرقات' };
+    const DSC_TAG = { 'Recount': ['إعادة عد', 'bad'], 'Not scanned': ['لم يُسكن أبداً', 'warn'], 'Code mix-up?': ['خلط كود محتمل', 'inf'], 'Size mix-up?': ['خلط مقاسات محتمل', 'inf'] };
+    const DSC_I = { file: '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5"/>', ok: '<path d="m5 13 4 4L19 7"/>', bad: '<path d="M6 6l12 12M18 6 6 18"/>', read: '<path d="M12 3a9 9 0 1 0 9 9"/>', down: '<path d="m6 9 6 6 6-6"/>' };
+    const dscSvg = k => `<svg viewBox="0 0 24 24" class="${k === 'read' ? 'spin' : ''}">${DSC_I[k]}</svg>`;
+    const dscN = (v, sign) => `<bdi dir="ltr" class="${sign ? v < 0 ? 'neg' : v > 0 ? 'pos' : '' : ''}">${sign && v > 0 ? '+' : ''}${Math.round(v).toLocaleString('en-US')}</bdi>`;
+    const dscC = v => `<bdi dir="ltr" class="${v < 0 ? 'neg' : v > 0 ? 'pos' : ''}">${v > 0 ? '+' : ''}${v.toFixed(2)}</bdi>`;
+    const dscSer = ms => ms / 864e5 + 25569 - new Date(ms).getTimezoneOffset() / 1440;      // like the times inside the count sheet
+    const dscDay = s => { const x = new Date(Math.round((s - 25569) * 864e5)), p = n => String(n).padStart(2, '0'); return `${p(x.getUTCDate())}-${p(x.getUTCMonth() + 1)}-${x.getUTCFullYear()}`; };
+    const dscReset = () => Object.assign(DSC, { who: currentUser.username, f: {}, st: {}, R: null, tab: 'sum', q: '', flt: 'short', sec: '', lim: 40, open: new Set(), busy: false });
+
+    // When Business Central made the file (UTC inside the xlsx). Saved again in Excel: the time it was first created.
+    async function dscTime(f) {
+      try {
+        const b = new Uint8Array(await f.arrayBuffer()), d = new DataView(b.buffer), t = d.getUint16(10, true), y = d.getUint16(12, true);
+        if (y >> 9) return Date.UTC(1980 + (y >> 9), ((y >> 5) & 15) - 1, y & 31, t >> 11, (t >> 5) & 63, (t & 31) * 2);
+        let e = b.length - 22; while (e >= 0 && d.getUint32(e, true) !== 0x06054b50) e--;
+        for (let i = 0, n = d.getUint16(e + 10, true), p = d.getUint32(e + 16, true); i < n; i++) {
+          const nl = d.getUint16(p + 28, true);
+          if (new TextDecoder().decode(b.subarray(p + 46, p + 46 + nl)) === 'docProps/core.xml') {
+            const o = d.getUint32(p + 42, true), s = o + 30 + d.getUint16(o + 26, true) + d.getUint16(o + 28, true), raw = new Blob([b.subarray(s, s + d.getUint32(p + 20, true))]).stream();
+            const x = await new Response(d.getUint16(p + 10, true) ? raw.pipeThrough(new DecompressionStream('deflate-raw')) : raw).text(), m = x.match(/<dcterms:created[^>]*>([^<]+)/) || x.match(/<dcterms:modified[^>]*>([^<]+)/);
+            return m ? Date.parse(m[1]) || 0 : 0;
+          }
+          p += 46 + nl + d.getUint16(p + 30, true) + d.getUint16(p + 32, true);
+        }
+      } catch (_) { }
+      return 0;
+    }
+    const dscAge = m => m < 1 ? 'الآن' : m === 1 ? 'قبل دقيقة' : m === 2 ? 'قبل دقيقتين' : m < 11 ? `قبل ${m} دقائق` : m < 60 ? `قبل ${m} دقيقة` : `يوم <bdi dir="ltr">${cncTm(dscSer(Date.now() - m * 6e4))}</bdi>`;
+    const dscOld = o => !o.at || Date.now() - o.at > 36e5;
+    async function dscKind(f) {
+      if (isCountName(f.name)) return 'ks';
+      let k = velocityKindOf(f.name) ? '' : detectSheetKeyFromFile(f.name);
+      if (!k && f.size < 40e6) try { const wb = XLSX.read(await f.arrayBuffer(), { sheetRows: 2 }), h = (XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 })[0] || []).map(String); k = h.includes('Phys. Inv. Session') ? 'ks' : detectSheetKeyFromFile(f.name, h); } catch (_) { }
+      return k === 'items' || k === 'inv' || k === 'ks' ? k : '';
+    }
+
+    function dscCard(msg) {
+      const el = document.getElementById('dscCard'); if (!el) return;
+      if (!canCount()) { el.innerHTML = ''; closeDsc(); if (DSC.R || Object.keys(DSC.f).length) dscReset(); return; }
+      if (DSC.who !== currentUser.username) dscReset();
+      if (msg !== undefined) DSC.msg = msg;
+      const R = DSC.R, bad = Object.values(DSC.st).some(s => s.k === 'bad'), any = Object.keys(DSC.f).length;
+      el.innerHTML = `<h4>تقرير فروقات الجرد</h4><p>ارفع الملفات الثلاثة مع بعض أو واحداً بعد الآخر. التطبيق يعرف كل ملف والمحل من داخله.</p>
+        ${DSC_F.map(([k, n, d]) => { const s = DSC.st[k] || {}; return `<div class="dsc-f ${s.k || ''}"><i>${dscSvg(s.k || 'file')}</i><div><b><bdi>${n}</bdi></b><small>${s.t || d}</small></div></div>`; }).join('')}
+        ${DSC.msg ? `<div class="dsc-m ${DSC.msg[0]}">${DSC.msg[1]}</div>` : ''}<div id="cntStatus" class="dsc-s" role="status"></div>
+        <div class="dsc-b">${R ? `<button type="button" class="btn btn-bronze" data-dsc="open">افتح تقرير ${escHtml(cncName(R.loc))}</button>` : ''}<button type="button" class="btn ${R ? 'btn-outline' : 'btn-bronze'}" data-dsc="pick" ${DSC.busy ? 'disabled' : ''}>${R ? 'ملفات جديدة' : bad ? 'اختر الملف من جديد' : any ? 'اختر باقي الملفات' : 'اختر الملفات'}</button></div>`;
+      el.onclick = e => { const b = e.target.closest('[data-dsc]'); if (b) b.dataset.dsc === 'open' ? openDsc() : document.getElementById('dscInput').click(); };
+      el.ondragover = e => e.preventDefault(); el.ondrop = e => { e.preventDefault(); dscTake(e.dataTransfer.files); };
+    }
+
+    async function dscTake(list) {
+      if (!canCount() || DSC.busy || !list || !list.length) return;
+      if (DSC.who !== currentUser.username) dscReset();
+      if (typeof XLSX === 'undefined') return dscCard(['bad', 'قارئ الإكسل لم يكتمل تحميله. تأكد من الإنترنت وحاول مرة ثانية.']);
+      const who = currentUser.username, set = (k, s, t) => { DSC.st[k] = { k: s, t }; dscCard(); }, unknown = [], pause = () => new Promise(r => setTimeout(r, 40));
+      DSC.busy = true; DSC.R = null; dscCard(null);
+      try {
+        const files = []; for (const f of Array.from(list)) { const k = await dscKind(f); if (k) files.push([k, f]); else unknown.push(f.name); }
+        files.sort((a, b) => (a[0] === 'items') - (b[0] === 'items'));                          // the biggest file last
+        for (const [k, f] of files) {
+          delete DSC.f[k]; set(k, 'read', 'جاري القراءة...'); await pause();
+          try {
+            if (k === 'ks') {
+              CNC.rows = null; const st = document.getElementById('cntStatus'), ok = await cncTake([f], st, true), t = st.textContent;
+              if (!ok || !CNC.rows) throw new Error(t || 'تعذّرت قراءة الشيت');
+              const h = CNC.rows[0].map(String), il = h.indexOf('Location Code'); DSC.f.ks = { rows: CNC.rows, locs: [...new Set(CNC.rows.slice(1).map(r => r[il]).filter(Boolean))], n: CNC.rows.length - 1 }; CNC.rows = null;
+              set(k, 'ok', `${escHtml(DSC.f.ks.locs.map(l => `${cncName(l)} (${l})`).join('، '))}. ${cncN(DSC.f.ks.n)} سكان.`);
+            } else if (k === 'inv') {
+              const at = await dscTime(f), rows = await xlsxStreamCols(f, ['Item No', 'Description', 'Variant', 'Variant Description', 'Location', 'Actual Inventory']), I = dscCols(rows, ['Item No', 'Location', 'Actual Inventory'], 'Item Variant Inv. By Location');
+              const locs = [...new Set(rows.slice(1).map(r => r[I.Location]).filter(Boolean))];
+              if (locs.length !== 1) throw new Error(locs.length ? `الملف فيه أكثر من محل (${locs.length}). نزّله مع فلتر على محل الجرد فقط.` : 'الملف فارغ.');
+              DSC.f.inv = { rows, at, loc: locs[0] };
+              set(k, 'ok', `${escHtml(cncName(locs[0]))} (${escHtml(locs[0])})، ${cncN(rows.length - 1)} سطر${at ? `، منزّل <bdi dir="ltr">${cncTm(dscSer(at))}</bdi>` : ''}.`);
+            } else {
+              const at = await dscTime(f), o = { at };
+              if (!at) throw new Error('الملف لا يحتوي وقت التنزيل. ارفعه كما نزل من Business Central بدون حفظه ببرنامج آخر.');
+              if (dscOld(o)) throw new Error(`منزّل ${dscAge(Math.max(0, Math.round((Date.now() - at) / 6e4)))}، أي أقدم من ساعة. نزّل ملفاً جديداً لتكون الكلفة محدثة.`);
+              o.rows = await xlsxStreamCols(f, DSC_RI, p => { const s = document.getElementById('cntStatus'); if (s) s.textContent = `Retail Item List ${p}%`; }); dscCols(o.rows, DSC_RI, 'Retail Item List');
+              DSC.f.items = o; set(k, 'ok', `منزّل ${dscAge(Math.max(0, Math.round((Date.now() - at) / 6e4)))}. ${cncN(o.rows.length - 1)} صنف.`);
+            }
+          } catch (e) { delete DSC.f[k]; set(k, 'bad', e.message); }
+          if (currentUser.username !== who || !canCount()) return;
+        }
+        const { items, inv, ks } = DSC.f; let msg = unknown.length ? ['bad', 'هذا الملف ليس من ملفات الجرد: ' + unknown.map(escHtml).join('، ')] : null;
+        if (inv && ks && !ks.locs.includes(inv.loc)) msg = ['bad', `ملف الرصيد لمحل ${escHtml(cncName(inv.loc))} وشيت السكان لمحل ${escHtml(ks.locs.map(cncName).join('، '))}. ارفع الملفين لنفس المحل.`];
+        else if (items && inv && ks) {
+          if (dscOld(items)) { delete DSC.f.items; DSC.st.items = { k: 'bad', t: 'مر على تنزيله أكثر من ساعة. نزّل ملفاً جديداً.' }; }
+          else {
+            const R = dscBuild(inv.rows, ks.rows, items.rows, bc => cloudBundle && cloudBundle.reg_by_bc && cloudBundle.reg_by_bc[bc]); R.ivAt = inv.at ? dscSer(inv.at) : 0; R.riAt = dscSer(items.at); DSC.R = R;
+            DSC.tab = 'sum'; DSC.q = DSC.sec = ''; DSC.open = new Set(); if (!msg) msg = ['ok', `التقرير جاهز. رصيد ${escHtml(cncName(R.loc))} في التطبيق لم يتغير.`];
+            logAct('report', 'فروقات الجرد: ' + cncName(R.loc));
+          }
+        }
+        DSC.busy = false; dscCard(msg);
+      } catch (e) { DSC.busy = false; dscCard(['bad', escHtml(e.message)]); }
+      finally { DSC.busy = false; document.getElementById('dscInput').value = ''; dscCard(); }
+    }
+    // Stock file and count at different times: sales in between look like a difference
+    const dscGap = R => R.ivAt && Math.max(R.ivAt - R.first, R.last - R.ivAt) > .25;
+
+    async function openDsc() {
+      if (!canCount() || !DSC.R) return;
+      const v = document.getElementById('dscView'), R = DSC.R; if (v.hidden) backPush(closeDsc);
+      v.hidden = false; document.body.style.overflow = 'hidden';
+      document.getElementById('dscBack').onclick = () => closeDsc();
+      document.getElementById('dscXl').onclick = async e => { const b = e.currentTarget, h = b.innerHTML; b.disabled = true; try { await dscSave(t => { b.textContent = t; }); } catch (x) { showToast(x.message || 'تعذّر تجهيز الإكسل', true); } finally { b.disabled = false; b.innerHTML = h; } };
+      document.getElementById('dscTitle').textContent = 'فروقات جرد ' + cncName(R.loc); document.getElementById('dscSub').innerHTML = `${R.ivAt ? `الرصيد ${cncT(R.ivAt)}، ` : ''}السكان ${cncT(R.first)} إلى ${cncT(R.last)}`;
+      dscRender(); document.getElementById('dscScroll').scrollTo(0, 0);
+      await loadImageIndex().catch(() => { }); if (DSC.R === R && DSC.tab === 'top') dscBody();
+    }
+    function closeDsc(fromBack) {
+      const v = document.getElementById('dscView'); if (!v || v.hidden) return;
+      v.hidden = true; document.body.style.overflow = ''; document.getElementById('dscMain').innerHTML = ''; if (fromBack !== true) backDrop(closeDsc);
+    }
+    async function dscSave(say) {
+      const R = DSC.R, notes = dscGap(R) ? ['The count and the stock file are from different times. Sales and transfers in between can show as a difference.'] : [], tm = s => dscDay(s) + cncTm(s).slice(5);
+      const wb = await dscExcel(R, { iv: R.ivAt ? tm(R.ivAt) : '-', ks: `${tm(R.first)} to ${tm(R.last)}`, ri: tm(R.riAt), notes }, say);
+      logAct('export', 'فروقات الجرد: ' + cncName(R.loc)); await xlSave(wb, `Count Discrepancy ${cncName(R.loc)} ${dscDay(R.last)}.xlsx`);
+    }
+    function dscRender() {
+      const R = DSC.R, a = R.all;
+      document.getElementById('dscMain').innerHTML = `<section class="cnc-hero"><p>صافي الفرق بالكلفة</p><div class="dsc-big">${dscN(a.dv).replace('class=""', '')} دينار</div><p>النقص ${dscN(a.sv)} والزيادة ${dscN(a.ov)} دينار</p><div class="dsc-eq"><div><b>${dscN(a.oh)}</b><span>بالسيستم</span></div><div><b>${dscN(a.sc)}</b><span>انجرد</span></div><div><b>${dscN(a.df)}</b><span>فرق القطع</span></div><div><b>${Math.round(a.ok / a.n * 100)}%</b><span>أصناف مطابقة</span></div></div></section>
+        ${dscGap(R) ? '<div class="dsc-m warn">وقت الجرد يختلف عن وقت ملف الرصيد. البيع والتحويلات بينهما قد تظهر كفرق.</div>' : ''}${R.neg.length ? `<div class="dsc-m warn">${cncN(R.neg.length)} صنف رصيدها بالسيستم سالب (${dscN(R.neg.reduce((t, x) => t + x.oh, 0))} قطعة)، فتظهر كزيادة.</div>` : ''}
+        <div class="dsc-seg" role="tablist">${[['sum', 'الملخص'], ['top', 'للتشييك'], ['it', 'كل الأصناف']].map(t => `<button type="button" role="tab" data-t="${t[0]}">${t[1]}</button>`).join('')}</div><div id="dscBody"></div>`;
+      document.querySelectorAll('#dscMain [data-t]').forEach(b => b.onclick = () => { DSC.tab = b.dataset.t; dscBody(); }); dscBody();
+    }
+    function dscBody() {
+      const R = DSC.R, b = document.getElementById('dscBody'); if (!R || !b) return;
+      document.querySelectorAll('#dscMain [data-t]').forEach(x => { x.classList.toggle('on', x.dataset.t === DSC.tab); x.setAttribute('aria-selected', x.dataset.t === DSC.tab); });
+      b.onclick = null;
+      if (DSC.tab === 'sum') {
+        const L = (x, t, ar) => `<span>${t}<small>${dscN(x.sc)} من ${dscN(x.oh)}</small></span><span class="v">${dscN(x.df, 1)}<small>قطعة</small></span><span class="v">${dscN(x.dv, 1)}<small>دينار</small></span><span>${ar}</span>`;
+        b.innerHTML = `<section class="cnc-box"><h4>حسب السكشن</h4><p>اضغط على السكشن لتظهر الكاتيجوري.</p>${R.secs.map(s => `<div class="dsc-sec ${DSC.open.has(s.k) ? 'op' : ''}"><button type="button" class="dsc-row" data-s="${s.k}" aria-expanded="${DSC.open.has(s.k)}">${L(s, DSC_AR[s.k], dscSvg('down'))}</button><div class="dsc-cat">${R.cats.filter(c => c.sec === s.k).map(c => `<div class="dsc-row">${L(c, `<bdi>${escHtml(c.k)}</bdi>`, '')}</div>`).join('')}</div></div>`).join('')}</section>`;
+        b.onclick = e => { const r = e.target.closest('[data-s]'); if (!r) return; const k = r.dataset.s, on = !DSC.open.has(k); on ? DSC.open.add(k) : DSC.open.delete(k); r.parentNode.classList.toggle('op', on); r.setAttribute('aria-expanded', on); };
+      } else if (DSC.tab === 'top') {
+        b.innerHTML = R.top.length ? `<p class="dsc-p">أعلى ${R.top.length} صنف نقصاً بالكلفة، ومجموعها ${dscN(R.top.reduce((s, x) => s + x.dv, 0))} دينار من أصل ${dscN(R.all.sv)}. ابدأ بها قبل اعتماد الفرق.</p>` + R.top.map(x => {
+          const g = DSC_TAG[x.tag], n = -x.df, p = velPhoto(x.item, ''), z = x.short.length > 7 ? x.short.slice(0, 6) : x.short;
+          const why = x.mix ? `الموديل <bdi>${escHtml(x.mix.model)}</bdi> (<bdi>${escHtml(x.mix.item)}</bdi>) زائد ${x.mix.df} قطعة وله نفس الوصف. قارن التاجات، فقد يكون ${x.mixQ} من أصل ${n} هناك.` : !x.sc ? `بالسيستم ${n} قطعة ولم ينسكن منها شيء. ابحث عن رف أو كرتونة لم تُجرد.` : x.overQ ? `توجد زيادة ${x.overQ} في مقاسات أخرى لنفس الصنف. افحص التاجات، ثم أعد العد.` : 'لا يوجد سبب واضح في الملفات. أعد عد الصنف في الصالة والمخزن.';
+          return `<article class="cnc-box dsc-card">${p ? `<img src="${escHtml(p)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ph',textContent:'لا توجد صورة'}))">` : '<span class="ph">لا توجد صورة</span>'}<div><div class="h"><div><b><bdi>${escHtml(x.desc)}</bdi></b><small><bdi>${escHtml(x.model)}</bdi> <bdi>${escHtml(x.item)}</bdi></small></div><div class="v">${dscC(x.dv)}<small>دينار</small></div></div><p>بالسيستم <b>${x.oh}</b>، انجرد <b>${x.sc}</b>، الفرق <b>${dscN(x.df, 1)}</b></p><span class="cnc-tag ${g[1]}">${g[0]}</span><div class="zs">${z.map(s => `<bdi>${escHtml(s.name || 'No size')} ×${s.oh - s.sc}</bdi>`).join('')}${x.short.length > 7 ? `<bdi>+${x.short.length - 6}</bdi>` : ''}</div><p>${why}</p></div></article>`;
+        }).join('') : '<section class="cnc-box"><div class="good">لا يوجد نقص في هذا الجرد.</div></section>';
+      } else {
+        b.innerHTML = `<div class="dsc-tl"><input id="dscQ" type="search" placeholder="ابحث بالكود أو الموديل أو الوصف" value="${escHtml(DSC.q)}"><select id="dscSec" aria-label="السكشن"><option value="">كل السكاشن</option>${R.secs.map(s => `<option value="${s.k}" ${s.k === DSC.sec ? 'selected' : ''}>${DSC_AR[s.k]}</option>`).join('')}</select></div><div class="dsc-ch">${[['short', 'نقص'], ['over', 'زيادة'], ['zero', 'لم يُسكن'], ['all', 'الكل']].map(c => `<button type="button" data-c="${c[0]}">${c[1]}</button>`).join('')}</div><section class="cnc-box" id="dscList"></section>`;
+        document.getElementById('dscQ').oninput = e => { DSC.q = e.target.value; DSC.lim = 40; dscList(); }; document.getElementById('dscSec').onchange = e => { DSC.sec = e.target.value; DSC.lim = 40; dscList(); };
+        b.onclick = e => { const c = e.target.closest('[data-c]'); if (c) { DSC.flt = c.dataset.c; DSC.lim = 40; dscList(); } else if (e.target.closest('[data-more]')) { DSC.lim += 60; dscList(); } }; dscList();
+      }
+    }
+    function dscList() {
+      const s = DSC.q.trim().toLowerCase(), f = DSC.flt, l = DSC.R.items.filter(x => (!DSC.sec || x.sec === DSC.sec) && (f === 'all' || (f === 'short' ? x.df < 0 : f === 'over' ? x.df > 0 : x.oh > 0 && !x.sc)) && (!s || `${x.item} ${x.model} ${x.desc}`.toLowerCase().includes(s))).sort((a, b) => f === 'over' ? b.dv - a.dv : a.dv - b.dv);
+      document.querySelectorAll('#dscBody [data-c]').forEach(c => c.classList.toggle('on', c.dataset.c === f));
+      document.getElementById('dscList').innerHTML = l.length ? `<p>${cncN(l.length)} صنف، ${dscN(l.reduce((t, x) => t + x.df, 0), 1)} قطعة، ${dscN(l.reduce((t, x) => t + x.dv, 0), 1)} دينار</p>${l.slice(0, DSC.lim).map(x => `<div class="dsc-it"><div><b><bdi>${escHtml(x.desc)}</bdi></b><small><bdi>${escHtml(x.model)}</bdi> <bdi>${escHtml(x.item)}</bdi></small><small>${DSC_AR[x.sec]}، <bdi>${escHtml(x.cat)}</bdi>، كلفة ${x.cost.toFixed(2)}</small></div><div class="v">${dscN(x.df, 1)}<small>${x.sc} من ${x.oh}</small></div><div class="v">${dscC(x.dv)}<small>دينار</small></div></div>`).join('')}${l.length > DSC.lim ? '<button type="button" class="btn btn-outline" data-more style="width:100%">عرض المزيد</button>' : ''}` : '<div class="none">لا يوجد صنف بهذا البحث. غيّر الكلمة أو السكشن.</div>';
+    }
+
 
     // ---- Weekly upload: sales file / item ledger. Read on this device; only codes, dates and
     // quantities go up (customer names and phone numbers never leave the phone). ----
@@ -11805,6 +12159,7 @@
       if (ents['xl/sharedStrings.xml']) {
         let s = '';
         for await (const ch of open('xl/sharedStrings.xml')) s += ch;
+        s = s.replace(/(<\/?)x:/g, '$1');
         for (const m of s.matchAll(/<si>([\s\S]*?)<\/si>/g)) sst.push(unesc([...m[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map(x => x[1]).join('')));
       }
       const sheet = Object.keys(ents).filter(k => /^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort((a, b) => parseInt(a.slice(19)) - parseInt(b.slice(19)))[0];
@@ -11821,11 +12176,12 @@
         return v == null ? '' : +v;
       };
       const rows = [];
-      let pick = null, rest = '', done = 0;
+      let pick = null, rest = '', tail = '', done = 0;
       const total = ents[sheet].usize || 1;
       for await (const ch of open(sheet)) {
         done += ch.length;
-        let s = rest + ch, a = 0, b;
+        const raw = tail + ch, cut = raw.lastIndexOf('>') + 1; tail = raw.slice(cut);   // whole tags only
+        let s = rest + raw.slice(0, cut).replace(/(<\/?)x:/g, '$1'), a = 0, b;
         while ((b = s.indexOf('</row>', a)) >= 0) {
           const row = s.slice(s.indexOf('<row', a), b);
           a = b + 6;
