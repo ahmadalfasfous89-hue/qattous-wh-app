@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28 14:02:13",
+  "updated_at": "2026-12-28 14:10:16",
   "users": [
     {
       "username": "admin",
@@ -1164,6 +1164,41 @@
         "photo_direct": false,
         "activity_log": false
       }
+    },
+    {
+      "username": "m.batran",
+      "pw_hash": "s1:89a544c81ca11eb98896d438ca64d0619010ed2a07e1d7886981c4000ea890ea",
+      "display_name": "m.batran",
+      "role": "user",
+      "active": true,
+      "permissions": {
+        "mode_wh_only": true,
+        "mode_stores_only": true,
+        "mode_wh_stores": true,
+        "scan_bin": true,
+        "view_eligible_store": false,
+        "generate_reports": true,
+        "manage_data": false,
+        "manage_users": false,
+        "velocity_men": true,
+        "velocity_women": true,
+        "velocity_kids": true,
+        "weekly_women": false,
+        "weekly_men": false,
+        "weekly_kids": false,
+        "weekly_yiwu": false,
+        "stores_women": true,
+        "stores_men": true,
+        "stores_kids": true,
+        "weekly_cost": false,
+        "sale_suggest": false,
+        "slow_moving": true,
+        "add_photo": true,
+        "photo_direct": false,
+        "activity_log": false,
+        "store": "S0010"
+      },
+      "must_change": true
     }
   ]
 }
