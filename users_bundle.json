@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28 20:48:52",
+  "updated_at": "2026-12-28 22:27:31",
   "users": [
     {
       "username": "admin",
@@ -1149,17 +1149,21 @@
         "manage_users": false,
         "velocity_men": false,
         "velocity_women": true,
+        "velocity_shoes": false,
         "velocity_kids": false,
         "weekly_women": true,
+        "weekly_shoes": false,
         "weekly_men": false,
         "weekly_kids": false,
         "weekly_yiwu": false,
         "stores_women": true,
+        "stores_shoes": false,
         "stores_men": false,
         "stores_kids": false,
         "weekly_cost": false,
         "sale_suggest": false,
-        "slow_moving": false,
+        "slow_moving": true,
+        "slow_own": true,
         "add_photo": false,
         "photo_direct": false,
         "activity_log": false
