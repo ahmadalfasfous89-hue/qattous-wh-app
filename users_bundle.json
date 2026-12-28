@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28 14:10:16",
+  "updated_at": "2026-12-28 14:14:39",
   "users": [
     {
       "username": "admin",
@@ -1167,7 +1167,7 @@
     },
     {
       "username": "m.batran",
-      "pw_hash": "s1:89a544c81ca11eb98896d438ca64d0619010ed2a07e1d7886981c4000ea890ea",
+      "pw_hash": "s1:43976fa5cc0ce0e6aa6c0533d9a1a205461f3c04e71f46319503689697f82f3c",
       "display_name": "m.batran",
       "role": "user",
       "active": true,
@@ -1197,8 +1197,7 @@
         "photo_direct": false,
         "activity_log": false,
         "store": "S0010"
-      },
-      "must_change": true
+      }
     }
   ]
 }
