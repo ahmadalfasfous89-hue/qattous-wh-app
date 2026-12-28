@@ -3167,6 +3167,7 @@
       <header class="vl-top vl-g">
         <button class="vl-ib" type="button" onclick="wdShowMain()" title="رجوع"><svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
         <div class="t"><b id="wdSrcTitle"></b><small id="wdSrcSub"></small></div>
+        <button type="button" class="rs-b top" data-rscan="wd" title="سكان" aria-label="سكان"><svg viewBox="0 0 24 24"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M4 12h16"/></svg></button>
       </header>
     </section>
   </div>
@@ -3189,6 +3190,7 @@
       <header class="vl-top vl-g">
         <button class="vl-ib" type="button" onclick="trShowMain()" title="رجوع"><svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
         <div class="t"><b id="trSrcTitle"></b><small id="trSrcSub"></small></div>
+        <button type="button" class="rs-b top" data-rscan="tr" title="سكان" aria-label="سكان"><svg viewBox="0 0 24 24"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M4 12h16"/></svg></button>
       </header>
     </section>
   </div>
@@ -3199,7 +3201,7 @@
         <div class="vl-kpis" id="vlKpis"></div>
         <div class="vl-tools">
           <div class="vl-search vl-g"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input id="vlQ" placeholder="كود، موديل، وصف أو باركود" inputmode="search" autocomplete="off"></div>
+            <input id="vlQ" placeholder="كود، موديل، وصف أو باركود" inputmode="search" autocomplete="off"><button type="button" class="rs-b" data-rscan="vl" title="سكان" aria-label="سكان"><svg viewBox="0 0 24 24"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M4 12h16"/></svg></button></div>
           <button class="vl-pill vl-g" id="vlSortBtn" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg><span id="vlSortLbl"></span></button>
         </div>
         <div class="vl-chips" id="vlCats"></div>
@@ -3419,6 +3421,7 @@
       <header class="vl-top vl-g">
         <button class="vl-ib" type="button" id="smBack" title="رجوع"><svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
         <div class="t"><b id="smTitle">Slow Moving</b><small id="smSub"></small></div>
+        <button type="button" class="rs-b top" data-rscan="sm" title="سكان" aria-label="سكان"><svg viewBox="0 0 24 24"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M4 12h16"/></svg></button>
         <button class="vl-ib" type="button" id="smReload" title="تحديث"><svg class="i" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
       </header>
       <button class="vl-fab" type="button" id="smExportBtn" hidden><svg class="i" viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>Excel</button>
@@ -3612,6 +3615,33 @@
       <div class="sfe-toast" id="sfeToast"></div>
     </section>
   </div>
+
+  <!-- ===== Scan inside the reports: one camera / PDA sheet shared by every item list ===== -->
+  <style>
+    .vl .rs-b { flex: none; width: 34px; height: 34px; margin-inline-end: -6px; border: 0; border-radius: 50%; background: linear-gradient(135deg, #906f49, #745736); color: #fff; display: grid; place-items: center; cursor: pointer; }
+    .vl .rs-b svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .vl .rs-b.top { margin: 0; width: 38px; height: 38px; }
+    .rs { position: fixed; inset: 0; z-index: 1250; display: flex; align-items: flex-end; justify-content: center; background: rgba(20,14,8,.45); }
+    .rs[hidden] { display: none; }
+    .rs-c { width: 100%; max-width: 520px; background: var(--v2-surface, #fff); color: var(--v2-ink, #1e1c1a); border-radius: 24px 24px 0 0; padding: 14px 14px calc(16px + env(safe-area-inset-bottom)); }
+    .rs-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; } .rs-h b { font-size: 1rem; }
+    .rs-h button { border: 0; border-radius: 999px; padding: 8px 15px; font: inherit; font-size: .84rem; font-weight: 700; background: var(--v2-bg, #f1ece5); color: inherit; cursor: pointer; }
+    .rs-v { position: relative; height: 210px; border-radius: 16px; overflow: hidden; background: #141210; color: #d5ccc0; display: grid; place-items: center; text-align: center; font-size: .84rem; }
+    .rs-v video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .rs-v i { position: absolute; inset: 22% 12%; border: 2px solid rgba(255,255,255,.85); border-radius: 12px; }
+    .rs-v span { position: relative; padding: 0 20px; }
+    .rs-m { min-height: 20px; margin: 10px 2px; font-size: .86rem; font-weight: 700; text-align: center; } .rs-m.bad { color: #c0392b; } .rs-m.ok { color: #1f7a4c; }
+    html.dark .rs-m.bad { color: #ff8a80; } html.dark .rs-m.ok { color: #7bd3a4; }
+    .rs-i { display: flex; gap: 8px; } .rs-i input { flex: 1; min-width: 0; border: 1.5px solid var(--v2-line, #e6e0d8); border-radius: 12px; padding: 11px 13px; background: var(--v2-bg, #f7f5f2); color: inherit; font-size: 16px; }
+    .rs-i button { border: 0; border-radius: 12px; padding: 0 18px; font: inherit; font-weight: 800; color: #fff; background: #906f49; cursor: pointer; }
+    .rs-f { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 2px 10px; font-size: .84rem; } .rs-f > button:not(.rs-b) { border: 0; border-radius: 999px; padding: 7px 14px; font: inherit; font-weight: 700; background: #906f49; color: #fff; cursor: pointer; }
+  </style>
+  <div class="rs" id="rsView" hidden><div class="rs-c" role="dialog" aria-label="سكان صنف">
+    <div class="rs-h"><b id="rsTitle"></b><button type="button" onclick="rsClose()">إغلاق</button></div>
+    <div class="rs-v"><span id="rsHint"></span><video id="rsVideo" playsinline muted></video><i></i></div>
+    <div class="rs-m" id="rsMsg" role="status"></div>
+    <div class="rs-i"><input id="rsInput" placeholder="الباركود أو كود الصنف" inputmode="search" autocomplete="off"><button type="button" onclick="rsTyped()">بحث</button></div>
+  </div></div>
 
   <!-- ===== Physical count sessions check (manage_users only, never a store account) ===== -->
   <style>
@@ -8209,11 +8239,12 @@
           <span><b>إلى ${WD_NAME[st]}</b><small>${WD_SER[st]} سيري${WD_PRIO.includes(st) ? ' · أولوية' : ''}</small></span>
           <span class="q"><b class="num">${velFmt(T[st].order)}</b><small>${velFmt(T[st].lines)} سطر</small></span></button>`).join('') || '<div class="vl-empty">لا يوجد شيء يجب إخراجه من المستودع.</div>'}`;
     }
-    function wdOpenStore(st) {
-      const r = WD.res, ls = r.rows.filter(v => v.order[st] > 0);
+    function wdOpenStore(st, only) {
+      const r = WD.res, ls = r.rows.filter(v => v.order[st] > 0 && (!only || v.item === only));
+      WD.src = st;
       document.getElementById('wdSrcTitle').textContent = 'From Warehouse → ' + WD_NAME[st];
       document.getElementById('wdSrcSub').textContent = `${velFmt(ls.length)} سطر · ${velFmt(ls.reduce((a, v) => a + v.order[st], 0))} قطعة`;
-      document.getElementById('wdSrcBody').innerHTML = ls.slice(0, 400).map(v => { const u = velPhoto(v.item, v.bc); return `<div class="tr-ln vl-g"><div class="vl-ph">${u ? `<img loading="lazy" src="${u}" alt="">` : 'بدون<br>صورة'}</div>
+      document.getElementById('wdSrcBody').innerHTML = rsOne(only, 'wdOpenStore(WD.src)') + ls.slice(0, 400).map(v => { const u = velPhoto(v.item, v.bc); return `<div class="tr-ln vl-g"><div class="vl-ph">${u ? `<img loading="lazy" src="${u}" alt="">` : 'بدون<br>صورة'}</div>
           <div class="m"><b class="num">${escHtml(v.item)}</b> <small style="display:inline">${escHtml(v.model)}</small><small>${escHtml(v.desc)}</small><small class="num">${escHtml(v.cs)} · ${escHtml(v.bc)}</small>${v.bins.filter(Boolean).length ? `<small class="wd-bins num">${escHtml(v.bins.filter(Boolean).join(' · '))}</small>` : ''}</div>
           <div class="qty"><b class="num">${velFmt(v.order[st])}</b><small>${escHtml(WD_NAME[st])} <span class="num">${velFmt(v.before[st])}→${velFmt(v.after[st])}</span></small></div></div>`; }).join('') + (ls.length > 400 ? `<div class="vl-note" style="text-align:center">+${ls.length - 400} سطر إضافي في ملف الإكسل</div>` : '');
       document.getElementById('wdMain').classList.remove('on');
@@ -8482,15 +8513,16 @@
           <br>باركودات موجودة بالمستودع (تُترك لترانسفير المستودع للمحلات): <span class="num">${velFmt(r.n.wh)}</span></div></div>`;
     }
 
-    function trOpenSrc(code) {
+    function trOpenSrc(code, only) {
       const x = TR.res.srcs.find(s => s.code === code); if (!x) return;
       TR.src = code;
       document.getElementById('trSrcTitle').textContent = 'From ' + trName(code);
       document.getElementById('trSrcSub').textContent = `${velFmt(x.lines.length)} سطر · ${velFmt(x.pcs)} قطعة`;
       const groups = TR_CODES.filter(t => x.by[t]);
-      document.getElementById('trSrcBody').innerHTML = groups.map(t => {
-        const ls = x.lines.filter(l => l.to === t).sort(trLineSort);
-        return `<div class="tr-to"><b>إلى ${trName(t)}</b><span><span class="num">${ls.length}</span> سطر · <span class="num">${x.by[t]}</span> قطعة</span></div>` + ls.map(l => {
+      document.getElementById('trSrcBody').innerHTML = rsOne(only, 'trOpenSrc(TR.src)') + groups.map(t => {
+        const ls = x.lines.filter(l => l.to === t && (!only || l.b.item === only)).sort(trLineSort);
+        if (!ls.length) return '';
+        return `<div class="tr-to"><b>إلى ${trName(t)}</b><span><span class="num">${ls.length}</span> سطر · <span class="num">${ls.reduce((a, l) => a + l.qty, 0)}</span> قطعة</span></div>` + ls.map(l => {
           const u = velPhoto(l.b.item, l.b.bc);
           return `<div class="tr-ln vl-g"><div class="vl-ph">${u ? `<img loading="lazy" src="${u}" alt="">` : 'بدون<br>صورة'}</div>
             <div class="m"><b class="num">${escHtml(l.b.item)}</b> <small style="display:inline">${escHtml(l.b.model)}</small><small>${escHtml(l.b.desc)}</small><small class="num">${escHtml(l.b.color)} · ${escHtml(l.b.size)} · ${escHtml(l.b.bc)}</small></div>
@@ -9053,7 +9085,7 @@
       else if (seg === 'usr') h += '<div class="ap-lb" style="margin:2px 4px 12px">صور منشورة أضافها اليوزرات. العلامة الزرقاء تظهر لك فقط.</div>' + (Z.map(e => { const x = apInfo(e.i); return `<div class="ap-card ap-u"><div class="p"><img src="${apImg(e.i)}" alt="" loading="lazy" data-apzoom="${escHtml(x.d)}">${apBadge()}</div><div class="m"><b>${escHtml(x.d)}</b><br><span class="num" dir="ltr">${e.i}</span>${e.col ? `<br>اللون: ${escHtml(e.col)}` : ''}<br>${escHtml(e.by)} · ${apWhen(e.at)}</div><button type="button" class="ap-b no" data-apdel="${e.i}">حذف</button></div>`; }).join('') || '<div class="vl-empty"><b>لا توجد صور من اليوزرات</b></div>');
       else {
         const secs = SS_SECS.filter(s => M.some(x => x.sec === s)); if (AP.sec !== 'all' && !secs.includes(AP.sec)) AP.sec = 'all';
-        if (M.length) h += `<div class="ap-chips">${['all', ...secs].map(k => `<button type="button" class="vl-chip ${AP.sec === k ? 'on' : ''}" data-apsec="${k}">${SS_N[k]} ${n(k === 'all' ? M.length : M.filter(x => x.sec === k).length)}</button>`).join('')}</div>`;
+        if (M.length) h += `<div class="rs-f"><span>امسح الصنف لإضافة صورته</span>${rsBtn('ap')}</div><div class="ap-chips">${['all', ...secs].map(k => `<button type="button" class="vl-chip ${AP.sec === k ? 'on' : ''}" data-apsec="${k}">${SS_N[k]} ${n(k === 'all' ? M.length : M.filter(x => x.sec === k).length)}</button>`).join('')}</div>`;
         h += M.filter(x => AP.sec === 'all' || x.sec === AP.sec).map(x => `<button type="button" class="ap-li" data-apit="${x.item}"><span class="cam">${AP_IC.cam}</span><span class="m"><b>${escHtml(x.d)}</b><small><span class="num" dir="ltr">${x.item}${x.art ? ' · ' + escHtml(x.art) : ''}</span></small></span><span class="q num">${ssF(x.q)}<small>قطعة</small></span></button>`).join('') || '<div class="vl-empty"><b>كل الموديلات لها صور</b></div>';
       }
       box.innerHTML = h;
@@ -9340,7 +9372,7 @@
       if (!C && SS.sort === 'be') SS.sort = 'left';
       list.sort(so[SS.sort]);
       const SO = { left: 'الأكثر بقاءً', oh: 'الأكثر مخزوناً', slow: 'الأبطأ', ...(C ? { be: 'الأعلى BE %' } : {}) };
-      h += `<div class="bar"><div class="search vl-g">🔎<input id="ssQ" placeholder="كود، موديل أو وصف" value="${escHtml(SS.q)}"></div>
+      h += `<div class="bar"><div class="search vl-g">🔎<input id="ssQ" placeholder="كود، موديل أو وصف" value="${escHtml(SS.q)}">${rsBtn('ss')}</div>
         <div class="seg vl-g">${Object.entries(SO).map(([k, l]) => `<button type="button" data-sort="${k}" class="${SS.sort === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>`;
       h += list.length ? `<div class="list">${list.slice(0, SS.shown).map(x => ssRowHtml(x, C)).join('')}</div>${list.length > SS.shown ? `<button type="button" class="more" data-more="1">عرض المزيد (${list.length - SS.shown})</button>` : ''}`
         : `<div class="empty vl-g"><div style="font-size:30px">✨</div><h3>لا توجد موديلات في هذه المرحلة</h3>جرّب سكشناً أو فاميلي آخر.</div>`;
@@ -10208,7 +10240,7 @@
     const WR_SORTS = { st: 'الأعلى Sell-out', slow: 'الأبطأ (يحتاج حركة)', sold: 'الأكثر بيعاً هذا الأسبوع', oh: 'الأكثر مخزوناً', be_hi: 'الأقرب للبريك ايفين', be_lo: 'الأبعد عن البريك ايفين' };
     function wrItemsHtml() {
       const it = wrItemsList();
-      let h = wrFltHtml(true) + `<div class="vl-tools"><div class="vl-search vl-g">${velSvg('M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5')}<input id="wrQ" placeholder="كود، موديل، وصف أو مورّد" value="${escHtml(WR.q)}" inputmode="search" autocomplete="off"></div>
+      let h = wrFltHtml(true) + `<div class="vl-tools"><div class="vl-search vl-g">${velSvg('M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5')}<input id="wrQ" placeholder="كود، موديل، وصف أو مورّد" value="${escHtml(WR.q)}" inputmode="search" autocomplete="off">${rsBtn('wr')}</div>
         <button class="vl-pill vl-g" type="button" data-wr="sort">${velSvg('M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4')}${WR_SORTS[WR.sort]}</button></div>`;
       const cnt = {}; it.forEach(i => cnt[i._st] = (cnt[i._st] || 0) + 1);
       h += `<div class="wr-leg" style="margin:0 4px 8px">${Object.keys(WR_ST).map(c => cnt[c] ? `<span><span class="wr-tag s-${c === 'new' ? 'normal' : c}">${WR_ST[c]}</span><b class="num">${cnt[c]}</b></span>` : '').join('')}</div>`;
@@ -10595,7 +10627,7 @@
     function srItemsHtml(all) {
       const fams = [...new Set(all.map(i => i.f2))].sort();
       const SORTS = [['sold', 'الأكثر مبيعاً'], ['wk', 'الأكثر مبيعاً هذا الأسبوع'], ['thru', 'Sell Thru الأعلى'], ['low', 'Sell Thru الأقل'], ['oh', 'الرصيد الأكبر']];
-      let h = `<div class="vl-tools"><div class="vl-search vl-g">${velSvg('M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5')}<input id="srQ" placeholder="سيريال، ART أو وصف" value="${escHtml(SRV.q)}" inputmode="search" autocomplete="off"></div></div>
+      let h = `<div class="vl-tools"><div class="vl-search vl-g">${velSvg('M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5')}<input id="srQ" placeholder="سيريال، ART أو وصف" value="${escHtml(SRV.q)}" inputmode="search" autocomplete="off">${rsBtn('sr')}</div></div>
         <div class="sr-flt">
         ${myStore() ? '' : `<select class="sr-sel ${SRV.store ? 'on' : ''}" data-sf="store"><option value="">كل المحلات</option>${SR_PRIO.map(([L]) => `<option value="${L}" ${SRV.store === L ? 'selected' : ''}>${SR_SN[L]}</option>`).join('')}</select>`}
         <select class="sr-sel ${SRV.fam ? 'on' : ''}" data-sf="fam"><option value="">كل العائلات</option>${fams.map(f => `<option ${SRV.fam === f ? 'selected' : ''}>${escHtml(f)}</option>`).join('')}</select>
@@ -12300,6 +12332,18 @@
       }
       return scanLibPromise;
     }
+    // PDA laser: Enter, or a whole code arriving in one burst (<40 ms per character), runs go() by itself
+    function burstInput(inp, go) {
+      let t0 = 0, len = 0, tm = null;
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(tm); len = 0; go(); } });
+      inp.addEventListener('input', () => {
+        clearTimeout(tm);
+        const v = inp.value.trim(), now = performance.now();
+        if (v.length - len >= 6 || v.length <= 1) t0 = now;
+        len = v.length;
+        if (v.length >= 6 && (now - t0) / v.length < 40) tm = setTimeout(() => { if (inp.value.trim() === v) { len = 0; go(); } }, 150);
+      });
+    }
     async function makeBarcodeDetector() {
       if ('BarcodeDetector' in window) return new BarcodeDetector();
       await loadScanLib();
@@ -12372,6 +12416,92 @@
       }
       document.getElementById('cameraVideo').srcObject = null;
     }
+
+    // ==================== SCAN INSIDE THE REPORTS ====================
+    // [data-rscan] opens the sheet; a barcode (camera, PDA or typed) becomes an item code, then its report opens that item.
+    const rsBtn = (k, top) => `<button type="button" class="rs-b${top ? ' top' : ''}" data-rscan="${k}" title="سكان" aria-label="سكان"><svg viewBox="0 0 24 24"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M4 12h16"/></svg></button>`;
+    // Each entry returns true when it opened the item, a text to stay open and show it, or false when the item is not in the report
+    const RS = {
+      vl: ['سرعة البيع', async item => {
+        const m = cloudBundle.items_meta[item] || [], sec = repSec(m[2] === 'Teens' ? 'Kids' : m[2], item, m[0]), ok = velAllowed(), was = VEL.sec;
+        for (const s of [was, sec].filter((s, i, a) => ok.includes(s) && a.indexOf(s) === i)) {
+          if (!VEL.data[s]) await velLoadSection(s);
+          const r = VEL.data[s] && VEL.data[s].item.find(x => x.item === item);
+          if (r) { if (VEL.sec !== s) await velLoadSection(s); return () => velOpenPick(r.key); }
+        }
+        if (VEL.sec !== was) await velLoadSection(was);
+      }],
+      wr: ['التقرير الأسبوعي', item => { const i = WR.d.items.findIndex(x => x.item === item); return i >= 0 && (() => wrOpenItem(i)); }],
+      sr: ['تقرير المحلات', item => SRV.d.items.some(x => x.id === item) && (() => srOpenItem(item))],
+      ss: ['اقتراحات السيل', item => ssPlan().some(x => x.item === item) && (() => ssDetail(item))],
+      sm: ['Slow Moving', item => {
+        const i = SM.d.items.findIndex(x => x.item === item), x = SM.d.items[i]; if (!x) return false;
+        if (SM.mode) { const had = SM.sel.has(item); SM.sel.add(item); smRender(); return `${had ? 'محدد من قبل' : 'تم تحديده'}: ${x.desc} · المحدد ${smPicked().length}`; }
+        return () => { document.getElementById('smSheet').dataset.i = i; smItem(x); };
+      }],
+      ap: ['أصناف بدون صورة', item => apMissing().some(x => x.item === item) && (() => apPick(item))],
+      wd: ['توزيعة المستودع', item => WD.res.rows.some(v => v.item === item && v.order[WD.src] > 0) && (() => wdOpenStore(WD.src, item))],
+      tr: ['ترانسفير المحلات', item => TR.res.srcs.find(s => s.code === TR.src).lines.some(l => l.b.item === item) && (() => trOpenSrc(TR.src, item))]
+    };
+    let rsKey = '', rsRun = 0, rsStream = null, rsTimer = null, rsBusy = false;
+    const rsOne = (item, all) => item ? `<div class="rs-f"><span>الصنف <b class="num">${escHtml(item)}</b> فقط</span><button type="button" onclick="${all}">عرض الكل</button></div>` : '';
+    function rsSay(t, cls) { const m = document.getElementById('rsMsg'); m.textContent = t; m.className = 'rs-m ' + (cls || ''); }
+    function rsOpen(k) {
+      const v = document.getElementById('rsView'); if (!RS[k] || !v.hidden) return;
+      rsKey = k; rsBusy = false; backPush(rsClose); v.hidden = false;
+      document.getElementById('rsTitle').textContent = 'سكان · ' + RS[k][0];
+      document.getElementById('rsInput').value = ''; rsSay('');
+      rsCam();
+    }
+    function rsClose(fromBack) {
+      const v = document.getElementById('rsView'); if (v.hidden) return;
+      rsRun++; clearTimeout(rsTimer);
+      if (rsStream) { rsStream.getTracks().forEach(t => t.stop()); rsStream = null; }
+      document.getElementById('rsVideo').srcObject = null; v.hidden = true;
+      if (fromBack !== true) backDrop(rsClose);
+    }
+    async function rsCam() {
+      const run = ++rsRun, hint = document.getElementById('rsHint'), video = document.getElementById('rsVideo');
+      hint.textContent = 'جاري فتح الكاميرا…';
+      try {
+        const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } });
+        if (run !== rsRun) { st.getTracks().forEach(t => t.stop()); return; }
+        rsStream = st; video.srcObject = st; await video.play();
+      } catch (_) {
+        if (run === rsRun) { hint.textContent = 'تعذّر فتح الكاميرا. استخدم ليزر الـ PDA أو اكتب الباركود بالأسفل.'; document.getElementById('rsInput').focus(); }
+        return;
+      }
+      let det; try { det = await makeBarcodeDetector(); } catch (_) { if (run === rsRun) rsSay('تعذّر تحميل قارئ الباركود. تأكد من الإنترنت.', 'bad'); return; }
+      let last = '', at = 0;
+      const tick = async () => {
+        if (run !== rsRun) return;
+        try {
+          const f = video.readyState >= 2 && !rsBusy ? await det.detect(video) : [], c = f.length && f[0].rawValue;
+          if (run !== rsRun) return;
+          if (c && (c !== last || Date.now() - at > 2500)) { last = c; at = Date.now(); await rsFound(c); }
+        } catch (_) { }
+        if (run === rsRun) rsTimer = setTimeout(tick, 200);
+      };
+      tick();
+    }
+    async function rsFound(raw) {
+      const code = String(raw || '').trim().slice(0, 80), k = rsKey; if (!code || rsBusy) return;
+      rsBusy = true; rsSay('جاري البحث…');
+      try {
+        if (!cloudBundle) await refreshRemoteCloudData(false);
+        const b = cloudBundle, up = code.toUpperCase(), reg = b.reg_by_bc[code] || b.reg_by_bc[up], item = reg ? reg[0] : b.items_meta[up] ? up : '';
+        if (!item) return rsSay(`${code}: غير موجود في البيانات`, 'bad');
+        const r = await RS[k][1](item);
+        if (document.getElementById('rsView').hidden || rsKey !== k) return;   // closed while loading
+        if (typeof r === 'string') return rsSay(r, 'ok');
+        if (!r) return rsSay(`${(b.items_meta[item] || [''])[0]} ${item}: غير موجود في هذا التقرير`, 'bad');
+        rsClose(); setTimeout(r, 60);   // the sheet leaves the back history first
+      } catch (e) { rsSay('تعذّر البحث: ' + e.message, 'bad'); }
+      finally { rsBusy = false; }
+    }
+    function rsTyped() { const i = document.getElementById('rsInput'), v = i.value; i.value = ''; rsFound(v); }
+    document.addEventListener('click', e => { const b = e.target.closest('[data-rscan]'); if (b) { e.preventDefault(); e.stopPropagation(); rsOpen(b.dataset.rscan); } }, true);
+    burstInput(document.getElementById('rsInput'), rsTyped);
 
     // ==================== SCAN FOR EXCEL (all signed-in accounts) ====================
     const SFE_KEY = 'qattous_sfe_list';
@@ -12470,16 +12600,7 @@
         const b = e.target.closest('[data-sfe]'), row = b && b.closest('[data-bc]'); if (!row) return;
         if (b.dataset.sfe === 'del') sfeDel(row.dataset.bc); else sfeChQty(row.dataset.bc, +b.dataset.sfe);
       });
-      // PDA laser: Enter, or a whole code arriving in one burst, adds the item without touching the button
-      const inp = document.getElementById('sfeInput'); let t0 = 0, len = 0, tm = null;
-      inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(tm); sfeAddInput(); } });
-      inp.addEventListener('input', () => {
-        clearTimeout(tm);
-        const v = inp.value.trim(), now = performance.now();
-        if (v.length - len >= 6) t0 = now; else if (v.length <= 1) t0 = now;
-        len = v.length;
-        if (v.length >= 6 && (now - t0) / v.length < 40) tm = setTimeout(() => { if (inp.value.trim() === v) { sfeAddInput(); len = 0; } }, 150);
-      });
+      burstInput(document.getElementById('sfeInput'), sfeAddInput);
     }
     function sfeSetDup(m) {
       sfeDupMode = m;
