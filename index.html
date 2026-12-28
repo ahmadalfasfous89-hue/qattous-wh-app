@@ -2655,6 +2655,9 @@
       <button class="nav-tab" id="navReportTab" data-view="reportsHub" onclick="switchView('reportsHub')">
         <span>📊</span> <span data-i18n="nav_report">التقارير</span> <i class="ap-n" id="navReportN" hidden></i>
       </button>
+      <button class="nav-tab" id="navToolsTab" data-view="toolsHub" onclick="switchView('toolsHub')">
+        <span>🧰</span> <span data-i18n="nav_tools">الأدوات</span>
+      </button>
       <button class="nav-tab" id="navDataTab" data-view="dataView" onclick="switchView('dataView')">
         <span>🔄</span> <span data-i18n="nav_data">البيانات</span>
       </button>
@@ -2769,11 +2772,6 @@
         <h2 class="rh-t">التقارير</h2>
         <p class="rh-s">اختر التقرير الذي تريده</p>
         <div class="rh-grid">
-          <button type="button" class="rh-card" id="rhScanExcel" onclick="openScanExcel()">
-            <span class="rh-ic"><svg viewBox="0 0 24 24"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M4 12h16"/></svg></span>
-            <span><b>سكان للإكسل</b><small>مسح الباركود بالكاميرا وتصدير القائمة إلى Excel مع الصور والتفاصيل</small></span>
-            <span class="rh-go">‹</span>
-          </button>
           <button type="button" class="rh-card" id="rhVelocity" onclick="openVelocity()">
             <span class="rh-ic"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></span>
             <span><b>سرعة البيع</b><small>Sellout أسبوعي FW26 لكل صنف، مع اللون والقياس</small></span>
@@ -2823,6 +2821,21 @@
           </button>
         </div>
         <div class="rh-empty" id="rhNone" hidden>لا توجد تقارير ضمن صلاحيات حسابك.</div>
+      </div>
+    </section>
+
+    <!-- Tools: things people do, not reports they read. Open to every signed-in account. -->
+    <section id="toolsHub" class="view-section">
+      <div class="rh">
+        <h2 class="rh-t">الأدوات</h2>
+        <p class="rh-s">اختر الأداة التي تريدها</p>
+        <div class="rh-grid">
+          <button type="button" class="rh-card" id="rhScanExcel" onclick="openScanExcel()">
+            <span class="rh-ic"><svg viewBox="0 0 24 24"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M4 12h16"/></svg></span>
+            <span><b>سكان للإكسل</b><small>مسح الباركود بالكاميرا وتصدير القائمة إلى Excel مع الصور والتفاصيل</small></span>
+            <span class="rh-go">‹</span>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -3083,6 +3096,8 @@
         data-mi="nav_scan">فحص</span></button>
     <button id="bnReport" data-view="reportsHub" onclick="switchView('reportsHub')"><span class="ic">📊</span><span
         data-mi="nav_rep">ريبورت</span><i class="ap-n" id="bnReportN" hidden></i></button>
+    <button id="bnTools" data-view="toolsHub" onclick="switchView('toolsHub')"><span class="ic">🧰</span><span
+        data-mi="nav_tools">أدوات</span></button>
     <button id="bnData" data-view="dataView" onclick="switchView('dataView')"><span class="ic">🔄</span><span
         data-mi="nav_data">تحديث</span></button>
     <button id="bnUsers" data-view="usersView" onclick="switchView('usersView')"><span class="ic">👥</span><span
@@ -3900,7 +3915,7 @@
         proto_switcher: 'تبديل سريع لتجربة الحسابات والصلاحيات:',
         btn_login_switch: '🔐 تبديل الحساب',
         nav_scanner: 'الفحص والمسح (Scanner & Manual)',
-        nav_report: 'التقارير',
+        nav_report: 'التقارير', nav_tools: 'الأدوات',
         nav_data: 'تحديث شيتات الإكسل (Data Sync)',
         nav_users: 'إدارة اليوزرات والصلاحيات',
         mode_wh_only_title: 'تشييك ويرهاوس فقط',
@@ -3917,7 +3932,7 @@
         btn_logout: '🚪 خروج',
         auto_enter_label: '⚡ إنتر تلقائي',
         nav_scanner: 'الفحص',
-        nav_report: 'التقارير',
+        nav_report: 'التقارير', nav_tools: 'الأدوات',
         nav_data: 'البيانات',
         nav_users: 'اليوزرات',
         empty_state_title: 'امسح الباركود أو الـ Bin أو اكتب الكود للبدء',
@@ -3935,7 +3950,7 @@
         btn_logout: '🚪 Logout',
         auto_enter_label: '⚡ Auto-Enter',
         nav_scanner: 'Scan',
-        nav_report: 'Reports',
+        nav_report: 'Reports', nav_tools: 'Tools',
         nav_data: 'Data',
         nav_users: 'Users',
         mode_wh_only_title: 'Warehouse',
@@ -3991,7 +4006,10 @@
       const hasStores = ['Women', 'Men', 'Kids'].some(s => storeSecOk(p, s));
       const hasWeekly = !!(p.weekly_women || p.weekly_men || p.weekly_kids || p.weekly_yiwu);
       const hasSale = !!(p.sale_suggest && hasWeekly);
-      const hasReports = !!(currentUser && currentUser.username);   // Scan for Excel is open to every signed-in account
+      const hasTools = !!currentUser.username;                              // Scan for Excel is open to every signed-in account
+      const hasReports = !!(canTransfer() || hasVel || hasWeekly || hasStores || p.activity_log || p.slow_moving || p.add_photo || p.manage_users);
+      document.getElementById('navToolsTab').style.display = hasTools ? 'flex' : 'none';
+      document.getElementById('bnTools').style.display = hasTools ? 'flex' : 'none';
       document.getElementById('navReportTab').style.display = hasReports ? 'flex' : 'none';
       document.getElementById('rhVelocity').style.display = hasVel ? 'flex' : 'none';
       document.getElementById('rhWeekly').style.display = hasWeekly ? 'flex' : 'none';
@@ -4047,7 +4065,7 @@
       // If currently on a hidden view, return to scannerView
       const activeView = document.querySelector('.view-section.active');
       if (activeView) {
-        if ((activeView.id === 'reportView' && !canTransfer()) || (activeView.id === 'reportsHub' && !hasReports)) switchView('scannerView');
+        if ((activeView.id === 'reportView' && !canTransfer()) || (activeView.id === 'reportsHub' && !hasReports) || (activeView.id === 'toolsHub' && !hasTools)) switchView('scannerView');
         if (activeView.id === 'dataView' && !p.manage_data) switchView('scannerView');
         if (activeView.id === 'usersView' && !p.manage_users) switchView('scannerView');
       }
@@ -6046,7 +6064,7 @@
     // Same data as the desktop tables, laid out as one card per barcode.
     const MI18N = {
       ar: {
-        seg_wh: 'مستودع', seg_st: 'محلات', seg_both: 'الاثنان', nav_scan: 'فحص', nav_rep: 'التقارير', nav_data: 'تحديث', nav_users: 'اليوزرات', nav_more: 'المزيد',
+        seg_wh: 'مستودع', seg_st: 'محلات', seg_both: 'الاثنان', nav_scan: 'فحص', nav_rep: 'التقارير', nav_tools: 'أدوات', nav_data: 'تحديث', nav_users: 'اليوزرات', nav_more: 'المزيد',
         sh_sync: 'الأون هاند من', sh_refresh: 'تحديث الداتا الآن', sh_lang: 'اللغة: عربي / English', sh_login: 'تسجيل دخول بحساب آخر', sh_quick: 'تبديل سريع للحساب (للتجربة)', sh_close: 'إغلاق',
         sh_sync: 'الأون هاند من', sh_refresh: 'تحديث الداتا الآن', sh_update: 'فحص تحديث التطبيق', sh_lang: 'اللغة: عربي / English', sh_login: 'تسجيل دخول بحساب آخر', sh_quick: 'تبديل سريع للحساب (للتجربة)', sh_close: 'إغلاق',
         wh: 'المستودع', transit: 'بالطريق', stores: 'المحلات', bins: 'الأرفف (Bin)', nobin: 'غير موجود بأي رف', send: 'أرسل إلى', hold: 'يبقى بالمستودع', none: 'لا إجراء',
@@ -6056,7 +6074,7 @@
         ex_title: 'ملف الإكسل جاهز', ex_share: 'مشاركة', ex_save: 'حفظ على الجهاز', ex_save_sub: 'في مجلد التنزيلات', sh_vel: 'سرعة البيع', sh_vel_sub: 'تقرير Sellout الأسبوعي FW26'
       },
       en: {
-        seg_wh: 'Warehouse', seg_st: 'Stores', seg_both: 'Both', nav_scan: 'Scan', nav_rep: 'Reports', nav_data: 'Update', nav_users: 'Users', nav_more: 'More',
+        seg_wh: 'Warehouse', seg_st: 'Stores', seg_both: 'Both', nav_scan: 'Scan', nav_rep: 'Reports', nav_tools: 'Tools', nav_data: 'Update', nav_users: 'Users', nav_more: 'More',
         sh_sync: 'On hand from', sh_refresh: 'Refresh data now', sh_lang: 'Language: English / عربي', sh_login: 'Sign in as another user', sh_quick: 'Quick account switch (testing)', sh_close: 'Close',
         sh_sync: 'On hand from', sh_refresh: 'Refresh data now', sh_update: 'Check App Update', sh_lang: 'Language: English / عربي', sh_login: 'Sign in as another user', sh_quick: 'Quick account switch (testing)', sh_close: 'Close',
         wh: 'Warehouse', transit: 'In transit', stores: 'Stores', bins: 'Bins', nobin: 'Not in any bin', send: 'Send to', hold: 'Keep in warehouse', none: 'No action',
