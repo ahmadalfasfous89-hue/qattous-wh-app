@@ -11464,16 +11464,17 @@
       finally { btn.disabled = false; btn.textContent = 'تجهيز الملف'; }
     }
     // One 3:4 tile per photo, filled with the photo's own background colour, so every photo has the same size
-    async function smTile(url) {
+    async function smTile(url, W = 432) {
+      const H = Math.round(W * 4 / 3);
       try {
         const m = await xlBitmap(url);
-        const c = document.createElement('canvas'); c.width = 432; c.height = 576;
+        const c = document.createElement('canvas'); c.width = W; c.height = H;
         const g = c.getContext('2d', { willReadFrequently: true });
         g.drawImage(m, 2, 2, 1, 1, 0, 0, 1, 1);
         const q = g.getImageData(0, 0, 1, 1).data;
-        g.fillStyle = q[3] < 250 ? '#fff' : `rgb(${q[0]},${q[1]},${q[2]})`; g.fillRect(0, 0, 432, 576);
-        const k = Math.min(432 / m.width, 576 / m.height), w = m.width * k, h = m.height * k;
-        g.imageSmoothingQuality = 'high'; g.drawImage(m, (432 - w) / 2, (576 - h) / 2, w, h);
+        g.fillStyle = q[3] < 250 ? '#fff' : `rgb(${q[0]},${q[1]},${q[2]})`; g.fillRect(0, 0, W, H);
+        const k = Math.min(W / m.width, H / m.height), w = m.width * k, h = m.height * k;
+        g.imageSmoothingQuality = 'high'; g.drawImage(m, (W - w) / 2, (H - h) / 2, w, h);
         const b64 = c.toDataURL('image/jpeg', .86).split(',')[1]; c.width = c.height = 0;   // gives the memory back (iPhone limit)
         return b64;
       } catch (_) { return null; }
@@ -12004,15 +12005,28 @@
       for (const x of sh) {
         const c = sib[key(x)].filter(y => (pool.get(y.item) || 0) > 0).map(y => [y, dscSim(x.model, y.model)]).filter(z => z[1] >= .85).sort((a, b) => b[1] - a[1] || pool.get(b[0].item) - pool.get(a[0].item))[0];
         if (c) { x.mix = c[0]; x.mixQ = Math.min(-x.df, pool.get(c[0].item)); pool.set(c[0].item, pool.get(c[0].item) - x.mixQ); }
+        x.by = x.mix ? [[x.mix, x.mixQ]] : []; x.cov = x.mixQ || 0;
         x.tag = x.mix ? 'Code mix-up?' : !x.sc ? 'Not scanned' : x.overQ * 2 >= -x.df ? 'Size mix-up?' : 'Recount';
       }
+      // A shortage is covered when the same section and category has extra pieces at a close cost (within 25%). Each extra piece covers one missing piece,
+      // the most expensive shortage first. Only what stays uncovered is worth a recount.
+      const fam = {}; L.forEach(x => { if (x.df > 0 && x.cost > 0) (fam[x.sec + '|' + x.cat] = fam[x.sec + '|' + x.cat] || []).push(x); });
+      for (const x of sh) {
+        const l = (fam[x.sec + '|' + x.cat] || []).filter(y => pool.get(y.item) > 0 && Math.min(x.cost, y.cost) / Math.max(x.cost, y.cost) >= .75).sort((a, b) => Math.abs(a.cost - x.cost) - Math.abs(b.cost - x.cost));
+        for (const y of l) { const q = Math.min(-x.df - x.cov, pool.get(y.item)); if (q <= 0) break; x.by.push([y, q]); x.cov += q; pool.set(y.item, pool.get(y.item) - q); }
+        x.un = -x.df - x.cov; x.uv = -x.un * x.cost;
+      }
+      const open = sh.filter(x => x.un > 0).sort((a, b) => a.uv - b.uv), covd = sh.filter(x => x.cov > 0).sort((a, b) => b.cov * b.cost - a.cov * a.cost);
       const sum = l => l.reduce((t, x) => { t.oh += x.oh; t.sc += x.sc; t.ohv += x.oh * x.cost; t.scv += x.sc * x.cost; t.df += x.df; t.dv += x.dv; if (x.df < 0) { t.sq += x.df; t.sv += x.dv; } else { t.oq += x.df; t.ov += x.dv; } t.n++; if (!x.df) t.ok++; return t; }, { n: 0, ok: 0, oh: 0, sc: 0, ohv: 0, scv: 0, df: 0, dv: 0, sq: 0, sv: 0, oq: 0, ov: 0 });
       const secs = DSC_SECS.map(s => ({ k: s, ...sum(L.filter(x => x.sec === s)) })).filter(s => s.n);
       const cats = secs.flatMap(s => { const l = L.filter(x => x.sec === s.k); return [...new Set(l.map(x => x.cat))].map(c => ({ sec: s.k, k: c, ...sum(l.filter(x => x.cat === c)) })).sort((a, b) => a.dv - b.dv); });
       L.sort((a, b) => DSC_SECS.indexOf(a.sec) - DSC_SECS.indexOf(b.sec) || a.cat.localeCompare(b.cat) || a.dv - b.dv);
-      return { loc, items: L, secs, cats, all: sum(L), top: sh.slice(0, DSC_TOP), shN: sh.length, first, last, lines, other, noList: [...noList], noCost: L.filter(x => !x.cost), neg: L.filter(x => x.oh < 0) };
+      return { loc, items: L, secs, cats, all: sum(L), top: open.slice(0, DSC_TOP), shN: sh.length, covd, covV: covd.reduce((t, x) => t - x.cov * x.cost, 0), covN: sh.length - open.length, first, last, lines, other, noList: [...noList], noCost: L.filter(x => !x.cost), neg: L.filter(x => x.oh < 0) };
     }
     function dscAdvice(x) {
+      const c = x.cov - (x.mixQ || 0), s = dscWhy(x); return c > 0 ? `${s} ${c} ${x.mixQ ? 'more ' : ''}covered by extras in the same family: ${x.un} left to find.` : s;
+    }
+    function dscWhy(x) {
       const n = -x.df, p = q => q + (q === 1 ? ' pc' : ' pcs');
       if (x.mix) return `${x.mix.model || x.mix.item} (${x.mix.item}) has +${x.mix.df} extra, same description. Compare the tags of both: ${p(x.mixQ)} of ${n} may be there.`;
       if (!x.sc) return `Nothing was scanned (${p(n)} in the system). Look for a missed shelf, box or bin.`;
@@ -12089,7 +12103,7 @@
       const X = [['#', 5], ['Photo', 13.5], ['Item', 25], ['Section / category', 18], ['On hand', 9], ['Scanned', 9], ['Diff (pcs)', 9], ['Unit cost', 9], ['Diff cost', 11], ['Missing colour / size', 27], ['Type', 14], ['Check first', 40], ['Found (pcs)', 10], ['Checked by / note', 20]];
       X.forEach((d, i) => wt.getColumn(i + 1).width = d[1]); const tv = R.top.reduce((t, x) => t + x.dv, 0), tq = R.top.reduce((t, x) => t + x.df, 0);
       band(wt, 1, 14, `Top ${R.top.length} shrinkage to check  ·  ${name}`, 30, { size: 15, bold: true, color: white }, INK);
-      band(wt, 2, 14, `${n0(tq)} pcs  ·  ${n0(tv)} JOD  ·  ${Math.round(tv / a.sv * 100)}% of the total shortage (${n0(a.sv)} JOD in ${n0(R.shN)} items). Recount these, then write what was found in the last two columns.`, 22, { size: 10, color: { argb: 'FF7A7168' } }, SOFT); wt.getRow(3).height = 6;
+      band(wt, 2, 14, `${n0(tq)} pcs  ·  ${n0(tv)} JOD  ·  ${Math.round(tv / a.sv * 100)}% of the total shortage (${n0(a.sv)} JOD in ${n0(R.shN)} items). Ordered by the cost still missing after extras of the same family, highest first. Left out: ${n0(R.covN)} items fully covered by extra pieces in the same family (see the last tab). Write what was found in the last two columns.`, 34, { size: 10, color: { argb: 'FF7A7168' } }, SOFT); wt.getRow(3).height = 6;
       head(wt, 4, X.map(d => d[0])); const TC = { 'Recount': RED, 'Not scanned': 'FF9A5B00', 'Code mix-up?': 'FF1F5F99', 'Size mix-up?': 'FF5B4B9A' }, PW = 84, PH = 112, tiles = {}, ur = x => velPhoto(x.item, '');
       const us = [...new Set(R.top.map(ur).filter(Boolean))]; for (let i = 0; i < us.length; i += 8) { await Promise.all(us.slice(i, i + 8).map(async u => { tiles[u] = await smTile(u); })); say && say(`صور ${Math.min(i + 8, us.length)}/${us.length}`); }
       R.top.forEach((x, i) => {
@@ -12099,6 +12113,21 @@
         [5, 6, 7].forEach(c => row.getCell(c).numFmt = Q); row.getCell(8).numFmt = '0.00'; row.getCell(9).numFmt = V;
         if (img) wt.addImage(wb.addImage({ base64: img, extension: 'jpeg' }), { tl: { nativeCol: 1, nativeColOff: Math.round((99 - PW) / 2) * 9525, nativeRow: n - 1, nativeRowOff: 4 * 9525 }, ext: { width: PW, height: PH }, editAs: 'oneCell' });
       });
+
+      // ---- 4. Shortages covered by extras of the same family
+      if (R.covd.length) {
+        const wc = wb.addWorksheet('Covered in Family', { views: [{ showGridLines: false, state: 'frozen', xSplit: 1, ySplit: 3 }], pageSetup: page({ orientation: 'landscape', printTitlesRow: '3:3' }), headerFooter: foot('Covered in Family ' + name) });
+        const Z = [['Short item', 20], ['Model / description', 26], ['Section / category', 18], ['Short (pcs)', 9], ['Covered (pcs)', 10], ['Left (pcs)', 9], ['Unit cost', 9], ['Covered cost', 11], ['Covered by (extra item)', 48]]; Z.forEach((d, i) => wc.getColumn(i + 1).width = d[1]);
+        band(wc, 1, 9, `Covered in the same family  ·  ${name}`, 28, { size: 14, bold: true, color: white }, INK);
+        band(wc, 2, 9, `${n0(R.covd.length)} short items  ·  ${n0(R.covV)} JOD covered. Same section and category, unit cost within 25%, each extra piece used once. Possible tag or code mix-up: compare the tags of both items.`, 32, { size: 10, color: { argb: 'FF7A7168' } }, SOFT);
+        head(wc, 3, Z.map(d => d[0]));
+        R.covd.forEach((x, i) => {
+          const n = 4 + i, row = wc.getRow(n), k = Math.min(x.by.length, 6); row.height = Math.max(30, 13 * (k + (x.by.length > 6 ? 1 : 0)) + 6);
+          row.values = [x.item, `${x.model}\n${x.desc}`, `${secEn(x.sec)}\n${x.cat}`, -x.df, x.cov, { formula: `D${n}-E${n}`, result: x.un }, x.cost, { formula: `E${n}*G${n}`, result: x.cov * x.cost }, x.by.slice(0, 6).map(([y, q]) => `${y.item}  ${y.model}  +${q}  (${y.cost.toFixed(2)})`).join('\n') + (x.by.length > 6 ? `\n+${x.by.length - 6} more items` : '')];
+          for (let c = 1; c <= 9; c++) { const e = row.getCell(c); e.font = F({ size: c === 9 || c === 2 ? 9 : 10, bold: c === 5 }); e.border = BX; e.alignment = { ...M, horizontal: [1, 2, 9].includes(c) ? 'left' : 'center', wrapText: true }; }
+          [4, 5, 6].forEach(c => row.getCell(c).numFmt = Q); [7, 8].forEach(c => row.getCell(c).numFmt = '#,##0.00');
+        });
+      }
       return wb;
     }
 
@@ -12241,11 +12270,11 @@
         b.innerHTML = `<section class="cnc-box"><h4>حسب السكشن</h4><p>اضغط على السكشن لتظهر الكاتيجوري.</p>${R.secs.map(s => `<div class="dsc-sec ${DSC.open.has(s.k) ? 'op' : ''}"><button type="button" class="dsc-row" data-s="${s.k}" aria-expanded="${DSC.open.has(s.k)}">${L(s, DSC_AR[s.k], dscSvg('down'))}</button><div class="dsc-cat">${R.cats.filter(c => c.sec === s.k).map(c => `<div class="dsc-row">${L(c, `<bdi>${escHtml(c.k)}</bdi>`, '')}</div>`).join('')}</div></div>`).join('')}</section>`;
         b.onclick = e => { const r = e.target.closest('[data-s]'); if (!r) return; const k = r.dataset.s, on = !DSC.open.has(k); on ? DSC.open.add(k) : DSC.open.delete(k); r.parentNode.classList.toggle('op', on); r.setAttribute('aria-expanded', on); };
       } else if (DSC.tab === 'top') {
-        b.innerHTML = R.top.length ? `<p class="dsc-p">أعلى ${R.top.length} صنف نقصاً بالكلفة، ومجموعها ${dscN(R.top.reduce((s, x) => s + x.dv, 0))} دينار من أصل ${dscN(R.all.sv)}. ابدأ بها قبل اعتماد الفرق.</p>` + R.top.map(x => {
+        b.innerHTML = R.top.length ? `<p class="dsc-p">أعلى ${R.top.length} صنف نقصاً بالكلفة، ومجموعها ${dscN(R.top.reduce((s, x) => s + x.dv, 0))} دينار من أصل ${dscN(R.all.sv)}. الترتيب حسب كلفة النقص الباقي بعد زيادة الفاميلي، من الأعلى.${R.covN ? ` استُبعد ${dscN(R.covN)} صنف لأن في نفس الفاميلي زيادة بكلفة قريبة تغطيه، وتجدها في آخر تاب بالإكسل.` : ''}</p>` + R.top.map(x => {
           const g = DSC_TAG[x.tag], n = -x.df, p = velPhoto(x.item, ''), z = x.short.length > 7 ? x.short.slice(0, 6) : x.short;
-          const why = x.mix ? `الموديل <bdi>${escHtml(x.mix.model)}</bdi> (<bdi>${escHtml(x.mix.item)}</bdi>) زائد ${x.mix.df} قطعة وله نفس الوصف. قارن التاجات، فقد يكون ${x.mixQ} من أصل ${n} هناك.` : !x.sc ? `بالسيستم ${n} قطعة ولم ينسكن منها شيء. ابحث عن رف أو كرتونة لم تُجرد.` : x.overQ ? `توجد زيادة ${x.overQ} في مقاسات أخرى لنفس الصنف. افحص التاجات، ثم أعد العد.` : 'لا يوجد سبب واضح في الملفات. أعد عد الصنف في الصالة والمخزن.';
-          return `<article class="cnc-box dsc-card" data-pk="${escHtml(x.item)}">${p ? `<img src="${escHtml(p)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ph',textContent:'لا توجد صورة'}))">` : '<span class="ph">لا توجد صورة</span>'}<div><div class="h"><div><b><bdi>${escHtml(x.desc)}</bdi></b><small><bdi>${escHtml(x.model)}</bdi> <bdi>${escHtml(x.item)}</bdi></small></div><div class="v">${dscC(x.dv)}<small>دينار</small></div></div><p>بالسيستم <b>${x.oh}</b>، انجرد <b>${x.sc}</b>، الفرق <b>${dscN(x.df, 1)}</b></p><span class="cnc-tag ${g[1]}">${g[0]}</span><div class="zs">${z.map(s => `<bdi>${escHtml(s.name || 'No size')} ×${s.oh - s.sc}</bdi>`).join('')}${x.short.length > 7 ? `<bdi>+${x.short.length - 6}</bdi>` : ''}</div><p>${why}</p></div></article>`;
-        }).join('') : '<section class="cnc-box"><div class="good">لا يوجد نقص في هذا الجرد.</div></section>';
+          const why = x.mix ? `الموديل <bdi>${escHtml(x.mix.model)}</bdi> (<bdi>${escHtml(x.mix.item)}</bdi>) زائد ${x.mix.df} قطعة وله نفس الوصف. قارن التاجات، فقد يكون ${x.mixQ} من أصل ${n} هناك.` : !x.sc ? `بالسيستم ${n} قطعة ولم ينسكن منها شيء. ابحث عن رف أو كرتونة لم تُجرد.` : x.overQ ? `توجد زيادة ${x.overQ} في مقاسات أخرى لنفس الصنف. افحص التاجات، ثم أعد العد.` : 'لا يوجد سبب واضح في الملفات. أعد عد الصنف في الصالة والمخزن.', cv = x.cov - (x.mixQ || 0);
+          return `<article class="cnc-box dsc-card" data-pk="${escHtml(x.item)}">${p ? `<img src="${escHtml(p)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ph',textContent:'لا توجد صورة'}))">` : '<span class="ph">لا توجد صورة</span>'}<div><div class="h"><div><b><bdi>${escHtml(x.desc)}</bdi></b><small><bdi>${escHtml(x.model)}</bdi> <bdi>${escHtml(x.item)}</bdi></small></div><div class="v">${dscC(x.dv)}<small>دينار</small></div></div><p>بالسيستم <b>${x.oh}</b>، انجرد <b>${x.sc}</b>، الفرق <b>${dscN(x.df, 1)}</b></p><span class="cnc-tag ${g[1]}">${g[0]}</span><div class="zs">${z.map(s => `<bdi>${escHtml(s.name || 'No size')} ×${s.oh - s.sc}</bdi>`).join('')}${x.short.length > 7 ? `<bdi>+${x.short.length - 6}</bdi>` : ''}</div><p>${why}${cv > 0 ? ` زيادة في نفس الفاميلي تغطي ${cv}، والباقي للبحث ${x.un}.` : ''}</p></div></article>`;
+        }).join('') : `<section class="cnc-box"><div class="good">${R.shN ? 'كل النقص تغطيه زيادة في نفس الفاميلي.' : 'لا يوجد نقص في هذا الجرد.'}</div></section>`;
       } else {
         b.innerHTML = `<div class="dsc-tl"><input id="dscQ" type="search" placeholder="ابحث بالكود أو الموديل أو الوصف" value="${escHtml(DSC.q)}"><select id="dscSec" aria-label="السكشن"><option value="">كل السكاشن</option>${R.secs.map(s => `<option value="${s.k}" ${s.k === DSC.sec ? 'selected' : ''}>${DSC_AR[s.k]}</option>`).join('')}</select></div><div class="dsc-ch">${[['short', 'نقص'], ['over', 'زيادة'], ['zero', 'لم يُسكن'], ['all', 'الكل']].map(c => `<button type="button" data-c="${c[0]}">${c[1]}</button>`).join('')}</div><section class="cnc-box" id="dscList"></section>`;
         document.getElementById('dscQ').oninput = e => { DSC.q = e.target.value; DSC.lim = 40; dscList(); }; document.getElementById('dscSec').onchange = e => { DSC.sec = e.target.value; DSC.lim = 40; dscList(); };
@@ -12971,7 +13000,7 @@
     // ==================== PICK ITEMS IN ANY REPORT AND EXPORT THEM ====================
     // Same look as Slow Moving (which has its own). No permission of its own: it only offers what the open report already shows.
     // One entry per report: view, rows on screen (sel/key), everything listed now (all), and spec() = what goes into the Excel.
-    const PK = { who: '', mode: {}, sel: {} }, PK_MAX = 400;
+    const PK = { who: '', mode: {}, sel: {} };
     const pkN = n => Math.round(n || 0).toLocaleString('en-US'), pkSum = (l, f) => l.reduce((t, x) => t + (+f(x) || 0), 0), pkDiv = (a, b) => b > 0 ? a / b : '';
     const Q0 = '#,##0;[Red]-#,##0;0', PC0 = '0%;[Red]-0%;0%', V2 = '#,##0.00;[Red]-#,##0.00;0.00';
     // one table of totals: a row per group + the total. cols = [title, list -> value, format]
@@ -13118,7 +13147,6 @@
     }
     async function pkExport(k, btn) {
       const R = PKR[k], l = R.get(pkOf(k)); if (!l.length) return;
-      if (pkItems(l) > PK_MAX) return showToast(`الحد الأعلى ${PK_MAX} صنف في الملف. قلّل التحديد، أو استخدم إكسل التقرير الكامل.`, true);
       const bar = btn.parentNode; bar._busy = true; btn.disabled = true; btn.textContent = 'تحميل…';
       try { const S = R.spec(l); await pkExcel(S, t => { btn.textContent = t; }); }
       catch (e) { showToast(e.message || 'تعذّر تجهيز الإكسل', true); }
@@ -13132,8 +13160,14 @@
       const INK = 'FF2A2622', MUT = 'FF7A7168', BR = 'FF906F49', SOFT = 'FFF3EEE8', W = 'FFFFFFFF', TL = { style: 'thin', color: { argb: 'FFDDD5CA' } }, BX = { top: TL, left: TL, bottom: TL, right: TL }, MID = { vertical: 'middle', horizontal: 'center', wrapText: true };
       const F = (o = {}) => ({ name: 'Arial', size: 10, color: { argb: INK }, ...o }), T = S.table, tiles = {}, ids = {}, wb = new ExcelJS.Workbook(), today = dscDay(dscSer(Date.now())), nItems = S.items || new Set(T.blocks.map(b => b.item)).size;
       const us = [...new Set([...(S.cards || []), ...T.blocks].map(x => velPhoto(x.item, x.bc)).filter(Boolean))];
-      for (let i = 0; i < us.length; i += 8) { await Promise.all(us.slice(i, i + 8).map(async u => { tiles[u] = await smTile(u); })); say(`صور ${Math.min(i + 8, us.length)}/${us.length}`); }
-      say('تجهيز…');
+      // One file for any number of items: above 400 photos each photo gets smaller, so a phone can still build and open the file
+      const TW = Math.max(300, Math.min(432, Math.round(432 * Math.sqrt(400 / (us.length || 1))))), rest = () => new Promise(z => setTimeout(z, 0));
+      const load = async (q, t) => { let i = 0, d = 0; await Promise.all(Array.from({ length: 10 }, async () => { while (i < q.length) { const u = q[i++]; tiles[u] = await smTile(u, TW); if (++d % 10 === 0 || d === q.length) say(`${t} ${d}/${q.length}`); } })); };
+      await load(us, 'صور'); const miss = us.filter(u => !tiles[u]); if (miss.length) await load(miss, 'إعادة');   // a weak network drops some: one more try
+      say('تجهيز…'); await rest();
+      // Excel takes at most 1,026 page breaks in a sheet. The library checks every new merge against all the old ones: skipped, ours never overlap
+      const brk = (ws, r) => { if ((ws._brk = (ws._brk || 0) + 1) <= 1000) ws.getRow(r).addPageBreak(); };
+      const quick = ws => { ws._mergeCellsInternal = function (d, plain) { const m = this.getCell(d.top, d.left); for (let i = d.top; i <= d.bottom; i++) for (let j = d.left; j <= d.right; j++) if (i > d.top || j > d.left) this.getCell(i, j).merge(m, plain); this._merges[m.address] = d; }; return ws; };
       const photo = (ws, u, c0, r0, c1, r1) => { if (!u || !tiles[u]) return false; xlCover(ws, ids[u] ?? (ids[u] = wb.addImage({ base64: tiles[u], extension: 'jpeg' })), c0, r0, c1, r1); return true; };
       const foot = { oddFooter: `&L&8${S.name}&R&8Page &P / &N` }, mar = { left: .3, right: .3, top: .4, bottom: .45, header: .1, footer: .15 };
       const band = (ws, r, n, v, h, f, bg) => { ws.mergeCells(r, 1, r, n); const c = ws.getCell(r, 1); c.value = v; c.font = F(f); c.fill = xlFill(bg); c.alignment = { vertical: 'middle', horizontal: 'left', indent: 1, wrapText: true }; ws.getRow(r).height = h; };
@@ -13145,14 +13179,14 @@
       // ---- Catalog: 2 x 2 cards a page, each section starts a page
       if (S.cards) {
         const CW = 60, PH = 320, ln = { style: 'thin', color: { argb: 'FFCFC5B8' } }, TONE = { g: ['FFE3F1E9', 'FF1F7A4C'], w: ['FFFDF1D6', 'FF8A600A'], b: ['FFFBE1DF', 'FFB3261E'] };
-        const wc = wb.addWorksheet('Catalog', { views: [{ showGridLines: false, zoomScale: 80 }], headerFooter: foot, pageSetup: { orientation: 'portrait', paperSize: 9, scale: 90, horizontalCentered: true, margins: { left: .25, right: .25, top: .3, bottom: .35, header: .1, footer: .15 } } });
+        const wc = quick(wb.addWorksheet('Catalog', { views: [{ showGridLines: false, zoomScale: 80 }], headerFooter: foot, pageSetup: { orientation: 'portrait', paperSize: 9, scale: 90, horizontalCentered: true, margins: { left: .25, right: .25, top: .3, bottom: .35, header: .1, footer: .15 } } }));
         for (let c = 1; c <= 9; c++) wc.getColumn(c).width = c % 5 === 0 ? 1.3 : (CW - 5) / 7;
         const cell = (r, c, c2, v, f, al = 'center') => { if (c2 > c) wc.mergeCells(r, c, r, c2); const e = wc.getCell(r, c); e.value = v; e.font = { name: 'Arial', ...f }; e.alignment = { ...MID, horizontal: al }; return e; };
         const secs = [...new Set(S.cards.map(x => x.sec))].sort((a, b) => PK_SEC.indexOf(a) - PK_SEC.indexOf(b)); let r = 1;
         for (const s of secs) {
           const q = S.cards.filter(x => x.sec === s);
           for (let i = 0; i < q.length; i += 4) {
-            if (r > 1) wc.getRow(r - 1).addPageBreak();
+            if (r > 1) brk(wc, r - 1); if (i % 200 === 0) await rest();
             wc.getRow(r).height = 26; cell(r++, 1, 9, `${s}  ·  ${q.length} ${q.length > 1 ? 'items' : 'item'}  ·  ${S.name}`, { size: 11, bold: true, color: { argb: W } }).fill = xlFill(INK); wc.getRow(r++).height = 6;
             for (let j = i; j < Math.min(i + 4, q.length); j += 2) {
               [PH * .75, 20, 26, 13, 19, 12, 15, 12, 15, 22].forEach((v, z) => { wc.getRow(r + z).height = v; });
@@ -13173,13 +13207,13 @@
       }
 
       // ---- The report's own numbers: one block per item (or colour), photo first
-      const PY = 128, nc = T.cols.length + 1, nh = T.cols.filter(c => c[3] === 1).length, wt = wb.addWorksheet(T.name, { views: [{ showGridLines: false, state: 'frozen', ySplit: 2, xSplit: 1 }], headerFooter: foot, pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '1:2', margins: mar } });
+      const PY = 128, nc = T.cols.length + 1, nh = T.cols.filter(c => c[3] === 1).length, wt = quick(wb.addWorksheet(T.name, { views: [{ showGridLines: false, state: 'frozen', ySplit: 2, xSplit: 1 }], headerFooter: foot, pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '1:2', margins: mar } }));
       wt.getColumn(1).width = 13; T.cols.forEach((c, i) => { wt.getColumn(i + 2).width = c[1]; });
       band(wt, 1, nc, `${S.name}  ·  ${T.name}  ·  ${pkN(nItems)} items`, 26, { size: 13, bold: true, color: { argb: W } }, INK); head(wt, 2, ['Photo', ...T.cols.map(c => c[0])]);
       let r = 3; const PAGE = 520 / fit([13, ...T.cols.map(c => c[1])], 795) - 80; let used = 0;
       for (const b of T.blocks) {
         const m = b.rows.length, two = b.rows.some(v => v.some(x => typeof x === 'string' && x.includes('\n'))), k = Math.min(m, two ? 3 : 5), px = PY / k, r0 = r, h = px * .75 * m;
-        if (used && used + h > PAGE) { wt.getRow(r - 1).addPageBreak(); used = 0; } used += h;
+        if (used && used + h > PAGE) { brk(wt, r - 1); used = 0; } used += h;
         b.rows.forEach(v => { const row = wt.getRow(r++); row.height = px * .75; ['', ...(b.head || []), ...v].forEach((x, i) => { const c = T.cols[i - 1] || []; put(row.getCell(i + 1), x, c[2], { bold: c[0] === 'Pieces' || c[0] === 'Total' || i === 1 }); }); });
         if (m > 1) for (let c = 1; c <= nh + 1; c++) wt.mergeCells(r0, c, r - 1, c);
         for (let c = 1; c <= nc; c++) wt.getCell(r - 1, c).border = { ...BX, bottom: { style: 'medium', color: { argb: BR } } };
@@ -13202,6 +13236,7 @@
         const line = (v, b) => { v.forEach((x, i) => { const c = put(ws.getCell(n, i + 1), x, t.cols[i][1], { bold: b || !i }); if (!i) c.alignment = { ...MID, horizontal: 'left', indent: 1 }; if (b) c.fill = xlFill('FFEFE6DA'); }); ws.getRow(n++).height = String(v[0]).length > 15 ? 30 : 20; };
         t.rows.forEach(v => line(v)); if (t.total && t.rows.length > 1) line(t.total, true); ws.getRow(n++).height = 12;
       }
+      say('حفظ…'); await rest();
       await xlSave(wb, S.file || `${S.name} - ${nItems} items${S.cost ? ' - With Cost' : ''} ${today}.xlsx`);
     }
     pkInit();
