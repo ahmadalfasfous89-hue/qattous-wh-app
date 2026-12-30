@@ -3676,6 +3676,15 @@
   <!-- ===== Physical count sessions check (manage_users only, never a store account) ===== -->
   <style>
     .cnc { --open:#e9b872; }
+    .cz-tabs { display:flex; gap:4px; background:var(--v2-surface); border:1px solid var(--v2-line); border-radius:15px; padding:4px; margin-bottom:12px; } .cz-tabs button { flex:1; min-height:42px; border:0; border-radius:11px; background:none; color:var(--v2-muted); font:inherit; font-size:.84rem; font-weight:600; cursor:pointer; white-space:nowrap; padding:0 4px; } .cz-tabs .on { background:var(--v2-bronze); color:#fff; } .cz-tabs i { font-style:normal; background:var(--v2-bad); color:#fff; border-radius:9px; padding:1px 7px; font-size:.72rem; margin-inline-start:5px; }
+    .cz-t { font-size:.95rem; font-weight:600; margin:16px 4px 8px; color:var(--v2-ink); } .cz-h { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; } .cz-h h4 { line-height:1.5; }
+    .cz-2 { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:8px; align-items:center; margin:12px 0; } .cz-z { background:var(--v2-bg); border:1px solid var(--v2-line); border-radius:14px; padding:10px; min-width:0; } .cz-z small, .cz-z span { display:block; font-size:.74rem; color:var(--v2-muted); line-height:1.6; } .cz-z b { font-size:1.35rem; font-weight:700; line-height:1.3; } .cz-z em { font-style:normal; font-weight:600; font-size:.86rem; } .cz-m { text-align:center; color:var(--v2-bad); max-width:62px; } .cz-m b { display:block; font-size:1.15rem; } .cz-m span { font-size:.7rem; line-height:1.4; display:block; }
+    .cnc-box.cz-p ul { margin:0; font-size:.83rem; line-height:1.8; } .cz-do { background:var(--v2-bronze-t); border-radius:12px; padding:9px 12px; margin:10px 0 0; font-size:.84rem; line-height:1.8; }
+    .cz-r { display:grid; grid-template-columns:44px minmax(0,1fr) 40px 40px; gap:9px; align-items:center; padding:8px 4px; border-top:1px solid var(--v2-line); } .cz-r.one { grid-template-columns:44px minmax(0,1fr) 46px; } .cz-r img, .cz-r .ph { width:44px; height:58px; object-fit:contain; border-radius:9px; background:var(--v2-bronze-t); } .cz-r b { font-size:.82rem; font-weight:600; } .cz-r small { display:block; font-size:.74rem; color:var(--v2-muted); line-height:1.55; overflow-wrap:anywhere; } .cz-r i { font-style:normal; font-weight:700; text-align:center; } .cz-r.hd { border:0; padding-bottom:2px; } .cz-r.hd i { font-size:.76rem; color:var(--v2-muted); } .cz-r.df { background:var(--v2-warn-t); border-radius:9px; }
+    .cz-u { display:block; width:100%; background:none; border:0; border-top:1px solid var(--v2-line); padding:11px 2px; font:inherit; color:inherit; text-align:start; cursor:pointer; } .cz-u:first-child, .cz-zn:first-child, .cnc-box > .cz-r:first-child { border-top:0; } .cz-u .r { display:flex; justify-content:space-between; font-weight:600; } .cz-u small { font-size:.75rem; color:var(--v2-muted); } .cz-u em { font-style:normal; color:var(--v2-bad); font-weight:600; } .cz-bar { display:block; height:6px; border-radius:6px; background:var(--v2-bronze-t); margin:7px 0 5px; overflow:hidden; } .cz-bar i { display:block; height:100%; border-radius:6px; background:var(--v2-bronze); }
+    .cz-ch { display:flex; gap:7px; flex-wrap:wrap; margin-bottom:10px; } .cz-ch button { min-height:40px; padding:0 15px; border-radius:12px; border:1px solid var(--v2-line); background:var(--v2-surface); color:var(--v2-ink); font:inherit; font-size:.84rem; font-weight:600; cursor:pointer; } .cz-ch .on { background:var(--v2-bronze); border-color:var(--v2-bronze); color:#fff; } .cz-ch.two button { flex:1; }
+    .cz-q { width:100%; min-height:46px; border-radius:14px; border:1px solid var(--v2-line); background:var(--v2-surface); color:var(--v2-ink); padding:0 14px; font:inherit; font-size:16px; margin-bottom:10px; } .cnc-box details.cz-zn { margin:0; border-top:1px solid var(--v2-line); } .cz-zn summary { display:flex; align-items:center; gap:9px; min-height:48px; flex-wrap:wrap; padding:6px 2px; } .cz-zn summary b { font-size:1rem; } .cz-zn summary > span:not(.cnc-tag) { font-size:.75rem; font-weight:400; color:var(--v2-muted); } .cz-zn summary em { font-style:normal; margin-inline-start:auto; } .cz-more { width:100%; min-height:46px; border:0; background:none; color:var(--v2-bronze); font:inherit; font-weight:600; cursor:pointer; }
+    .cz-z .cz-who { display:block; width:100%; min-height:44px; margin:6px 0; padding:5px 10px; border:0; border-radius:10px; background:var(--v2-bronze-t) !important; color:var(--v2-ink); font:inherit; font-size:.95rem; font-weight:700; line-height:1.4; text-align:start; cursor:pointer; } .cz-who bdi { white-space:nowrap; } .cz-who s { display:block; text-decoration:none; font-size:.72rem; font-weight:400; color:var(--v2-muted); } .cz-2 { align-items:stretch; } .cz-m { align-self:center; }
     .cnc-box { background:var(--v2-surface); border:1px solid var(--v2-line); border-radius:18px; padding:14px; margin-bottom:12px; color:var(--v2-ink); text-align:start; }
     .cnc-box h4 { margin:0; font-size:.98rem; font-weight:600; } .cnc-box h4 + p { margin:0 0 8px; font-size:.78rem; color:var(--v2-muted); }
     .cnc-box .none { font-size:.82rem; color:var(--v2-muted); margin:6px 0; line-height:1.7; } .cnc-box .good { color:var(--v2-ok); font-weight:600; font-size:.86rem; margin-top:8px; }
@@ -11544,16 +11553,17 @@
     const CNC_SPLIT = 150, CNC_OPEN = 15 / 1440;                       // a jump over 150 numbers into another thousand = another series; 15 min = still being counted
     const cncDay = (d, t, u, q) => { const k = Math.floor(t + 1e-9), x = d[k] = d[k] || {}, y = x[u] = x[u] || [0, 0, t, t]; y[0]++; y[1] += q; if (t < y[2]) y[2] = t; if (t > y[3]) y[3] = t; };
     const cncAggregate = rows => {
-      const h = rows[0].map(x => String(x || '').trim()), c = n => h.indexOf(n), I = { s: c('Phys. Inv. Session'), u: c('User ID'), t: c('Scanned Date/Time'), l: c('Location Code'), q: c('Quantity'), d: c('Deleted Date/Time') };
+      const h = rows[0].map(x => String(x || '').trim()), c = n => h.indexOf(n), I = { s: c('Phys. Inv. Session'), u: c('User ID'), t: c('Scanned Date/Time'), l: c('Location Code'), q: c('Quantity'), d: c('Deleted Date/Time'), b: c('Barcode No.'), i: c('Item No.'), n: c('Item Description') }, PZ = {};
       for (const [k, n] of [['s', 'Phys. Inv. Session'], ['u', 'User ID'], ['t', 'Scanned Date/Time'], ['l', 'Location Code']]) if (I[k] < 0) throw new Error('العمود ' + n + ' غير موجود بالشيت');
       const out = {};
       for (let i = 1; i < rows.length; i++) {
         const r = rows[i]; if (!r || !r[I.l]) continue; if (I.d >= 0 && r[I.d]) continue;
-        const o = out[r[I.l]] = out[r[I.l]] || { loc: r[I.l], rows: 0, units: 0, last: 0, noSess: 0, nd: {}, sess: {} }, name = String(r[I.s] || '').trim(), t = +r[I.t] || 0, q = +r[I.q] || 0, u = String(r[I.u] || '').trim();
-        o.rows++; o.units += q; if (t > o.last) o.last = t; if (!/\d$/.test(name)) { o.noSess++; cncDay(o.nd, t, u, q); continue; }
+        const o = out[r[I.l]] = out[r[I.l]] || { loc: r[I.l], rows: 0, units: 0, last: 0, noSess: 0, nd: {}, sess: {} }, name = String(r[I.s] || '').trim(), t = +r[I.t] || 0, q = +r[I.q] || 0, u = String(r[I.u] || '').trim(), pz = PZ[r[I.l]] = PZ[r[I.l]] || czPack(), put = s => { if (I.b >= 0 && I.i >= 0) pz.add(o, s, String(r[I.b] || '').trim(), String(r[I.i] || '').trim(), I.n < 0 ? '' : r[I.n], u, t, q); };
+        o.rows++; o.units += q; if (t > o.last) o.last = t; if (!/\d$/.test(name)) { o.noSess++; cncDay(o.nd, t, u, q); put(); continue; }
         const s = o.sess[name] = o.sess[name] || { name, n: +name.match(/\d+$/)[0], u: {}, d: {}, rows: 0, units: 0, a: t, b: t };
-        s.u[u] = (s.u[u] || 0) + 1; cncDay(s.d, t, u, q); s.rows++; s.units += q; if (t < s.a) s.a = t; if (t > s.b) s.b = t;
+        s.u[u] = (s.u[u] || 0) + 1; cncDay(s.d, t, u, q); put(s); s.rows++; s.units += q; if (t < s.a) s.a = t; if (t > s.b) s.b = t;
       }
+      for (const l in out) if (PZ[l] && I.b >= 0 && I.i >= 0) PZ[l].end(out[l]);
       return Object.values(out).map(o => ({ ...o, sess: Object.values(o.sess) }));
     };
     const cncShape = n => n.replace(/^\d{8}/, '').replace(/\d+$/, '');
@@ -11677,7 +11687,7 @@
 
     async function openCount(loc) {
       if (!canCount()) return;
-      const v = document.getElementById('cncView'); CNC.cur = loc;
+      const v = document.getElementById('cncView'); CNC.cur = loc; Object.assign(CZ, { tab: 'chk', user: '', day: 0, q: '' });
       if (v.hidden) backPush(closeCount);
       v.hidden = false; document.body.style.overflow = 'hidden'; cncBind();
       document.getElementById('cncTitle').textContent = 'جرد ' + cncName(loc); document.getElementById('cncSub').textContent = loc;
@@ -11688,7 +11698,8 @@
     function closeCount(fromBack) {
       const v = document.getElementById('cncView'); if (v.hidden) return;
       v.hidden = true; document.body.style.overflow = ''; CNC.cur = '';
-      if (fromBack !== true) backDrop(closeCount);
+      if (fromBack !== true) { if (CZ.user) backDrop(czBackUser); backDrop(closeCount); }
+      CZ.user = '';
       cncCard();
     }
     function cncGap(g) {
@@ -11702,9 +11713,15 @@
       const o = CNC.d[CNC.cur]; if (!o) return;
       const r = cncAnalyze(o, CNC.ed[CNC.cur]), first = Math.min(...r.all.map(x => x.a)), bad = r.multi.length + r.dup.length + r.odd.length, sec = (id, t, h) => `<section class="cnc-box" id="${id}"><h4>${t}</h4>${h}</section>`;
       document.getElementById('cncSub').innerHTML = `${escHtml(r.loc)}، آخر سكان ${cncT(r.last)}`; document.getElementById('cncXl').hidden = false;
+      if (CZ.tab !== 'chk') {
+        const b = document.getElementById('cncBody'), q = document.activeElement && document.activeElement.id === 'czQ' ? document.activeElement.selectionStart : -1;
+        b.innerHTML = czTabs(o, r) + (CZ.tab === 'sim' ? czSimHtml(o, r) : CZ.user !== '' ? czUserHtml(o, r) : czUsersHtml(o, r)); document.getElementById('cncXl').hidden = !o.bc;
+        const e = document.getElementById('czQ'); if (e) { if (q >= 0) { e.focus(); e.setSelectionRange(q, q); } e.oninput = () => { CZ.q = e.value; CZ.lim = 40; clearTimeout(CZ.t); CZ.t = setTimeout(cncRender, 250); }; }
+        return;
+      }
       const head = r.miss ? (r.miss === 1 ? 'سيشين واحد مفقود' : r.miss === 2 ? 'سيشينان مفقودان' : r.miss <= 10 ? r.miss + ' سيشينات مفقودة' : r.miss + ' سيشين مفقود') : bad ? 'التسلسل كامل، وتوجد ملاحظات' : r.open ? 'لا يوجد مفقود، والجرد لسا شغال' : 'كل السيشينات موجودة وسليمة';
       const kpi = (id, n, t, w) => `<button type="button" data-cncgo="${id}" class="${n ? 'bad' : w ? 'warn' : 'ok'}"><b>${n}</b><span>${t}</span></button>`;
-      document.getElementById('cncBody').innerHTML = `${CNC.unsaved[r.loc] ? `<div class="cnc-err">هذه النتيجة غير محفوظة وتظهر على هذا الجهاز فقط. ${escHtml(CNC.unsaved[r.loc])}</div>` : ''}${r.last - first > 10 ? `<div class="cnc-err">الشيت فيه سكانات من ${cncT(first)} إلى ${cncT(r.last)}، وقد يحتوي أكثر من جرد. نزّل الشيت لجرد واحد فقط.</div>` : ''}
+      document.getElementById('cncBody').innerHTML = `${czTabs(o, r)}${CNC.unsaved[r.loc] ? `<div class="cnc-err">هذه النتيجة غير محفوظة وتظهر على هذا الجهاز فقط. ${escHtml(CNC.unsaved[r.loc])}</div>` : ''}${r.last - first > 10 ? `<div class="cnc-err">الشيت فيه سكانات من ${cncT(first)} إلى ${cncT(r.last)}، وقد يحتوي أكثر من جرد. نزّل الشيت لجرد واحد فقط.</div>` : ''}
         <section class="cnc-hero"><h3>${head}</h3><p>${cncN(r.sessions)} سيشين، ${cncN(r.rows)} سكان، ${cncN(r.units)} قطعة، ${r.users} يوزر</p><div class="cnc-t">${kpi('cncSer', r.miss, 'سيشين مفقود', r.open)}${kpi('cncMu', r.multi.length, 'عليه أكثر من يوزر')}${kpi('cncDup', r.dup.length, 'رقم مكرر')}</div></section>
         <div id="cncSer">${r.series.map(s => { const M = s.gaps.filter(g => !g.open), O = s.gaps.filter(g => g.open); return `<section class="cnc-box"><div class="cnc-sh"><select data-cncty="${s.key}" aria-label="نوع السيشينات">${Object.entries(CNC_TY).map(([k, t]) => `<option value="${k}" ${k === s.type ? 'selected' : ''}>${t}</option>`).join('')}</select>${s.miss ? `<span class="cnc-tag bad">${s.miss} مفقود</span>` : '<span class="cnc-tag ok">لا يوجد مفقود</span>'}${s.open ? `<span class="cnc-tag warn">${s.open} لسا ما وصل</span>` : ''}<span class="n">${cncN(s.found)} سيشين، ${cncN(s.rows)} سكان، ${cncN(s.units)} قطعة</span></div>
           <div class="cnc-r"><label>من <input inputmode="numeric" data-cncr="from" data-k="${s.key}" value="${s.from}"></label><label>إلى <input inputmode="numeric" data-cncr="to" data-k="${s.key}" value="${s.to}"></label></div>
@@ -11726,8 +11743,9 @@
     function cncBind() {
       if (CNC.bound) return; CNC.bound = true;
       const v = document.getElementById('cncView');
-      document.getElementById('cncBack').onclick = () => closeCount();
-      document.getElementById('cncXl').onclick = async e => { const b = e.currentTarget, h = b.innerHTML; b.disabled = true; try { await cncExport(); } catch (x) { showToast(x.message || 'تعذّر تجهيز الإكسل', true); } finally { b.disabled = false; b.innerHTML = h; } };
+      document.getElementById('cncBack').onclick = () => { if (CZ.user !== '') { backDrop(czBackUser); czBackUser(); } else closeCount(); };
+      v.addEventListener('click', czClick); v.addEventListener('toggle', czToggle, true);
+      document.getElementById('cncXl').onclick = async e => { const b = e.currentTarget, h = b.innerHTML; b.disabled = true; try { if (CZ.tab === 'chk') await cncExport(); else await czExport(s => { b.textContent = s; }); } catch (x) { showToast(x.message || 'تعذّر تجهيز الإكسل', true); } finally { b.disabled = false; b.innerHTML = h; } };
       v.addEventListener('click', e => { const t = e.target.closest('[data-cncgo]'); if (t) document.getElementById(t.dataset.cncgo).scrollIntoView({ behavior: 'smooth', block: 'center' }); });
       v.addEventListener('change', e => {
         const t = e.target, loc = CNC.cur, E = CNC.ed[loc] = CNC.ed[loc] || {}, k = t.dataset.cncty || t.dataset.k; if (!k) return;
@@ -11764,6 +11782,160 @@
       add('Duplicates', ['Session No.', 'Session name', 'Scans', 'User'], r.dup.flatMap(x => x.names.map(s => [x.n, s.name, s.rows, us(s)])), [13, 26, 9, 16]);
       add('All sessions', ['Session No.', 'Session name', 'User', 'Scans', 'Pieces', 'First scan', 'Last scan'], r.all.map(x => [x.n, x.names.map(s => s.name).join(' / '), us(x), x.rows, x.units, cncTm(x.a), cncTm(x.b)]), [13, 26, 14, 9, 9, 14, 14]);
       await xlSave(wb, `Count Check ${cncName(r.loc)} ${cncTm(r.last).slice(0, 5)}.xlsx`);
+    }
+    // ==================== COUNT: SIMILAR ZONES + WHAT EACH USER COUNTED ====================
+    // A zone = one "Phys. Inv. Session". The sheet kept per store now also holds what was scanned in each zone:
+    // o.bc = [[barcode, item]], o.it = { item: description }, session.z = { user: { day: [barcode index, or [index, quantity]] in scan order } }.
+    const CZ_SIM = .95, CZ_MIN = 5, CZ = { tab: 'chk', user: '', day: 0, by: 'zone', q: '', lim: 40, cache: new WeakMap() };
+    const czPack = () => {
+      const bm = new Map(), T = [];
+      return { bc: [], it: {}, add(o, s, bc, item, desc, u, t, q) { let i = bm.get(bc); if (i == null) { bm.set(bc, i = this.bc.length); this.bc.push([bc, item]); if (!(item in this.it)) this.it[item] = String(desc || '').trim(); } T.push([t, s || o, u, i, q]); },
+        end(o) { o.bc = this.bc; o.it = this.it; T.sort((a, b) => a[0] - b[0]); for (const [t, s, u, i, q] of T) { const k = Math.floor(t + 1e-9), x = (s.z = s.z || {}), y = (x[u] = x[u] || {}); (y[k] = y[k] || []).push(q === 1 ? i : [i, q]); } } };
+    };
+    // Pieces of each user inside one zone, the biggest first
+    const czUp = s => { const U = {}; for (const u in s.z || {}) for (const k in s.z[u]) for (const e of s.z[u][k]) U[u] = (U[u] || 0) + (Array.isArray(e) ? e[1] : 1); return Object.entries(U).sort((a, b) => b[1] - a[1]); };
+    const czWho = z => z.up.length > 1 ? z.up.map(([u, n]) => `${u} (${n})`).join(' + ') : z.us.join(' + ');
+    const czLcs = (a, b) => {
+      if (a.length * b.length > 15e6) return null;
+      let p = new Uint16Array(b.length + 1);
+      for (const x of a) { const c = new Uint16Array(b.length + 1); for (let j = 0; j < b.length; j++) c[j + 1] = x === b[j] ? p[j] + 1 : Math.max(p[j + 1], c[j]); p = c; }
+      return p[b.length];
+    };
+    // Every zone against every other one. same = 95%+ of both; in = 95%+ of the smaller one is inside the bigger one;
+    // qty = the same barcodes but other quantities; weak = under 5 pieces or one barcode only, usually chance.
+    function czBuild(o, r) {
+      if (CZ.cache.has(o)) return CZ.cache.get(o);
+      if (!o.bc) return null;
+      const ty = new Map(); r.series.forEach(s => s.nums.forEach(n => ty.set(n, s.type)));
+      const Z = o.sess.map((s, id) => { const q = new Map(), seq = []; for (const u in s.z) for (const k in s.z[u]) for (const e of s.z[u][k]) { const [i, n] = Array.isArray(e) ? e : [e, 1]; seq.push(i); q.set(i, (q.get(i) || 0) + n); } return { id, s, n: s.n, name: s.name, type: ty.get(s.n) || '', us: Object.keys(s.u), up: czUp(s), units: s.units, a: s.a, b: s.b, q, seq, sim: [] }; });
+      const ix = new Map(); Z.forEach(z => z.q.forEach((n, i) => { if (n > 0) (ix.get(i) || ix.set(i, []).get(i)).push([z.id, n]); }));
+      const P = new Map(), N = Z.length;
+      ix.forEach(l => { for (let a = 0; a < l.length; a++) for (let b = a + 1; b < l.length; b++) { const k = l[a][0] * N + l[b][0], x = P.get(k); if (x) { x[0] += Math.min(l[a][1], l[b][1]); x[1]++; } else P.set(k, [Math.min(l[a][1], l[b][1]), 1]); } });
+      const L = [];
+      P.forEach(([common, bars], k) => {
+        let A = Z[Math.floor(k / N)], B = Z[k % N]; if (B.units > A.units || (B.units === A.units && B.a < A.a)) [A, B] = [B, A];   // A = the bigger, or the earlier one
+        const m = B.units, M = A.units; if (!(m > 0)) return;
+        const kind = common / M >= CZ_SIM ? 'same' : common / m >= CZ_SIM ? 'in' : bars >= CZ_MIN && bars / Math.max(A.q.size, B.q.size) >= CZ_SIM ? 'qty' : ''; if (!kind) return;
+        const weak = m < CZ_MIN || B.q.size < 2, lcs = weak || B.q.size < CZ_MIN ? null : czLcs(B.seq, A.seq), p = { kind, weak, A, B, common, pct: common / (kind === 'in' ? m : M), order: lcs == null ? null : lcs / B.seq.length };
+        p.sure = !weak && kind !== 'qty' && p.order != null && p.order >= .8; L.push(p); if (!weak) { A.sim.push(B); B.sim.push(A); }
+      });
+      const w = p => (p.weak ? 0 : 100) + (p.kind === 'same' ? 30 : p.kind === 'in' ? 20 : 10) + (p.sure ? 40 : 0);
+      L.sort((a, b) => w(b) - w(a) || b.common - a.common);
+      const res = { Z, L, strong: L.filter(p => !p.weak), weak: L.filter(p => p.weak) }; CZ.cache.set(o, res); return res;
+    }
+    const czZn = z => z.n == null ? 'بدون رقم' : z.n, czGap = p => { const h = Math.max(0, Math.max(p.A.a, p.B.a) - Math.min(p.A.b, p.B.b)) * 24; return h < 1 ? Math.round(h * 60) + ' دقيقة' : h < 48 ? Math.round(h) + ' ساعة' : Math.round(h / 24) + ' يوم'; };
+    const czReg = bc => (cloudBundle && cloudBundle.reg_by_bc && cloudBundle.reg_by_bc[bc]) || null;
+    const czSize = bc => { const r = czReg(bc), v = r && String(r[1] || ''), k = v ? v.lastIndexOf('/') : -1; return v ? (k < 0 ? [v, ''] : [v.slice(0, k), v.slice(k + 1)]) : ['', '']; };
+    // Small to big: baby months (6-9), then years and numbers (1Y, 5-6 Y, 08, 34), then letters
+    const czSz = s => { const v = String(s || '').trim().toUpperCase(), m = v.match(/^(\d*)(X*)(S|M|L)$/); if (m) { const x = m[1] ? +m[1] : m[2].length; return 1000 + (m[3] === 'M' ? 0 : m[3] === 'S' ? -10 - x : 10 + x); } const n = parseFloat(v); return isNaN(n) ? 2000 : /^\d+\s*-\s*\d+$/.test(v) ? n : 100 + n; };
+    const czTitle = p => p.weak ? 'تشابه ضعيف' : p.kind === 'same' ? (p.sure ? 'نفس الزون معدود مرتين على الأغلب' : 'زونان بنفس البضاعة') : p.kind === 'in' ? (p.sure ? 'الزون الصغير معدود داخل الكبير على الأغلب' : 'بضاعة الزون الصغير كلها موجودة في الكبير') : 'نفس الباركودات والكميات مختلفة';
+    // Plain reasons, so the reader knows what to look at on the floor
+    function czWhy(p) {
+      const { A, B } = p, l = [], pc = Math.round((p.order || 0) * 100), dg = n => String(n).split('').sort().join('');
+      if (p.order != null) l.push(p.order >= .8 ? `القطع مسكنة بنفس الترتيب تقريباً (${pc}%)، وهذا يحدث عادة عندما ينعدّ نفس الرف مرتين.` : 'ترتيب السكان مختلف، فممكن تكون بضاعة متشابهة موجودة في مكانين.');
+      if (A.n !== B.n && dg(A.n) === dg(B.n)) l.push(`الرقمان <b>${A.n}</b> و<b>${B.n}</b> فيهما نفس الخانات بترتيب مختلف. ممكن رقم الزون انكتب غلط.`);
+      if (A.type && B.type && A.type !== B.type) l.push(`واحد في ${CNC_TY[A.type]} وواحد في ${CNC_TY[B.type]}، وبينهما ${czGap(p)}. ممكن البضاعة انتقلت بين العدّتين.`);
+      const both = A.us.filter(u => B.us.includes(u)); l.push(both.length ? `<bdi>${escHtml(both.join(' + '))}</bdi> سكن في الزونين.` : 'كل زون عدّه يوزر مختلف.');
+      return l;
+    }
+    const czDo = p => p.kind === 'qty' ? 'شيك الزونين وتأكد من الكميات.' : `اذهب إلى الزونين <b>${czZn(p.A)}</b> و<b>${czZn(p.B)}</b>. إذا كانت البضاعة في مكان واحد فقط، فالجرد زائد <b>${cncN(p.common)}</b> قطعة ويجب إلغاء واحد منهما.`;
+    const czRows = (o, p) => [...new Set([...p.B.q.keys(), ...p.A.q.keys()])].map(i => { const [bc, item] = o.bc[i], [c, z] = czSize(bc); return { bc, item, d: o.it[item] || '', c, z, a: p.A.q.get(i) || 0, b: p.B.q.get(i) || 0 }; }).sort((x, y) => (y.b > 0) - (x.b > 0) || Math.abs(y.a - y.b) - Math.abs(x.a - x.b) || x.item.localeCompare(y.item) || x.c.localeCompare(y.c) || czSz(x.z) - czSz(y.z));
+    const czImg = (item, bc) => { const u = velPhoto(item, bc); return u ? `<img loading="lazy" src="${escHtml(u)}" alt="" onerror="this.style.visibility='hidden'">` : '<span class="ph"></span>'; };
+    function czCard(p, i) {
+      const z = (x, t) => `<div class="cz-z"><small>${t}</small><b>${czZn(x)}</b>${x.up.map(([u, n]) => `<button type="button" class="cz-who" data-czu="${escHtml(u)}"><bdi>${escHtml(u || '-')}</bdi><s>${cncN(n)} قطعة</s></button>`).join('')}<span>${x.type ? CNC_TY[x.type] + '، ' : ''}${cncT(x.a)}</span><em>المجموع ${cncN(x.units)}</em></div>`, same = p.A.units === p.B.units;
+      return `<section class="cnc-box cz-p"><div class="cz-h"><h4>${czTitle(p)}</h4><span class="cnc-tag ${p.sure ? 'bad' : 'warn'}">${p.kind === 'qty' ? 'نفس الأصناف' : Math.floor(p.pct * 100) + '%'}</span></div>
+        <div class="cz-2">${z(p.A, same ? 'الأول' : 'الكبير')}<div class="cz-m"><b>${cncN(p.common)}</b><span>قطعة مشتركة</span></div>${z(p.B, same ? 'الثاني' : 'الصغير')}</div>
+        <ul>${czWhy(p).map(x => `<li>${x}</li>`).join('')}</ul><p class="cz-do">${czDo(p)}</p><details data-czp="${i}"><summary>قارن الأصناف بين الزونين</summary><div></div></details></section>`;
+    }
+    function czCmp(o, p) {
+      const R = czRows(o, p), one = R.filter(x => x.b > 0), rest = R.filter(x => !x.b), row = x => `<div class="cz-r ${x.a === x.b ? '' : 'df'}">${czImg(x.item, x.bc)}<div><b><bdi>${escHtml(x.item)}</bdi></b><small>${escHtml(x.d)}</small><small><bdi>${escHtml([x.c, x.z].filter(Boolean).join(' / ') || x.bc)}</bdi></small></div><i>${x.a}</i><i>${x.b}</i></div>`;
+      return `<div class="cz-r hd"><span></span><div></div><i>${czZn(p.A)}</i><i>${czZn(p.B)}</i></div>${one.slice(0, 150).map(row).join('')}${rest.length ? `<p class="none">في الزون ${czZn(p.A)} يوجد أيضاً ${cncN(rest.reduce((t, x) => t + x.a, 0))} قطعة غير موجودة في ${czZn(p.B)}.</p>` : ''}`;
+    }
+    const czOld = '<div class="cnc-box"><p class="none" style="margin:0">هذا الشيت محفوظ قبل إضافة هذه الشاشة. ارفع شيت Kapyöd Scans مرة ثانية لتظهر النتيجة.</p></div>';
+    function czSimHtml(o, r) {
+      const S = czBuild(o, r); if (!S) return czOld;
+      const sure = S.strong.filter(p => p.sure), may = S.strong.filter(p => !p.sure), sum = l => l.reduce((t, p) => t + p.common, 0), k = p => S.L.indexOf(p);
+      return `<section class="cnc-hero"><h3>${sure.length ? (sure.length === 1 ? 'حالة واحدة' : sure.length === 2 ? 'حالتان' : sure.length + ' حالات') + ' معدودة مرتين على الأغلب' : 'لا يوجد زون معدود مرتين بشكل مؤكد'}</h3><p>قارنّا ${cncN(S.Z.length)} زون مع بعضها، حسب الباركود والكمية.</p>
+        <div class="cnc-t"><button type="button" data-cncgo="czA" class="${sure.length ? 'bad' : 'ok'}"><b>${sure.length}</b><span>مكرر على الأغلب</span></button><button type="button" data-cncgo="czB" class="${may.length ? 'warn' : 'ok'}"><b>${may.length}</b><span>يحتاج مراجعة</span></button><button type="button" data-cncgo="czA" class="${sure.length ? 'bad' : 'ok'}"><b>${cncN(sum(sure))}</b><span>قطعة زائدة محتملة</span></button></div></section>
+        <div id="czA">${sure.length ? `<h3 class="cz-t">مكرر على الأغلب</h3>${sure.map(p => czCard(p, k(p))).join('')}` : ''}</div><div id="czB">${may.length ? `<h3 class="cz-t">يحتاج مراجعة</h3>${may.map(p => czCard(p, k(p))).join('')}` : ''}</div>
+        ${!S.strong.length ? '<section class="cnc-box"><div class="good" style="margin:0">لا يوجد زونان متطابقان 95% أو أكثر، ولا زون موجود كاملاً داخل زون ثاني.</div></section>' : ''}
+        ${S.weak.length ? `<section class="cnc-box"><details style="margin:0"><summary>تشابه ضعيف (${S.weak.length})</summary><p class="none">زونات فيها أقل من 5 قطع أو باركود واحد فقط. غالباً تشابه بالصدفة.</p>${S.weak.map(p => `<div class="cnc-mu"><div class="r"><b>${czZn(p.B)} و ${czZn(p.A)}</b><span>${cncN(p.common)} قطعة مشتركة</span></div><div class="cnc-un"><span>${czZn(p.B)}: ${cncN(p.B.units)} قطعة، <bdi>${escHtml(p.B.us.join(' + '))}</bdi></span><span>${czZn(p.A)}: ${cncN(p.A.units)} قطعة، <bdi>${escHtml(p.A.us.join(' + '))}</bdi></span></div></div>`).join('')}</details></section>` : ''}`;
+    }
+
+    // ---- What each user counted
+    function czUsers(o, r) {
+      const S = czBuild(o, r); if (!S) return null; if (S.U) return S.U;
+      const U = {}, add = (z, src) => { for (const u in src.z || {}) { const x = U[u] = U[u] || { u, zones: [], units: 0, rows: 0, a: Infinity, b: 0, days: new Set() }; for (const k in src.z[u]) { const e = src.z[u][k], q = new Map(); let n = 0; e.forEach(v => { const [i, c] = Array.isArray(v) ? v : [v, 1]; q.set(i, (q.get(i) || 0) + c); n += c; }); const d = ((z ? src.d : o.nd)[k] || {})[u] || [0, 0, z ? z.a : 0, z ? z.b : 0]; x.zones.push({ z, day: +k, q, units: n, rows: e.length, a: d[2], b: d[3] }); x.units += n; x.rows += e.length; x.a = Math.min(x.a, d[2]); x.b = Math.max(x.b, d[3]); x.days.add(+k); } } };
+      S.Z.forEach(z => add(z, z.s)); add(null, o);
+      Object.values(U).forEach(x => { x.zones.sort((a, b) => a.a - b.a); x.nz = new Set(x.zones.filter(y => y.z).map(y => y.z.id)).size; x.sim = new Set(x.zones.filter(y => y.z && y.z.sim.length).map(y => y.z.id)).size; });
+      return S.U = Object.values(U).sort((a, b) => b.units - a.units);
+    }
+    // One line per item + colour, with its sizes and the zones it was counted in
+    function czItems(o, zones) {
+      const M = new Map(); for (const y of zones) y.q.forEach((n, i) => { const [bc, item] = o.bc[i], [c, z] = czSize(bc), k = item + '|' + c, x = M.get(k) || M.set(k, { item, c, bc, d: o.it[item] || '', n: 0, sz: new Map(), zs: new Set() }).get(k); x.n += n; x.sz.set(z || bc, (x.sz.get(z || bc) || 0) + n); x.zs.add(y.z ? y.z.n : 'بدون رقم'); });
+      for (const x of M.values()) x.sz = new Map([...x.sz].sort((a, b) => czSz(a[0]) - czSz(b[0])));
+      return [...M.values()].sort((a, b) => b.n - a.n);
+    }
+    const czMark = z => z && z.sim.length ? `<span class="cnc-tag bad">يشبه ${z.sim.slice(0, 2).map(czZn).join(' و ')}</span>` : '';
+    function czUsersHtml(o, r) {
+      const U = czUsers(o, r); if (!U) return czOld; const mx = U[0] ? U[0].units : 1;
+      return `<section class="cnc-hero"><h3>${U.length} يوزر، ${cncN(o.units)} قطعة</h3><p>اضغط على اليوزر لعرض كل ما جرده، أو حمّل إكسل لكل اليوزرات.</p></section><section class="cnc-box" style="padding-block:4px">${U.map(x => `<button type="button" class="cz-u" data-czu="${escHtml(x.u)}"><span class="r"><b><bdi>${escHtml(x.u || '-')}</bdi></b><span>${cncN(x.units)} قطعة</span></span><span class="cz-bar"><i style="width:${Math.max(1, x.units / mx * 100)}%"></i></span><small>${x.nz} زون، ${cncT(x.a)} إلى ${cncT(x.b)}${x.sim ? `، <em>${x.sim} زون عليه ملاحظة تشابه</em>` : ''}</small></button>`).join('')}</section>`;
+    }
+    function czPick(o, r) { const x = (czUsers(o, r) || []).find(v => v.u === CZ.user); return x && { x, zones: x.zones.filter(y => !CZ.day || y.day === CZ.day) }; }
+    function czUserHtml(o, r) {
+      const P = czPick(o, r); if (!P) return czOld; const { x, zones } = P, days = [...x.days].sort(), Q = CZ.q.trim().toLowerCase(), sum = zones.reduce((t, y) => t + y.units, 0), items = czItems(o, zones);
+      const hit = (...v) => !Q || v.some(s => String(s == null ? '' : s).toLowerCase().includes(Q)), it = i => `<div class="cz-r one">${czImg(i.item, i.bc)}<div><b><bdi>${escHtml(i.item)}</bdi></b><small>${escHtml(i.d)}${i.c ? '، ' + escHtml(i.c) : ''}</small><small><bdi dir="ltr">${[...i.sz].map(([s, n]) => `${escHtml(s)}: ${n}`).join('  ·  ')}</bdi></small>${CZ.by === 'item' ? `<small>زون ${[...i.zs].slice(0, 6).join('، ')}${i.zs.size > 6 ? ` و${i.zs.size - 6} غيرها` : ''}</small>` : ''}</div><i>${cncN(i.n)}</i></div>`;
+      let list, more = 0;
+      if (CZ.by === 'item') { const l = items.filter(i => hit(i.item, i.d, i.c, ...i.sz.keys())); more = l.length - CZ.lim; list = l.slice(0, CZ.lim).map(it).join(''); }
+      else { const l = zones.map((y, i) => [y, i]).filter(([y]) => hit(y.z && y.z.n) || (Q.length > 2 && [...y.q.keys()].some(k => hit(o.bc[k][0], o.bc[k][1], o.it[o.bc[k][1]])))); more = l.length - CZ.lim; list = l.slice(0, CZ.lim).map(([y, i]) => `<details class="cz-zn" data-czz="${i}"><summary><b>${y.z ? y.z.n : 'بدون رقم زون'}</b><span>${y.z && y.z.type ? CNC_TY[y.z.type] + '، ' : ''}${cncT(y.a)}</span>${czMark(y.z)}<em>${cncN(y.units)} قطعة</em></summary><div></div></details>`).join(''); }
+      return `<section class="cnc-hero"><h3><bdi>${escHtml(x.u || '-')}</bdi></h3><p>${cncT(Math.min(...zones.map(y => y.a)))} إلى ${cncT(Math.max(...zones.map(y => y.b)))}</p><div class="cnc-t"><button type="button"><b>${cncN(sum)}</b><span>قطعة</span></button><button type="button"><b>${new Set(zones.map(y => y.z ? y.z.id : -1)).size}</b><span>زون</span></button><button type="button"><b>${cncN(new Set(items.map(i => i.item)).size)}</b><span>موديل</span></button></div></section>
+        ${days.length > 1 ? `<div class="cz-ch">${[0, ...days].map(d => `<button type="button" class="${CZ.day === d ? 'on' : ''}" data-czd="${d}">${d ? `<bdi dir="ltr">${cncDay2(d).slice(0, 5)}</bdi>` : 'كل الأيام'}</button>`).join('')}</div>` : ''}
+        <div class="cz-ch two"><button type="button" class="${CZ.by === 'zone' ? 'on' : ''}" data-czb="zone">حسب الزون</button><button type="button" class="${CZ.by === 'item' ? 'on' : ''}" data-czb="item">حسب الصنف</button></div>
+        <input class="cz-q" id="czQ" type="search" placeholder="ابحث برقم الزون أو الصنف أو الباركود" value="${escHtml(CZ.q)}"><section class="cnc-box" style="padding-block:4px">${list || '<p class="none">لا توجد نتيجة.</p>'}${more > 0 ? `<button type="button" class="cz-more" data-czm>عرض المزيد (${more})</button>` : ''}</section>`;
+    }
+    const czTabs = (o, r) => { const S = czBuild(o, r), n = S ? S.strong.length : 0; return `<div class="cz-tabs" role="tablist">${[['chk', 'السيشينات'], ['sim', 'زونات متشابهة'], ['us', 'اليوزرات']].map(([k, t]) => `<button type="button" role="tab" aria-selected="${CZ.tab === k}" class="${CZ.tab === k ? 'on' : ''}" data-czt="${k}">${t}${k === 'sim' && n ? `<i>${n}</i>` : ''}</button>`).join('')}</div>`; };
+    const czGo = f => { f(); CZ.lim = 40; cncRender(); document.getElementById('cncScroll').scrollTo(0, 0); };
+    const czBackUser = () => czGo(() => { CZ.tab = CZ.from || CZ.tab; CZ.from = ''; CZ.user = ''; CZ.day = 0; CZ.q = ''; });
+    function czClick(e) {
+      const o = CNC.d[CNC.cur], t = e.target.closest('[data-czt],[data-czu],[data-czd],[data-czb],[data-czm]'); if (!o || !t) return; const D = t.dataset;
+      if (D.czt) { if (CZ.user) backDrop(czBackUser); czGo(() => { CZ.tab = D.czt; CZ.from = ''; CZ.user = ''; CZ.day = 0; CZ.q = ''; }); }
+      else if ('czu' in D) { backPush(czBackUser); czGo(() => { CZ.from = CZ.tab; CZ.tab = 'us'; CZ.user = D.czu; CZ.day = 0; CZ.q = ''; CZ.by = 'zone'; }); }
+      else if (D.czd) { CZ.day = +D.czd; CZ.lim = 40; cncRender(); } else if (D.czb) { CZ.by = D.czb; CZ.lim = 40; cncRender(); } else { CZ.lim += 60; cncRender(); }
+    }
+    function czToggle(e) {   // details are filled when opened
+      const t = e.target, o = CNC.d[CNC.cur]; if (!o || !t.open || !t.dataset || t.dataset.done) return; const box = t.querySelector('div'), r = cncAnalyze(o, CNC.ed[CNC.cur]);
+      if (t.dataset.czp) box.innerHTML = czCmp(o, czBuild(o, r).L[+t.dataset.czp]);
+      else if (t.dataset.czz) box.innerHTML = czItems(o, [czPick(o, r).zones[+t.dataset.czz]]).map(i => `<div class="cz-r one">${czImg(i.item, i.bc)}<div><b><bdi>${escHtml(i.item)}</bdi></b><small>${escHtml(i.d)}${i.c ? '، ' + escHtml(i.c) : ''}</small><small><bdi dir="ltr">${[...i.sz].map(([s, n]) => `${escHtml(s)}: ${n}`).join('  ·  ')}</bdi></small></div><i>${cncN(i.n)}</i></div>`).join('');
+      else return; t.dataset.done = 1;
+    }
+
+    // ---- Excel: similar zones / one user / all users
+    async function czExport(say) {
+      const o = CNC.d[CNC.cur], r = cncAnalyze(o, CNC.ed[CNC.cur]), S = czBuild(o, r); if (!S) throw new Error('ارفع الشيت مرة ثانية أولاً'); await trLoadExcelJS();
+      const wb = new ExcelJS.Workbook(), store = cncName(r.loc), day = cncTm(r.last).slice(0, 5), mid = { vertical: 'middle', wrapText: true }, EN = t => CNC_EN[t] || '', zn = z => z ? z.n : 'No zone', simTx = z => z && z.sim.length ? 'Similar to ' + z.sim.map(zn).join(', ') : '';
+      const add = (name, cols, rows, w, o2 = {}) => { const ws = wb.addWorksheet(name, { views: [{ state: 'frozen', ySplit: 1, showGridLines: false, zoomScale: 90 }], pageSetup: { paperSize: 9, orientation: o2.land ? 'landscape' : 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '1:1' } }); xlHeader(ws, 1, cols, 'FFE6DACB').height = 30; rows.forEach((a, i) => { const row = ws.getRow(i + 2); row.values = a; row.eachCell({ includeEmpty: true }, c => { c.border = XL_THIN; c.alignment = mid; }); }); w.forEach((x, i) => ws.getColumn(i + 1).width = x); return ws; };
+      const paint = (ws, i, c, b) => ws.getRow(i).eachCell({ includeEmpty: true }, x => { x.fill = xlFill(c); if (b) x.font = { ...x.font, bold: true }; }), RED = 'FFFBE1DF', YEL = 'FFFDF1D6', TOT = 'FFEFE6DA';
+      const parts = bc => { const [c, z] = czSize(bc); return [c, z]; };
+      if (CZ.tab === 'sim') {
+        const res = p => p.weak ? 'Weak (few pieces)' : p.kind === 'same' ? (p.sure ? 'Counted twice (likely)' : 'Same goods in 2 zones') : p.kind === 'in' ? (p.sure ? 'Small zone inside big one (likely)' : 'All goods of the small zone are in the big one') : 'Same barcodes, other quantities', L = S.L;
+        const ws = add('Similar Zones', ['#', 'Result', 'Zone A', 'A user', 'A time', 'A pieces', 'Zone B', 'B user', 'B time', 'B pieces', 'Same pieces', '% of A', '% of B', 'Same scan order'], L.map((p, i) => [i + 1, res(p), zn(p.A), czWho(p.A), cncTm(p.A.a), p.A.units, zn(p.B), czWho(p.B), cncTm(p.B.a), p.B.units, p.common, p.common / p.A.units, p.common / p.B.units, p.order == null ? '' : p.order]), [5, 30, 9, 13, 13, 9, 9, 13, 13, 9, 9, 8, 8, 11], { land: true });
+        L.forEach((p, i) => { [12, 13, 14].forEach(c => ws.getRow(i + 2).getCell(c).numFmt = '0%'); if (!p.weak) paint(ws, i + 2, p.sure ? RED : YEL, true); });
+        const R = S.strong.flatMap((p, k) => czRows(o, p).map(x => [k + 1, zn(p.A), czWho(p.A), zn(p.B), czWho(p.B), x.item, x.d, x.c, x.z, x.bc, x.a, x.b, x.a - x.b])), w2 = add('Compare Items', ['#', 'Zone A', 'A user', 'Zone B', 'B user', 'Item', 'Description', 'Color', 'Size', 'Barcode', 'Pieces A', 'Pieces B', 'Diff'], R, [5, 9, 13, 9, 13, 15, 28, 13, 9, 17, 9, 9, 8], { land: true });
+        R.forEach((x, i) => { if (x[12]) paint(w2, i + 2, YEL); }); w2.autoFilter = { from: 'A1', to: { row: R.length + 1, column: 13 } };
+        const Z = [...S.Z].sort((a, b) => a.n - b.n), w3 = add('All Zones', ['Zone', 'Session name', 'Place', 'User', 'First scan', 'Last scan', 'Pieces', 'Note'], Z.map(z => [z.n, z.name, EN(z.type), czWho(z), cncTm(z.a), cncTm(z.b), z.units, simTx(z)]), [9, 25, 12, 14, 13, 13, 9, 26]); Z.forEach((z, i) => { if (z.sim.length) paint(w3, i + 2, RED, true); });
+        return xlSave(wb, `Similar Zones ${store} ${day}.xlsx`);
+      }
+      const all = czUsers(o, r), one = CZ.user !== '' && czPick(o, r), U = one ? [{ ...one.x, zones: one.zones }] : all, sum = l => l.reduce((t, y) => t + y.units, 0);
+      if (one) {
+        const I = czItems(o, one.zones); await xlLoadPhotos(I.map(i => [i.item, i.bc]), (a, b) => say && say(`صور ${a}/${b}`));
+        const ws = add('Items', ['Photo', 'Item', 'Color', 'Sizes', 'Pieces', 'Zones'], I.map(i => ['', i.item + '\n' + i.d, i.c, [...i.sz].map(([s, n]) => `${s}: ${n}`).join('\n'), i.n, [...i.zs].map(z => typeof z === 'number' ? z : 'No zone').join(', ')]), [11, 26, 13, 13, 9, 22]);
+        I.forEach((i, k) => { ws.getRow(k + 2).height = Math.max(62, i.sz.size * 14 + 4); xlPutPhoto(wb, ws, i.item, i.bc, 0, k + 1, 66, 74); }); const n = I.length + 2; ws.getRow(n).values = ['Total', '', '', '', sum(one.zones), '']; paint(ws, n, TOT, true);
+      }
+      const zr = U.flatMap(x => x.zones.map(y => [x.u, y.z ? y.z.n : 'No zone', y.z ? EN(y.z.type) : '', cncDt(y.day), cncTm(y.a).slice(6), cncTm(y.b).slice(6), y.rows, y.units, simTx(y.z)])), w1 = add('Zones', ['User', 'Zone', 'Place', 'Date', 'First scan', 'Last scan', 'Scans', 'Pieces', 'Note'], zr, [11, 10, 12, 12, 10, 10, 8, 8, 24]);
+      zr.forEach((x, i) => { w1.getRow(i + 2).getCell(4).numFmt = 'dd-mm-yyyy'; if (x[8]) paint(w1, i + 2, RED); }); w1.autoFilter = { from: 'A1', to: { row: zr.length + 1, column: 9 } };
+      const dr = U.flatMap(x => x.zones.flatMap(y => [...y.q].map(([i, n]) => { const [bc, item] = o.bc[i], [c, z] = parts(bc); return [x.u, y.z ? y.z.n : 'No zone', item, o.it[item] || '', c, z, bc, n]; }))), w2 = add('Details', ['User', 'Zone', 'Item', 'Description', 'Color', 'Size', 'Barcode', 'Pieces'], dr, [11, 10, 15, 28, 13, 9, 17, 8]); w2.autoFilter = { from: 'A1', to: { row: dr.length + 1, column: 8 } };
+      const sr = U.map(x => [x.u, new Set(x.zones.filter(y => y.z).map(y => y.z.id)).size, x.zones.reduce((t, y) => t + y.rows, 0), sum(x.zones), cncTm(Math.min(...x.zones.map(y => y.a))), cncTm(Math.max(...x.zones.map(y => y.b)))]), w3 = add('Summary', ['User', 'Zones', 'Scans', 'Pieces', 'First scan', 'Last scan'], [...sr, ...(one ? [] : [['Total', S.Z.length, o.rows, o.units, '', '']])], [14, 9, 9, 10, 14, 14]); if (!one) paint(w3, sr.length + 2, TOT, true);
+      return xlSave(wb, one ? `Count by ${CZ.user} ${store} ${CZ.day ? cncDay2(CZ.day).slice(0, 5) : day}.xlsx` : `Count by User ${store} ${day}.xlsx`);
     }
     // ==================== COUNT DISCREPANCY (stock of one store x Kapyöd Scans x cost) ====================
     const DSC_TOP = 50, DSC_SECS = ['Men', 'Women', 'Shoes', 'Kids', 'Accessories', 'Cosmetics', 'My Home', 'Miscellaneous'];
