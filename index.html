@@ -12104,7 +12104,7 @@
 
     // ---------- Count tab: the three files are read on this device only. They never touch the stock of any store. ----------
     const DSC = { who: '', f: {}, st: {}, R: null, tab: 'sum', q: '', flt: 'short', sec: '', lim: 40, open: new Set(), busy: false };
-    const DSC_F = [['items', 'Retail Item List', 'الكلفة والوصف والتصنيف. لازم يكون منزّل خلال آخر ساعة.'], ['inv', 'Item Variant Inv. By Location', 'رصيد محل الجرد فقط. للتقرير فقط، ولا يغيّر رصيد أي محل في التطبيق.'], ['ks', 'Kapyöd Scans', 'سكانات الجرد لنفس المحل. تُفحص السيشينات منه أيضاً.']];
+    const DSC_F = [['items', 'Retail Item List', 'الكلفة والوصف والتصنيف. لازم يكون منزّل اليوم.'], ['inv', 'Item Variant Inv. By Location', 'رصيد محل الجرد فقط. للتقرير فقط، ولا يغيّر رصيد أي محل في التطبيق.'], ['ks', 'Kapyöd Scans', 'سكانات الجرد لنفس المحل. تُفحص السيشينات منه أيضاً.']];
     const DSC_AR = { Men: 'رجالي', Women: 'نسائي', Shoes: 'أحذية وشنط وأحزمة نسائي', Kids: 'أطفال', Accessories: 'إكسسوارات', Cosmetics: 'كوزماتكس', 'My Home': 'My Home', Miscellaneous: 'متفرقات' };
     const DSC_TAG = { 'Recount': ['إعادة عد', 'bad'], 'Not scanned': ['لم يُسكن أبداً', 'warn'], 'Code mix-up?': ['خلط كود محتمل', 'inf'], 'Size mix-up?': ['خلط مقاسات محتمل', 'inf'] };
     const DSC_I = { file: '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5"/>', ok: '<path d="m5 13 4 4L19 7"/>', bad: '<path d="M6 6l12 12M18 6 6 18"/>', read: '<path d="M12 3a9 9 0 1 0 9 9"/>', down: '<path d="m6 9 6 6 6-6"/>' };
@@ -12134,7 +12134,7 @@
       return 0;
     }
     const dscAge = m => m < 1 ? 'الآن' : m === 1 ? 'قبل دقيقة' : m === 2 ? 'قبل دقيقتين' : m < 11 ? `قبل ${m} دقائق` : m < 60 ? `قبل ${m} دقيقة` : `يوم <bdi dir="ltr">${cncTm(dscSer(Date.now() - m * 6e4))}</bdi>`;
-    const dscOld = o => !o.at || Date.now() - o.at > 36e5;
+    const dscOld = o => !o.at || new Date(o.at).toDateString() !== new Date().toDateString();   // must be downloaded today (device date)
     async function dscKind(f) {
       if (isCountName(f.name)) return 'ks';
       let k = velocityKindOf(f.name) ? '' : detectSheetKeyFromFile(f.name);
@@ -12182,7 +12182,7 @@
             } else {
               const at = await dscTime(f), o = { at };
               if (!at) throw new Error('الملف لا يحتوي وقت التنزيل. ارفعه كما نزل من Business Central بدون حفظه ببرنامج آخر.');
-              if (dscOld(o)) throw new Error(`منزّل ${dscAge(Math.max(0, Math.round((Date.now() - at) / 6e4)))}، أي أقدم من ساعة. نزّل ملفاً جديداً لتكون الكلفة محدثة.`);
+              if (dscOld(o)) throw new Error(`منزّل ${dscAge(Math.max(0, Math.round((Date.now() - at) / 6e4)))}، أي ليس بتاريخ اليوم. نزّل ملفاً جديداً لتكون الكلفة محدثة.`);
               o.rows = await xlsxStreamCols(f, DSC_RI, p => { const s = document.getElementById('cntStatus'); if (s) s.textContent = `Retail Item List ${p}%`; }); dscCols(o.rows, DSC_RI, 'Retail Item List');
               DSC.f.items = o; set(k, 'ok', `منزّل ${dscAge(Math.max(0, Math.round((Date.now() - at) / 6e4)))}. ${cncN(o.rows.length - 1)} صنف.`);
             }
@@ -12192,7 +12192,7 @@
         const { items, inv, ks } = DSC.f; let msg = unknown.length ? ['bad', 'هذا الملف ليس من ملفات الجرد: ' + unknown.map(escHtml).join('، ')] : null;
         if (inv && ks && !ks.locs.includes(inv.loc)) msg = ['bad', `ملف الرصيد لمحل ${escHtml(cncName(inv.loc))} وشيت السكان لمحل ${escHtml(ks.locs.map(cncName).join('، '))}. ارفع الملفين لنفس المحل.`];
         else if (items && inv && ks) {
-          if (dscOld(items)) { delete DSC.f.items; DSC.st.items = { k: 'bad', t: 'مر على تنزيله أكثر من ساعة. نزّل ملفاً جديداً.' }; }
+          if (dscOld(items)) { delete DSC.f.items; DSC.st.items = { k: 'bad', t: 'هذا الملف ليس بتاريخ اليوم. نزّل ملفاً جديداً.' }; }
           else {
             const R = dscBuild(inv.rows, ks.rows, items.rows, bc => cloudBundle && cloudBundle.reg_by_bc && cloudBundle.reg_by_bc[bc]); R.ivAt = inv.at ? dscSer(inv.at) : 0; R.riAt = dscSer(items.at); DSC.R = R;
             DSC.tab = 'sum'; DSC.q = DSC.sec = ''; DSC.open = new Set(); if (!msg) msg = ['ok', `التقرير جاهز. رصيد ${escHtml(cncName(R.loc))} في التطبيق لم يتغير.`];
