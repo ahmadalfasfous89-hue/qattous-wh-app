@@ -11569,12 +11569,15 @@
       return Object.values(out).map(o => ({ ...o, sess: Object.values(o.sess) }));
     };
     const cncShape = n => n.replace(/^\d{8}/, '').replace(/\d+$/, '');
+    // Name after the date and the store. Only letters then ONE number is a zone number; "WH5415l6" is a wrongly written name, not zone 6
+    const cncTail = n => String(n).replace(/^\d{8}[-_ ]*/, '').replace(/^[SW]\d{4}[-_ ]*/i, '').replace(/[<>&"']/g, '') || String(n), cncBadName = n => !/^\D*\d+$/.test(cncTail(n)), cncNo = s => cncBadName(s.name) ? cncTail(s.name) : s.n, cncWh = n => /wh/i.test(cncTail(n));
     const cncAnalyze = (o, edits = {}) => {
       const by = new Map(), why = edits.why || {};
-      for (const s of o.sess) { const x = by.get(s.n) || { n: s.n, names: [], u: {}, rows: 0, units: 0, a: s.a, b: s.b }; x.names.push(s); for (const k in s.u) x.u[k] = (x.u[k] || 0) + s.u[k]; x.rows += s.rows; x.units += s.units; x.a = Math.min(x.a, s.a); x.b = Math.max(x.b, s.b); by.set(s.n, x); }
+      const bad = o.sess.filter(s => cncBadName(s.name));
+      for (const s of o.sess) { if (cncBadName(s.name)) continue; const x = by.get(s.n) || { n: s.n, names: [], u: {}, rows: 0, units: 0, a: s.a, b: s.b }; x.names.push(s); for (const k in s.u) x.u[k] = (x.u[k] || 0) + s.u[k]; x.rows += s.rows; x.units += s.units; x.a = Math.min(x.a, s.a); x.b = Math.max(x.b, s.b); by.set(s.n, x); }
       const ns = [...by.keys()].sort((a, b) => a - b), G = [];
       for (const n of ns) { const l = G[G.length - 1], p = l && l[l.length - 1]; if (!l || (n - p > CNC_SPLIT && Math.floor(n / 1000) !== Math.floor(p / 1000))) G.push([n]); else l.push(n); }
-      const big = Math.max(...G.map(x => x.length)), odd = G.filter(x => x.length <= 2 && big > 20).flat(), ser = G.filter(x => !(x.length <= 2 && big > 20));
+      const big = Math.max(0, ...G.map(x => x.length)), odd = G.filter(x => x.length <= 2 && big > 20).flat(), ser = G.filter(x => !(x.length <= 2 && big > 20));
       const S = ser.map(a => { const f = a[0], base = Math.floor(f / 1000) * 1000, st = f % 1000 === 0 ? f : f - base <= CNC_SPLIT ? base + 1 : f, nm = a.flatMap(n => by.get(n).names);
         return { key: String(base), nums: a, auto: [st, a[a.length - 1]], wh: nm.filter(s => /wh/i.test(cncShape(s.name))).length > nm.length / 2, first: Math.min(...nm.map(s => s.a)), names: nm }; });
       // Type guess: WH in the name = warehouse; the 3000s = queue; else the series that started first is the warehouse, the rest the store
@@ -11589,18 +11592,18 @@
         const c = {}; s.names.forEach(x => c[cncShape(x.name)] = (c[cncShape(x.name)] || 0) + 1); s.shapes = Object.entries(c).sort((a, b) => b[1] - a[1]);
       }
       const all = [...by.values()].sort((a, b) => a.n - b.n), order = { st: 0, wh: 1, q: 2 };
-      return { loc: o.loc, rows: o.rows, units: o.units, last: o.last, noSess: o.noSess, sessions: all.length, users: new Set(all.flatMap(x => Object.keys(x.u))).size, series: S.sort((a, b) => order[a.type] - order[b.type]), odd: odd.map(n => by.get(n)), multi: all.filter(x => Object.keys(x.u).length > 1), dup: all.filter(x => x.names.length > 1), miss: S.reduce((t, s) => t + s.miss, 0), done: S.reduce((t, s) => t + s.done, 0), open: S.reduce((t, s) => t + s.open, 0), all };
+      return { loc: o.loc, rows: o.rows, units: o.units, last: o.last, noSess: o.noSess, bad, sessions: all.length + bad.length, users: new Set(o.sess.flatMap(x => Object.keys(x.u))).size, series: S.sort((a, b) => order[a.type] - order[b.type]), odd: odd.map(n => by.get(n)), multi: o.sess.filter(s => Object.keys(s.u).length > 1).map(s => ({ ...s, n: cncNo(s) })), dup: all.map(x => ({ ...x, names: x.names.filter(s => x.names.some(v => v !== s && cncWh(v.name) === cncWh(s.name))) })).filter(x => x.names.length > 1), miss: S.reduce((t, s) => t + s.miss, 0), done: S.reduce((t, s) => t + s.done, 0), open: S.reduce((t, s) => t + s.open, 0), all };
     };
     // What each user counted per calendar day (a session that passes midnight counts in both days). null = sheet saved before this was added
     const cncDays = (o, r) => {
       if (!o.sess.every(s => s.d)) return null;
-      const ty = new Map(), D = {}; r.series.forEach(s => s.nums.forEach(n => ty.set(n, s.type)));
+      const ty = new Map(), D = {}; r.series.forEach(s => s.nums.forEach(n => ty.set(n, s.type))); r.bad.forEach(s => ty.set(cncNo(s), cncWh(s.name) ? 'wh' : 'st'));
       const add = (d, n) => { for (const k in d) for (const u in d[k]) {
         const v = d[k][u], day = D[k] = D[k] || { day: +k, rows: 0, units: 0, sess: new Set(), users: {} }, x = day.users[u] = day.users[u] || { u, rows: 0, units: 0, a: v[2], b: v[3], sess: new Set(), st: 0, wh: 0, q: 0 };
         for (const y of [day, x]) { y.rows += v[0]; y.units += v[1]; if (n != null) y.sess.add(n); }
         x.a = Math.min(x.a, v[2]); x.b = Math.max(x.b, v[3]); if (ty.has(n)) x[ty.get(n)] += v[1];
       } };
-      o.sess.forEach(s => add(s.d, s.n)); add(o.nd || {}, null);
+      o.sess.forEach(s => add(s.d, cncNo(s))); add(o.nd || {}, null);
       return Object.values(D).sort((a, b) => a.day - b.day).map(d => ({ ...d, users: Object.values(d.users).sort((a, b) => b.units - a.units) }));
     };
     // The serial of one place cut into runs: counted / missing / not arrived yet
@@ -11618,10 +11621,10 @@
     const cncT = v => `<bdi dir="ltr">${cncTm(v)}</bdi>`;
     const isCountName = n => /kapy?.*scans/.test(String(n || '').toLowerCase().replace(/[^a-z0-9]/g, ''));
     function cncTag(m) {
-      const l = [m.miss && m.miss + ' مفقود', m.multi && m.multi + ' بأكثر من يوزر', m.dup && m.dup + ' مكرر', m.odd && m.odd + ' رقم غريب'].filter(Boolean);
+      const l = [m.miss && m.miss + ' مفقود', m.multi && m.multi + ' بأكثر من يوزر', m.dup && m.dup + ' مكرر', m.odd && m.odd + ' رقم غلط'].filter(Boolean);
       return l.length ? `<span class="cnc-tag bad">${l.slice(0, 2).join('، ')}</span>` : m.open ? '<span class="cnc-tag warn">الجرد لسا شغال</span>' : '<span class="cnc-tag ok">سليم</span>';
     }
-    const cncSum = r => ({ last: r.last, sessions: r.sessions, miss: r.miss, open: r.open, multi: r.multi.length, dup: r.dup.length, odd: r.odd.length });
+    const cncSum = r => ({ last: r.last, sessions: r.sessions, miss: r.miss, open: r.open, multi: r.multi.length, dup: r.dup.length, odd: r.odd.length + r.bad.length });
     function cncReset() { if (CNC.who !== currentUser.username) Object.assign(CNC, { who: currentUser.username, ix: null, d: {}, ed: {}, cur: '', unsaved: {} }); }
 
     // Card under the upload box
@@ -11726,7 +11729,7 @@
     }
     function cncRender() {
       const o = CNC.d[CNC.cur]; if (!o) return;
-      const r = cncAnalyze(o, CNC.ed[CNC.cur]), first = Math.min(...r.all.map(x => x.a)), bad = r.multi.length + r.dup.length + r.odd.length, sec = (id, t, h) => `<section class="cnc-box" id="${id}"><h4>${t}</h4>${h}</section>`;
+      const r = cncAnalyze(o, CNC.ed[CNC.cur]), first = Math.min(...r.all.map(x => x.a)), bad = r.multi.length + r.dup.length + r.odd.length + r.bad.length, sec = (id, t, h) => `<section class="cnc-box" id="${id}"><h4>${t}</h4>${h}</section>`;
       document.getElementById('cncSub').innerHTML = `${escHtml(r.loc)}، آخر سكان ${cncT(r.last)}`; document.getElementById('cncXl').hidden = false;
       if (CZ.tab !== 'chk') {
         const b = document.getElementById('cncBody'), q = document.activeElement && document.activeElement.id === 'czQ' ? document.activeElement.selectionStart : -1;
@@ -11745,7 +11748,8 @@
         ${sec('cncUd', 'جرد كل يوزر باليوم', cncDaysHtml(o, r))}
         ${sec('cncMu', 'سيشينات عليها أكثر من يوزر', r.multi.length ? r.multi.map(x => { const e = Object.entries(x.u).sort((a, b) => b[1] - a[1]); return `<div class="cnc-mu"><div class="r"><b>${x.n}</b><span>${cncT(x.a)} إلى ${cncT(x.b)}</span></div><div class="cnc-us">${e.map(([, n]) => `<i style="flex:${n}"></i>`).join('')}</div><div class="cnc-un">${e.map(([u, n]) => `<span><bdi>${escHtml(u)}</bdi>: ${n} سكان</span>`).join('')}</div></div>`; }).join('') : '<div class="good">كل سيشين مجرود من يوزر واحد</div>')}
         ${sec('cncDup', 'أرقام مكررة', r.dup.length ? r.dup.map(x => `<div class="cnc-mu"><div class="r"><b>${x.n}</b><span>نفس الرقم بأكثر من اسم</span></div><div class="cnc-un">${x.names.map(s => `<span><bdi dir="ltr">${escHtml(s.name)}</bdi>: ${s.rows} سكان، <bdi>${cncUs(s)}</bdi></span>`).join('')}</div></div>`).join('') : '<div class="good">لا يوجد رقم مكرر</div>')}
-        ${r.odd.length ? sec('cncOdd', 'أرقام غريبة', `<p>بعيدة عن كل الأنواع، وغالباً خطأ كتابة.</p>${r.odd.map(x => `<div class="cnc-mu"><div class="r"><b dir="ltr">${escHtml(x.names[0].name)}</b><span>${x.rows} سكان، ${cncUs(x)}</span></div></div>`).join('')}`) : ''}
+        ${r.bad.length ? sec('cncBad', 'اسم الزون مكتوب غلط', `<p>هكذا كُتب الاسم في الشيت، ولا يُحسب مع أرقام الزونات.</p>${r.bad.map(s => `<div class="cnc-mu"><div class="r"><b dir="ltr">${cncTail(s.name)}</b><span>${cncT(s.a)}</span></div><div class="cnc-un">${Object.entries(s.u).map(([u, n]) => `<span><bdi>${escHtml(u)}</bdi>: ${n} سكان</span>`).join('')}</div></div>`).join('')}`) : ''}
+        ${r.odd.length ? sec('cncOdd', 'أرقام غريبة', `<p>بعيدة عن باقي أرقام الزونات في الشيت.</p>${r.odd.map(x => `<div class="cnc-mu"><div class="r"><b dir="ltr">${escHtml(x.names[0].name)}</b><span>${x.rows} سكان، ${cncUs(x)}</span></div></div>`).join('')}`) : ''}
         ${r.noSess ? `<div class="cnc-err">${cncN(r.noSess)} سكان بدون رقم سيشين في الشيت.</div>` : ''}
         ${r.series.some(s => s.shapes.length > 1) ? `<section class="cnc-box"><details style="margin:0"><summary>أسماء مكتوبة بأكثر من شكل</summary><p class="none">لا تؤثر على الفحص، لأنه يعتمد على الرقم.</p><ul>${r.series.filter(s => s.shapes.length > 1).map(s => s.shapes.map(([k, n]) => `<li><bdi dir="ltr">${escHtml(k)}…</bdi> في ${n} سيشين (${CNC_TY[s.type]})</li>`).join('')).join('')}</ul></details></section>` : ''}`;
       const cs = getComputedStyle(document.getElementById('cncView')), css = v => cs.getPropertyValue(v).trim();
@@ -11808,7 +11812,8 @@
       }
       add('More than one user', ['Session No.', 'User', 'Scans', 'First scan', 'Last scan'], r.multi.flatMap(x => Object.entries(x.u).map(([u, n]) => [x.n, u, n, cncTm(x.a), cncTm(x.b)])), [13, 12, 9, 14, 14]);
       add('Duplicates', ['Session No.', 'Session name', 'Scans', 'User'], r.dup.flatMap(x => x.names.map(s => [x.n, s.name, s.rows, us(s)])), [13, 26, 9, 16]);
-      add('All sessions', ['Session No.', 'Session name', 'User', 'Scans', 'Pieces', 'First scan', 'Last scan'], r.all.map(x => [x.n, x.names.map(s => s.name).join(' / '), us(x), x.rows, x.units, cncTm(x.a), cncTm(x.b)]), [13, 26, 14, 9, 9, 14, 14]);
+      if (r.bad.length) add('Wrong zone names', ['Name in the sheet', 'User', 'Scans', 'Pieces', 'First scan', 'Last scan'], r.bad.map(s => [s.name, us(s), s.rows, s.units, cncTm(s.a), cncTm(s.b)]), [28, 14, 9, 9, 14, 14]);
+      add('All sessions', ['Session No.', 'Session name', 'User', 'Scans', 'Pieces', 'First scan', 'Last scan'], [...r.all, ...r.bad.map(s => ({ ...s, n: cncNo(s), names: [s] }))].map(x => [x.n, x.names.map(s => s.name).join(' / '), us(x), x.rows, x.units, cncTm(x.a), cncTm(x.b)]), [13, 26, 14, 9, 9, 14, 14]);
       await xlSave(wb, `Count Check ${cncName(r.loc)} ${cncTm(r.last).slice(0, 5)}.xlsx`);
     }
     // ==================== COUNT: SIMILAR ZONES + WHAT EACH USER COUNTED ====================
@@ -11823,19 +11828,14 @@
     // Pieces of each user inside one zone, the biggest first
     const czUp = s => { const U = {}; for (const u in s.z || {}) for (const k in s.z[u]) for (const e of s.z[u][k]) U[u] = (U[u] || 0) + (Array.isArray(e) ? e[1] : 1); return Object.entries(U).sort((a, b) => b[1] - a[1]); };
     const czWho = z => z.up.length > 1 ? z.up.map(([u, n]) => `${u} (${n})`).join(' + ') : z.us.join(' + ');
-    const czLcs = (a, b) => {
-      if (a.length * b.length > 15e6) return null;
-      let p = new Uint16Array(b.length + 1);
-      for (const x of a) { const c = new Uint16Array(b.length + 1); for (let j = 0; j < b.length; j++) c[j + 1] = x === b[j] ? p[j] + 1 : Math.max(p[j + 1], c[j]); p = c; }
-      return p[b.length];
-    };
-    // Every zone against every other one. same = 95%+ of both; in = 95%+ of the smaller one is inside the bigger one;
-    // qty = the same barcodes but other quantities; weak = under 5 pieces or one barcode only, usually chance.
+    // Every zone against every other one, by barcode and quantity. Facts only:
+    // same = a real repeat: 95%+ of both zones is the same goods. The rest is only similar: in = 95%+ of the smaller zone is
+    // inside a bigger one, qty = same barcodes with other quantities, weak = under 5 pieces or one barcode only.
     function czBuild(o, r) {
       if (CZ.cache.has(o)) return CZ.cache.get(o);
       if (!o.bc) return null;
       const ty = new Map(); r.series.forEach(s => s.nums.forEach(n => ty.set(n, s.type)));
-      const Z = o.sess.map((s, id) => { const q = new Map(), seq = []; for (const u in s.z) for (const k in s.z[u]) for (const e of s.z[u][k]) { const [i, n] = Array.isArray(e) ? e : [e, 1]; seq.push(i); q.set(i, (q.get(i) || 0) + n); } return { id, s, n: s.n, name: s.name, type: ty.get(s.n) || '', us: Object.keys(s.u), up: czUp(s), units: s.units, a: s.a, b: s.b, q, seq, sim: [] }; });
+      const Z = o.sess.map((s, id) => { const q = new Map(); for (const u in s.z) for (const k in s.z[u]) for (const e of s.z[u][k]) { const [i, n] = Array.isArray(e) ? e : [e, 1]; q.set(i, (q.get(i) || 0) + n); } return { id, s, n: cncNo(s), name: s.name, type: cncBadName(s.name) ? (cncWh(s.name) ? 'wh' : 'st') : ty.get(s.n) || '', us: Object.keys(s.u), up: czUp(s), units: s.units, a: s.a, b: s.b, q, sim: [] }; });
       const ix = new Map(); Z.forEach(z => z.q.forEach((n, i) => { if (n > 0) (ix.get(i) || ix.set(i, []).get(i)).push([z.id, n]); }));
       const P = new Map(), N = Z.length;
       ix.forEach(l => { for (let a = 0; a < l.length; a++) for (let b = a + 1; b < l.length; b++) { const k = l[a][0] * N + l[b][0], x = P.get(k); if (x) { x[0] += Math.min(l[a][1], l[b][1]); x[1]++; } else P.set(k, [Math.min(l[a][1], l[b][1]), 1]); } });
@@ -11844,36 +11844,24 @@
         let A = Z[Math.floor(k / N)], B = Z[k % N]; if (B.units > A.units || (B.units === A.units && B.a < A.a)) [A, B] = [B, A];   // A = the bigger, or the earlier one
         const m = B.units, M = A.units; if (!(m > 0)) return;
         const kind = common / M >= CZ_SIM ? 'same' : common / m >= CZ_SIM ? 'in' : bars >= CZ_MIN && bars / Math.max(A.q.size, B.q.size) >= CZ_SIM ? 'qty' : ''; if (!kind) return;
-        const weak = m < CZ_MIN || B.q.size < 2, lcs = weak || B.q.size < CZ_MIN ? null : czLcs(B.seq, A.seq), p = { kind, weak, A, B, common, pct: common / (kind === 'in' ? m : M), order: lcs == null ? null : lcs / B.seq.length };
-        p.sure = !weak && kind !== 'qty' && p.order != null && p.order >= .8; L.push(p); if (!weak) { A.sim.push(B); B.sim.push(A); }
+        const weak = m < CZ_MIN || B.q.size < 2, rep = kind === 'same' && !weak;
+        L.push({ kind, weak, rep, A, B, common, pct: common / (kind === 'in' ? m : M) }); if (!weak) { A.sim.push(B); B.sim.push(A); } if (rep) { A.rep = B; B.rep = A; }
       });
-      const w = p => (p.weak ? 0 : 100) + (p.kind === 'same' ? 30 : p.kind === 'in' ? 20 : 10) + (p.sure ? 40 : 0);
-      L.sort((a, b) => w(b) - w(a) || b.common - a.common);
-      const res = { Z, L, strong: L.filter(p => !p.weak), weak: L.filter(p => p.weak) }; CZ.cache.set(o, res); return res;
+      const w = p => p.rep ? 2 : p.weak ? 0 : 1; L.sort((a, b) => w(b) - w(a) || b.common - a.common);
+      const res = { Z, L, same: L.filter(p => p.rep), inn: L.filter(p => !p.rep && !p.weak), weak: L.filter(p => p.weak) }; CZ.cache.set(o, res); return res;
     }
-    const czZn = z => z.n == null ? 'بدون رقم' : z.n, czGap = p => { const h = Math.max(0, Math.max(p.A.a, p.B.a) - Math.min(p.A.b, p.B.b)) * 24; return h < 1 ? Math.round(h * 60) + ' دقيقة' : h < 48 ? Math.round(h) + ' ساعة' : Math.round(h / 24) + ' يوم'; };
+    const czZn = z => z.n == null ? 'بدون رقم' : z.n;
     const czReg = bc => (cloudBundle && cloudBundle.reg_by_bc && cloudBundle.reg_by_bc[bc]) || null;
     const czSize = bc => { const r = czReg(bc), v = r && String(r[1] || ''), k = v ? v.lastIndexOf('/') : -1; return v ? (k < 0 ? [v, ''] : [v.slice(0, k), v.slice(k + 1)]) : ['', '']; };
     // Small to big: baby months (6-9), then years and numbers (1Y, 5-6 Y, 08, 34), then letters
     const czSz = s => { const v = String(s || '').trim().toUpperCase(), m = v.match(/^(\d*)(X*)(S|M|L)$/); if (m) { const x = m[1] ? +m[1] : m[2].length; return 1000 + (m[3] === 'M' ? 0 : m[3] === 'S' ? -10 - x : 10 + x); } const n = parseFloat(v); return isNaN(n) ? 2000 : /^\d+\s*-\s*\d+$/.test(v) ? n : 100 + n; };
-    const czTitle = p => p.weak ? 'تشابه ضعيف' : p.kind === 'same' ? (p.sure ? 'نفس الزون معدود مرتين على الأغلب' : 'زونان بنفس البضاعة') : p.kind === 'in' ? (p.sure ? 'الزون الصغير معدود داخل الكبير على الأغلب' : 'بضاعة الزون الصغير كلها موجودة في الكبير') : 'نفس الباركودات والكميات مختلفة';
-    // Plain reasons, so the reader knows what to look at on the floor
-    function czWhy(p) {
-      const { A, B } = p, l = [], pc = Math.round((p.order || 0) * 100), dg = n => String(n).split('').sort().join('');
-      if (p.order != null) l.push(p.order >= .8 ? `القطع مسكنة بنفس الترتيب تقريباً (${pc}%)، وهذا يحدث عادة عندما ينعدّ نفس الرف مرتين.` : 'ترتيب السكان مختلف، فممكن تكون بضاعة متشابهة موجودة في مكانين.');
-      if (A.n !== B.n && dg(A.n) === dg(B.n)) l.push(`الرقمان <b>${A.n}</b> و<b>${B.n}</b> فيهما نفس الخانات بترتيب مختلف. ممكن رقم الزون انكتب غلط.`);
-      if (A.type && B.type && A.type !== B.type) l.push(`واحد في ${CNC_TY[A.type]} وواحد في ${CNC_TY[B.type]}، وبينهما ${czGap(p)}. ممكن البضاعة انتقلت بين العدّتين.`);
-      const both = A.us.filter(u => B.us.includes(u)); l.push(both.length ? `<bdi>${escHtml(both.join(' + '))}</bdi> سكن في الزونين.` : 'كل زون عدّه يوزر مختلف.');
-      return l;
-    }
-    const czDo = p => p.kind === 'qty' ? 'شيك الزونين وتأكد من الكميات.' : `اذهب إلى الزونين <b>${czZn(p.A)}</b> و<b>${czZn(p.B)}</b>. إذا كانت البضاعة في مكان واحد فقط، فالجرد زائد <b>${cncN(p.common)}</b> قطعة ويجب إلغاء واحد منهما.`;
     const czRows = (o, p) => [...new Set([...p.B.q.keys(), ...p.A.q.keys()])].map(i => { const [bc, item] = o.bc[i], [c, z] = czSize(bc); return { bc, item, d: o.it[item] || '', c, z, a: p.A.q.get(i) || 0, b: p.B.q.get(i) || 0 }; }).sort((x, y) => (y.b > 0) - (x.b > 0) || Math.abs(y.a - y.b) - Math.abs(x.a - x.b) || x.item.localeCompare(y.item) || x.c.localeCompare(y.c) || czSz(x.z) - czSz(y.z));
     const czImg = (item, bc) => { const u = velPhoto(item, bc); return u ? `<img loading="lazy" src="${escHtml(u)}" alt="" onerror="this.style.visibility='hidden'">` : '<span class="ph"></span>'; };
     function czCard(p, i) {
       const z = (x, t) => `<div class="cz-z"><small>${t}</small><b>${czZn(x)}</b>${x.up.map(([u, n]) => `<button type="button" class="cz-who" data-czu="${escHtml(u)}"><bdi>${escHtml(u || '-')}</bdi><s>${cncN(n)} قطعة</s></button>`).join('')}<span>${x.type ? CNC_TY[x.type] + '، ' : ''}${cncT(x.a)}</span><em>المجموع ${cncN(x.units)}</em></div>`, same = p.A.units === p.B.units;
-      return `<section class="cnc-box cz-p"><div class="cz-h"><h4>${czTitle(p)}</h4><span class="cnc-tag ${p.sure ? 'bad' : 'warn'}">${p.kind === 'qty' ? 'نفس الأصناف' : Math.floor(p.pct * 100) + '%'}</span></div>
+      return `<section class="cnc-box cz-p"><div class="cz-h"><h4>${p.kind === 'same' ? `زون ${czZn(p.A)} وزون ${czZn(p.B)}` : p.kind === 'qty' ? `زون ${czZn(p.A)} وزون ${czZn(p.B)}: نفس الباركودات وكميات مختلفة` : `زون ${czZn(p.B)} موجود داخل زون ${czZn(p.A)}`}</h4><span class="cnc-tag ${p.rep ? 'bad' : 'warn'}">${Math.floor(p.pct * 100)}%</span></div>
         <div class="cz-2">${z(p.A, same ? 'الأول' : 'الكبير')}<div class="cz-m"><b>${cncN(p.common)}</b><span>قطعة مشتركة</span></div>${z(p.B, same ? 'الثاني' : 'الصغير')}</div>
-        <ul>${czWhy(p).map(x => `<li>${x}</li>`).join('')}</ul><p class="cz-do">${czDo(p)}</p><details data-czp="${i}"><summary>قارن الأصناف بين الزونين</summary><div></div></details></section>`;
+        <details data-czp="${i}"><summary>قارن الأصناف بين الزونين</summary><div></div></details></section>`;
     }
     function czCmp(o, p) {
       const R = czRows(o, p), one = R.filter(x => x.b > 0), rest = R.filter(x => !x.b), row = x => `<div class="cz-r ${x.a === x.b ? '' : 'df'}">${czImg(x.item, x.bc)}<div><b><bdi>${escHtml(x.item)}</bdi></b><small>${escHtml(x.d)}</small><small><bdi>${escHtml([x.c, x.z].filter(Boolean).join(' / ') || x.bc)}</bdi></small></div><i>${x.a}</i><i>${x.b}</i></div>`;
@@ -11882,12 +11870,11 @@
     const czOld = '<div class="cnc-box"><p class="none" style="margin:0">هذا الشيت محفوظ قبل إضافة هذه الشاشة. ارفع شيت Kapyöd Scans مرة ثانية لتظهر النتيجة.</p></div>';
     function czSimHtml(o, r) {
       const S = czBuild(o, r); if (!S) return czOld;
-      const sure = S.strong.filter(p => p.sure), may = S.strong.filter(p => !p.sure), sum = l => l.reduce((t, p) => t + p.common, 0), k = p => S.L.indexOf(p);
-      return `<section class="cnc-hero"><h3>${sure.length ? (sure.length === 1 ? 'حالة واحدة' : sure.length === 2 ? 'حالتان' : sure.length + ' حالات') + ' معدودة مرتين على الأغلب' : 'لا يوجد زون معدود مرتين بشكل مؤكد'}</h3><p>قارنّا ${cncN(S.Z.length)} زون مع بعضها، حسب الباركود والكمية.</p>
-        <div class="cnc-t"><button type="button" data-cncgo="czA" class="${sure.length ? 'bad' : 'ok'}"><b>${sure.length}</b><span>مكرر على الأغلب</span></button><button type="button" data-cncgo="czB" class="${may.length ? 'warn' : 'ok'}"><b>${may.length}</b><span>يحتاج مراجعة</span></button><button type="button" data-cncgo="czA" class="${sure.length ? 'bad' : 'ok'}"><b>${cncN(sum(sure))}</b><span>قطعة زائدة محتملة</span></button></div></section>
-        <div id="czA">${sure.length ? `<h3 class="cz-t">مكرر على الأغلب</h3>${sure.map(p => czCard(p, k(p))).join('')}` : ''}</div><div id="czB">${may.length ? `<h3 class="cz-t">يحتاج مراجعة</h3>${may.map(p => czCard(p, k(p))).join('')}` : ''}</div>
-        ${!S.strong.length ? '<section class="cnc-box"><div class="good" style="margin:0">لا يوجد زونان متطابقان 95% أو أكثر، ولا زون موجود كاملاً داخل زون ثاني.</div></section>' : ''}
-        ${S.weak.length ? `<section class="cnc-box"><details style="margin:0"><summary>تشابه ضعيف (${S.weak.length})</summary><p class="none">زونات فيها أقل من 5 قطع أو باركود واحد فقط. غالباً تشابه بالصدفة.</p>${S.weak.map(p => `<div class="cnc-mu"><div class="r"><b>${czZn(p.B)} و ${czZn(p.A)}</b><span>${cncN(p.common)} قطعة مشتركة</span></div><div class="cnc-un"><span>${czZn(p.B)}: ${cncN(p.B.units)} قطعة، <bdi>${escHtml(p.B.us.join(' + '))}</bdi></span><span>${czZn(p.A)}: ${cncN(p.A.units)} قطعة، <bdi>${escHtml(p.A.us.join(' + '))}</bdi></span></div></div>`).join('')}</details></section>` : ''}`;
+      const { same, inn, weak } = S, k = p => S.L.indexOf(p), N = same.length;
+      return `<section class="cnc-hero"><h3>${N === 0 ? 'لا يوجد زون مكرر' : N === 1 ? 'تكرار واحد' : N === 2 ? 'تكراران' : N + (N <= 10 ? ' تكرارات' : ' تكرار')}</h3><p>زونان فيهما نفس الباركودات ونفس الكميات (95% أو أكثر). تمت مقارنة ${cncN(S.Z.length)} زون.</p></section>
+        ${same.map(p => czCard(p, k(p))).join('')}
+        ${inn.length ? `<h3 class="cz-t">زونات متشابهة (${inn.length})</h3>${inn.map(p => czCard(p, k(p))).join('')}` : ''}
+        ${weak.length ? `<section class="cnc-box"><details style="margin:0"><summary>زونات متشابهة بقطع قليلة (${weak.length})</summary><p class="none">أقل من 5 قطع أو باركود واحد فقط.</p>${weak.map(p => `<div class="cnc-mu"><div class="r"><b>${czZn(p.B)} و ${czZn(p.A)}</b><span>${cncN(p.common)} قطعة مشتركة</span></div><div class="cnc-un">${[p.B, p.A].map(z => `<span>${czZn(z)}: ${cncN(z.units)} قطعة، <bdi>${escHtml(z.us.join(' + '))}</bdi></span>`).join('')}</div></div>`).join('')}</details></section>` : ''}`;
     }
 
     // ---- What each user counted
@@ -11895,7 +11882,7 @@
       const S = czBuild(o, r); if (!S) return null; if (S.U) return S.U;
       const U = {}, add = (z, src) => { for (const u in src.z || {}) { const x = U[u] = U[u] || { u, zones: [], units: 0, rows: 0, a: Infinity, b: 0, days: new Set() }; for (const k in src.z[u]) { const e = src.z[u][k], q = new Map(); let n = 0; e.forEach(v => { const [i, c] = Array.isArray(v) ? v : [v, 1]; q.set(i, (q.get(i) || 0) + c); n += c; }); const d = ((z ? src.d : o.nd)[k] || {})[u] || [0, 0, z ? z.a : 0, z ? z.b : 0]; x.zones.push({ z, day: +k, q, units: n, rows: e.length, a: d[2], b: d[3] }); x.units += n; x.rows += e.length; x.a = Math.min(x.a, d[2]); x.b = Math.max(x.b, d[3]); x.days.add(+k); } } };
       S.Z.forEach(z => add(z, z.s)); add(null, o);
-      Object.values(U).forEach(x => { x.zones.sort((a, b) => a.a - b.a); x.nz = new Set(x.zones.filter(y => y.z).map(y => y.z.id)).size; x.sim = new Set(x.zones.filter(y => y.z && y.z.sim.length).map(y => y.z.id)).size; });
+      Object.values(U).forEach(x => { x.zones.sort((a, b) => a.a - b.a); x.nz = new Set(x.zones.filter(y => y.z).map(y => y.z.id)).size; x.sim = new Set(x.zones.filter(y => y.z && y.z.rep).map(y => y.z.id)).size; });
       return S.U = Object.values(U).sort((a, b) => b.units - a.units);
     }
     // One line per item + colour, with its sizes and the zones it was counted in
@@ -11904,10 +11891,10 @@
       for (const x of M.values()) x.sz = new Map([...x.sz].sort((a, b) => czSz(a[0]) - czSz(b[0])));
       return [...M.values()].sort((a, b) => b.n - a.n);
     }
-    const czMark = z => z && z.sim.length ? `<span class="cnc-tag bad">يشبه ${z.sim.slice(0, 2).map(czZn).join(' و ')}</span>` : '';
+    const czMark = z => z && z.rep ? `<span class="cnc-tag bad">مكرر مع ${czZn(z.rep)}</span>` : z && z.sim.length ? `<span class="cnc-tag warn">يشبه ${z.sim.slice(0, 2).map(czZn).join(' و ')}</span>` : '';
     function czUsersHtml(o, r) {
       const U = czUsers(o, r); if (!U) return czOld; const mx = U[0] ? U[0].units : 1;
-      return `<section class="cnc-hero"><h3>${U.length} يوزر، ${cncN(o.units)} قطعة</h3><p>اضغط على اليوزر لعرض كل ما جرده، أو حمّل إكسل لكل اليوزرات.</p></section><section class="cnc-box" style="padding-block:4px">${U.map(x => `<button type="button" class="cz-u" data-czu="${escHtml(x.u)}"><span class="r"><b><bdi>${escHtml(x.u || '-')}</bdi></b><span>${cncN(x.units)} قطعة</span></span><span class="cz-bar"><i style="width:${Math.max(1, x.units / mx * 100)}%"></i></span><small>${x.nz} زون، ${cncT(x.a)} إلى ${cncT(x.b)}${x.sim ? `، <em>${x.sim} زون عليه ملاحظة تشابه</em>` : ''}</small></button>`).join('')}</section>`;
+      return `<section class="cnc-hero"><h3>${U.length} يوزر، ${cncN(o.units)} قطعة</h3><p>اضغط على اليوزر لعرض كل ما جرده، أو حمّل إكسل لكل اليوزرات.</p></section><section class="cnc-box" style="padding-block:4px">${U.map(x => `<button type="button" class="cz-u" data-czu="${escHtml(x.u)}"><span class="r"><b><bdi>${escHtml(x.u || '-')}</bdi></b><span>${cncN(x.units)} قطعة</span></span><span class="cz-bar"><i style="width:${Math.max(1, x.units / mx * 100)}%"></i></span><small>${x.nz} زون، ${cncT(x.a)} إلى ${cncT(x.b)}${x.sim ? `، <em>${x.sim} زون مكرر</em>` : ''}</small></button>`).join('')}</section>`;
     }
     function czPick(o, r) { const x = (czUsers(o, r) || []).find(v => v.u === CZ.user); return x && { x, zones: x.zones.filter(y => !CZ.day || y.day === CZ.day) }; }
     function czUserHtml(o, r) {
@@ -11921,7 +11908,7 @@
         <div class="cz-ch two"><button type="button" class="${CZ.by === 'zone' ? 'on' : ''}" data-czb="zone">حسب الزون</button><button type="button" class="${CZ.by === 'item' ? 'on' : ''}" data-czb="item">حسب الصنف</button></div>
         <input class="cz-q" id="czQ" type="search" placeholder="ابحث برقم الزون أو الصنف أو الباركود" value="${escHtml(CZ.q)}"><section class="cnc-box" style="padding-block:4px">${list || '<p class="none">لا توجد نتيجة.</p>'}${more > 0 ? `<button type="button" class="cz-more" data-czm>عرض المزيد (${more})</button>` : ''}</section>`;
     }
-    const czTabs = (o, r) => { const S = czBuild(o, r), n = S ? S.strong.length : 0; return `<div class="cz-tabs" role="tablist">${[['chk', 'السيشينات'], ['sim', 'زونات متشابهة'], ['us', 'اليوزرات']].map(([k, t]) => `<button type="button" role="tab" aria-selected="${CZ.tab === k}" class="${CZ.tab === k ? 'on' : ''}" data-czt="${k}">${t}${k === 'sim' && n ? `<i>${n}</i>` : ''}</button>`).join('')}</div>`; };
+    const czTabs = (o, r) => { const S = czBuild(o, r), n = S ? S.same.length : 0; return `<div class="cz-tabs" role="tablist">${[['chk', 'السيشينات'], ['sim', 'زونات متشابهة'], ['us', 'اليوزرات']].map(([k, t]) => `<button type="button" role="tab" aria-selected="${CZ.tab === k}" class="${CZ.tab === k ? 'on' : ''}" data-czt="${k}">${t}${k === 'sim' && n ? `<i>${n}</i>` : ''}</button>`).join('')}</div>`; };
     const czGo = f => { f(); CZ.lim = 40; cncRender(); document.getElementById('cncScroll').scrollTo(0, 0); };
     const czBackUser = () => czGo(() => { CZ.tab = CZ.from || CZ.tab; CZ.from = ''; CZ.user = ''; CZ.day = 0; CZ.q = ''; });
     function czClick(e) {
@@ -11940,18 +11927,17 @@
     // ---- Excel: similar zones / one user / all users
     async function czExport(say) {
       const o = CNC.d[CNC.cur], r = cncAnalyze(o, CNC.ed[CNC.cur]), S = czBuild(o, r); if (!S) throw new Error('ارفع الشيت مرة ثانية أولاً'); await trLoadExcelJS();
-      const wb = new ExcelJS.Workbook(), store = cncName(r.loc), day = cncTm(r.last).slice(0, 5), mid = { vertical: 'middle', wrapText: true }, EN = t => CNC_EN[t] || '', zn = z => z ? z.n : 'No zone', simTx = z => z && z.sim.length ? 'Similar to ' + z.sim.map(zn).join(', ') : '';
+      const wb = new ExcelJS.Workbook(), store = cncName(r.loc), day = cncTm(r.last).slice(0, 5), mid = { vertical: 'middle', wrapText: true }, EN = t => CNC_EN[t] || '', zn = z => z ? z.n : 'No zone', simTx = z => z && z.rep ? 'Repeated with ' + zn(z.rep) : z && z.sim.length ? 'Similar to ' + z.sim.map(zn).join(', ') : '';
       const add = (name, cols, rows, w, o2 = {}) => { const ws = wb.addWorksheet(name, { views: [{ state: 'frozen', ySplit: 1, showGridLines: false, zoomScale: 90 }], pageSetup: { paperSize: 9, orientation: o2.land ? 'landscape' : 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '1:1' } }); xlHeader(ws, 1, cols, 'FFE6DACB').height = 30; rows.forEach((a, i) => { const row = ws.getRow(i + 2); row.values = a; row.eachCell({ includeEmpty: true }, c => { c.border = XL_THIN; c.alignment = mid; }); }); w.forEach((x, i) => ws.getColumn(i + 1).width = x); return ws; };
       const paint = (ws, i, c, b) => ws.getRow(i).eachCell({ includeEmpty: true }, x => { x.fill = xlFill(c); if (b) x.font = { ...x.font, bold: true }; }), RED = 'FFFBE1DF', YEL = 'FFFDF1D6', TOT = 'FFEFE6DA';
       const parts = bc => { const [c, z] = czSize(bc); return [c, z]; };
       if (CZ.tab === 'sim') {
-        const res = p => p.weak ? 'Weak (few pieces)' : p.kind === 'same' ? (p.sure ? 'Counted twice (likely)' : 'Same goods in 2 zones') : p.kind === 'in' ? (p.sure ? 'Small zone inside big one (likely)' : 'All goods of the small zone are in the big one') : 'Same barcodes, other quantities', L = S.L;
-        const ws = add('Similar Zones', ['#', 'Result', 'Zone A', 'A user', 'A time', 'A pieces', 'Zone B', 'B user', 'B time', 'B pieces', 'Same pieces', '% of A', '% of B', 'Same scan order'], L.map((p, i) => [i + 1, res(p), zn(p.A), czWho(p.A), cncTm(p.A.a), p.A.units, zn(p.B), czWho(p.B), cncTm(p.B.a), p.B.units, p.common, p.common / p.A.units, p.common / p.B.units, p.order == null ? '' : p.order]), [5, 30, 9, 13, 13, 9, 9, 13, 13, 9, 9, 8, 8, 11], { land: true });
-        L.forEach((p, i) => { [12, 13, 14].forEach(c => ws.getRow(i + 2).getCell(c).numFmt = '0%'); if (!p.weak) paint(ws, i + 2, p.sure ? RED : YEL, true); });
-        const R = S.strong.flatMap((p, k) => czRows(o, p).map(x => [k + 1, zn(p.A), czWho(p.A), zn(p.B), czWho(p.B), x.item, x.d, x.c, x.z, x.bc, x.a, x.b, x.a - x.b])), w2 = add('Compare Items', ['#', 'Zone A', 'A user', 'Zone B', 'B user', 'Item', 'Description', 'Color', 'Size', 'Barcode', 'Pieces A', 'Pieces B', 'Diff'], R, [5, 9, 13, 9, 13, 15, 28, 13, 9, 17, 9, 9, 8], { land: true });
+        const L = S.L, ws = add('Repeated Zones', ['#', 'Result', 'Zone A', 'A user', 'A time', 'A pieces', 'Zone B', 'B user', 'B time', 'B pieces', 'Same pieces', '% of A', '% of B'], L.map((p, i) => [i + 1, p.rep ? 'Repeated' : p.weak ? 'Similar, few pieces' : p.kind === 'qty' ? 'Similar, other quantities' : 'Similar, B is inside A', zn(p.A), czWho(p.A), cncTm(p.A.a), p.A.units, zn(p.B), czWho(p.B), cncTm(p.B.a), p.B.units, p.common, p.common / p.A.units, p.common / p.B.units]), [5, 24, 10, 16, 13, 9, 10, 16, 13, 9, 9, 8, 8], { land: true });
+        L.forEach((p, i) => { [12, 13].forEach(c => ws.getRow(i + 2).getCell(c).numFmt = '0%'); if (!p.weak) paint(ws, i + 2, p.rep ? RED : YEL, true); });
+        const R = S.L.filter(p => !p.weak).flatMap((p, k) => czRows(o, p).map(x => [k + 1, zn(p.A), czWho(p.A), zn(p.B), czWho(p.B), x.item, x.d, x.c, x.z, x.bc, x.a, x.b, x.a - x.b])), w2 = add('Compare Items', ['#', 'Zone A', 'A user', 'Zone B', 'B user', 'Item', 'Description', 'Color', 'Size', 'Barcode', 'Pieces A', 'Pieces B', 'Diff'], R, [5, 9, 13, 9, 13, 15, 28, 13, 9, 17, 9, 9, 8], { land: true });
         R.forEach((x, i) => { if (x[12]) paint(w2, i + 2, YEL); }); w2.autoFilter = { from: 'A1', to: { row: R.length + 1, column: 13 } };
-        const Z = [...S.Z].sort((a, b) => a.n - b.n), w3 = add('All Zones', ['Zone', 'Session name', 'Place', 'User', 'First scan', 'Last scan', 'Pieces', 'Note'], Z.map(z => [z.n, z.name, EN(z.type), czWho(z), cncTm(z.a), cncTm(z.b), z.units, simTx(z)]), [9, 25, 12, 14, 13, 13, 9, 26]); Z.forEach((z, i) => { if (z.sim.length) paint(w3, i + 2, RED, true); });
-        return xlSave(wb, `Similar Zones ${store} ${day}.xlsx`);
+        const Z = [...S.Z].sort((a, b) => (+a.n || 1e9) - (+b.n || 1e9)), w3 = add('All Zones', ['Zone', 'Session name', 'Place', 'User', 'First scan', 'Last scan', 'Pieces', 'Note'], Z.map(z => [z.n, z.name, EN(z.type), czWho(z), cncTm(z.a), cncTm(z.b), z.units, simTx(z)]), [9, 25, 12, 14, 13, 13, 9, 26]); Z.forEach((z, i) => { if (z.sim.length) paint(w3, i + 2, z.rep ? RED : YEL, true); });
+        return xlSave(wb, `Repeated Zones ${store} ${day}.xlsx`);
       }
       const all = czUsers(o, r), one = CZ.user !== '' && czPick(o, r), U = one ? [{ ...one.x, zones: one.zones }] : all, sum = l => l.reduce((t, y) => t + y.units, 0);
       if (one) {
@@ -11960,7 +11946,7 @@
         I.forEach((i, k) => { ws.getRow(k + 2).height = Math.max(62, i.sz.size * 14 + 4); xlPutPhoto(wb, ws, i.item, i.bc, 0, k + 1, 66, 74); }); const n = I.length + 2; ws.getRow(n).values = ['Total', '', '', '', sum(one.zones), '']; paint(ws, n, TOT, true);
       }
       const zr = U.flatMap(x => x.zones.map(y => [x.u, y.z ? y.z.n : 'No zone', y.z ? EN(y.z.type) : '', cncDt(y.day), cncTm(y.a).slice(6), cncTm(y.b).slice(6), y.rows, y.units, simTx(y.z)])), w1 = add('Zones', ['User', 'Zone', 'Place', 'Date', 'First scan', 'Last scan', 'Scans', 'Pieces', 'Note'], zr, [11, 10, 12, 12, 10, 10, 8, 8, 24]);
-      zr.forEach((x, i) => { w1.getRow(i + 2).getCell(4).numFmt = 'dd-mm-yyyy'; if (x[8]) paint(w1, i + 2, RED); }); w1.autoFilter = { from: 'A1', to: { row: zr.length + 1, column: 9 } };
+      zr.forEach((x, i) => { w1.getRow(i + 2).getCell(4).numFmt = 'dd-mm-yyyy'; if (x[8]) paint(w1, i + 2, x[8].startsWith('Rep') ? RED : YEL); }); w1.autoFilter = { from: 'A1', to: { row: zr.length + 1, column: 9 } };
       const dr = U.flatMap(x => x.zones.flatMap(y => [...y.q].map(([i, n]) => { const [bc, item] = o.bc[i], [c, z] = parts(bc); return [x.u, y.z ? y.z.n : 'No zone', item, o.it[item] || '', c, z, bc, n]; }))), w2 = add('Details', ['User', 'Zone', 'Item', 'Description', 'Color', 'Size', 'Barcode', 'Pieces'], dr, [11, 10, 15, 28, 13, 9, 17, 8]); w2.autoFilter = { from: 'A1', to: { row: dr.length + 1, column: 8 } };
       const sr = U.map(x => [x.u, new Set(x.zones.filter(y => y.z).map(y => y.z.id)).size, x.zones.reduce((t, y) => t + y.rows, 0), sum(x.zones), cncTm(Math.min(...x.zones.map(y => y.a))), cncTm(Math.max(...x.zones.map(y => y.b)))]), w3 = add('Summary', ['User', 'Zones', 'Scans', 'Pieces', 'First scan', 'Last scan'], [...sr, ...(one ? [] : [['Total', S.Z.length, o.rows, o.units, '', '']])], [14, 9, 9, 10, 14, 14]); if (!one) paint(w3, sr.length + 2, TOT, true);
       return xlSave(wb, one ? `Count by ${CZ.user} ${store} ${CZ.day ? cncDay2(CZ.day).slice(0, 5) : day}.xlsx` : `Count by User ${store} ${day}.xlsx`);
